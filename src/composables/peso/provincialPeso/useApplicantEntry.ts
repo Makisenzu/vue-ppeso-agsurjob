@@ -13,11 +13,13 @@ import {
   getInitials,
 } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import type { ApplicantEntryRecord, ApplicantStatsSummary } from '@/types/peso/provincialPeso/applicantEntry'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useApplicantEntry() {
   const router = useRouter()
   const store = useApplicantEntryStore()
   const toastAlert = useToastAlert()
+  const { pesoRoute, isProvincial: canDelete, isMunicipal, municipality } = usePesoScope()
 
   const {
     applicants,
@@ -47,14 +49,14 @@ export function useApplicantEntry() {
   const openDetails = (applicant: ApplicantEntryRecord) => {
     store.openDetails(applicant)
     router.push({
-      name: 'provincial-peso-entry-details',
+      name: pesoRoute('provincial-peso-entry-details'),
       params: { id: applicant.id },
     })
   }
 
   const openAddApplicant = () => {
     store.openAddApplicant()
-    router.push({ name: 'provincial-peso-entry-new' })
+    router.push({ name: pesoRoute('provincial-peso-entry-new') })
   }
 
 
@@ -250,11 +252,17 @@ export function useApplicantEntry() {
 
   /** Delete first (outer edge). Neither collapses the card: delete is confirmed, details is not destructive. */
   const getApplicantSwipeActions = (applicant: ApplicantEntryRecord): SwipeAction[] => [
-    { id: 'delete', label: 'Delete', icon: Trash2, dismiss: false, onSelect: () => promptDeleteApplicant(applicant) },
+    ...(canDelete.value
+      ? [{ id: 'delete', label: 'Delete', icon: Trash2, dismiss: false, onSelect: () => promptDeleteApplicant(applicant) }]
+      : []),
     { id: 'view', label: 'Details', icon: Eye, dismiss: false, onSelect: () => openDetails(applicant) },
   ]
 
   return {
+    // Municipal PESO: own town only (the database scopes the rows), no deletes
+    canDelete,
+    isMunicipal,
+    municipality,
     getApplicantCard,
     getApplicantSwipeActions,
     applicants,

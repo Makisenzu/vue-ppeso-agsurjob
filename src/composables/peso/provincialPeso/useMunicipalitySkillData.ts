@@ -8,15 +8,18 @@ import type { SwipeAction } from '@/components/SwipeRow.vue'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import type { ApplicantSkillProfile, BarangaySkillRow, LpiiCategory } from '@/types/peso/provincialPeso/skillRepository'
 import { getLpiiBadgeProps, normalizeText } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useMunicipalitySkillData(initialMunicipality?: string) {
   const route = useRoute()
   const router = useRouter()
+  const { pesoRoute, isMunicipal, municipality } = usePesoScope()
   const store = useSkillRepositoryStore()
   const { currentDetail, isDetailLoading, applicantsPage, applicantsTotal, isApplicantsLoading } = storeToRefs(store)
 
+  // Municipal PESO has one town (its account's); Provincial PESO opens a town from the province list
   const resolvedName =
-    initialMunicipality ?? decodeURIComponent(((route?.params?.id as string) ?? '').trim())
+    initialMunicipality ?? (municipality.value || decodeURIComponent(((route?.params?.id as string) ?? '').trim()))
 
   const municipalityName = ref(resolvedName)
   const searchQuery = ref('')
@@ -73,7 +76,7 @@ export function useMunicipalitySkillData(initialMunicipality?: string) {
   })
 
   function goBack() {
-    void router.push({ name: 'provincial-peso-skills-repository' })
+    void router.push({ name: pesoRoute('provincial-peso-skills-repository') })
   }
 
   function handleRefresh() {
@@ -82,7 +85,7 @@ export function useMunicipalitySkillData(initialMunicipality?: string) {
 
   function viewApplicantEntry(id: string) {
     void router.push({
-      name: 'provincial-peso-entry-details',
+      name: pesoRoute('provincial-peso-entry-details'),
       params: { id },
     })
   }
@@ -194,6 +197,8 @@ export function useMunicipalitySkillData(initialMunicipality?: string) {
     setCategory,
     clearAllFilters,
     goBack,
+    /** The province list exists for Provincial PESO only */
+    canGoBack: !isMunicipal.value,
     handleRefresh,
     viewApplicantEntry,
   }

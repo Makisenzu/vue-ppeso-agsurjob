@@ -46,6 +46,7 @@ const {
   setCategory,
   clearAllFilters,
   goBack,
+  canGoBack,
   handleRefresh,
   viewApplicantEntry,
   getBarangayCard,
@@ -59,7 +60,7 @@ const {
     <!-- Header Section -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="space-y-1">
-        <div class="flex items-center gap-2">
+        <div v-if="canGoBack" class="flex items-center gap-2">
           <Button variant="ghost" size="sm" class="h-8 gap-1 pl-2 pr-3 -ml-2 text-muted-foreground hover:text-foreground" @click="goBack">
             <ArrowLeft class="size-4" />
             <span class="text-xs font-semibold">Skills Repository</span>

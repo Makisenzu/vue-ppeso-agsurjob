@@ -84,6 +84,9 @@ const {
   handleBulkDelete,
   getApplicantCard,
   getApplicantSwipeActions,
+  canDelete,
+  isMunicipal,
+  municipality,
 } = useApplicantEntry()
 </script>
 
@@ -97,7 +100,7 @@ const {
           Applicant Registry
         </h1>
         <p class="text-sm text-muted-foreground">
-          Comprehensive database of registered jobseekers across Agusan del Sur.
+          Comprehensive database of registered jobseekers {{ isMunicipal ? `in ${municipality || 'your municipality'}` : 'across Agusan del Sur' }}.
         </p>
       </div>
 
@@ -246,8 +249,8 @@ const {
             </button>
           </div>
 
-          <!-- Municipality Filter -->
-          <div>
+          <!-- Municipality Filter (Municipal PESO sees its own town only) -->
+          <div v-if="!isMunicipal">
             <select
               v-model="selectedMunicipalityFilter"
               class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -306,7 +309,7 @@ const {
       <CardContent class="p-0">
         <!-- ─── Bulk Action Bar ─── -->
         <div
-          v-if="selectedApplicantIds.length > 0"
+          v-if="canDelete && selectedApplicantIds.length > 0"
           class="flex items-center justify-between gap-3 px-4 py-2.5 bg-primary/10 border-t border-b border-primary/20 text-xs text-foreground transition-all animate-in fade-in"
         >
           <div class="flex items-center gap-2">
@@ -593,6 +596,7 @@ const {
                         <span>Details</span>
                       </Button>
                       <Button
+                        v-if="canDelete"
                         variant="ghost"
                         size="sm"
                         class="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"

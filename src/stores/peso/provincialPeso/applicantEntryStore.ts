@@ -220,6 +220,16 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
     }
   }
 
+  /** Towns outside the caller's where this jobseeker is registered; [] when the check fails (never blocks) */
+  const findRegisteredElsewhere = async (firstName: string, surname: string, dateOfBirth?: string): Promise<string[]> => {
+    try {
+      return await applicantEntryService.findRegisteredElsewhere(firstName, surname, dateOfBirth)
+    } catch (error: unknown) {
+      console.error('[applicantEntryStore] Registry check failed:', error)
+      return []
+    }
+  }
+
   /**
    * Link an existing applicant to a new program/offer instead of creating a duplicate record.
    */
@@ -408,6 +418,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
     closeAddApplicant,
     createApplicant,
     checkApplicantDuplicate,
+    findRegisteredElsewhere,
     linkApplicantToProgram,
     updateApplicant,
     deleteApplicant,

@@ -28,6 +28,7 @@ import {
   downloadNsrpFormPdf,
   printNsrpForm,
 } from '@/helpers/peso/provincialPeso/nsrpTemplateHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export interface UseApplicantNsrpDetailsProps {
   applicant?: ApplicantEntryRecord
@@ -53,6 +54,7 @@ export type EditableSection =
 export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions) {
   const route = useRoute()
   const router = useRouter()
+  const { pesoRoute } = usePesoScope()
   const store = useApplicantEntryStore()
   const toastAlert = useToastAlert()
   const { isLoading } = storeToRefs(store)
@@ -83,7 +85,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
 
   const handleBack = () => {
     options?.emit?.('back')
-    router.push({ name: 'provincial-peso-entry' })
+    router.push({ name: pesoRoute('provincial-peso-entry') })
   }
 
   const handlePrint = async () => {

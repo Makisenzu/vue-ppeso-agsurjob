@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BetweenHorizontalEnd, Database, Home, ListChecks, Settings2, ChevronUp, ChevronRight, LayoutDashboard, UserRound } from '@lucide/vue'
+import { BetweenHorizontalEnd, Database, Home, ListChecks, Send, Settings2, ChevronUp, ChevronRight, LayoutDashboard, UserRound } from '@lucide/vue'
 
 import {
   Sidebar,
@@ -145,6 +145,13 @@ const {
                   <AppLink :to="{ name: 'provincial-peso-skill-list' }" @click="collapseSidebar">
                     <ListChecks />
                     <span>Skill List</span>
+                  </AppLink>
+              </SidebarMenuButton>
+              <!-- Jobseekers and companies the Municipal PESOs endorsed (migration 125) -->
+              <SidebarMenuButton as-child :tooltip="'Endorsements'" :is-active="isActive('provincial-peso-endorsements')">
+                  <AppLink :to="{ name: 'provincial-peso-endorsements' }" @click="collapseSidebar">
+                    <Send />
+                    <span>Endorsements</span>
                   </AppLink>
               </SidebarMenuButton>
           </SidebarMenuItem>

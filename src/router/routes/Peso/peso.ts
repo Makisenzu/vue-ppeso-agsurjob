@@ -334,8 +334,17 @@ export const pesoRoutes: RouteRecordRaw[] = [
           },
         ],
       },
+      // ─── Endorsements from the Municipal PESOs (migration 125) ───
+      {
+        path: 'endorsements',
+        name: 'provincial-peso-endorsements',
+        component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
+        meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Endorsements' },
+      },
     ]
   },
+  // ─── Municipal PESO: Provincial PESO's pages for one town (migration 125 scopes the rows) ───
+  // Shared pages link with usePesoScope().pesoRoute(), so 'provincial-peso-x' needs a 'municipal-peso-x' here.
   {
     path: '/municipal-peso',
     component: MunicipalPesoLayout,
@@ -344,14 +353,52 @@ export const pesoRoutes: RouteRecordRaw[] = [
       {
         path: 'dashboard',
         name: 'municipal-peso-dashboard',
-        component: PPESODashboard
+        component: () => import('@/components/peso/MunicipalPeso/MunicipalDashboard.vue'),
+        meta: { breadcrumb: 'Dashboard' },
       },
       {
         path: 'notifications',
         name: 'municipal-peso-notifications',
         component: () => import('@/components/NotificationCenter.vue'),
         meta: { breadcrumb: 'Notifications' },
-      }
+      },
+      {
+        path: 'entry',
+        meta: { breadcrumb: 'Jobseekers', breadcrumbTo: { name: 'municipal-peso-entry' } },
+        children: [
+          {
+            path: '',
+            name: 'municipal-peso-entry',
+            component: () => import('@/components/peso/ProvincialPeso/Common/ApplicantEntry.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: 'municipal_peso' },
+          },
+          {
+            path: 'new',
+            name: 'municipal-peso-entry-new',
+            component: () => import('@/components/peso/ProvincialPeso/Common/ApplicantNewEntry.vue'),
+            meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'New Entry' },
+          },
+          {
+            path: ':id',
+            name: 'municipal-peso-entry-details',
+            component: () => import('@/components/peso/ProvincialPeso/Common/ApplicantNsrpDetails.vue'),
+            meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Details' },
+          },
+        ],
+      },
+      // The town's own skill page (Provincial PESO's is one municipality of the province list)
+      {
+        path: 'skills-repository',
+        name: 'municipal-peso-skills-repository',
+        component: () => import('@/components/peso/ProvincialPeso/Common/SkillRepository/MunicipalitySkillData.vue'),
+        meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Skill Tagging' },
+      },
+      {
+        path: 'endorsements',
+        name: 'municipal-peso-endorsements',
+        component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
+        meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Endorsements' },
+      },
     ]
   },
 ]

@@ -52,6 +52,12 @@ function normalizeApplicantEmploymentPayload<T extends Record<string, any>>(payl
   return result as T
 }
 
+/** The signed-in account is a Municipal PESO with a town (core.current_municipality, migration 125) */
+async function isMunicipalPesoSession(): Promise<boolean> {
+  const { data, error } = await (supabase.schema('core') as any).rpc('current_municipality')
+  return !error && typeof data === 'string' && data.length > 0
+}
+
 export const applicantEntryService = {
   /**
    * Fetch one page of the applicant registry. Filtering runs in Postgres
@@ -278,10 +284,13 @@ export const applicantEntryService = {
   },
 
   /**
-   * Check referred_programs and automatically route to corresponding ESMDD program tables
+   * Check referred_programs and automatically route to corresponding ESMDD program tables.
+   * Municipal PESO cannot add program slots: the database endorses its referrals to Provincial PESO
+   * instead (esmdd.endorse_referred_programs, migration 125), so nothing is routed here.
    */
   async processReferrals(applicant: ApplicantRow): Promise<ProgramReferralSummary[]> {
     const results: ProgramReferralSummary[] = []
+    if (await isMunicipalPesoSession()) return results
     const programs = (applicant.referred_programs || []).map((p) => (p || '').trim().toUpperCase())
 
     if (programs.length === 0) {
@@ -384,6 +393,20 @@ export const applicantEntryService = {
     }
 
     return createdApplicant
+  },
+
+  /**
+   * Towns where a jobseeker with this name (and birthdate) is registered outside the caller's own town.
+   * Municipal PESO only reads its town, so this catches duplicates it cannot see (migration 125).
+   */
+  async findRegisteredElsewhere(firstName: string, surname: string, dateOfBirth?: string): Promise<string[]> {
+    const { data, error } = await (supabase.schema('applicants') as any).rpc('find_registered_elsewhere', {
+      p_first_name: firstName.trim(),
+      p_surname: surname.trim(),
+      p_date_of_birth: dateOfBirth?.split('T')[0] || null,
+    })
+    if (error) throw new Error(error.message || 'Failed to check the registry.')
+    return ((data ?? []) as { municipality: string | null }[]).map((row) => row.municipality || 'another town')
   },
 
   /**

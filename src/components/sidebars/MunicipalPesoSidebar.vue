@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Mail, Home, Search, Settings2, ChevronUp, ChevronRight, Phone, LayoutDashboard, UserRound, Bell, Star, Settings, UserRoundCog, Users, FileText, BarChart3, MapPin, TrendingUp} from '@lucide/vue'
+import { Home, ChevronUp, UserRound } from '@lucide/vue'
 
 import {
   Sidebar,
@@ -12,10 +12,6 @@ import {
   SidebarMenuItem,
   SidebarHeader,
   SidebarFooter,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
-  useSidebar,
 } from '@/components/ui/sidebar'
 
 import {
@@ -26,39 +22,26 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 import { Avatar, AvatarFallback} from '@/components/ui/avatar' 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useRoute } from 'vue-router'
-import { useAuth } from '@/composables/common/useAuth'
+import { useMunicipalPesoSidebar } from '@/composables/peso/municipalPeso/useMunicipalPesoSidebar'
 
-const route = useRoute()
-
-const { state, isMobile } = useSidebar()
-const { displayName, userInitials, userEmail, isVerified, isLoading, handleSignOut } = useAuth()
-
-const operationsItems = [
-  { title: 'Local Job Listings', to: {name: 'municipal-peso-dashboard'}, icon: FileText },
-  { title: 'Beneficiary Management', to: {name: 'municipal-peso-dashboard'}, icon: Users },
-  { title: 'Livelihood Programs', to: {name: 'municipal-peso-dashboard'}, icon: TrendingUp },
-  { title: 'Community Training', to: {name: 'municipal-peso-dashboard'}, icon: Star },
-]
-const analyticsItems = [
-  { title: 'Employment Metrics', to: {name: 'municipal-peso-dashboard'}, icon: BarChart3 },
-  { title: 'Local Performance', to: {name: 'municipal-peso-dashboard'}, icon: MapPin },
-  { title: 'Program Statistics', to: {name: 'municipal-peso-dashboard'}, icon: TrendingUp },
-]
-const supportItems = [
-  { title: 'Help & Documentation', to: {name: 'municipal-peso-dashboard'}, icon: Search },
-  { title: 'Submit Support Ticket', to: {name: 'municipal-peso-dashboard'}, icon: Mail },
-  { title: 'Technical Support', to: {name: 'municipal-peso-dashboard'}, icon: Phone },
-  { title: 'Send Feedback', to: {name: 'municipal-peso-dashboard'}, icon: Star },
-]
-const settingsSubItems = [
-  { title: 'Profile Settings', to: {name: 'municipal-peso-dashboard'}, icon:  UserRoundCog },
-  { title: 'Account Security', to: {name: 'municipal-peso-dashboard'}, icon: Settings },
-  { title: 'Notification Preferences', to: {name: 'municipal-peso-dashboard'}, icon: Bell },
-]
+const {
+  generalItems,
+  registryItems,
+  coordinationItems,
+  townLabel,
+  state,
+  isMobile,
+  displayName,
+  userInitials,
+  userEmail,
+  isVerified,
+  isLoading,
+  isActive,
+  collapseSidebar,
+  handleSignOut,
+} = useMunicipalPesoSidebar()
 </script>
 
 <template>
@@ -127,111 +110,54 @@ const settingsSubItems = [
       
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>General</SidebarGroupLabel>
-          <SidebarMenuItem>
-              <SidebarMenuButton as-child :tooltip="'Home'">
-                  <AppLink :to="{ name: 'login' }">
+          <SidebarGroupLabel>{{ townLabel }}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton as-child :tooltip="'Home'">
+                  <AppLink :to="{ name: 'login' }" @click="collapseSidebar">
                     <Home />
                     <span>Home</span>
                   </AppLink>
-              </SidebarMenuButton>
-              <SidebarMenuButton as-child :tooltip="'Dashboard'" :is-active="route.name === 'municipal-peso-dashboard'">
-                  <AppLink :to="{ name: 'municipal-peso-dashboard' }">
-                    <LayoutDashboard />
-                    <span>Dashboard</span>
-                  </AppLink>
-              </SidebarMenuButton>
-          </SidebarMenuItem>
-          
-          <div class="my-1 h-px bg-sidebar-border" />
-          <SidebarGroupLabel>Operations</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem v-for="item in operationsItems" :key="item.title">
-                <SidebarMenuButton as-child :tooltip="item.title">
-                  <AppLink :to="item.to">
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem v-for="item in generalItems" :key="item.title">
+                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
+                  <AppLink :to="item.to" @click="collapseSidebar">
                     <component :is="item.icon" />
                     <span>{{ item.title }}</span>
                   </AppLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
 
-              <div class="my-1 h-px bg-sidebar-border" />
-              <SidebarGroupLabel>Analytics & Reporting</SidebarGroupLabel>
-              
-              <SidebarMenuItem>
-                <Collapsible as-child default-close class="group/collapsible">
-                  <div>
-                    <CollapsibleTrigger as-child>
-                      <SidebarMenuButton :tooltip="'Analytics'">
-                        <BarChart3 />
-                        <span>Analytics</span>
-                        <ChevronRight class="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                      </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        <SidebarMenuSubItem v-for="subItem in analyticsItems" :key="subItem.title">
-                          <SidebarMenuSubButton as-child>
-                            <AppLink :to="subItem.to">
-                              <span>{{ subItem.title }}</span>
-                            </AppLink>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </div>
-                </Collapsible>
+          <div class="my-1 h-px bg-sidebar-border" />
+          <SidebarGroupLabel>Registry</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem v-for="item in registryItems" :key="item.title">
+                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
+                  <AppLink :to="item.to" @click="collapseSidebar">
+                    <component :is="item.icon" />
+                    <span>{{ item.title }}</span>
+                  </AppLink>
+                </SidebarMenuButton>
               </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
 
-              <SidebarMenuItem>
-                <Collapsible as-child default-close class="group/collapsible">
-                  <div>
-                    <CollapsibleTrigger as-child>
-                      <SidebarMenuButton :tooltip="'Support'">
-                        <UserRound />
-                        <span>Support</span>
-                        <ChevronRight class="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                      </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        <SidebarMenuSubItem v-for="subItem in supportItems" :key="subItem.title">
-                          <SidebarMenuSubButton as-child>
-                            <AppLink :to="subItem.to">
-                              <span>{{ subItem.title }}</span>
-                            </AppLink>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </div>
-                </Collapsible>
-              </SidebarMenuItem>
-
-              <SidebarMenuItem>
-                <Collapsible as-child default-close class="group/collapsible">
-                  <div>
-                    <CollapsibleTrigger as-child>
-                      <SidebarMenuButton :tooltip="'Settings'">
-                        <Settings2 />
-                        <span>Settings</span>
-                        <ChevronRight class="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                      </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        <SidebarMenuSubItem v-for="subItem in settingsSubItems" :key="subItem.title">
-                          <SidebarMenuSubButton as-child>
-                            <AppLink :to="subItem.to">
-                              <span>{{ subItem.title }}</span>
-                            </AppLink>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </div>
-                </Collapsible>
+          <div class="my-1 h-px bg-sidebar-border" />
+          <SidebarGroupLabel>Provincial PESO</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem v-for="item in coordinationItems" :key="item.title">
+                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
+                  <AppLink :to="item.to" @click="collapseSidebar">
+                    <component :is="item.icon" />
+                    <span>{{ item.title }}</span>
+                  </AppLink>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>

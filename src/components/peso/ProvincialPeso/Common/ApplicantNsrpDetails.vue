@@ -8,8 +8,19 @@ import {
   MapPin,
   Phone,
   Printer,
+  Send,
   UserX,
 } from '@lucide/vue'
+import SearchSelect from '@/components/SearchSelect.vue'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useApplicantEndorsements } from '@/composables/peso/useApplicantEndorsements'
+import {
+  endorsementStatusBadgeClass,
+  endorsementStatusLabel,
+} from '@/helpers/peso/pesoEndorsementHelper'
+import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -58,6 +69,20 @@ const {
   avatarUrl,
   isSaving,
 } = nsrp
+
+// Endorsements to Provincial PESO (Municipal PESO endorses; both see the history)
+const {
+  canEndorse,
+  endorsements,
+  isOpen: isEndorseOpen,
+  form: endorseForm,
+  formError: endorseError,
+  isSubmitting: isEndorsing,
+  programOptions: endorseProgramOptions,
+  notesMax: endorseNotesMax,
+  open: openEndorse,
+  submit: submitEndorse,
+} = useApplicantEndorsements(() => record.value?.id)
 </script>
 
 <template>
@@ -76,7 +101,17 @@ const {
         </Button>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <Button
+          v-if="canEndorse"
+          variant="outline"
+          size="sm"
+          class="gap-1.5 text-xs cursor-pointer shadow-xs hover:bg-muted"
+          @click="openEndorse"
+        >
+          <Send class="h-3.5 w-3.5 text-primary" />
+          <span>Endorse to PPESO</span>
+        </Button>
         <Button
           variant="outline"
           size="sm"
@@ -307,6 +342,25 @@ const {
         <!-- ─── Section VIII: Other Skills Acquired ─── -->
         <NsrpSkillsSection />
 
+        <!-- ─── Endorsements (Municipal → Provincial PESO) ─── -->
+        <Card v-if="endorsements.length" class="border shadow-xs print:hidden">
+          <CardHeader class="pb-2">
+            <CardTitle class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Endorsements</CardTitle>
+          </CardHeader>
+          <CardContent class="p-4 pt-0">
+            <ul class="divide-y text-sm">
+              <li v-for="item in endorsements" :key="item.id" class="grid gap-1 py-2 first:pt-0 last:pb-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-medium">{{ item.program }}</span>
+                  <Badge variant="outline" :class="endorsementStatusBadgeClass(item.status)">{{ endorsementStatusLabel(item.status) }}</Badge>
+                </div>
+                <span class="text-xs text-muted-foreground">{{ item.municipality }} PESO · {{ formatDisplayDate(item.created_at) }}</span>
+                <span v-if="item.remarks" class="text-xs text-muted-foreground">{{ item.remarks }}</span>
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+
         <!-- ─── Registry Assessment Metadata ─── -->
         <Card class="border shadow-xs bg-muted/20 print:hidden">
           <CardHeader class="pb-2">
@@ -335,6 +389,48 @@ const {
         </Card>
       </div>
     </div>
+
+    <!-- ─── Endorse to Provincial PESO (Municipal PESO) ─── -->
+    <Dialog v-model:open="isEndorseOpen">
+      <DialogContent class="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Endorse to Provincial PESO</DialogTitle>
+          <DialogDescription>{{ record.fullName }} will be in Provincial PESO's queue for the program you pick.</DialogDescription>
+        </DialogHeader>
+        <div class="grid gap-4">
+          <div class="grid gap-2">
+            <Label for="endorse-program">Program</Label>
+            <SearchSelect
+              id="endorse-program"
+              v-model="endorseForm.program"
+              :options="endorseProgramOptions"
+              placeholder="Select program"
+              search-placeholder="Search program..."
+              class="w-full"
+            />
+          </div>
+          <div class="grid gap-2">
+            <Label for="endorse-notes">Note for Provincial PESO (optional)</Label>
+            <Textarea
+              id="endorse-notes"
+              v-model="endorseForm.notes"
+              rows="4"
+              :maxlength="endorseNotesMax"
+              placeholder="e.g. Fresh graduate, available immediately."
+            />
+          </div>
+          <p v-if="endorseError" class="text-sm text-destructive">{{ endorseError }}</p>
+        </div>
+        <DialogFooter class="gap-2">
+          <Button variant="outline" class="cursor-pointer" :disabled="isEndorsing" @click="isEndorseOpen = false">Cancel</Button>
+          <Button class="cursor-pointer" :disabled="isEndorsing" @click="submitEndorse">
+            <Loader2 v-if="isEndorsing" class="size-4 shrink-0 animate-spin" />
+            <Send v-else class="size-4 shrink-0" />
+            {{ isEndorsing ? 'Endorsing...' : 'Endorse' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 
   <!-- Loading State Fallback -->

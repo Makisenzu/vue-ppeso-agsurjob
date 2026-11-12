@@ -775,13 +775,28 @@ export type Database = {
         Returns: undefined
       }
       can_edit_spes_form: { Args: { p_form_id: string }; Returns: boolean }
+      find_registered_elsewhere: {
+        Args: {
+          p_date_of_birth?: string
+          p_first_name: string
+          p_surname: string
+        }
+        Returns: {
+          municipality: string
+        }[]
+      }
       has_all_verification_documents_approved: {
         Args: { p_profile_id: string }
         Returns: boolean
       }
+      in_my_municipality: { Args: { p_address: Json }; Returns: boolean }
       is_verified_account: { Args: never; Returns: boolean }
       owns_applicant: { Args: { p_applicant_id: string }; Returns: boolean }
       owns_spes_form: { Args: { p_form_id: string }; Returns: boolean }
+      profile_in_my_municipality: {
+        Args: { p_profile_id: string }
+        Returns: boolean
+      }
       reapply_spes_form: {
         Args: never
         Returns: {
@@ -971,6 +986,7 @@ export type Database = {
       skill_repository_municipality: { Args: { p_name: string }; Returns: Json }
       skill_repository_summary: { Args: never; Returns: Json }
       sr_agusan_municipalities: { Args: never; Returns: string[] }
+      sr_assert_place: { Args: { p_name: string }; Returns: undefined }
       sr_assert_staff: { Args: never; Returns: undefined }
       sr_barangay_tag: {
         Args: { p_barangay: string; p_municipality_id: string }
@@ -1541,6 +1557,8 @@ export type Database = {
         }
         Returns: Json
       }
+      current_municipality: { Args: never; Returns: string }
+      current_municipality_name: { Args: never; Returns: string }
       data_subject_request_label: { Args: { p_type: string }; Returns: string }
       export_my_data: { Args: never; Returns: Json }
       get_user_emails: {
@@ -1557,6 +1575,7 @@ export type Database = {
         Returns: undefined
       }
       my_privacy_status: { Args: never; Returns: Json }
+      normalize_place: { Args: { p_value: string }; Returns: string }
       normalize_skill_key: { Args: { p_value: string }; Returns: string }
       privacy_notice_version: { Args: never; Returns: string }
       purge_rows: {
@@ -3257,6 +3276,65 @@ export type Database = {
           },
         ]
       }
+      peso_endorsements: {
+        Row: {
+          applicant_id: string | null
+          created_at: string
+          endorsed_by: string | null
+          establishment_id: string | null
+          id: string
+          kind: string
+          municipality: string
+          notes: string | null
+          program: string
+          remarks: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          applicant_id?: string | null
+          created_at?: string
+          endorsed_by?: string | null
+          establishment_id?: string | null
+          id?: string
+          kind: string
+          municipality: string
+          notes?: string | null
+          program: string
+          remarks?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          applicant_id?: string | null
+          created_at?: string
+          endorsed_by?: string | null
+          establishment_id?: string | null
+          id?: string
+          kind?: string
+          municipality?: string
+          notes?: string | null
+          program?: string
+          remarks?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "peso_endorsements_applicant_id_fkey"
+            columns: ["applicant_id"]
+            isOneToOne: false
+            referencedRelation: "gip_applicant_priority_scores"
+            referencedColumns: ["applicant_id"]
+          },
+        ]
+      }
       recruitment_activities: {
         Row: {
           assessed_at: string | null
@@ -3489,6 +3567,50 @@ export type Database = {
             columns: ["job_vacancy_id"]
             isOneToOne: false
             referencedRelation: "job_vacancies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      skills_training_attachments: {
+        Row: {
+          created_at: string
+          filename: string
+          id: string
+          mime_type: string | null
+          path: string
+          size: number | null
+          training_id: string
+          updated_at: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          filename: string
+          id?: string
+          mime_type?: string | null
+          path: string
+          size?: number | null
+          training_id: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          filename?: string
+          id?: string
+          mime_type?: string | null
+          path?: string
+          size?: number | null
+          training_id?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skills_training_attachments_training_id_fkey"
+            columns: ["training_id"]
+            isOneToOne: false
+            referencedRelation: "skills_trainings"
             referencedColumns: ["id"]
           },
         ]
@@ -4367,12 +4489,42 @@ export type Database = {
       }
       manila_today: { Args: never; Returns: string }
       match_jsonb_array: { Args: { p_value: Json }; Returns: Json }
+      municipal_peso_dashboard: { Args: never; Returns: Json }
       my_job_vacancy_fit: { Args: { p_job_vacancy_id: string }; Returns: Json }
       my_owned_establishment_id: { Args: never; Returns: string }
       normalize_match_key: { Args: { p_value: string }; Returns: string }
       owns_active_job_fair_participant: {
         Args: { p_participant_id: string }
         Returns: boolean
+      }
+      peso_endorsement_subject: {
+        Args: { p_row: Database["esmdd"]["Tables"]["peso_endorsements"]["Row"] }
+        Returns: string
+      }
+      peso_endorsements_list: {
+        Args: {
+          p_kind?: string
+          p_municipality?: string
+          p_search?: string
+          p_status?: string
+        }
+        Returns: {
+          applicant_id: string
+          created_at: string
+          endorsed_by_name: string
+          establishment_id: string
+          id: string
+          kind: string
+          municipality: string
+          notes: string
+          program: string
+          remarks: string
+          reviewed_at: string
+          reviewed_by_name: string
+          status: string
+          subject_detail: string
+          subject_name: string
+        }[]
       }
       refresh_date_statuses: { Args: never; Returns: Json }
       refresh_job_fair_statuses: { Args: never; Returns: number }
@@ -4865,6 +5017,10 @@ export type Database = {
         Returns: string
       }
       vacancy_education_rank: { Args: { p_level: string }; Returns: number }
+      vacancy_in_my_municipality: {
+        Args: { p_establishment_id: string }
+        Returns: boolean
+      }
       withdraw_from_job_fair: {
         Args: { p_job_fair_id: string }
         Returns: undefined

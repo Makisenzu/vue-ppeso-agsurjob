@@ -31,6 +31,8 @@ import {
   parseISOToMMDDYYYY,
   calculateAgeFromDateString,
 } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { isSamePlace, outsideTownMessage, registeredElsewhereMessage } from '@/helpers/peso/pesoScopeHelper'
 
 export interface PsgcLocationEntity {
   code: string
@@ -105,6 +107,7 @@ export interface UseApplicantNewEntryOptions {
 
 export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const router = useRouter()
+  const { pesoRoute, isMunicipal, municipality: ownTown } = usePesoScope()
   const store = useApplicantEntryStore()
   const toastAlert = useToastAlert()
   const { isSubmitting: storeSubmitting } = storeToRefs(store)
@@ -879,6 +882,20 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       return null
     }
 
+    // Municipal PESO encodes its own town's jobseekers only, and must not re-encode another town's
+    if (isMunicipal.value) {
+      if (!isSamePlace((payload.address as { municipality?: string } | null)?.municipality, ownTown.value)) {
+        toastAlert.error('Outside your municipality', outsideTownMessage(ownTown.value))
+        currentStep.value = 1
+        return null
+      }
+      const towns = await store.findRegisteredElsewhere(payload.first_name, payload.surname, payload.date_of_birth)
+      if (towns.length > 0) {
+        toastAlert.error('Already registered', registeredElsewhereMessage(towns))
+        return null
+      }
+    }
+
     return await executeSubmission(payload)
   }
 
@@ -888,7 +905,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     }
     try {
       await store.createApplicant(payload)
-      router.push({ name: 'provincial-peso-entry' })
+      router.push({ name: pesoRoute('provincial-peso-entry') })
     } catch {
       // Toast error handled in store
     }
@@ -900,7 +917,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       try {
         await store.linkApplicantToProgram(choice.existingApplicantId, choice.targetProgram)
         isDuplicateModalOpen.value = false
-        router.push({ name: 'provincial-peso-entry' })
+        router.push({ name: pesoRoute('provincial-peso-entry') })
       } catch {
         // Error toast handled in store
       }
@@ -919,7 +936,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     if (options?.emit) {
       options.emit('back')
     }
-    router.push({ name: 'provincial-peso-entry' })
+    router.push({ name: pesoRoute('provincial-peso-entry') })
   }
 
   return {
