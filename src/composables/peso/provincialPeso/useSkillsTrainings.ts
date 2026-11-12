@@ -47,6 +47,7 @@ export function useSkillsTrainings() {
     agencyModel,
     openCreate: openCreateTraining,
     openEdit: openEditTraining,
+    attachmentField: trainingAttachmentField,
     submit: submitTraining,
   } = useSkillsTrainingForm(onTrainingSaved)
 
@@ -255,6 +256,7 @@ export function useSkillsTrainings() {
     agencyOptions,
     agencyModel,
     openCreateTraining,
+    trainingAttachmentField,
     submitTraining,
     goToDemand,
   }

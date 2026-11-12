@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useSkillsTrainings } from '@/composables/peso/provincialPeso/useSkillsTrainings'
+import SkillsTrainingFormAttachments from './SkillsTrainingFormAttachments.vue'
 
 const {
   trainings,
@@ -65,6 +66,7 @@ const {
   agencyOptions,
   agencyModel,
   openCreateTraining,
+  trainingAttachmentField,
   submitTraining,
   goToDemand,
 } = useSkillsTrainings()
@@ -331,6 +333,20 @@ const {
               <Textarea id="training-remarks" v-model="trainingForm.values.remarks" rows="3" maxlength="1000" :aria-invalid="!!trainingForm.errors.remarks" />
               <p v-if="trainingForm.errors.remarks" class="text-sm text-destructive">{{ trainingForm.errors.remarks }}</p>
             </div>
+
+            <!-- Attachments, like job fairs: picked when adding, saved right away when editing -->
+            <SkillsTrainingFormAttachments
+              :training-id="trainingForm.id"
+              :pending="trainingAttachmentField.pending"
+              :error="trainingAttachmentField.error"
+              :can-add="trainingAttachmentField.canAdd"
+              :accept="trainingAttachmentField.accept"
+              :max-size-m-b="trainingAttachmentField.maxSizeMB"
+              :max-files="trainingAttachmentField.maxFiles"
+              :disabled="isSavingTraining"
+              @add="trainingAttachmentField.add"
+              @remove="trainingAttachmentField.remove"
+            />
           </div>
 
           <div class="flex shrink-0 justify-end gap-3 border-t border-border px-6 py-4">

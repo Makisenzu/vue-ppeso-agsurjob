@@ -258,3 +258,26 @@ export type SkillsDemandCoursePlace = Omit<SkillsDemandPlace, 'trained'>
 
 /** A jobseeker who has a course (esmdd.skills_demand_course_supply) */
 export type SkillsDemandCourseSupplier = Omit<SkillsDemandSupplier, 'from_training'>
+
+// ─── Training attachments (migration 124) ───
+
+/** A picture / PDF attached to a training (esmdd.skills_training_attachments) */
+export interface SkillsTrainingAttachmentRow {
+  id: string
+  training_id: string
+  uploaded_by: string | null
+  filename: string
+  /** <training_id>/<random>-<filename> in the private bucket */
+  path: string
+  mime_type: string | null
+  size: number | null
+  created_at: string
+  updated_at: string
+}
+
+/** Private bucket: files are opened with short-lived signed URLs */
+export const SKILLS_TRAINING_ATTACHMENT_BUCKET = 'skills-training-attachments'
+export const SKILLS_TRAINING_ATTACHMENT_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+export const SKILLS_TRAINING_ATTACHMENT_ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf'
+export const SKILLS_TRAINING_ATTACHMENT_MAX_SIZE_MB = 20
+export const SKILLS_TRAINING_ATTACHMENT_MAX_FILES = 10

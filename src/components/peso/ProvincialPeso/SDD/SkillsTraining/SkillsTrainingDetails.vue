@@ -25,6 +25,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useSkillsTrainingDetails } from '@/composables/peso/provincialPeso/useSkillsTrainingDetails'
+import SkillsTrainingFormAttachments from './SkillsTrainingFormAttachments.vue'
+import SkillsTrainingAttachmentGallery from './SkillsTrainingAttachmentGallery.vue'
 
 const {
   training,
@@ -92,6 +94,7 @@ const {
   agencyOptions,
   agencyModel,
   openEditTraining,
+  trainingAttachmentField,
   submitTraining,
   isDeleteTrainingOpen,
   isDeletingTrainings,
@@ -171,6 +174,7 @@ const {
             </ul>
             <p v-else class="text-sm text-muted-foreground">No skills listed. Edit the training to add them.</p>
           </div>
+          <SkillsTrainingAttachmentGallery class="border-t pt-4" :training-id="training.id" :editing="trainingForm.open" />
           <p v-if="training.remarks" class="border-t pt-4 text-sm whitespace-pre-line text-muted-foreground">{{ training.remarks }}</p>
         </CardContent>
       </Card>
@@ -420,6 +424,20 @@ const {
               <Textarea id="training-remarks" v-model="trainingForm.values.remarks" rows="3" maxlength="1000" :aria-invalid="!!trainingForm.errors.remarks" />
               <p v-if="trainingForm.errors.remarks" class="text-sm text-destructive">{{ trainingForm.errors.remarks }}</p>
             </div>
+
+            <!-- Attachments, like job fairs: picked when adding, saved right away when editing -->
+            <SkillsTrainingFormAttachments
+              :training-id="trainingForm.id"
+              :pending="trainingAttachmentField.pending"
+              :error="trainingAttachmentField.error"
+              :can-add="trainingAttachmentField.canAdd"
+              :accept="trainingAttachmentField.accept"
+              :max-size-m-b="trainingAttachmentField.maxSizeMB"
+              :max-files="trainingAttachmentField.maxFiles"
+              :disabled="isSavingTraining"
+              @add="trainingAttachmentField.add"
+              @remove="trainingAttachmentField.remove"
+            />
           </div>
 
           <div class="flex shrink-0 justify-end gap-3 border-t border-border px-6 py-4">

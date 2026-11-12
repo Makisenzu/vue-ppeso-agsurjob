@@ -1,4 +1,4 @@
-import { computed, reactive } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useSkillsTrainingStore } from '@/stores/peso/provincialPeso/skillsTrainingStore'
 import { useSkillListStore } from '@/stores/peso/provincialPeso/skillListStore'
@@ -12,9 +12,26 @@ import {
   type TrainingFormErrors,
 } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
 import type { SearchSelectValue } from '@/types/common/searchSelect'
+import { formatFileSize } from '@/helpers/common/uploadHelpers'
+import { validateTrainingAttachment } from '@/composables/peso/provincialPeso/useSkillsTrainingAttachments'
+import {
+  SKILLS_TRAINING_ATTACHMENT_ACCEPT,
+  SKILLS_TRAINING_ATTACHMENT_MAX_FILES,
+  SKILLS_TRAINING_ATTACHMENT_MAX_SIZE_MB,
+} from '@/types/peso/provincialPeso/skillsTraining'
 import type { SkillsTraining, SkillsTrainingFormValues } from '@/types/peso/provincialPeso/skillsTraining'
 
 const NO_MUNICIPALITY = 'NONE'
+
+/** A file picked while adding a training; uploaded right after the training is saved */
+export interface PendingTrainingAttachment {
+  id: string
+  file: File
+  isImage: boolean
+  /** Object URL for image thumbnails; revoked when the file is removed */
+  previewUrl: string | null
+  sizeLabel: string
+}
 const OTHER_AGENCY = '__other__'
 
 /** The Add / Edit Training sheet of the two training pages. `onSaved` gets the training's id and whether it is new. */
@@ -40,8 +57,68 @@ export function useSkillsTrainingForm(onSaved?: (id: string, created: boolean) =
     if (skills.value.length === 0) void skillStore.loadSkills()
   }
 
+  // ─── Attachments (Add Training only; the Edit sheet saves them right away) ───
+  const pendingAttachments = ref<PendingTrainingAttachment[]>([])
+  const attachmentError = ref<string | null>(null)
+  const canAddMoreAttachments = computed(() => pendingAttachments.value.length < SKILLS_TRAINING_ATTACHMENT_MAX_FILES)
+
+  function addAttachments(files: FileList | File[] | null) {
+    attachmentError.value = null
+    if (!files) return
+    const rejected: string[] = []
+    for (const file of Array.from(files)) {
+      if (!canAddMoreAttachments.value) {
+        rejected.push(`You can attach up to ${SKILLS_TRAINING_ATTACHMENT_MAX_FILES} files.`)
+        break
+      }
+      try {
+        validateTrainingAttachment(file)
+      } catch (error) {
+        rejected.push(`${file.name}: ${error instanceof Error ? error.message : 'Not allowed.'}`)
+        continue
+      }
+      const isImage = file.type.startsWith('image/')
+      pendingAttachments.value.push({
+        id: crypto.randomUUID(),
+        file,
+        isImage,
+        previewUrl: isImage ? URL.createObjectURL(file) : null,
+        sizeLabel: formatFileSize(file.size),
+      })
+    }
+    if (rejected.length) attachmentError.value = rejected.join(' ')
+  }
+
+  function removeAttachment(id: string) {
+    const target = pendingAttachments.value.find((a) => a.id === id)
+    if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl)
+    pendingAttachments.value = pendingAttachments.value.filter((a) => a.id !== id)
+    attachmentError.value = null
+  }
+
+  function clearAttachments() {
+    pendingAttachments.value.forEach((a) => a.previewUrl && URL.revokeObjectURL(a.previewUrl))
+    pendingAttachments.value = []
+    attachmentError.value = null
+  }
+
+  onBeforeUnmount(clearAttachments)
+
+  /** Everything the sheet's Attachments field (SkillsTrainingFormAttachments) needs, refs unwrapped */
+  const attachmentField = reactive({
+    pending: pendingAttachments,
+    error: attachmentError,
+    canAdd: canAddMoreAttachments,
+    accept: SKILLS_TRAINING_ATTACHMENT_ACCEPT,
+    maxSizeMB: SKILLS_TRAINING_ATTACHMENT_MAX_SIZE_MB,
+    maxFiles: SKILLS_TRAINING_ATTACHMENT_MAX_FILES,
+    add: addAttachments,
+    remove: removeAttachment,
+  })
+
   function open(id: string | null, values: SkillsTrainingFormValues) {
     ensureSkills()
+    clearAttachments()
     const agency = values.agency.trim()
     Object.assign(form, { open: true, id, values, errors: {}, otherAgency: !!agency && !knownAgencies.value.includes(agency) })
   }
@@ -112,8 +189,9 @@ export function useSkillsTrainingForm(onSaved?: (id: string, created: boolean) =
     form.errors = validateTrainingForm(form.values)
     if (Object.keys(form.errors).length > 0) return
     const created = form.id === null
-    const id = await store.saveTraining(form.id, form.values)
+    const id = await store.saveTraining(form.id, form.values, created ? pendingAttachments.value.map((a) => a.file) : [])
     if (!id) return
+    clearAttachments()
     form.open = false
     onSaved?.(id, created)
   }
@@ -131,6 +209,7 @@ export function useSkillsTrainingForm(onSaved?: (id: string, created: boolean) =
     municipalityModel,
     agencyOptions,
     agencyModel,
+    attachmentField,
     openCreate,
     openEdit,
     submit,

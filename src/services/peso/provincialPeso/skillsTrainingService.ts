@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
+import { skillsTrainingAttachmentService } from '@/services/peso/provincialPeso/skillsTrainingAttachmentService'
 import type {
   Paged,
   ParticipantStatusFormValues,
@@ -110,9 +111,15 @@ export const skillsTrainingService = {
   /** One request; returns the ids actually removed (RLS hides a blocked delete as 0 rows) */
   async removeTrainings(ids: string[]): Promise<string[]> {
     if (ids.length === 0) return []
+    // The attachment rows go with the training (ON DELETE CASCADE); their files are removed here
+    const paths = await skillsTrainingAttachmentService.fetchPathsForTrainings(ids).catch(() => [] as string[])
     const { data, error } = await esmdd().from('skills_trainings').delete().in('id', ids).select('id')
     if (error) throw new Error(error.message || 'Could not delete the trainings.')
-    return ((data ?? []) as { id: string }[]).map((row) => row.id)
+    const removed = ((data ?? []) as { id: string }[]).map((row) => row.id)
+    // Best effort: only the files of trainings actually deleted (paths start with the training id)
+    const orphaned = paths.filter((path) => removed.some((id) => path.startsWith(`${id}/`)))
+    await skillsTrainingAttachmentService.removeFiles(orphaned).catch(() => {})
+    return removed
   },
 
   // ─── Participants ───

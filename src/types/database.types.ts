@@ -4641,6 +4641,8 @@ export type Database = {
       skills_demand_grid: {
         Args: { p_skill_id?: number; p_supply?: string }
         Returns: {
+          closed_demand: number
+          closed_vacancies: number
           demand: number
           place: string
           place_key: string
@@ -4675,6 +4677,8 @@ export type Database = {
         }
         Returns: {
           category: string
+          closed_slots: number
+          closed_vacancies: number
           demand_slots: number
           gap: number
           places: string[]
@@ -4698,6 +4702,8 @@ export type Database = {
         }
         Returns: {
           category: string
+          closed_slots: number
+          closed_vacancies: number
           demand_slots: number
           gap: number
           places: string[]
@@ -4738,11 +4744,39 @@ export type Database = {
         Args: { p_municipality?: string; p_skill_id: number }
         Returns: {
           employer_name: string
+          is_open: boolean
           place: string
           position_title: string
           slots: number
           vacancy_id: string
           valid_until: string
+        }[]
+      }
+      skills_demand_vacancy_options: {
+        Args: { p_municipality?: string }
+        Returns: {
+          employer_name: string
+          is_open: boolean
+          place: string
+          position_title: string
+          skills: number
+          slots: number
+          vacancy_id: string
+          valid_until: string
+        }[]
+      }
+      skills_demand_vacancy_skills: {
+        Args: { p_supply?: string; p_vacancy_id: string }
+        Returns: {
+          category: string
+          demand: number
+          gap: number
+          province_supply: number
+          skill_id: number
+          skill_name: string
+          supply: number
+          surplus: number
+          trained: number
         }[]
       }
       skills_training_candidates: {

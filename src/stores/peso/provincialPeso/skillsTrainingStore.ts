@@ -1,6 +1,7 @@
 import { reactive, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { skillsTrainingService } from '@/services/peso/provincialPeso/skillsTrainingService'
+import { skillsTrainingAttachmentService } from '@/services/peso/provincialPeso/skillsTrainingAttachmentService'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import { SKILLS_TRAINING_PAGE_SIZE, errorMessageOf } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
 import type {
@@ -78,11 +79,19 @@ export const useSkillsTrainingStore = defineStore('pesoSkillsTraining', () => {
   const isDeletingTrainings = ref(false)
 
   /** Creates (id null) or updates a training; returns its id, or null when it failed */
-  async function saveTraining(id: string | null, values: SkillsTrainingFormValues): Promise<string | null> {
+  /** attachments: files picked while adding a training, uploaded once it is saved */
+  async function saveTraining(id: string | null, values: SkillsTrainingFormValues, attachments: File[] = []): Promise<string | null> {
     isSavingTraining.value = true
     try {
       const savedId = await skillsTrainingService.saveTraining(id, values)
       toastAlert.success(id ? 'Training Updated' : 'Training Added', `"${values.title.trim()}" has been saved.`)
+      // The training is already saved, so a failed upload is reported but not treated as a failed save
+      if (attachments.length) {
+        const { failed } = await skillsTrainingAttachmentService.uploadAttachments(savedId, attachments)
+        if (failed.length) {
+          toastAlert.error('Some Attachments Were Not Uploaded', failed.map((f) => `${f.name}: ${f.reason}`).join(' • '))
+        }
+      }
       void loadFilterOptions()
       await Promise.all([loadTrainings(), training.value?.id === savedId ? loadTraining(savedId) : Promise.resolve()])
       return savedId

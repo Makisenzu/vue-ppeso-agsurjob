@@ -79,6 +79,7 @@ export function useSkillsTrainingDetails() {
     agencyOptions,
     agencyModel,
     openEdit: openEditTraining,
+    attachmentField: trainingAttachmentField,
     submit: submitTraining,
   } = useSkillsTrainingForm()
 
@@ -357,6 +358,7 @@ export function useSkillsTrainingDetails() {
     agencyOptions,
     agencyModel,
     openEditTraining,
+    trainingAttachmentField,
     submitTraining,
     isDeleteTrainingOpen,
     isDeletingTrainings,
