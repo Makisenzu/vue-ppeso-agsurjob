@@ -2,12 +2,13 @@ import { format, parseISO } from 'date-fns'
 import type { jsPDF } from 'jspdf'
 import { printPdf, renderPaginatedImages, renderPaginatedPdf, type PaginatedDocument } from '@/helpers/common/htmlPdfHelper'
 import type { GipAppointmentRecord, GipInternRecord } from '@/types/peso/provincialPeso/gip'
+import agsurSeal from '@/assets/images/agsur.png'
 
 /**
  * The GIP Appointment Record: one landscape page listing the interns appointed together (bulk deploys list every
  * name) with their address, designation, rate per day and employment period, signed by the four provincial officials.
  * Laid out like the Province's own form: provincial seal + PPESO seal letterhead, NO. / NAME/S / ADDRESS /
- * DESIGNATION / RATE PER DAY / EMPLOYMENT PERIOD / AREA OF ASSIGNMENT / CURRENT STATUS table, the rate paragraph and the signatories.
+ * DESIGNATION / RATE PER DAY / EMPLOYMENT PERIOD table, the rate paragraph and the signatories.
  */
 
 export type GipProgramCode = 'PGAS' | 'DOLE'
@@ -30,9 +31,9 @@ export interface GipAppointmentRecordRow {
   /** "OCTOBER 5, 2026-" / "DECEMBER 30, 2026" */
   periodStart: string
   periodEnd: string
-  /** The office the intern is assigned to on this term */
+  /** The office the intern is assigned to on this term (kept on saved records for search; not printed) */
   areaOfAssignment: string
-  /** Term 1 is a new enrollment; later terms are renewals */
+  /** Term 1 is a new enrollment; later terms are renewals (kept on saved records for the filter; not printed) */
   currentStatus: GipAppointmentCurrentStatus
 }
 
@@ -183,7 +184,7 @@ const STYLES = `
 function buildDocument(rows: GipAppointmentRecordRow[], settings: GipAppointmentRecordSettings): PaginatedDocument {
   const letterhead = `
     <div class="letterhead">
-      <img src="${asset('/agsur.png')}" alt="Province of Agusan del Sur">
+      <img src="${asset(agsurSeal)}" alt="Province of Agusan del Sur">
       <div class="agency">
         Republic of the Philippines<br>
         <b>PROVINCE OF AGUSAN DEL SUR</b><br>
@@ -200,11 +201,11 @@ function buildDocument(rows: GipAppointmentRecordRow[], settings: GipAppointment
 
   const head = `
     <colgroup>
-      <col style="width:36px"><col style="width:170px"><col style="width:190px"><col style="width:112px">
-      <col style="width:68px"><col style="width:150px"><col style="width:177px"><col style="width:100px">
+      <col style="width:40px"><col style="width:230px"><col style="width:290px"><col style="width:150px">
+      <col style="width:90px"><col style="width:203px">
     </colgroup>
     <thead><tr>
-      <th class="no">NO.</th><th>NAME/S</th><th>ADDRESS</th><th>DESIGNATION</th><th>RATE PER DAY</th><th>EMPLOYMENT PERIOD</th><th>AREA OF ASSIGNMENT</th><th>CURRENT STATUS</th>
+      <th class="no">NO.</th><th>NAME/S</th><th>ADDRESS</th><th>DESIGNATION</th><th>RATE PER DAY</th><th>EMPLOYMENT PERIOD</th>
     </tr></thead>`
 
   const tableRows = rows.map(
@@ -216,8 +217,6 @@ function buildDocument(rows: GipAppointmentRecordRow[], settings: GipAppointment
         <td class="center">${escapeHtml(row.designation)}</td>
         <td class="center">${escapeHtml(formatRate(row.rate))}</td>
         <td class="center">${escapeHtml(row.periodStart)}-<br>${escapeHtml(row.periodEnd)}</td>
-        <td class="center">${escapeHtml(row.areaOfAssignment)}</td>
-        <td class="center">${escapeHtml(row.currentStatus)}</td>
       </tr>`,
   )
 
