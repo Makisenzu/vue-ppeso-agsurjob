@@ -142,6 +142,59 @@ export interface SkillsDemandPlace {
   surplus: number
 }
 
+// ─── Skills Demand → Map (migration 126) ───
+
+/** Another municipality linked to a skill: its surplus (for a gap) or its gap (for a surplus) */
+export interface SkillsDemandMapPlaceCount {
+  place: string
+  count: number
+}
+
+/** One of a municipality's biggest gaps, with the municipalities that have jobseekers to spare for it */
+export interface SkillsDemandMapGap {
+  skill_id: number
+  skill_name: string
+  demand: number
+  supply: number
+  gap: number
+  places: SkillsDemandMapPlaceCount[]
+}
+
+/** One skill a municipality has jobseekers to spare for, with the municipalities short of it */
+export interface SkillsDemandMapSupply {
+  skill_id: number
+  skill_name: string
+  demand: number
+  supply: number
+  surplus: number
+  places: SkillsDemandMapPlaceCount[]
+}
+
+/** One municipality on the Skills Demand map (esmdd.skills_demand_map) */
+export interface SkillsDemandMapRow {
+  place_key: string
+  place: string
+  vacancies: number
+  demand: number
+  /** Its jobseekers with the demanded skills, and training completers */
+  supply: number
+  /** Its own shortages, skill by skill, added up */
+  gap: number
+  /** Its jobseekers beyond its own demand, skill by skill */
+  surplus: number
+  /** The part of the surplus another municipality's gap could use */
+  can_supply: number
+  skills_in_demand: number
+  skills_with_gap: number
+  top_gaps: SkillsDemandMapGap[]
+  top_supply: SkillsDemandMapSupply[]
+}
+
+export interface SkillsDemandMapFilters {
+  category: string
+  supply: SkillsDemandSupply
+}
+
 export interface SkillsDemandFilters {
   search: string
   municipality: string

@@ -10,6 +10,8 @@ import type {
   SkillsDemandCourseSummary,
   SkillsDemandCourseSupplier,
   SkillsDemandFilters,
+  SkillsDemandMapFilters,
+  SkillsDemandMapRow,
   SkillsDemandPlace,
   SkillsDemandRow,
   SkillsDemandSummary,
@@ -276,6 +278,13 @@ export const skillsTrainingService = {
     const { data, error } = await esmdd().rpc('skills_demand_places', { p_skill_id: skillId, p_supply: supply })
     if (error) throw new Error(error.message || 'Could not load the municipalities.')
     return (data ?? []) as SkillsDemandPlace[]
+  },
+
+  /** Skills Demand → Map (migration 126): demand, gap and spare supply of every municipality */
+  async fetchDemandMap(filters: SkillsDemandMapFilters): Promise<SkillsDemandMapRow[]> {
+    const { data, error } = await esmdd().rpc('skills_demand_map', { p_supply: filters.supply, p_category: allToNull(filters.category) })
+    if (error) throw new Error(error.message || 'Could not load the skills demand map.')
+    return ((data ?? []) as SkillsDemandMapRow[]).map((row) => ({ ...row, top_gaps: row.top_gaps ?? [], top_supply: row.top_supply ?? [] }))
   },
 
   /** Open vacancies with a required skill on the Skill List, for the By Skill vacancy picker (up to 500) */

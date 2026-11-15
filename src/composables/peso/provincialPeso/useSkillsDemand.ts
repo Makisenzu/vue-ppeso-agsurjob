@@ -9,6 +9,7 @@ import type { SwipeAction } from '@/components/SwipeRow.vue'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { useSkillsDemandStore } from '@/stores/peso/provincialPeso/skillsDemandStore'
 import { useSkillsDemandCoursesStore } from '@/stores/peso/provincialPeso/skillsDemandCoursesStore'
+import { useSkillsDemandMapStore } from '@/stores/peso/provincialPeso/skillsDemandMapStore'
 import { rowActionButton } from '@/composables/peso/provincialPeso/useSkillsTrainingTable'
 import { LANDING_MUNICIPALITIES } from '@/types/common/siteContent'
 import {
@@ -40,14 +41,20 @@ export function useSkillsDemand() {
   const coursesStore = useSkillsDemandCoursesStore()
   const { isLoading: isLoadingCourses } = storeToRefs(coursesStore)
 
-  // ─── Tabs: By Skill (this composable) and By Course (useSkillsDemandCourses) ───
+  const mapStore = useSkillsDemandMapStore()
+  const { isLoading: isLoadingMap } = storeToRefs(mapStore)
+
+  // ─── Tabs: By Skill (this composable), By Course (useSkillsDemandCourses) and Map (useSkillsDemandMap) ───
   const tabs = [
     { key: 'skills', label: 'By Skill' },
     { key: 'courses', label: 'By Course' },
+    { key: 'map', label: 'Map' },
   ] as const
   /** Refresh reloads the open tab */
-  const isRefreshing = computed(() => (tab.value === 'courses' ? isLoadingCourses.value : isLoading.value))
-  const refresh = () => (tab.value === 'courses' ? coursesStore.loadAll() : store.loadAll())
+  const isRefreshing = computed(() =>
+    tab.value === 'courses' ? isLoadingCourses.value : tab.value === 'map' ? isLoadingMap.value : isLoading.value,
+  )
+  const refresh = () => (tab.value === 'courses' ? coursesStore.loadAll() : tab.value === 'map' ? mapStore.loadAll() : store.loadAll())
   /** A job vacancy is picked: the tab lists that vacancy's skills (useSkillsDemandVacancy) */
   const isVacancyPicked = computed(() => filters.value.vacancy !== 'ALL')
 

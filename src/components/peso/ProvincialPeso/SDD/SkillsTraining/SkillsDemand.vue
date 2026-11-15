@@ -11,6 +11,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSkillsDemand } from '@/composables/peso/provincialPeso/useSkillsDemand'
 import SkillsDemandCourses from './SkillsDemandCourses.vue'
+import SkillsDemandMap from './SkillsDemandMap.vue'
 import SkillsDemandVacancySkills from './SkillsDemandVacancySkills.vue'
 
 const {
@@ -85,6 +86,11 @@ const {
     <!-- ═══ By Course ═══ -->
     <section v-if="tab === 'courses'" role="tabpanel" aria-label="By Course">
       <SkillsDemandCourses />
+    </section>
+
+    <!-- ═══ Map ═══ -->
+    <section v-else-if="tab === 'map'" role="tabpanel" aria-label="Map">
+      <SkillsDemandMap />
     </section>
 
     <!-- ═══ By Skill ═══ -->

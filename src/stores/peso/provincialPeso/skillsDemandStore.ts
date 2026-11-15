@@ -36,7 +36,7 @@ export const useSkillsDemandStore = defineStore('pesoSkillsDemand', () => {
   const isLoading = ref(false)
   const loadError = ref<string | null>(null)
   /** The page's open tab, kept while a skill page is visited and back */
-  const tab = ref<'skills' | 'courses'>('skills')
+  const tab = ref<'skills' | 'courses' | 'map'>('skills')
   let request = 0
 
   async function loadRows(): Promise<void> {
