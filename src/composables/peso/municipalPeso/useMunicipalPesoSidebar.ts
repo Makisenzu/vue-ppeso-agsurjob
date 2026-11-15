@@ -2,7 +2,7 @@ import type { Component } from 'vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
-import { Bell, LayoutDashboard, Send, Tags, UsersRound } from '@lucide/vue'
+import { Bell, GraduationCap, LayoutDashboard, Send, Tags, UsersRound } from '@lucide/vue'
 import { useSidebar } from '@/components/ui/sidebar'
 import { useAuth } from '@/composables/common/useAuth'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
@@ -28,6 +28,7 @@ const registryItems: MunicipalPesoSidebarItem[] = [
     activeFor: ['municipal-peso-entry-new', 'municipal-peso-entry-details'],
   },
   { title: 'Skill Tagging', to: { name: 'municipal-peso-skills-repository' }, icon: Tags },
+  { title: 'Recommended Trainings', to: { name: 'municipal-peso-training-recommendations' }, icon: GraduationCap },
 ]
 
 const coordinationItems: MunicipalPesoSidebarItem[] = [

@@ -62,7 +62,13 @@ export const pesoRoutes: RouteRecordRaw[] = [
             component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainings.vue'),
             meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
           },
-          // Declared before ':id' so "demand" is not read as a training id
+          // Declared before ':id' so "recommendations" / "demand" are not read as a training id
+          {
+            path: 'recommendations',
+            name: 'provincial-peso-training-recommendations',
+            component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/TrainingRecommendations.vue'),
+            meta: { breadcrumb: 'Recommended Trainings', requiresAuth: true, role: 'provincial_peso' },
+          },
           {
             path: 'demand',
             meta: { breadcrumb: 'Skills Demand', breadcrumbTo: { name: 'provincial-peso-skills-demand' } },
@@ -392,6 +398,13 @@ export const pesoRoutes: RouteRecordRaw[] = [
         name: 'municipal-peso-skills-repository',
         component: () => import('@/components/peso/ProvincialPeso/Common/SkillRepository/MunicipalitySkillData.vue'),
         meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Skill Tagging' },
+      },
+      // Recommended Trainings for the town (esmdd.skills_training_recommendations scopes it by role)
+      {
+        path: 'training-recommendations',
+        name: 'municipal-peso-training-recommendations',
+        component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/TrainingRecommendations.vue'),
+        meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Recommended Trainings' },
       },
       {
         path: 'endorsements',

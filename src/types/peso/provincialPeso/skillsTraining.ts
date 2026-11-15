@@ -142,6 +142,52 @@ export interface SkillsDemandPlace {
   surplus: number
 }
 
+// ─── Skills Training → Recommended Trainings (migration 128) ───
+
+/** How far back employers' vacancies are counted: last 6 months, this calendar year, last 2 years */
+export type TrainingRecommendationPeriod = '6M' | 'YEAR' | '2Y'
+
+/** TRAIN: trainees still missing · REFER: other towns' spare jobseekers cover the gap · IN_TRAINING: current trainees cover it · COVERED: no gap */
+export type TrainingRecommendationAction = 'TRAIN' | 'REFER' | 'IN_TRAINING' | 'COVERED'
+
+/** One skill employers required in the period (esmdd.skills_training_recommendations) */
+export interface TrainingRecommendation {
+  skill_id: number
+  skill_name: string
+  category: string
+  vacancies: number
+  /** Companies that asked for it */
+  employers: number
+  demand: number
+  supply: number
+  /** Each municipality's demand its own jobseekers can't cover, added up */
+  gap: number
+  /** Jobseekers beyond their own town's demand, in towns without a gap (a Municipal PESO: the other towns) */
+  spare_elsewhere: number
+  /** The part of the gap a referral from another town could fill */
+  coverable: number
+  /** The part of the gap current trainees (training not ended yet) will fill */
+  in_training: number
+  /** Trainees still missing: the size of the training to conduct */
+  need: number
+  action: TrainingRecommendationAction
+  /** The municipalities with the biggest gap (up to 3) */
+  places: { place: string; gap: number }[]
+  /** Trainings of the skill that haven't ended */
+  planned_trainings: number
+  /** The end date (ISO) of the last training of the skill that has ended */
+  last_trained: string | null
+}
+
+export interface TrainingRecommendationFilters {
+  period: TrainingRecommendationPeriod
+  supply: SkillsDemandSupply
+  search: string
+  category: string
+  /** 'TRAIN' (default) or 'ALL' */
+  action: 'TRAIN' | 'ALL'
+}
+
 // ─── Skills Demand → Map (migrations 126 skills, 127 courses) ───
 
 /** What the map counts: skills (126) or courses (127) */

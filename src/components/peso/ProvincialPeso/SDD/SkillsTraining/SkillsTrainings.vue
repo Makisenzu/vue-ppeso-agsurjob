@@ -69,6 +69,7 @@ const {
   trainingAttachmentField,
   submitTraining,
   goToDemand,
+  goToRecommendations,
 } = useSkillsTrainings()
 </script>
 
@@ -80,6 +81,7 @@ const {
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Trainings Conducted</h1>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" class="cursor-pointer" @click="goToRecommendations">Recommended Trainings</Button>
         <Button variant="outline" size="sm" class="cursor-pointer" @click="goToDemand">Skills Demand</Button>
         <Button variant="outline" size="sm" class="cursor-pointer" :disabled="isLoadingTrainings" @click="reload">
           <RefreshCw :class="['size-4 shrink-0', isLoadingTrainings && 'animate-spin']" />

@@ -12,6 +12,8 @@ import { rowActionButton, selectColumn, useServerTable } from '@/composables/pes
 import { useSkillsTrainingForm } from '@/composables/peso/provincialPeso/useSkillsTrainingForm'
 import { formatPlacementRate, formatTrainingDates, formatTrainingPlace, formatTrainingSkills } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
 import type { SkillsTraining } from '@/types/peso/provincialPeso/skillsTraining'
+import { LANDING_MUNICIPALITIES } from '@/types/common/siteContent'
+import { matchesGeographicLabel } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
 
 /**
  * Skills Training → Trainings Conducted: the data table of trainings (DESIGN.md §13.1: select column, bulk
@@ -56,11 +58,16 @@ export function useSkillsTrainings() {
     void store.loadFilterOptions()
     if (skills.value.length === 0) void skillStore.loadSkills()
 
-    // Skills Demand → "Add Training" for a skill: /skills-training?skill=<id>
+    // Skills Demand / Recommended Trainings → "Add Training" for a skill:
+    // /skills-training?skill=<id>[&municipality=<town>][&title=<title>]
     const skillId = Number(route.query.skill)
     if (Number.isInteger(skillId) && skillId > 0) {
-      openCreateTraining({ skillIds: [skillId] })
-      void router.replace({ query: { ...route.query, skill: undefined } })
+      const title = typeof route.query.title === 'string' ? route.query.title.slice(0, 150) : ''
+      // Only a town the form lists (the town with the biggest gap may be outside Agusan del Sur)
+      const town = typeof route.query.municipality === 'string' ? route.query.municipality : ''
+      const municipality = LANDING_MUNICIPALITIES.find((m) => matchesGeographicLabel(m.name, town))?.name ?? ''
+      openCreateTraining({ skillIds: [skillId], title, municipality })
+      void router.replace({ query: { ...route.query, skill: undefined, title: undefined, municipality: undefined } })
     }
   })
 
@@ -213,6 +220,7 @@ export function useSkillsTrainings() {
   }
 
   const goToDemand = () => router.push({ name: 'provincial-peso-skills-demand' })
+  const goToRecommendations = () => router.push({ name: 'provincial-peso-training-recommendations' })
 
   return {
     trainings,
@@ -259,5 +267,6 @@ export function useSkillsTrainings() {
     trainingAttachmentField,
     submitTraining,
     goToDemand,
+    goToRecommendations,
   }
 }

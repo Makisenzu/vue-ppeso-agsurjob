@@ -27,6 +27,8 @@ import type {
   SkillsTrainingFormValues,
   SkillsTrainingParticipant,
   SkillsTrainingParticipantFilters,
+  TrainingRecommendation,
+  TrainingRecommendationPeriod,
 } from '@/types/peso/provincialPeso/skillsTraining'
 
 /**
@@ -278,6 +280,16 @@ export const skillsTrainingService = {
     const { data, error } = await esmdd().rpc('skills_demand_places', { p_skill_id: skillId, p_supply: supply })
     if (error) throw new Error(error.message || 'Could not load the municipalities.')
     return (data ?? []) as SkillsDemandPlace[]
+  },
+
+  /**
+   * Recommended Trainings (migration 128): every skill employers required in the period, with the trainees still
+   * missing. Provincial PESO gets the province; a Municipal PESO its own town (the RPC decides from the role).
+   */
+  async fetchTrainingRecommendations(period: TrainingRecommendationPeriod, supply: SkillsDemandSupply): Promise<TrainingRecommendation[]> {
+    const { data, error } = await esmdd().rpc('skills_training_recommendations', { p_period: period, p_supply: supply })
+    if (error) throw new Error(error.message || 'Could not load the recommended trainings.')
+    return ((data ?? []) as TrainingRecommendation[]).map((row) => ({ ...row, places: row.places ?? [] }))
   },
 
   /**
