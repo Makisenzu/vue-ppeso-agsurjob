@@ -1,4 +1,4 @@
-import { computed, h, onMounted, watch } from 'vue'
+import { computed, h, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { watchDebounced } from '@vueuse/core'
@@ -44,12 +44,22 @@ export function useSkillsDemand() {
   const mapStore = useSkillsDemandMapStore()
   const { isLoading: isLoadingMap } = storeToRefs(mapStore)
 
-  // ─── Tabs: By Skill (this composable), By Course (useSkillsDemandCourses) and Map (useSkillsDemandMap) ───
+  // ─── Tabs: By Skill (this composable) and By Course (useSkillsDemandCourses) ───
   const tabs = [
     { key: 'skills', label: 'By Skill' },
     { key: 'courses', label: 'By Course' },
-    { key: 'map', label: 'Map' },
   ] as const
+  // ─── Map (useSkillsDemandMap): opened from the header icon, not a tab; closing it returns to the last tab ───
+  const isMapOpen = computed(() => tab.value === 'map')
+  const lastTab = ref<'skills' | 'courses'>(tab.value === 'courses' ? 'courses' : 'skills')
+  function toggleMap() {
+    if (tab.value === 'map') {
+      tab.value = lastTab.value
+      return
+    }
+    lastTab.value = tab.value
+    tab.value = 'map'
+  }
   /** Refresh reloads the open tab */
   const isRefreshing = computed(() =>
     tab.value === 'courses' ? isLoadingCourses.value : tab.value === 'map' ? isLoadingMap.value : isLoading.value,
@@ -239,6 +249,8 @@ export function useSkillsDemand() {
     reload: store.loadAll,
     tab,
     tabs,
+    isMapOpen,
+    toggleMap,
     isRefreshing,
     refresh,
     municipalityOptions,

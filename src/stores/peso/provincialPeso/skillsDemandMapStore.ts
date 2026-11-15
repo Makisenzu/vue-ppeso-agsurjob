@@ -5,12 +5,12 @@ import { errorMessageOf } from '@/helpers/peso/provincialPeso/skillsTrainingHelp
 import type { SkillsDemandMapFilters, SkillsDemandMapRow } from '@/types/peso/provincialPeso/skillsTraining'
 
 /**
- * Skills Demand → Map (migration 126): each municipality's demand, gap and the jobseekers it has to spare
+ * Skills Demand → Map (migrations 126 skills, 127 courses): each municipality's demand, gap and the jobseekers it has to spare
  * for other municipalities. Counted in SQL; one row per municipality.
  */
 export const useSkillsDemandMapStore = defineStore('pesoSkillsDemandMap', () => {
   const rows = ref<SkillsDemandMapRow[]>([])
-  const filters = reactive<SkillsDemandMapFilters>({ category: 'ALL', supply: 'UNEMPLOYED' })
+  const filters = reactive<SkillsDemandMapFilters>({ view: 'skills', category: 'ALL', level: 'ALL', supply: 'UNEMPLOYED' })
   /** The municipality picked on the map or in the list ('' = none) */
   const selected = ref('')
   const isLoading = ref(false)

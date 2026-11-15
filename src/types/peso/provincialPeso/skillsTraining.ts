@@ -142,56 +142,75 @@ export interface SkillsDemandPlace {
   surplus: number
 }
 
-// ─── Skills Demand → Map (migration 126) ───
+// ─── Skills Demand → Map (migrations 126 skills, 127 courses) ───
 
-/** Another municipality linked to a skill: its surplus (for a gap) or its gap (for a surplus) */
+/** What the map counts: skills (126) or courses (127) */
+export type SkillsDemandMapView = 'skills' | 'courses'
+
+/** Another municipality linked to an item: its surplus (for a gap) or its gap (for a surplus) */
 export interface SkillsDemandMapPlaceCount {
   place: string
   count: number
 }
 
-/** One of a municipality's biggest gaps, with the municipalities that have jobseekers to spare for it */
+/** One of a municipality's biggest gaps (a skill or course), with the municipalities that have jobseekers to spare */
 export interface SkillsDemandMapGap {
-  skill_id: number
-  skill_name: string
+  /** Skill id or course key, as their detail pages take it */
+  key: string
+  name: string
   demand: number
   supply: number
   gap: number
   places: SkillsDemandMapPlaceCount[]
 }
 
-/** One skill a municipality has jobseekers to spare for, with the municipalities short of it */
+/** One item a municipality has jobseekers to spare for, with the municipalities short of it */
 export interface SkillsDemandMapSupply {
-  skill_id: number
-  skill_name: string
+  key: string
+  name: string
   demand: number
   supply: number
   surplus: number
   places: SkillsDemandMapPlaceCount[]
 }
 
-/** One municipality on the Skills Demand map (esmdd.skills_demand_map) */
+/** One course a municipality's jobseekers have, and how many (courses view only) */
+export interface SkillsDemandMapHeld {
+  key: string
+  name: string
+  count: number
+}
+
+/** One municipality on the Skills Demand map (esmdd.skills_demand_map / skills_demand_course_map) */
 export interface SkillsDemandMapRow {
   place_key: string
   place: string
   vacancies: number
   demand: number
-  /** Its jobseekers with the demanded skills, and training completers */
+  /** Its jobseekers with the demanded skills / courses (skills: and training completers) */
   supply: number
-  /** Its own shortages, skill by skill, added up */
+  /** Its own shortages, item by item, added up */
   gap: number
-  /** Its jobseekers beyond its own demand, skill by skill */
+  /** Its jobseekers beyond its own demand, item by item */
   surplus: number
   /** The part of the surplus another municipality's gap could use */
   can_supply: number
-  skills_in_demand: number
-  skills_with_gap: number
+  items_in_demand: number
+  items_with_gap: number
+  /** Courses view: how many different courses its jobseekers have (0 for skills) */
+  held_count: number
   top_gaps: SkillsDemandMapGap[]
   top_supply: SkillsDemandMapSupply[]
+  /** Courses view: the courses most of its jobseekers have (empty for skills) */
+  top_held: SkillsDemandMapHeld[]
 }
 
 export interface SkillsDemandMapFilters {
+  view: SkillsDemandMapView
+  /** Skills view: a skill category or 'ALL' */
   category: string
+  /** Courses view: a course level, 'OTHER' or 'ALL' */
+  level: string
   supply: SkillsDemandSupply
 }
 

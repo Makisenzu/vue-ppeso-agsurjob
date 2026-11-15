@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FlexRender } from '@tanstack/vue-table'
-import { AlertCircle, ArrowLeft, Info, RefreshCw, Search, X } from '@lucide/vue'
+import { AlertCircle, ArrowLeft, Info, Map as MapIcon, RefreshCw, Search, X } from '@lucide/vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { Button } from '@/components/ui/button'
@@ -23,6 +23,8 @@ const {
   loadError,
   tab,
   tabs,
+  isMapOpen,
+  toggleMap,
   isRefreshing,
   refresh,
   municipalityOptions,
@@ -61,10 +63,24 @@ const {
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Skills Demand</h1>
       </div>
-      <Button variant="outline" size="sm" class="cursor-pointer self-start sm:self-auto" :disabled="isRefreshing" @click="refresh">
-        <RefreshCw :class="['size-4 shrink-0', isRefreshing && 'animate-spin']" />
-        Refresh
-      </Button>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <Button variant="outline" size="sm" class="cursor-pointer" :disabled="isRefreshing" @click="refresh">
+          <RefreshCw :class="['size-4 shrink-0', isRefreshing && 'animate-spin']" />
+          Refresh
+        </Button>
+        <!-- The skills demand map opens from here, not from a tab -->
+        <Button
+          :variant="isMapOpen ? 'default' : 'outline'"
+          size="icon-sm"
+          class="cursor-pointer"
+          :aria-pressed="isMapOpen"
+          :aria-label="isMapOpen ? 'Close the skills demand map' : 'Open the skills demand map'"
+          :title="isMapOpen ? 'Close map' : 'Skills demand map'"
+          @click="toggleMap"
+        >
+          <MapIcon class="size-4 shrink-0" />
+        </Button>
+      </div>
     </div>
 
     <!-- Tabs -->

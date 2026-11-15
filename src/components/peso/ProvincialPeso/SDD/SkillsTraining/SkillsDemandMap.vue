@@ -17,15 +17,18 @@ const {
   selected,
   isLoading,
   loadError,
+  isCourses,
+  viewOptions,
   categoryOptions,
+  levelOptions,
   supplyOptions,
   stats,
+  rowSubtitle,
   toneSwatch,
   isSelected,
-  isOffMap,
   selectPlace,
   setSelected,
-  viewSkill,
+  viewItem,
 } = useSkillsDemandMap()
 </script>
 
@@ -33,7 +36,7 @@ const {
   <div class="flex flex-col gap-6">
     <Alert v-if="loadError" variant="destructive">
       <AlertCircle />
-      <AlertTitle>Couldn't load the skills demand map</AlertTitle>
+      <AlertTitle>Couldn't load the {{ isCourses ? 'course' : 'skills' }} demand map</AlertTitle>
       <AlertDescription>{{ loadError }}</AlertDescription>
     </Alert>
 
@@ -51,8 +54,8 @@ const {
       <!-- ─── Municipalities ─── -->
       <Card class="gap-0 py-0 lg:h-[640px]">
         <CardContent class="flex min-h-0 flex-1 flex-col p-0">
-          <div class="grid shrink-0 grid-cols-1 gap-3 border-b p-4 sm:grid-cols-2">
-            <div class="relative sm:col-span-2">
+          <div class="grid shrink-0 grid-cols-1 gap-3 border-b p-4 sm:grid-cols-3">
+            <div class="relative sm:col-span-3">
               <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input v-model="search" placeholder="Search municipality..." class="pr-9 pl-8" aria-label="Search municipalities" />
               <Button
@@ -66,7 +69,9 @@ const {
                 <X class="size-4 shrink-0" />
               </Button>
             </div>
-            <SearchSelect v-model="filters.category" :options="categoryOptions" class="w-full" aria-label="Filter by skill category" />
+            <SearchSelect v-model="filters.view" :options="viewOptions" class="w-full" aria-label="Count by skill or by course" />
+            <SearchSelect v-if="isCourses" v-model="filters.level" :options="levelOptions" class="w-full" aria-label="Filter by course level" />
+            <SearchSelect v-else v-model="filters.category" :options="categoryOptions" class="w-full" aria-label="Filter by skill category" />
             <SearchSelect v-model="filters.supply" :options="supplyOptions" class="w-full" aria-label="Who counts as supply" />
           </div>
 
@@ -97,9 +102,7 @@ const {
                       <span :class="['size-2 shrink-0 rounded-full', toneSwatch(row)]" />
                       <span class="truncate text-sm font-medium">{{ row.place }}</span>
                     </span>
-                    <span class="truncate text-xs text-muted-foreground tabular-nums">
-                      {{ row.skills_with_gap.toLocaleString() }} of {{ row.skills_in_demand.toLocaleString() }} skills short<template v-if="isOffMap(row)"> · not on map</template>
-                    </span>
+                    <span class="truncate text-xs text-muted-foreground tabular-nums">{{ rowSubtitle(row) }}</span>
                   </span>
                   <span class="text-right text-sm tabular-nums">{{ row.demand.toLocaleString() }}</span>
                   <span class="text-right text-sm tabular-nums">{{ row.supply.toLocaleString() }}</span>
@@ -113,7 +116,7 @@ const {
               </li>
             </ul>
             <p v-else class="py-8 text-center text-sm text-muted-foreground">
-              {{ search ? 'No municipality matches your search.' : 'No vacancy lists a required skill yet.' }}
+              {{ search ? 'No municipality matches your search.' : isCourses ? 'No course on record or asked for yet.' : 'No vacancy lists a required skill yet.' }}
             </p>
           </div>
         </CardContent>
@@ -121,7 +124,7 @@ const {
 
       <!-- ─── Map ─── -->
       <div class="h-[480px] lg:h-[640px]">
-        <SkillsDemandMapbox :rows="rows" :selected="selected" @select="setSelected" @view-skill="viewSkill" />
+        <SkillsDemandMapbox :rows="rows" :selected="selected" :view="filters.view" @select="setSelected" @view-item="viewItem" />
       </div>
     </div>
   </div>

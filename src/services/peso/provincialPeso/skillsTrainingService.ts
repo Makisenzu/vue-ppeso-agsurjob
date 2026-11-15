@@ -280,11 +280,40 @@ export const skillsTrainingService = {
     return (data ?? []) as SkillsDemandPlace[]
   },
 
-  /** Skills Demand → Map (migration 126): demand, gap and spare supply of every municipality */
+  /**
+   * Skills Demand → Map: demand, gap and spare supply of every municipality, by skill (migration 126) or by
+   * course (127). Both come back in one shape; a skill's key is its id as text.
+   */
   async fetchDemandMap(filters: SkillsDemandMapFilters): Promise<SkillsDemandMapRow[]> {
+    if (filters.view === 'courses') {
+      const { data, error } = await esmdd().rpc('skills_demand_course_map', { p_supply: filters.supply, p_level: allToNull(filters.level) })
+      if (error) throw new Error(error.message || 'Could not load the course demand map.')
+      return ((data ?? []) as SkillsDemandMapRow[]).map((row) => ({
+        ...row,
+        top_gaps: row.top_gaps ?? [],
+        top_supply: row.top_supply ?? [],
+        top_held: row.top_held ?? [],
+      }))
+    }
+
+    type SkillItem = { skill_id: number; skill_name: string }
+    type SkillMapRow = Omit<SkillsDemandMapRow, 'items_in_demand' | 'items_with_gap' | 'held_count' | 'top_gaps' | 'top_supply' | 'top_held'> & {
+      skills_in_demand: number
+      skills_with_gap: number
+      top_gaps: Array<Omit<SkillsDemandMapRow['top_gaps'][number], 'key' | 'name'> & SkillItem> | null
+      top_supply: Array<Omit<SkillsDemandMapRow['top_supply'][number], 'key' | 'name'> & SkillItem> | null
+    }
     const { data, error } = await esmdd().rpc('skills_demand_map', { p_supply: filters.supply, p_category: allToNull(filters.category) })
     if (error) throw new Error(error.message || 'Could not load the skills demand map.')
-    return ((data ?? []) as SkillsDemandMapRow[]).map((row) => ({ ...row, top_gaps: row.top_gaps ?? [], top_supply: row.top_supply ?? [] }))
+    return ((data ?? []) as SkillMapRow[]).map(({ skills_in_demand, skills_with_gap, top_gaps, top_supply, ...row }) => ({
+      ...row,
+      items_in_demand: skills_in_demand,
+      items_with_gap: skills_with_gap,
+      held_count: 0,
+      top_gaps: (top_gaps ?? []).map(({ skill_id, skill_name, ...item }) => ({ ...item, key: String(skill_id), name: skill_name })),
+      top_supply: (top_supply ?? []).map(({ skill_id, skill_name, ...item }) => ({ ...item, key: String(skill_id), name: skill_name })),
+      top_held: [],
+    }))
   },
 
   /** Open vacancies with a required skill on the Skill List, for the By Skill vacancy picker (up to 500) */

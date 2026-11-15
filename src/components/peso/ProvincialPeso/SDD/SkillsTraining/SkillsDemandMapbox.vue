@@ -4,16 +4,17 @@ import { ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { DEMAND_MAP_TONES, useSkillsDemandMapbox } from '@/composables/peso/provincialPeso/useSkillsDemandMapbox'
-import type { SkillsDemandMapRow } from '@/types/peso/provincialPeso/skillsTraining'
+import type { SkillsDemandMapRow, SkillsDemandMapView } from '@/types/peso/provincialPeso/skillsTraining'
 
 const props = defineProps<{
   rows: SkillsDemandMapRow[]
   selected: string
+  view: SkillsDemandMapView
 }>()
 
 const emit = defineEmits<{
   (e: 'select', place: string): void
-  (e: 'view-skill', skillId: number): void
+  (e: 'view-item', key: string): void
 }>()
 
 const mapContainer = ref<HTMLDivElement | null>(null)
@@ -23,7 +24,8 @@ const { mapboxToken, isReady } = useSkillsDemandMapbox({
   rows: () => props.rows,
   selected: () => props.selected,
   onSelect: (place) => emit('select', place),
-  onViewSkill: (skillId) => emit('view-skill', skillId),
+  view: () => props.view,
+  onViewItem: (key) => emit('view-item', key),
 })
 </script>
 
@@ -47,7 +49,7 @@ const { mapboxToken, isReady } = useSkillsDemandMapbox({
 
       <!-- Legend: what the marker color and number mean -->
       <div class="absolute bottom-3 left-3 z-10 w-56 space-y-2 rounded-lg border border-border bg-background/90 p-3 shadow-sm backdrop-blur-sm">
-        <p class="text-xs font-semibold text-foreground">Skills demand by municipality</p>
+        <p class="text-xs font-semibold text-foreground">{{ view === 'courses' ? 'Course' : 'Skills' }} demand by municipality</p>
         <ul class="space-y-1">
           <li v-for="item in DEMAND_MAP_TONES" :key="item.key" class="flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <span :class="['size-2 shrink-0 rounded-full', item.swatchClass]" />

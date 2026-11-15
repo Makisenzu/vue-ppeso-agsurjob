@@ -9,7 +9,7 @@ import {
   resolveMapboxToken,
 } from '@/helpers/common/mapboxHelpers'
 import { matchesGeographicLabel, normalizeGeographicLabel, normalizeText } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
-import type { SkillsDemandMapPlaceCount, SkillsDemandMapRow } from '@/types/peso/provincialPeso/skillsTraining'
+import type { SkillsDemandMapPlaceCount, SkillsDemandMapRow, SkillsDemandMapView } from '@/types/peso/provincialPeso/skillsTraining'
 
 /** How a municipality stands: short of jobseekers, has some to spare for others, or neither */
 export type DemandMapTone = 'gap' | 'supply' | 'balanced'
@@ -62,27 +62,54 @@ function renderMetric(label: string, value: number, valueClass = ''): VNode {
   ])
 }
 
-function renderSkillButton(skillId: number, name: string, onViewSkill?: (skillId: number) => void): VNode {
+/** A skill or course name that opens its detail page */
+function renderItemButton(key: string, name: string, onViewItem?: (key: string) => void): VNode {
   return h(
     'button',
     {
       type: 'button',
       class: 'min-w-0 cursor-pointer truncate text-left font-medium hover:text-primary hover:underline focus-visible:underline focus-visible:outline-none',
       title: name,
-      onClick: () => onViewSkill?.(skillId),
+      onClick: () => onViewItem?.(key),
     },
     name,
   )
 }
 
-function renderPopupContent(row: SkillsDemandMapRow, onViewSkill?: (skillId: number) => void): VNode {
+/** The courses most of its jobseekers have, with relative bars (courses view) */
+function renderHeld(row: SkillsDemandMapRow, onViewItem?: (key: string) => void): VNode {
+  const max = Math.max(1, ...row.top_held.map((item) => item.count))
+  return h('div', { class: 'space-y-2' }, [
+    h('p', { class: 'text-xs font-medium text-muted-foreground' }, `Jobseekers' courses (${row.held_count.toLocaleString()})`),
+    row.top_held.length
+      ? h(
+          'ol',
+          { class: 'space-y-2' },
+          row.top_held.map((item) =>
+            h('li', { class: 'space-y-1 text-xs' }, [
+              h('div', { class: 'flex items-center justify-between gap-2' }, [
+                renderItemButton(item.key, item.name, onViewItem),
+                h('span', { class: 'shrink-0 tabular-nums text-muted-foreground' }, item.count.toLocaleString()),
+              ]),
+              h('div', { class: 'h-1 overflow-hidden rounded-full bg-muted' }, [
+                h('div', { class: 'h-full rounded-full bg-primary/70', style: { width: `${(item.count / max) * 100}%` } }),
+              ]),
+            ]),
+          ),
+        )
+      : h('p', { class: 'text-xs text-muted-foreground' }, 'No course on its jobseekers\' records.'),
+  ])
+}
+
+function renderPopupContent(row: SkillsDemandMapRow, view: SkillsDemandMapView, onViewItem?: (key: string) => void): VNode {
+  const noun = view === 'courses' ? 'course' : 'skill'
   return h('div', { class: 'w-80 font-sans text-card-foreground' }, [
     h('div', { class: 'px-4 pt-4 pb-3 pr-10' }, [
       h('h3', { class: 'text-sm font-semibold leading-tight' }, row.place),
       h(
         'p',
         { class: 'mt-0.5 text-xs text-muted-foreground tabular-nums' },
-        `${row.skills_in_demand.toLocaleString()} skill${row.skills_in_demand === 1 ? '' : 's'} in demand · ${row.skills_with_gap.toLocaleString()} with a gap`,
+        `${row.items_in_demand.toLocaleString()} ${noun}${row.items_in_demand === 1 ? '' : 's'} in demand · ${row.items_with_gap.toLocaleString()} with a gap`,
       ),
     ]),
 
@@ -94,6 +121,8 @@ function renderPopupContent(row: SkillsDemandMapRow, onViewSkill?: (skillId: num
         renderMetric('Can supply', row.can_supply, row.can_supply > 0 ? 'text-success' : 'text-muted-foreground'),
       ]),
 
+      view === 'courses' ? renderHeld(row, onViewItem) : null,
+
       // Its biggest gaps, and who has jobseekers to spare for each
       h('div', { class: 'space-y-2' }, [
         h('p', { class: 'text-xs font-medium text-muted-foreground' }, 'Biggest gaps'),
@@ -104,7 +133,7 @@ function renderPopupContent(row: SkillsDemandMapRow, onViewSkill?: (skillId: num
               row.top_gaps.map((item) =>
                 h('li', { class: 'space-y-0.5 text-xs' }, [
                   h('div', { class: 'flex items-center justify-between gap-2' }, [
-                    renderSkillButton(item.skill_id, item.skill_name, onViewSkill),
+                    renderItemButton(item.key, item.name, onViewItem),
                     h('span', { class: 'shrink-0 font-semibold tabular-nums text-destructive' }, `${item.gap.toLocaleString()} short`),
                   ]),
                   h(
@@ -128,7 +157,7 @@ function renderPopupContent(row: SkillsDemandMapRow, onViewSkill?: (skillId: num
               row.top_supply.map((item) =>
                 h('li', { class: 'space-y-0.5 text-xs' }, [
                   h('div', { class: 'flex items-center justify-between gap-2' }, [
-                    renderSkillButton(item.skill_id, item.skill_name, onViewSkill),
+                    renderItemButton(item.key, item.name, onViewItem),
                     h('span', { class: 'shrink-0 font-semibold tabular-nums text-success' }, `${item.surplus.toLocaleString()} to spare`),
                   ]),
                   h('p', { class: 'text-[11px] leading-snug text-muted-foreground' }, `Needed in: ${placeList(item.places)}`),
@@ -153,7 +182,8 @@ export interface UseSkillsDemandMapboxOptions {
   rows: () => SkillsDemandMapRow[]
   selected: () => string
   onSelect: (place: string) => void
-  onViewSkill: (skillId: number) => void
+  view: () => SkillsDemandMapView
+  onViewItem: (key: string) => void
 }
 
 /** The Skills Demand map: one marker per municipality, colored by its gap or the supply it can spare */
@@ -243,9 +273,9 @@ export function useSkillsDemandMapbox(options: UseSkillsDemandMapboxOptions) {
     })
     app.mount(el)
 
-    // Rendered via Vue (not innerHTML) so DB-sourced skill and place names are always escaped
+    // Rendered via Vue (not innerHTML) so DB-sourced skill, course and place names are always escaped
     const popupContent = document.createElement('div')
-    const popupApp = createApp({ render: () => renderPopupContent(row, options.onViewSkill) })
+    const popupApp = createApp({ render: () => renderPopupContent(row, options.view(), options.onViewItem) })
     popupApp.mount(popupContent)
 
     const popup = new mapboxgl.Popup({ offset: POPUP_OFFSET, closeButton: true, closeOnClick: false, maxWidth: '340px', focusAfterOpen: false })
