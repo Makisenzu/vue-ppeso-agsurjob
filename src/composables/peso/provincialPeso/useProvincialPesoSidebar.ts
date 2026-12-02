@@ -2,7 +2,6 @@ import type { Component } from 'vue'
 import { useRoute } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
 import {
-  Blocks,
   BookMarked,
   Building2,
   CalendarDays,
@@ -11,7 +10,6 @@ import {
   GalleryHorizontalEnd,
   Hammer,
   IdCardLanyard,
-  Info,
   Leaf,
   ListChecks,
   Mail,
@@ -20,12 +18,10 @@ import {
   Plane,
   Search,
   SportShoe,
-  SquareLibrary,
   SquareUser,
   Star,
   TrendingUp,
   UserRoundCog,
-  UsersRound,
 } from '@lucide/vue'
 import { useSidebar } from '@/components/ui/sidebar'
 import { useAuth } from '@/composables/common/useAuth'
@@ -67,10 +63,6 @@ const employmentItems: ProvincialPesoSidebarItem[] = [
 const companyItems: ProvincialPesoSidebarItem[] = [
   { title: 'Events', to: { name: 'company-profile' }, icon: CalendarDays },
   { title: 'Organizational Chart', to: { name: 'provincial-peso-organizational-chart' }, icon: File },
-  { title: 'Citizen Charter', to: { name: 'company-profile' }, icon: UsersRound },
-  { title: 'Functional Charter', to: { name: 'company-profile' }, icon: Blocks },
-  { title: 'Records Charter', to: { name: 'company-profile' }, icon: SquareLibrary },
-  { title: 'Where Abouts', to: { name: 'company-profile' }, icon: Info },
   { title: 'Site Contents', to: { name: 'provincial-peso-site-contents' }, icon: GalleryHorizontalEnd },
 ]
 
