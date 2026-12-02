@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import {
@@ -46,11 +47,19 @@ const {
   ignoreWording,
   skills,
   filteredSkills,
+  pagedSkills,
+  skillsRangeLabel,
+  skillsPageCount,
+  canPreviousSkillsPage,
+  canNextSkillsPage,
+  previousSkillsPage,
+  nextSkillsPage,
   isLoadingSkills,
   skillsError,
   reloadSkills,
   skillSearch,
   skillMeta,
+  skillSourceLabel,
   aliasDrafts,
   onAliasKeydown,
   removeAlias,
@@ -80,8 +89,7 @@ const {
     <div class="space-y-1">
       <h1 class="text-2xl font-bold tracking-tight text-pretty sm:text-3xl">Skill List</h1>
       <p class="max-w-prose text-sm text-pretty text-muted-foreground">
-        Employers and applicants pick skills from this list, so the same skill always matches. Wordings people typed
-        that the list doesn't know wait in To review.
+        The skills employers and applicants pick from.
       </p>
     </div>
 
@@ -132,7 +140,42 @@ const {
         </EmptyHeader>
       </Empty>
 
-      <ul v-else class="divide-y rounded-md border" :class="isLoadingQueue ? 'opacity-60' : ''">
+      <!-- Desktop: table. Wordings are mapped, added or ignored, never deleted, so no bulk delete (DESIGN.md 13.1 rule 8) -->
+      <div v-else-if="queue.length > 0" class="hidden overflow-x-auto rounded-md border md:block" :class="isLoadingQueue ? 'opacity-60' : ''">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="pl-4">Wording</TableHead>
+              <TableHead>Typed in</TableHead>
+              <TableHead class="pr-4 text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in queue" :key="row.wording_key">
+              <TableCell class="max-w-80 pl-4">
+                <p class="truncate font-medium" :title="row.example_text">{{ row.example_text }}</p>
+              </TableCell>
+              <TableCell class="text-muted-foreground">{{ usageLabel(row) }}</TableCell>
+              <TableCell class="pr-4">
+                <div class="flex justify-end gap-2">
+                  <Button type="button" variant="outline" size="sm" :disabled="isSaving" @click="openMapDialog(row)">
+                    <Link2 class="size-4" /> Map to…
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" :disabled="isSaving" @click="openAddFromWording(row)">
+                    <Plus class="size-4" /> Add as new
+                  </Button>
+                  <Button type="button" variant="ghost" size="sm" :disabled="isSaving" @click="ignoreWording(row)">
+                    Ignore
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </div>
+
+      <!-- Mobile: cards (the actions are buttons, which a SwipeRow can't hold) -->
+      <ul v-if="queue.length > 0" class="divide-y rounded-md border md:hidden" :class="isLoadingQueue ? 'opacity-60' : ''">
         <li
           v-for="row in queue"
           :key="row.wording_key"
@@ -197,8 +240,76 @@ const {
         No skills match “{{ skillSearch }}”.
       </p>
 
-      <ul v-else class="divide-y rounded-md border">
-        <li v-for="skill in filteredSkills" :key="skill.id" class="flex flex-col gap-2 p-3" :class="skill.is_active ? '' : 'bg-muted/30'">
+      <!-- Desktop: table. Skills are merged or hidden, never deleted, so no bulk delete (DESIGN.md 13.1 rule 8) -->
+      <div v-else class="hidden overflow-x-auto rounded-md border md:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="pl-4">Skill</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Source</TableHead>
+              <TableHead>Other wordings</TableHead>
+              <TableHead class="w-12 pr-4"><span class="sr-only">Actions</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="skill in pagedSkills" :key="skill.id" :class="skill.is_active ? '' : 'bg-muted/30'">
+              <TableCell class="pl-4 align-top">
+                <p class="font-medium" :class="skill.is_active ? '' : 'text-muted-foreground'">{{ skill.name }}</p>
+                <p v-if="!skill.is_active" class="text-xs text-muted-foreground">Hidden from pickers</p>
+              </TableCell>
+              <TableCell class="align-top text-muted-foreground">{{ skill.category ?? '—' }}</TableCell>
+              <TableCell class="align-top text-muted-foreground">{{ skillSourceLabel(skill) }}</TableCell>
+              <TableCell class="min-w-72 align-top whitespace-normal">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <Badge v-for="alias in skill.skill_aliases" :key="alias.id" variant="outline" class="gap-1 font-normal">
+                    {{ alias.alias }}
+                    <button
+                      type="button"
+                      class="rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      :disabled="isSaving"
+                      :aria-label="`Remove the wording ${alias.alias}`"
+                      @click="removeAlias(alias.id)"
+                    >
+                      <X class="size-3" />
+                    </button>
+                  </Badge>
+                  <Input
+                    v-model="aliasDrafts[skill.id]"
+                    placeholder="Add another wording"
+                    maxlength="80"
+                    class="h-8 w-44 text-xs"
+                    :disabled="isSaving"
+                    :aria-label="`Add another wording for ${skill.name}`"
+                    @keydown="onAliasKeydown($event, skill)"
+                  />
+                </div>
+              </TableCell>
+              <TableCell class="pr-4 align-top">
+                <DropdownMenu>
+                  <DropdownMenuTrigger as-child>
+                    <Button type="button" variant="ghost" size="icon" class="size-8" :aria-label="`Actions for ${skill.name}`" :disabled="isSaving">
+                      <EllipsisVertical class="size-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem @select="openEditSkill(skill)">Edit</DropdownMenuItem>
+                    <DropdownMenuItem @select="openMergeDialog(skill)">Merge into another skill…</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem @select="toggleSkillActive(skill)">
+                      {{ skill.is_active ? 'Hide from pickers' : 'Show in pickers' }}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </div>
+
+      <!-- Mobile: cards (rows hold an input and buttons, which a SwipeRow can't hold) -->
+      <ul v-if="!skillsError && filteredSkills.length > 0 && !(isLoadingSkills && skills.length === 0)" class="divide-y rounded-md border md:hidden">
+        <li v-for="skill in pagedSkills" :key="skill.id" class="flex flex-col gap-2 p-3" :class="skill.is_active ? '' : 'bg-muted/30'">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <p class="text-sm font-medium" :class="skill.is_active ? '' : 'text-muted-foreground'">{{ skill.name }}</p>
@@ -247,6 +358,18 @@ const {
           </div>
         </li>
       </ul>
+
+      <div v-if="filteredSkills.length > 0" class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">{{ skillsRangeLabel }}</p>
+        <div v-if="skillsPageCount > 1" class="flex justify-center gap-2 sm:justify-end">
+          <Button variant="outline" class="h-10 sm:h-8" size="sm" :disabled="!canPreviousSkillsPage" @click="previousSkillsPage">
+            Previous
+          </Button>
+          <Button variant="outline" class="h-10 sm:h-8" size="sm" :disabled="!canNextSkillsPage" @click="nextSkillsPage">
+            Next
+          </Button>
+        </div>
+      </div>
     </section>
 
     <!-- Add / edit skill -->

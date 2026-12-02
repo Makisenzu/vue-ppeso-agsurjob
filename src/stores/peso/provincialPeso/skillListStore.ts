@@ -5,7 +5,7 @@ import { useToastAlert } from '@/composables/common/useToastAlert'
 import { toSkillListErrorMessage } from '@/helpers/common/skillHelper'
 import type { SkillFormValues, SkillLinkCoverage, SkillRow, UnmappedSkillRow } from '@/types/common/skillCatalog'
 
-export const SKILL_QUEUE_PAGE_SIZE = 20
+export const SKILL_QUEUE_PAGE_SIZE = 10
 
 const EMPTY_COVERAGE = (): SkillLinkCoverage => ({ vacancy_total: 0, vacancy_linked: 0, applicant_total: 0, applicant_linked: 0 })
 

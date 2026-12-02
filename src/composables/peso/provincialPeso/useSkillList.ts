@@ -1,4 +1,4 @@
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { watchDebounced } from '@vueuse/core'
 import { SKILL_QUEUE_PAGE_SIZE, useSkillListStore } from '@/stores/peso/provincialPeso/skillListStore'
@@ -77,8 +77,31 @@ export function useSkillList() {
         toSkillKey(skill.category ?? '').includes(key),
     )
   })
+  // ─── Skills table: 10 per page, on the client (the whole list is already loaded) ───
+  const SKILLS_PAGE_SIZE = 10
+  const skillsPage = ref(0)
+  const skillsPageCount = computed(() => Math.max(1, Math.ceil(filteredSkills.value.length / SKILLS_PAGE_SIZE)))
+  const pagedSkills = computed(() =>
+    filteredSkills.value.slice(skillsPage.value * SKILLS_PAGE_SIZE, (skillsPage.value + 1) * SKILLS_PAGE_SIZE),
+  )
+  const skillsRangeLabel = computed(() => {
+    const total = filteredSkills.value.length
+    if (!total) return ''
+    const from = skillsPage.value * SKILLS_PAGE_SIZE + 1
+    return `${from}–${Math.min(from + SKILLS_PAGE_SIZE - 1, total)} of ${total}`
+  })
+  const canPreviousSkillsPage = computed(() => skillsPage.value > 0)
+  const canNextSkillsPage = computed(() => skillsPage.value + 1 < skillsPageCount.value)
+  const previousSkillsPage = () => { skillsPage.value = Math.max(0, skillsPage.value - 1) }
+  const nextSkillsPage = () => { skillsPage.value = Math.min(skillsPageCount.value - 1, skillsPage.value + 1) }
+  // A new search starts at page 1; a shorter list (merge, reload) never leaves the page past the end
+  watch(skillSearch, () => { skillsPage.value = 0 })
+  watch(skillsPageCount, (count) => { if (skillsPage.value >= count) skillsPage.value = count - 1 })
+
   const skillMeta = (skill: SkillRow) =>
     [skill.category, SOURCE_LABEL[skill.source], skill.is_active ? null : 'Hidden from pickers'].filter(Boolean).join(' · ')
+  /** Source column of the Skills table */
+  const skillSourceLabel = (skill: SkillRow) => SOURCE_LABEL[skill.source]
 
   const activeSkillOptions = computed<SearchSelectOption[]>(() =>
     skills.value
@@ -203,11 +226,19 @@ export function useSkillList() {
     // Skills
     skills,
     filteredSkills,
+    pagedSkills,
+    skillsRangeLabel,
+    skillsPageCount,
+    canPreviousSkillsPage,
+    canNextSkillsPage,
+    previousSkillsPage,
+    nextSkillsPage,
     isLoadingSkills,
     skillsError,
     reloadSkills: store.loadSkills,
     skillSearch,
     skillMeta,
+    skillSourceLabel,
     aliasDrafts,
     addAlias,
     onAliasKeydown,
