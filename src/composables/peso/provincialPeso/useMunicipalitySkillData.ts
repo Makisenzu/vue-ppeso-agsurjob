@@ -6,8 +6,9 @@ import { useSkillRepositoryStore } from '@/stores/peso/provincialPeso/skillRepos
 import { Eye } from '@lucide/vue'
 import type { SwipeAction } from '@/components/SwipeRow.vue'
 import type { SwipeCard } from '@/types/common/swipeCard'
+import type { SearchSelectOption } from '@/types/common/searchSelect'
 import type { ApplicantSkillProfile, BarangaySkillRow, LpiiCategory } from '@/types/peso/provincialPeso/skillRepository'
-import { getLpiiBadgeProps, groupSkillsBySource, normalizeText } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
+import { getLpiiBadgeProps, toSkillBarRows, normalizeText } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useMunicipalitySkillData(initialMunicipality?: string) {
@@ -101,8 +102,20 @@ export function useMunicipalitySkillData(initialMunicipality?: string) {
     )
   })
 
-  // The category-filtered skills split into acquired / training / eligibility sections
-  const skillGroups = computed(() => groupSkillsBySource(filteredSkills.value))
+  // Category dropdown (SearchSelect): 'All' first, then each category with its number of skills
+  const categoryOptions = computed<SearchSelectOption[]>(() => {
+    const skills = currentDetail.value?.skillsBreakdown ?? []
+    return [
+      { value: 'All', label: `All Categories (${skills.length})` },
+      ...(currentDetail.value?.categories ?? []).map((category) => ({
+        value: category,
+        label: `${category} (${skills.filter((skill) => skill.category === category).length})`,
+      })),
+    ]
+  })
+
+  // The category-filtered skills as bar chart rows, most applicants first
+  const skillBarRows = computed(() => toSkillBarRows(filteredSkills.value))
 
   // Filter barangays based on search, LPII filter, and selected skill
   const filteredBarangays = computed(() => {
@@ -186,7 +199,8 @@ export function useMunicipalitySkillData(initialMunicipality?: string) {
     selectedSkill,
     selectedLpii,
     filteredSkills,
-    skillGroups,
+    skillBarRows,
+    categoryOptions,
     filteredBarangays,
     applicants: applicantsPage,
     applicantsTotal,

@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import {
   Table,
@@ -21,6 +22,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import SwipeCardList from '@/components/SwipeCardList.vue'
+import SearchSelect from '@/components/SearchSelect.vue'
 import { useMunicipalitySkillData } from '@/composables/peso/provincialPeso/useMunicipalitySkillData'
 import { getLpiiBadgeProps } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
 
@@ -32,7 +34,8 @@ const {
   selectedCategory,
   selectedSkill,
   selectedLpii,
-  skillGroups,
+  skillBarRows,
+  categoryOptions,
   filteredBarangays,
   applicants,
   applicantsTotal,
@@ -43,7 +46,6 @@ const {
   goToApplicantsPage,
   toggleSkillFilter,
   setLpiiFilter,
-  setCategory,
   clearAllFilters,
   goBack,
   canGoBack,
@@ -68,27 +70,9 @@ const {
           <span class="text-muted-foreground">/</span>
           <span class="text-xs font-medium text-muted-foreground">Municipality Dossier</span>
         </div>
-        <div class="flex items-center gap-3">
-          <h1 class="text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
-            {{ municipalityName }}
-          </h1>
-          <Badge
-            :variant="detail?.isAgusanDelSur ? 'outline' : 'secondary'"
-            class="font-mono text-xs"
-            :class="{ 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-semibold': !detail?.isAgusanDelSur }"
-          >
-            {{ detail?.province || (detail?.isAgusanDelSur ? 'Agusan del Sur' : 'Outside Agusan del Sur') }}
-          </Badge>
-          <Badge v-if="detail && !detail.isAgusanDelSur" variant="outline" class="text-[10px] text-muted-foreground border-border/80">
-            Outside Agusan del Sur
-          </Badge>
-        </div>
-        <p class="text-sm text-muted-foreground">
-          {{ detail?.isAgusanDelSur
-            ? 'Skills repository, applicant origin, and barangay LPII ecosystem tagging for this municipality.'
-            : 'Skills repository and applicant profile breakdown for this external municipality. LPII terrain tagging applies strictly to Agusan del Sur territory.'
-          }}
-        </p>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
+          {{ municipalityName }}
+        </h1>
       </div>
 
       <div class="flex items-center gap-2">
@@ -97,85 +81,6 @@ const {
           <span class="ml-1.5">Refresh</span>
         </Button>
       </div>
-    </div>
-
-    <!-- Summary KPI Cards -->
-    <div v-if="detail" class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-      <Card class="p-3 shadow-2xs">
-        <div class="flex items-center gap-2.5">
-          <div>
-            <p class="text-[11px] font-medium text-muted-foreground">Total Applicants</p>
-            <p class="text-lg font-bold text-foreground">{{ detail.totalApplicants }}</p>
-          </div>
-        </div>
-      </Card>
-
-      <Card class="p-3 shadow-2xs">
-        <div class="flex items-center gap-2.5">
-          <div>
-            <p class="text-[11px] font-medium text-muted-foreground">Unique Skills</p>
-            <p class="text-lg font-bold text-foreground">{{ detail.uniqueSkillsCount }}</p>
-          </div>
-        </div>
-      </Card>
-
-      <template v-if="detail.isAgusanDelSur">
-        <Card class="p-3 shadow-2xs">
-          <div class="flex items-center gap-2.5">
-            <div>
-              <p class="text-[11px] font-medium text-muted-foreground">Lowland Applicants</p>
-              <p class="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                {{ detail.lowlandApplicants }}
-              </p>
-            </div>
-          </div>
-        </Card>
-
-        <Card class="p-3 shadow-2xs">
-          <div class="flex items-center gap-2.5">
-            <div>
-              <p class="text-[11px] font-medium text-muted-foreground">Upland Applicants</p>
-              <p class="text-lg font-bold text-amber-600 dark:text-amber-400">
-                {{ detail.uplandApplicants }}
-              </p>
-            </div>
-          </div>
-        </Card>
-
-        <Card class="p-3 shadow-2xs">
-          <div class="flex items-center gap-2.5">
-            <div>
-              <p class="text-[11px] font-medium text-muted-foreground">Wetland Applicants</p>
-              <p class="text-lg font-bold text-sky-600 dark:text-sky-400">
-                {{ detail.wetlandApplicants }}
-              </p>
-            </div>
-          </div>
-        </Card>
-      </template>
-
-      <template v-else>
-        <Card class="p-3 shadow-2xs">
-          <div>
-            <p class="text-[11px] font-medium text-muted-foreground">Province / Origin</p>
-            <p class="text-base font-bold text-foreground truncate">{{ detail.province }}</p>
-          </div>
-        </Card>
-
-        <Card class="p-3 shadow-2xs">
-          <div>
-            <p class="text-[11px] font-medium text-muted-foreground">Barangays Represented</p>
-            <p class="text-lg font-bold text-foreground">{{ detail.barangayRows.length }}</p>
-          </div>
-        </Card>
-
-        <Card class="p-3 shadow-2xs">
-          <div>
-            <p class="text-[11px] font-medium text-muted-foreground">LPII Tagging</p>
-            <p class="text-sm font-semibold text-muted-foreground">N/A (Outside Agusan)</p>
-          </div>
-        </Card>
-      </template>
     </div>
 
     <!-- ─── What Skills This Municipality Has (Skills Inventory) ─── -->
@@ -187,79 +92,73 @@ const {
               <span>Skills Inventory — {{ municipalityName }}</span>
             </CardTitle>
             <CardDescription class="text-xs">
-              Explore skills present among applicants in this municipality. Click a skill to filter barangays and applicants below.
+              Applicants per skill. Click a row to filter the lists below.
             </CardDescription>
           </div>
 
-          <div v-if="selectedSkill" class="flex items-center gap-2">
-            <Badge variant="default" class="gap-1.5 pl-2 pr-1.5 py-1 text-xs">
-              <span>Filter: {{ selectedSkill }}</span>
-              <button class="hover:opacity-75 cursor-pointer" @click="selectedSkill = ''">
-                <X class="size-3" />
-              </button>
-            </Badge>
-            <Button variant="ghost" size="sm" class="h-7 text-xs text-muted-foreground" @click="clearAllFilters">
-              Reset All
-            </Button>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div v-if="selectedSkill" class="flex items-center gap-2">
+              <Badge variant="default" class="gap-1.5 pl-2 pr-1.5 py-1 text-xs">
+                <span>Filter: {{ selectedSkill }}</span>
+                <button class="hover:opacity-75 cursor-pointer" @click="selectedSkill = ''">
+                  <X class="size-3" />
+                </button>
+              </Badge>
+              <Button variant="ghost" size="sm" class="h-7 text-xs text-muted-foreground" @click="clearAllFilters">
+                Reset All
+              </Button>
+            </div>
+
+            <!-- Category filter (DESIGN.md 5.2) -->
+            <SearchSelect
+              v-if="detail && detail.categories.length > 0"
+              v-model="selectedCategory"
+              :options="categoryOptions"
+              placeholder="Category"
+              search-placeholder="Search category..."
+              size="sm"
+              class="w-full sm:w-64"
+            />
           </div>
-        </div>
-
-        <!-- Category Filter Tabs -->
-        <div v-if="detail && detail.categories.length > 0" class="flex flex-wrap items-center gap-1.5 pt-2">
-          <Button
-            size="sm"
-            :variant="selectedCategory === 'All' ? 'default' : 'outline'"
-            class="h-7 rounded-lg text-xs"
-            @click="setCategory('All')"
-          >
-            All Categories ({{ detail.skillsBreakdown.length }})
-          </Button>
-
-          <Button
-            v-for="cat in detail.categories"
-            :key="cat"
-            size="sm"
-            :variant="selectedCategory === cat ? 'default' : 'outline'"
-            class="h-7 rounded-lg text-xs"
-            @click="setCategory(cat)"
-          >
-            {{ cat }}
-          </Button>
         </div>
       </CardHeader>
 
-      <CardContent class="p-4">
-        <div v-if="skillGroups.length > 0" class="space-y-5">
-          <section v-for="group in skillGroups" :key="group.source" class="space-y-2">
-            <h3 class="text-xs font-semibold text-muted-foreground">
-              {{ group.label }} ({{ group.skills.length }})
-            </h3>
-            <div class="flex flex-wrap gap-2">
-              <button
-                v-for="skill in group.skills"
-                :key="skill.name"
-                :class="[
-                  'inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs',
-                  selectedSkill === skill.name
-                    ? 'bg-primary text-primary-foreground border-primary shadow-primary/20 scale-105 ring-2 ring-primary/30'
-                    : 'bg-background hover:bg-muted/70 text-foreground border-border hover:border-primary/40',
-                ]"
-                @click="toggleSkillFilter(skill.name)"
+      <CardContent class="p-0">
+        <!-- Ranked bar chart: one bar per skill, most applicants first; a row click filters the lists below -->
+        <div v-if="skillBarRows.length > 0" class="max-h-96 overflow-y-auto">
+          <Table>
+            <TableHeader class="sticky top-0 z-10 bg-background">
+              <TableRow>
+                <TableHead class="pl-4">Skill</TableHead>
+                <TableHead class="hidden sm:table-cell">Source</TableHead>
+                <TableHead class="w-1/2 pr-4">Applicants</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow
+                v-for="row in skillBarRows"
+                :key="row.name"
+                tabindex="0"
+                :aria-pressed="selectedSkill === row.name"
+                :title="`${row.name}: ${row.count} applicant${row.count === 1 ? '' : 's'} · ${row.sourceLabel}`"
+                :class="['cursor-pointer', selectedSkill === row.name ? 'bg-primary/10 hover:bg-primary/15' : '']"
+                @click="toggleSkillFilter(row.name)"
+                @keydown.enter.prevent="toggleSkillFilter(row.name)"
               >
-                <span>{{ skill.name }}</span>
-                <span
-                  :class="[
-                    'inline-flex items-center justify-center rounded-full px-1.5 py-0.2 text-[10px] font-bold leading-none',
-                    selectedSkill === skill.name
-                      ? 'bg-primary-foreground text-primary'
-                      : 'bg-muted text-muted-foreground',
-                  ]"
-                >
-                  {{ skill.count }}
-                </span>
-              </button>
-            </div>
-          </section>
+                <TableCell class="pl-4">
+                  <p :class="['text-sm', selectedSkill === row.name ? 'font-semibold' : 'font-medium']">{{ row.name }}</p>
+                  <p class="text-xs text-muted-foreground sm:hidden">{{ row.sourceLabel }}</p>
+                </TableCell>
+                <TableCell class="hidden text-xs text-muted-foreground sm:table-cell">{{ row.sourceLabel }}</TableCell>
+                <TableCell class="pr-4">
+                  <div class="flex items-center gap-3">
+                    <Progress :model-value="row.barPercent" class="h-2 flex-1" />
+                    <span class="w-8 text-right text-sm font-semibold tabular-nums">{{ row.count }}</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         </div>
 
         <div v-else class="py-8 text-center text-sm text-muted-foreground">

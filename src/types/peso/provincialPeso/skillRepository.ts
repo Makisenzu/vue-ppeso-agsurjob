@@ -38,10 +38,14 @@ export interface SkillCountEntry {
   source?: SkillSource
 }
 
-export interface SkillSourceGroup {
+/** One row of the Skills Inventory bar chart */
+export interface SkillBarRow {
+  name: string
+  count: number
   source: SkillSource
-  label: string
-  skills: SkillCountEntry[]
+  sourceLabel: string
+  /** Bar length, 0–100 (share of the most common skill) */
+  barPercent: number
 }
 
 export interface MunicipalitySkillSummaryRow {

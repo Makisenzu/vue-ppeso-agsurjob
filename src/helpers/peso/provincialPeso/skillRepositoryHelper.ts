@@ -1,4 +1,4 @@
-import type { LpiiCategory, SkillCountEntry, SkillSource, SkillSourceGroup } from '@/types/peso/provincialPeso/skillRepository'
+import type { LpiiCategory, SkillBarRow, SkillCountEntry, SkillSource } from '@/types/peso/provincialPeso/skillRepository'
 
 // Skill extraction, cleaning, categories, LPII barangay matching and the counts now run in the
 // database (migration 110: applicants.sr_clean_skill, sr_categorize_skill, sr_barangay_tag, …).
@@ -71,20 +71,29 @@ export function getLpiiBadgeProps(tag?: LpiiCategory | null): LpiiBadgeProps {
 
 // ─── Skill Sources (migration 131) ───
 
-/** Inventory sections, in display order */
+/** Source column of the Skills Inventory chart */
 export const SKILL_SOURCE_LABELS: Record<SkillSource, string> = {
-  acquired: 'Acquired skills (no certificate)',
-  training: 'Earned through training',
+  acquired: 'Acquired (no certificate)',
+  training: 'Training',
   eligibility: 'Eligibility',
 }
 
-/** Splits skills into the three sources, leaving out empty ones. Skills without a source count as acquired. */
-export function groupSkillsBySource(skills: SkillCountEntry[]): SkillSourceGroup[] {
-  return (Object.keys(SKILL_SOURCE_LABELS) as SkillSource[])
-    .map((source) => ({
-      source,
-      label: SKILL_SOURCE_LABELS[source],
-      skills: skills.filter((skill) => (skill.source ?? 'acquired') === source),
-    }))
-    .filter((group) => group.skills.length > 0)
+/**
+ * Skills Inventory bar chart rows: most applicants first, then by name. Each bar's length is its
+ * share of the largest count. Skills without a source count as acquired.
+ */
+export function toSkillBarRows(skills: SkillCountEntry[]): SkillBarRow[] {
+  const max = Math.max(...skills.map((skill) => skill.count), 1)
+  return [...skills]
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .map((skill) => {
+      const source = skill.source ?? 'acquired'
+      return {
+        name: skill.name,
+        count: skill.count,
+        source,
+        sourceLabel: SKILL_SOURCE_LABELS[source],
+        barPercent: Math.max((skill.count / max) * 100, 2),
+      }
+    })
 }
