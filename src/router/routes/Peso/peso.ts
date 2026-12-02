@@ -284,11 +284,24 @@ export const pesoRoutes: RouteRecordRaw[] = [
         meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'FNPLP / OFW' }
       },
       // ─── Site Contents: landing page carousel (system.site_contents, migration 046) ───
+      // Overview table, then one reusable manage page per section (breadcrumb: Site Contents > Manage)
       {
         path: 'site-contents',
-        name: 'provincial-peso-site-contents',
-        component: () => import('@/components/peso/ProvincialPeso/Administrative/SiteContents/SiteContents.vue'),
-        meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Site Contents' },
+        meta: { breadcrumb: 'Site Contents', breadcrumbTo: { name: 'provincial-peso-site-contents' } },
+        children: [
+          {
+            path: '',
+            name: 'provincial-peso-site-contents',
+            component: () => import('@/components/peso/ProvincialPeso/Administrative/SiteContents/SiteContents.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+          },
+          {
+            path: ':section',
+            name: 'provincial-peso-site-content-section',
+            component: () => import('@/components/peso/ProvincialPeso/Administrative/SiteContents/SiteContentSectionPage.vue'),
+            meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Manage' },
+          },
+        ],
       },
       // Organizational chart of the What is PESO? page (moved out of Site Contents)
       {

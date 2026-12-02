@@ -306,3 +306,20 @@ export const ORG_EMPLOYMENT_STATUS_LABELS: Record<OrgEmploymentStatus, string> =
 
 // Mirror the column CHECKs in 052
 export const ORG_CHART_LIMITS = { unitName: 120, abbreviation: 20, title: 200, holderName: 120 }
+
+// ─── Site Contents sections (Provincial PESO → Site Contents) ───
+
+/** One editable section of the public pages; the :section param of its manage page */
+export type SiteContentSectionId =
+  | 'carousel-slides'
+  | 'program-cards'
+  | 'municipality-logos'
+  | 'page-heroes'
+  | 'job-fairs-page'
+  | 'achievements'
+
+export interface SiteContentSectionMeta {
+  id: SiteContentSectionId
+  title: string
+  shownOn: string
+}

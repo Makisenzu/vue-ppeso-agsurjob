@@ -8,6 +8,7 @@ import {
   SITE_CONTENT_VIDEO_TYPES,
   type SiteContentMediaType,
   type SiteContentRow,
+  type SiteContentSectionMeta,
   type SiteContentState,
 } from '@/types/common/siteContent'
 
@@ -102,4 +103,21 @@ export function buildSiteContentMediaPath(contentId: string, filename: string): 
   const ext = lastDot !== -1 ? filename.slice(lastDot + 1).toLowerCase() : 'jpg'
   const name = (lastDot !== -1 ? filename.slice(0, lastDot) : filename).replace(/[^a-zA-Z0-9]/g, '_').slice(0, 60)
   return `${contentId}/${name || 'image'}_${Date.now()}.${ext}`
+}
+
+// ─── Site Contents sections ───
+
+/** Every section of Site Contents, in table order. Its editor is picked in useSiteContentSectionPage. */
+export const SITE_CONTENT_SECTIONS: readonly SiteContentSectionMeta[] = [
+  { id: 'carousel-slides', title: 'Carousel slides', shownOn: 'Landing page' },
+  { id: 'program-cards', title: 'Program cards', shownOn: 'Landing page' },
+  { id: 'municipality-logos', title: 'Municipality logos', shownOn: 'Landing page' },
+  { id: 'page-heroes', title: 'Page banners', shownOn: 'What is PESO? page' },
+  { id: 'job-fairs-page', title: 'Job Fairs page', shownOn: 'Job Fairs pages' },
+  { id: 'achievements', title: 'Achievements', shownOn: 'What is PESO? page' },
+]
+
+/** The section a :section route param names, or null for an unknown one */
+export function findSiteContentSection(id: unknown): SiteContentSectionMeta | null {
+  return SITE_CONTENT_SECTIONS.find((section) => section.id === id) ?? null
 }

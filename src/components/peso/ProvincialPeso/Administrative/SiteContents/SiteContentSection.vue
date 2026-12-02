@@ -9,13 +9,21 @@ const props = defineProps<{
   title: string
 }>()
 
-const { isOpen } = useSiteContentSection(props.sectionId)
+const { isOpen, isEmbedded } = useSiteContentSection(props.sectionId)
 </script>
 
 <template>
   <!-- One Site Contents section (slides, program cards, municipality logos) that PESO can hide or show.
        Accordion pattern: the heading holds the toggle button; the description stays outside it -->
-  <Collapsible v-model:open="isOpen" as="section" class="rounded-lg border" :aria-labelledby="`${sectionId}-title`">
+  <!-- In the Site Contents sheet: the sheet header shows the title, so only the description and content -->
+  <section v-if="isEmbedded" class="space-y-4" :aria-label="title">
+    <p class="text-sm text-muted-foreground">
+      <slot name="description" />
+    </p>
+    <slot />
+  </section>
+
+  <Collapsible v-else v-model:open="isOpen" as="section" class="rounded-lg border" :aria-labelledby="`${sectionId}-title`">
     <div class="p-4">
       <h2 :id="`${sectionId}-title`" class="text-lg font-semibold">
         <CollapsibleTrigger
