@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BetweenHorizontalEnd, Database, Home, ListChecks, Send, Settings2, ChevronUp, ChevronRight, LayoutDashboard, UserRound } from '@lucide/vue'
+import { BetweenHorizontalEnd, Home, Send, Settings2, ChevronUp, ChevronRight, LayoutDashboard, UserRound } from '@lucide/vue'
 
 import {
   Sidebar,
@@ -133,18 +133,6 @@ const {
                   <AppLink :to="{ name: 'provincial-peso-entry' }" @click="collapseSidebar">
                     <BetweenHorizontalEnd />
                     <span>Entry of Applicants</span>
-                  </AppLink>
-              </SidebarMenuButton>
-              <SidebarMenuButton as-child :tooltip="'Skill Tagging'" :is-active="isActive('provincial-peso-skills-repository')">
-                  <AppLink :to="{ name: 'provincial-peso-skills-repository' }" @click="collapseSidebar">
-                    <Database />
-                    <span>Skill Tagging</span>
-                  </AppLink>
-              </SidebarMenuButton>
-              <SidebarMenuButton as-child :tooltip="'Skill List'" :is-active="isActive('provincial-peso-skill-list')">
-                  <AppLink :to="{ name: 'provincial-peso-skill-list' }" @click="collapseSidebar">
-                    <ListChecks />
-                    <span>Skill List</span>
                   </AppLink>
               </SidebarMenuButton>
               <!-- Jobseekers and companies the Municipal PESOs endorsed (migration 125) -->

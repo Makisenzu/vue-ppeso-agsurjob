@@ -6,12 +6,14 @@ import {
   BookMarked,
   Building2,
   CalendarDays,
+  Database,
   File,
   GalleryHorizontalEnd,
   Hammer,
   IdCardLanyard,
   Info,
   Leaf,
+  ListChecks,
   Mail,
   MapPinned,
   Phone,
@@ -39,6 +41,8 @@ const sddItems: ProvincialPesoSidebarItem[] = [
   { title: 'JobStart', to: { name: 'provincial-peso-dashboard' }, icon: TrendingUp },
   { title: 'Skills Training', to: { name: 'provincial-peso-skills-training' }, icon: SportShoe },
   { title: 'Free Wellness Services', to: { name: 'provincial-peso-dashboard' }, icon: Leaf },
+  { title: 'Skill Tagging', to: { name: 'provincial-peso-skills-repository' }, icon: Database },
+  { title: 'Skill List', to: { name: 'provincial-peso-skill-list' }, icon: ListChecks },
 ]
 const contactSubItems: ProvincialPesoSidebarItem[] = [
   { title: 'Help Center & FAQ', to: { name: 'provincial-peso-dashboard' }, icon: Search },
