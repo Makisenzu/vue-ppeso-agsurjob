@@ -46,19 +46,9 @@ const {
     <!-- Header Section -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="space-y-1">
-        <div class="flex items-center gap-2.5">
-          <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Skills Tagging</h1>
-          <Badge variant="secondary" class="font-mono text-xs">Agusan del Sur</Badge>
-          <Badge
-            v-if="outsideMunicipalityRows.length > 0"
-            variant="outline"
-            class="text-[11px] font-mono text-amber-700 border-amber-500/30 bg-amber-500/10 dark:text-amber-300"
-          >
-            +{{ outsideMunicipalityRows.length }} Outside LGUs
-          </Badge>
-        </div>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Skills Tagging</h1>
         <p class="text-sm text-muted-foreground">
-          View municipalities, applicant counts, LPII terrain classifications, and regional skill inventories across Agusan del Sur and external origin areas.
+          Applicants, terrain, and skills by municipality.
         </p>
       </div>
 
