@@ -27,10 +27,21 @@ export interface ApplicantSkillProfile {
   highestEducation?: string | null
 }
 
+/** Where a skill came from (migration 131): self-declared, a vocational training, or an eligibility / license */
+export type SkillSource = 'acquired' | 'training' | 'eligibility'
+
 export interface SkillCountEntry {
   name: string
   count: number
   category: string
+  /** Set on municipality skill counts since migration 131 */
+  source?: SkillSource
+}
+
+export interface SkillSourceGroup {
+  source: SkillSource
+  label: string
+  skills: SkillCountEntry[]
 }
 
 export interface MunicipalitySkillSummaryRow {

@@ -32,7 +32,7 @@ const {
   selectedCategory,
   selectedSkill,
   selectedLpii,
-  filteredSkills,
+  skillGroups,
   filteredBarangays,
   applicants,
   applicantsTotal,
@@ -229,30 +229,37 @@ const {
       </CardHeader>
 
       <CardContent class="p-4">
-        <div v-if="filteredSkills.length > 0" class="flex flex-wrap gap-2">
-          <button
-            v-for="skill in filteredSkills"
-            :key="skill.name"
-            :class="[
-              'inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs',
-              selectedSkill === skill.name
-                ? 'bg-primary text-primary-foreground border-primary shadow-primary/20 scale-105 ring-2 ring-primary/30'
-                : 'bg-background hover:bg-muted/70 text-foreground border-border hover:border-primary/40',
-            ]"
-            @click="toggleSkillFilter(skill.name)"
-          >
-            <span>{{ skill.name }}</span>
-            <span
-              :class="[
-                'inline-flex items-center justify-center rounded-full px-1.5 py-0.2 text-[10px] font-bold leading-none',
-                selectedSkill === skill.name
-                  ? 'bg-primary-foreground text-primary'
-                  : 'bg-muted text-muted-foreground',
-              ]"
-            >
-              {{ skill.count }}
-            </span>
-          </button>
+        <div v-if="skillGroups.length > 0" class="space-y-5">
+          <section v-for="group in skillGroups" :key="group.source" class="space-y-2">
+            <h3 class="text-xs font-semibold text-muted-foreground">
+              {{ group.label }} ({{ group.skills.length }})
+            </h3>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="skill in group.skills"
+                :key="skill.name"
+                :class="[
+                  'inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs',
+                  selectedSkill === skill.name
+                    ? 'bg-primary text-primary-foreground border-primary shadow-primary/20 scale-105 ring-2 ring-primary/30'
+                    : 'bg-background hover:bg-muted/70 text-foreground border-border hover:border-primary/40',
+                ]"
+                @click="toggleSkillFilter(skill.name)"
+              >
+                <span>{{ skill.name }}</span>
+                <span
+                  :class="[
+                    'inline-flex items-center justify-center rounded-full px-1.5 py-0.2 text-[10px] font-bold leading-none',
+                    selectedSkill === skill.name
+                      ? 'bg-primary-foreground text-primary'
+                      : 'bg-muted text-muted-foreground',
+                  ]"
+                >
+                  {{ skill.count }}
+                </span>
+              </button>
+            </div>
+          </section>
         </div>
 
         <div v-else class="py-8 text-center text-sm text-muted-foreground">

@@ -1,4 +1,4 @@
-import type { LpiiCategory } from '@/types/peso/provincialPeso/skillRepository'
+import type { LpiiCategory, SkillCountEntry, SkillSource, SkillSourceGroup } from '@/types/peso/provincialPeso/skillRepository'
 
 // Skill extraction, cleaning, categories, LPII barangay matching and the counts now run in the
 // database (migration 110: applicants.sr_clean_skill, sr_categorize_skill, sr_barangay_tag, …).
@@ -67,4 +67,24 @@ export function getLpiiBadgeProps(tag?: LpiiCategory | null): LpiiBadgeProps {
         label: 'External (N/A)',
       }
   }
+}
+
+// ─── Skill Sources (migration 131) ───
+
+/** Inventory sections, in display order */
+export const SKILL_SOURCE_LABELS: Record<SkillSource, string> = {
+  acquired: 'Acquired skills (no certificate)',
+  training: 'Earned through training',
+  eligibility: 'Eligibility',
+}
+
+/** Splits skills into the three sources, leaving out empty ones. Skills without a source count as acquired. */
+export function groupSkillsBySource(skills: SkillCountEntry[]): SkillSourceGroup[] {
+  return (Object.keys(SKILL_SOURCE_LABELS) as SkillSource[])
+    .map((source) => ({
+      source,
+      label: SKILL_SOURCE_LABELS[source],
+      skills: skills.filter((skill) => (skill.source ?? 'acquired') === source),
+    }))
+    .filter((group) => group.skills.length > 0)
 }

@@ -7,7 +7,7 @@ import { Eye } from '@lucide/vue'
 import type { SwipeAction } from '@/components/SwipeRow.vue'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import type { ApplicantSkillProfile, BarangaySkillRow, LpiiCategory } from '@/types/peso/provincialPeso/skillRepository'
-import { getLpiiBadgeProps, normalizeText } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
+import { getLpiiBadgeProps, groupSkillsBySource, normalizeText } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useMunicipalitySkillData(initialMunicipality?: string) {
@@ -101,6 +101,9 @@ export function useMunicipalitySkillData(initialMunicipality?: string) {
     )
   })
 
+  // The category-filtered skills split into acquired / training / eligibility sections
+  const skillGroups = computed(() => groupSkillsBySource(filteredSkills.value))
+
   // Filter barangays based on search, LPII filter, and selected skill
   const filteredBarangays = computed(() => {
     if (!currentDetail.value) return []
@@ -183,6 +186,7 @@ export function useMunicipalitySkillData(initialMunicipality?: string) {
     selectedSkill,
     selectedLpii,
     filteredSkills,
+    skillGroups,
     filteredBarangays,
     applicants: applicantsPage,
     applicantsTotal,
