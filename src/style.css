@@ -261,26 +261,6 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Landing Intro — the seal settles in and a bar fills just
-   before the 3.2s exit (useLandingIntro).
-   ═══════════════════════════════════════════════════════════════ */
-@theme {
-  --animate-intro-seal-in: intro-seal-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-intro-progress: intro-progress 3s cubic-bezier(0.65, 0, 0.35, 1) both;
-
-  @keyframes intro-seal-in {
-    0% { transform: scale(0.6) rotate(-25deg); opacity: 0; filter: blur(8px); }
-    60% { transform: scale(1.06) rotate(3deg); opacity: 1; filter: blur(0); }
-    100% { transform: scale(1) rotate(0deg); opacity: 1; filter: blur(0); }
-  }
-
-  @keyframes intro-progress {
-    0% { transform: scaleX(0); }
-    100% { transform: scaleX(1); }
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════
    Route Transitions
    ═══════════════════════════════════════════════════════════════ */
 .fade-enter-active,

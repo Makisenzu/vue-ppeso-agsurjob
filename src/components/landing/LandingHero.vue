@@ -13,7 +13,6 @@ import { useLandingHero } from '@/composables/landing/useLandingHero'
 
 const {
   officeName,
-  isIntroDone,
   officeNameFrom,
   officeNameTo,
   officeNamePhase,
@@ -183,7 +182,7 @@ const {
     <div class="bg-background px-4 pt-10 pb-4 sm:px-6 sm:pt-14 sm:pb-6 lg:px-8">
       <div class="mx-auto max-w-7xl text-center">
         <SplitText
-          v-if="isIntroDone && officeNamePhase === 'reveal'"
+          v-if="officeNamePhase === 'reveal'"
           :text="officeName"
           tag="p"
           class-name="[&_.split-word]:first-letter:text-primary font-['Times_New_Roman',Times,serif] text-[4.4vw] font-bold tracking-[0.08em] text-balance max-sm:whitespace-nowrap! text-foreground sm:text-3xl sm:tracking-[0.15em] lg:text-4xl lg:tracking-[0.2em]"
@@ -199,7 +198,7 @@ const {
           @animation-complete="onOfficeNameShown"
         />
         <p
-          v-else-if="officeNamePhase !== 'reveal'"
+          v-else
           class="inline-flex font-['Times_New_Roman',Times,serif] font-bold tracking-[0.08em] whitespace-nowrap text-foreground transition-[font-size] duration-500 ease-in-out motion-reduce:transition-none sm:tracking-[0.15em] lg:tracking-[0.2em]"
           :class="officeNamePhase === 'merged' ? 'text-[6vw] sm:text-4xl lg:text-5xl' : 'text-[4.4vw] sm:text-3xl lg:text-4xl'"
         >
@@ -242,13 +241,6 @@ const {
               <span class="min-w-0 overflow-hidden">{{ officeNameSeparator }}</span>
             </span>
           </span>
-        </p>
-        <p
-          v-else
-          class="invisible inline-block font-['Times_New_Roman',Times,serif] text-[4.4vw] font-bold tracking-[0.08em] text-balance max-sm:whitespace-nowrap! text-foreground sm:text-3xl sm:tracking-[0.15em] lg:text-4xl lg:tracking-[0.2em]"
-          aria-hidden="true"
-        >
-          {{ officeName }}
         </p>
       </div>
     </div>

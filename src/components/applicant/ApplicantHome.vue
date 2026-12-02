@@ -3,13 +3,10 @@ import LandingAbout from '@/components/landing/LandingAbout.vue'
 import LandingHero from '@/components/landing/LandingHero.vue'
 import LandingMunicipalities from '@/components/landing/LandingMunicipalities.vue'
 import LandingPrograms from '@/components/landing/LandingPrograms.vue'
-import { skipLandingIntro } from '@/composables/landing/useLandingIntro'
-
-skipLandingIntro()
 </script>
 
 <template>
-  <!-- Same sections as the public landing page (views/landing/Landing.vue), minus its intro animation.
+  <!-- Same sections as the public landing page (views/landing/Landing.vue).
        Single root: App.vue's out-in <transition> needs one -->
   <div>
     <LandingHero />

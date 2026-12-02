@@ -5,10 +5,9 @@ import type { CarouselApi } from '@/components/ui/carousel'
 import { useSiteContentStore } from '@/stores/common/siteContentStore'
 import { useAuthStore } from '@/stores/common/auth'
 import { isAccountAction } from '@/helpers/common/siteContentHelper'
-import { useLandingIntroDone } from '@/composables/landing/useLandingIntro'
 import type { LandingHeroSlide } from '@/types/common/siteContent'
 
-// Office name set under the carousel: revealed word by word once the landing intro lifts, then the
+// Office name set under the carousel: revealed word by word on load, then the
 // words fold into their initials, P-E-S-O, and each initial unfolds its word in place on hover / focus / tap
 const OFFICE_NAME = 'Public Employment Service Office'
 // How long the full name holds before folding into PESO
@@ -198,7 +197,6 @@ export function useLandingHero() {
   })
 
   // Rise-in for the office name; reduced motion keeps a plain fade
-  const isIntroDone = useLandingIntroDone()
   const officeNameFrom = computed(() => (reducedMotion.value === 'reduce' ? { opacity: 0 } : { opacity: 0, y: 40 }))
   const officeNameTo = computed(() => (reducedMotion.value === 'reduce' ? { opacity: 1 } : { opacity: 1, y: 0 }))
 
@@ -250,7 +248,6 @@ export function useLandingHero() {
 
   return {
     officeName: OFFICE_NAME,
-    isIntroDone,
     officeNameFrom,
     officeNameTo,
     officeNamePhase,
