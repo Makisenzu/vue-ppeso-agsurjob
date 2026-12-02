@@ -27,7 +27,6 @@ import {
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import ProgramCards from '@/components/peso/ProvincialPeso/Administrative/SiteContents/ProgramCards.vue'
-import OrgChart from '@/components/peso/ProvincialPeso/Administrative/SiteContents/OrgChart.vue'
 import PageHeroes from '@/components/peso/ProvincialPeso/Administrative/SiteContents/PageHeroes.vue'
 import MunicipalityLogos from '@/components/peso/ProvincialPeso/Administrative/SiteContents/MunicipalityLogos.vue'
 import Achievements from '@/components/peso/ProvincialPeso/Administrative/SiteContents/Achievements.vue'
@@ -79,7 +78,7 @@ const {
     <!-- Header -->
     <div>
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Site Contents</h1>
-      <p class="text-sm text-muted-foreground">Landing page carousel slides, program photos, municipality logos, page banners, the Job Fairs page, the organizational chart and achievements.</p>
+      <p class="text-sm text-muted-foreground">Landing page carousel slides, program photos, municipality logos, page banners, the Job Fairs page and achievements.</p>
     </div>
 
     <!-- Each section can be hidden or shown (remembered per browser) -->
@@ -241,10 +240,7 @@ const {
       :page-keys="['job_fairs_applicant', 'job_fairs_employer']"
     />
 
-    <!-- Organizational chart of the What is PESO? page -->
-    <OrgChart />
-
-    <!-- Achievements masonry under the org chart on the What is PESO? page -->
+    <!-- Achievements masonry on the What is PESO? page -->
     <Achievements />
   </div>
 

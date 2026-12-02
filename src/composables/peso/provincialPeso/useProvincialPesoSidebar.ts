@@ -66,7 +66,7 @@ const employmentItems: ProvincialPesoSidebarItem[] = [
 
 const companyItems: ProvincialPesoSidebarItem[] = [
   { title: 'Events', to: { name: 'company-profile' }, icon: CalendarDays },
-  { title: 'Organizational Chart', to: { name: 'company-profile' }, icon: File },
+  { title: 'Organizational Chart', to: { name: 'provincial-peso-organizational-chart' }, icon: File },
   { title: 'Citizen Charter', to: { name: 'company-profile' }, icon: UsersRound },
   { title: 'Functional Charter', to: { name: 'company-profile' }, icon: Blocks },
   { title: 'Records Charter', to: { name: 'company-profile' }, icon: SquareLibrary },

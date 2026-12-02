@@ -290,6 +290,13 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Administrative/SiteContents/SiteContents.vue'),
         meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Site Contents' },
       },
+      // Organizational chart of the What is PESO? page (moved out of Site Contents)
+      {
+        path: 'organizational-chart',
+        name: 'provincial-peso-organizational-chart',
+        component: () => import('@/components/peso/ProvincialPeso/Administrative/OrganizationalChart/OrganizationalChart.vue'),
+        meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Organizational Chart' },
+      },
       {
         path: 'registered-companies',
         name: 'provincial-peso-registered-companies',
