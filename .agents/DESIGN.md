@@ -1002,9 +1002,38 @@ Every description in the UI (page header subtitles, `CardDescription`, `DialogDe
 | Avatar/initials on every list item in a dialog        | Only use Avatars in primary lists (member lists, profiles)         |
 | Multi-sentence descriptions, filler, restating titles | One short, on-point sentence — or none (see Section 16.6)          |
 | Sideways-scrolling `<Table>` on a phone               | Swipeable `SwipeRow` cards below `md` (see Section 13.2)           |
+| Pills on every value, count, or tag                   | Plain text; a pill only where it earns its place (see Section 16.8) |
 
 > [!CAUTION]
 > **Every UI decision must be justifiable by a UX principle from Section 1.1.** If you cannot explain which principle a visual element serves, remove it.
+
+### 16.8 Pills — Use Sparingly
+
+A pill is any rounded chip: a `Badge`, or a `span` with `rounded-full` plus a background or border. Too many pills make
+a screen noisy and hide the ones that matter.
+
+| ✅ Use a pill for                                     | ❌ Use plain text for                                              |
+| ----------------------------------------------------- | ------------------------------------------------------------------ |
+| A record's **status** (Approved, Pending, Rejected)   | Counts and numbers ("12 applicants", "3 vacancies")                |
+| A filter that can be removed (with an ✕)              | Names, places, dates, categories, types                            |
+| One short flag that needs attention ("New", "Expired") | Lists of skills, courses, or tags: join them with commas or `·`   |
+
+**Rules:**
+
+1. **At most one pill per row, card, or list item**, normally its status.
+2. **No pills in headers, titles, or stat cards** to show a count or label. Write it as text.
+3. **No lists of pills.** Show the first few items as text and put "+N more" or the full list in a `Tooltip` or the View dialog.
+4. **Pills use status tokens** (Section 2, rule 4a). Never color a pill only to decorate.
+
+```vue
+<!-- ❌ Avoid -->
+<Badge variant="secondary">Bayugan City</Badge> <Badge variant="outline">12 applicants</Badge>
+<Badge v-for="skill in skills" :key="skill">{{ skill }}</Badge>
+
+<!-- ✅ Prefer -->
+<p class="text-sm text-muted-foreground">Bayugan City · 12 applicants</p>
+<p class="truncate text-sm">{{ skills.join(', ') }}</p>
+```
 
 ---
 
