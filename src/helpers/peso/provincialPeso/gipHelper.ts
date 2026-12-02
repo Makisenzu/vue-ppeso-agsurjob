@@ -30,7 +30,7 @@ import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 export const GIP_CACHE_TTL_MS = 1000 * 60 * 15 // 15 minutes
 export const GIP_INTERNS_CACHE_KEY = 'peso:gip:interns'
 export const GIP_APPLICANTS_CACHE_KEY = 'peso:gip:applicants:v2'
-export const GIP_PRIORITY_APPLICANTS_CACHE_KEY = 'peso:gip:priority-applicants'
+export const GIP_PRIORITY_APPLICANTS_CACHE_KEY = 'peso:gip:priority-applicants:v2'
 export const GIP_YEARLY_DEMOGRAPHICS_CACHE_KEY = 'peso:gip:yearly-demographics'
 export const GIP_LPII_INTERNS_CACHE_KEY = 'peso:gip:lpii-interns'
 export const GIP_LPII_APPLICANTS_CACHE_KEY = 'peso:gip:lpii-applicants'
@@ -40,9 +40,12 @@ export function invalidateGipCaches(options?: { interns?: boolean; applicants?: 
     removePersistentCacheValue(GIP_INTERNS_CACHE_KEY)
     removePersistentCacheValue(GIP_LPII_INTERNS_CACHE_KEY)
     removePersistentCacheValue(GIP_YEARLY_DEMOGRAPHICS_CACHE_KEY)
+    // The priority ranking hides applicants who already have an appointment
+    removePersistentCacheValue(GIP_PRIORITY_APPLICANTS_CACHE_KEY)
   }
   if (options?.all || options?.applicants) {
     removePersistentCacheValue('peso:gip:applicants')
+    removePersistentCacheValue('peso:gip:priority-applicants')
     removePersistentCacheValue(GIP_APPLICANTS_CACHE_KEY)
     removePersistentCacheValue(GIP_PRIORITY_APPLICANTS_CACHE_KEY)
     removePersistentCacheValue(GIP_LPII_APPLICANTS_CACHE_KEY)

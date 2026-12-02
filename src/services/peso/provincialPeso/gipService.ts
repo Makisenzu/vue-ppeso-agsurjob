@@ -460,7 +460,7 @@ export const gipService = {
     }
 
     return getOrSetPersistentCache(GIP_PRIORITY_APPLICANTS_CACHE_KEY, GIP_CACHE_TTL_MS, async () => {
-      const [priorityScoresRes, barangaysRes] = await Promise.all([
+      const [priorityScoresRes, barangaysRes, appointedRes] = await Promise.all([
         fetchAllPages(() =>
           supabase
             .schema('esmdd')
@@ -470,12 +470,26 @@ export const gipService = {
             .order('gip_applicant_id')
         ),
         fetchBarangayRows(),
+        // GIP records that already hold an appointment (any term, any status)
+        fetchAllPages<{ application_id: string | null }>(() =>
+          (supabase.schema('esmdd').from('gips') as any)
+            .select('application_id, gip_appointments!inner(id)')
+            .not('application_id', 'is', null)
+            .order('id')
+        ),
       ])
 
       if (priorityScoresRes.error) {
         console.error('[gipService] Error fetching priority applicants:', priorityScoresRes.error)
         return []
       }
+      if (appointedRes.error) {
+        throw new Error(appointedRes.error.message || 'Could not check which applicants already have an appointment.')
+      }
+
+      const appointedApplicationIds = new Set(
+        (appointedRes.data ?? []).map((g) => g.application_id).filter((id): id is string => !!id),
+      )
 
       const barangays = (barangaysRes.data ?? []) as BarangayRow[]
       const barangayTagMap = new Map<string, LpiiCategory>()
@@ -485,7 +499,10 @@ export const gipService = {
         }
       }
 
-      const rows = (priorityScoresRes.data ?? []) as GipPriorityScoreRow[]
+      // Applicants already appointed are out of the ranking; ranks are renumbered without them
+      const rows = ((priorityScoresRes.data ?? []) as GipPriorityScoreRow[]).filter(
+        (row) => !row.gip_applicant_id || !appointedApplicationIds.has(row.gip_applicant_id),
+      )
       return rows.map((row, index) => mapToGipPriorityApplicantRecord(row, index + 1, barangayTagMap))
     })
   },

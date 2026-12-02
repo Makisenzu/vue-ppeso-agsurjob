@@ -141,6 +141,16 @@ export function useGipPriorityApplicants() {
     return 'text-muted-foreground'
   }
 
+  /** Per-criterion points an applicant accumulated toward the 100-point priority score */
+  const getScoreBreakdown = (record: GipPriorityApplicantRecord) => [
+    { label: 'Student / Fresh Grad', score: record.statusScore, max: 15 },
+    { label: 'Academic Awards', score: record.academicScore, max: 15 },
+    { label: 'Civil Service / Board', score: record.eligibilityScore, max: 10 },
+    { label: 'Certifications / TESDA', score: record.certScore, max: 10 },
+    { label: 'Poverty Incidence (LPII)', score: record.povertyScore, max: 25 },
+    { label: 'Unemployment Rate (LPII)', score: record.unemploymentScore, max: 25 },
+  ]
+
   onMounted(async () => {
     if (priorityApplicants.value.length === 0) {
       await fetchPriorityApplicants()
@@ -188,6 +198,7 @@ export function useGipPriorityApplicants() {
     // Visual Helpers
     getRankBadgeClass,
     getScoreColorClass,
+    getScoreBreakdown,
     getInitials,
     LPII_CONFIG,
   }

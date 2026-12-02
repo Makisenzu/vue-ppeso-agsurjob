@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowLeft, RefreshCw, Search, X } from '@lucide/vue'
+import { ArrowLeft, Info, RefreshCw, Search, X } from '@lucide/vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -47,6 +47,7 @@ const {
   navigateToDeploy,
   getRankBadgeClass,
   getScoreColorClass,
+  getScoreBreakdown,
   getInitials,
   LPII_CONFIG,
   getPriorityCard,
@@ -63,15 +64,6 @@ const kpis = computed(() => [
   { label: 'Average Score', value: stats.value.avgScore, suffix: 'pts', hint: 'Mean rating among applicants' },
   { label: 'High Priority Tier (≥70)', value: stats.value.highCount, hint: 'Top-recommendation applicants' },
 ])
-
-const scoreBreakdown = (record: (typeof paginatedPriorityList.value)[number]) => [
-  { label: 'Student / Fresh Grad', score: record.statusScore, max: 15 },
-  { label: 'Academic Awards', score: record.academicScore, max: 15 },
-  { label: 'Civil Service / Board', score: record.eligibilityScore, max: 10 },
-  { label: 'Certifications / TESDA', score: record.certScore, max: 10 },
-  { label: 'Poverty Incidence (LPII)', score: record.povertyScore, max: 25 },
-  { label: 'Unemployment Rate (LPII)', score: record.unemploymentScore, max: 25 },
-]
 </script>
 
 <template>
@@ -299,37 +291,49 @@ const scoreBreakdown = (record: (typeof paginatedPriorityList.value)[number]) =>
                   </TableCell>
 
                   <TableCell>
-                    <Popover>
-                      <PopoverTrigger as-child>
-                        <button
-                          type="button"
-                          class="flex w-full max-w-35 cursor-pointer flex-col gap-1.5 rounded-md p-1 text-left hover:bg-muted"
-                          :aria-label="`Score breakdown for ${record.fullName}`"
-                        >
-                          <span class="flex items-baseline justify-between text-sm">
-                            <span :class="['tabular-nums', getScoreColorClass(record.totalPriorityScore)]">
-                              {{ record.totalPriorityScore }}
-                            </span>
-                            <span class="text-xs text-muted-foreground">/ 100</span>
+                    <div class="flex items-center gap-1.5">
+                      <div class="flex w-full max-w-35 flex-col gap-1.5 p-1">
+                        <span class="flex items-baseline justify-between text-sm">
+                          <span :class="['tabular-nums', getScoreColorClass(record.totalPriorityScore)]">
+                            {{ record.totalPriorityScore }}
                           </span>
-                          <Progress :model-value="record.totalPriorityScore" :max="100" class="h-1.5" />
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent class="w-72" align="start">
-                        <div class="grid gap-3">
-                          <div class="flex items-center justify-between">
-                            <h4 class="text-sm font-semibold">Score Breakdown</h4>
-                            <span class="text-sm font-semibold tabular-nums">{{ record.totalPriorityScore }} / 100</span>
-                          </div>
-                          <dl class="grid gap-2 text-sm">
-                            <div v-for="item in scoreBreakdown(record)" :key="item.label" class="flex items-center justify-between gap-4">
-                              <dt class="text-muted-foreground">{{ item.label }}</dt>
-                              <dd class="font-medium tabular-nums">{{ item.score }} / {{ item.max }}</dd>
+                          <span class="text-xs text-muted-foreground">/ 100</span>
+                        </span>
+                        <Progress :model-value="record.totalPriorityScore" :max="100" class="h-1.5" />
+                      </div>
+                      <Popover>
+                        <PopoverTrigger as-child>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            class="size-7 shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
+                            :aria-label="`View accumulated scores for ${record.fullName}`"
+                          >
+                            <Info class="size-4 shrink-0" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent class="w-72" align="end">
+                          <div class="grid gap-3">
+                            <div class="space-y-0.5">
+                              <h4 class="text-sm font-semibold">Accumulated Scores</h4>
+                              <p class="truncate text-xs text-muted-foreground">{{ record.fullName }}</p>
                             </div>
-                          </dl>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
+                            <dl class="grid gap-2 text-sm">
+                              <div v-for="item in getScoreBreakdown(record)" :key="item.label" class="flex items-center justify-between gap-4">
+                                <dt class="text-muted-foreground">{{ item.label }}</dt>
+                                <dd class="font-medium tabular-nums">{{ item.score }} / {{ item.max }}</dd>
+                              </div>
+                            </dl>
+                            <div class="flex items-center justify-between border-t pt-2 text-sm font-semibold">
+                              <span>Total Priority Score</span>
+                              <span :class="['tabular-nums', getScoreColorClass(record.totalPriorityScore)]">
+                                {{ record.totalPriorityScore }} / 100
+                              </span>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
                   </TableCell>
 
                   <TableCell class="text-right">
