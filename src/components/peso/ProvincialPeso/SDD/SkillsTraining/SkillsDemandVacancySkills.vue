@@ -36,8 +36,8 @@ const {
         <div class="min-w-0">
           <div class="flex min-w-0 items-center gap-2">
             <p class="truncate text-sm font-semibold">{{ vacancy?.position_title ?? 'Job vacancy' }}</p>
-            <Badge v-if="vacancy" variant="outline" :class="['shrink-0', vacancyStatusBadgeClass(vacancy.is_open)]">
-              {{ vacancyStatusLabel(vacancy.is_open) }}
+            <Badge v-if="vacancy" variant="outline" :class="['shrink-0', vacancyStatusBadgeClass(vacancy.is_open, vacancy.is_upcoming)]">
+              {{ vacancyStatusLabel(vacancy.is_open, vacancy.is_upcoming) }}
             </Badge>
           </div>
           <p class="text-xs text-muted-foreground">{{ vacancyDetails }}</p>

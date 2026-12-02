@@ -107,7 +107,7 @@ export function useSkillsDemand() {
     ...vacancyOptions.value.map((option) => ({
       value: option.vacancy_id,
       label: option.position_title,
-      description: `${vacancyStatusLabel(option.is_open)} · ${option.employer_name} · ${option.place} · ${option.slots.toLocaleString()} slot${option.slots === 1 ? '' : 's'} · ${option.skills} skill${option.skills === 1 ? '' : 's'}`,
+      description: `${vacancyStatusLabel(option.is_open, option.is_upcoming)} · ${option.employer_name} · ${option.place} · ${option.slots.toLocaleString()} slot${option.slots === 1 ? '' : 's'} · ${option.skills} skill${option.skills === 1 ? '' : 's'}`,
     })),
   ])
   const gapModel = computed({

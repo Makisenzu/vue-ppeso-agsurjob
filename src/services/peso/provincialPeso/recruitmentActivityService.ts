@@ -306,7 +306,10 @@ export const recruitmentActivityService = {
     return toVacancyDetails(data)
   },
 
-  /** Saves job details to the shared job_vacancies row, the rest to this activity's job order. */
+  /**
+   * Saves job details to the shared job_vacancies row, the rest to this activity's job order. Openings and
+   * status go on both, as createVacancy does, so Skills Demand (which reads job_vacancies) counts the edit.
+   */
   async updateVacancy(
     target: RecruitmentActivityVacancyDetails,
     payload: RecruitmentActivityVacancyFormPayload
@@ -314,7 +317,12 @@ export const recruitmentActivityService = {
     const { error: jobError } = await supabase
       .schema('esmdd')
       .from('job_vacancies')
-      .update({ ...payload.vacancy, updated_at: new Date().toISOString() })
+      .update({
+        ...payload.vacancy,
+        vacancy_count: payload.vacancy_count,
+        status: payload.status,
+        updated_at: new Date().toISOString(),
+      })
       .eq('id', target.job_vacancy_id)
 
     if (jobError) throw toActivityError(jobError, 'Failed to update job order.')

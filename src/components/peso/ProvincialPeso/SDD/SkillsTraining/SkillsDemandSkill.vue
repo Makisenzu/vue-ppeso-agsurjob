@@ -332,7 +332,7 @@ const {
               <div class="grid min-w-0 gap-0.5">
                 <span class="flex min-w-0 items-center gap-2">
                   <span class="truncate text-sm font-medium">{{ vacancy.position_title }}</span>
-                  <Badge variant="outline" :class="['shrink-0', vacancyStatusBadgeClass(vacancy.is_open)]">{{ vacancyStatusLabel(vacancy.is_open) }}</Badge>
+                  <Badge variant="outline" :class="['shrink-0', vacancyStatusBadgeClass(vacancy.is_open, vacancy.is_upcoming)]">{{ vacancyStatusLabel(vacancy.is_open, vacancy.is_upcoming) }}</Badge>
                 </span>
                 <span class="truncate text-xs text-muted-foreground">
                   {{ vacancy.employer_name }} · {{ vacancy.place }}

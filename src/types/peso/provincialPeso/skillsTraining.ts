@@ -291,6 +291,8 @@ export interface SkillsDemandVacancy {
   valid_until: string | null
   /** Open (status open, not expired); closed, filled, cancelled or expired postings are listed too (migration 121) */
   is_open: boolean
+  /** Open, with a posting date after today: counts as demand already (migration 130) */
+  is_upcoming: boolean
 }
 
 /** An open vacancy to pick on the By Skill tab (esmdd.skills_demand_vacancy_options, migration 120) */
