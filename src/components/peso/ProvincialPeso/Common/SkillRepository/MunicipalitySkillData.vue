@@ -89,7 +89,7 @@ const {
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle class="text-base font-semibold flex items-center gap-2">
-              <span>Skills Inventory — {{ municipalityName }}</span>
+              <span>Skills Inventory</span>
             </CardTitle>
             <CardDescription class="text-xs">
               Applicants per skill. Click a row to filter the lists below.
