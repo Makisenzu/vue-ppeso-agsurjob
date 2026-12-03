@@ -5,6 +5,7 @@ import { Eye, Pencil, RefreshCw, Trash2 } from '@lucide/vue'
 import type { SwipeAction } from '@/components/SwipeRow.vue'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { useGipStore } from '@/stores/peso/provincialPeso/gipStore'
+import { directoryService } from '@/services/common/directoryService'
 import type { GipInternRecord, GipProgram } from '@/types/peso/provincialPeso/gip'
 import {
   LPII_CONFIG,
@@ -270,12 +271,29 @@ export function useGipDetails() {
     return formatAppointmentPeriodLabel(appointment.startDate, appointment.endDate, true)
   }
 
+  // Table's Assigned Office shows the directory's office code; the full name is kept for the tooltip
+  const officeCodeByName = ref<Map<string, string>>(new Map())
+  async function loadOfficeCodes() {
+    try {
+      const offices = await directoryService.fetchActiveOffices()
+      officeCodeByName.value = new Map(
+        offices.map((office) => [office.office_name.trim().toLowerCase(), office.office_code.trim()]),
+      )
+    } catch {
+      // Without the directory the table falls back to the full office name
+    }
+  }
+  const getOfficeCode = (officeName: string) =>
+    officeCodeByName.value.get(officeName.trim().toLowerCase()) || officeName
+
   onMounted(() => {
     fetchDetailsData()
+    loadOfficeCodes()
   })
 
   return {
     getInternCard,
+    getOfficeCode,
     // Data & Computed
     pgasLpiiData,
     doleLpiiData,

@@ -94,6 +94,7 @@ const {
   openRenewalPage,
   getInternSwipeActions,
   getInternCard,
+  getOfficeCode,
   exportCsv,
   refreshDetailsData,
   expiringAppointmentsCount,
@@ -523,8 +524,7 @@ const programTabs = [
 
                   <TableCell>
                     <div class="flex max-w-50 flex-col">
-                      <span class="truncate text-sm" :title="intern.assignedOffice">{{ intern.assignedOffice }}</span>
-                      <span class="truncate text-xs text-muted-foreground" :title="intern.course">{{ intern.course }}</span>
+                      <span class="truncate text-sm" :title="intern.assignedOffice">{{ getOfficeCode(intern.assignedOffice) }}</span>
                     </div>
                   </TableCell>
 
