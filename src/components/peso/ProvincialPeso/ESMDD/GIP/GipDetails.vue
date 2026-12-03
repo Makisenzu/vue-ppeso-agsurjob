@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   Download,
+  Eye,
   FileText,
   ListChecks,
   Loader2,
@@ -557,16 +558,24 @@ const programTabs = [
                     <div class="flex items-center justify-end gap-1">
                       <Button
                         v-if="intern.status === 'Active'"
-                        variant="outline"
-                        size="sm"
-                        class="cursor-pointer"
+                        variant="ghost"
+                        size="icon"
+                        class="size-8 cursor-pointer text-muted-foreground"
                         title="Renew or conclude appointment"
+                        :aria-label="'Renew ' + intern.fullName"
                         @click="openRenewalPage(intern)"
                       >
-                        Renew
+                        <RefreshCw class="size-4 shrink-0" />
                       </Button>
-                      <Button variant="ghost" size="sm" class="cursor-pointer" @click="openInternPage(intern)">
-                        View
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        class="size-8 cursor-pointer text-muted-foreground"
+                        title="View intern details"
+                        :aria-label="'View ' + intern.fullName"
+                        @click="openInternPage(intern)"
+                      >
+                        <Eye class="size-4 shrink-0" />
                       </Button>
                       <Button
                         variant="ghost"
