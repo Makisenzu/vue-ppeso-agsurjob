@@ -294,8 +294,7 @@ const programTabs = [
           <div class="space-y-1">
             <CardTitle class="text-base">Intern Master Registry</CardTitle>
             <CardDescription>
-              {{ programTab === 'ALL' ? 'All GIP programs' : `GIP - ${programTab}` }}
-              · Showing {{ filteredInterns.length }} of {{ interns.length }} records
+              Showing {{ filteredInterns.length }} of {{ interns.length }} records
             </CardDescription>
           </div>
 
