@@ -9,7 +9,7 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { ArrowUpDown, MapPin } from '@lucide/vue'
+import { ArrowUpDown } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
@@ -72,17 +72,6 @@ export function useJobFairs() {
           row.original.description
             ? h('div', { class: 'line-clamp-1 text-xs text-muted-foreground' }, row.original.description)
             : null,
-        ]),
-    },
-    {
-      accessorKey: 'location',
-      header: 'Location',
-      cell: ({ row }) =>
-        h('div', { class: 'flex max-w-[220px] items-center gap-1.5 text-sm' }, [
-          row.original.latitude !== null && row.original.longitude !== null
-            ? h(MapPin, { class: 'size-3.5 shrink-0 text-primary', title: 'Pinned on map' })
-            : null,
-          h('span', { class: 'truncate' }, row.original.location),
         ]),
     },
     {
