@@ -193,7 +193,7 @@ const programTabs = [
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">GIP Tracker</h1>
         <p class="text-sm text-muted-foreground">
-          PGAS and DOLE interns, their deployments and appointments.
+          Interns deployments and appointments.
         </p>
       </div>
 
