@@ -462,7 +462,7 @@ const programTabs = [
                 <TableHead>Assigned Office</TableHead>
                 <TableHead>Appointment Period</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead class="text-right">Actions</TableHead>
+                <TableHead class="text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -554,8 +554,8 @@ const programTabs = [
                     </Badge>
                   </TableCell>
 
-                  <TableCell class="text-right">
-                    <div class="flex items-center justify-end gap-1">
+                  <TableCell class="text-center">
+                    <div class="flex items-center justify-center gap-1">
                       <Button
                         v-if="intern.status === 'Active'"
                         variant="ghost"
