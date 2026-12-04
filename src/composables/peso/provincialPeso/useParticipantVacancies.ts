@@ -18,7 +18,6 @@ import { useJobFairParticipantStore } from '@/stores/peso/provincialPeso/jobFair
 import {
   formatOptionalDate,
   formatParticipantAddress,
-  formatWorkExperience,
   getParticipantStatusBadgeClass,
   getVacancyStatusBadgeClass,
 } from '@/helpers/peso/provincialPeso/jobFairHelper'
@@ -50,13 +49,19 @@ export function useParticipantVacancies() {
   const sorting = ref<SortingState>([{ id: 'position_title', desc: false }])
   const columnFilters = ref<ColumnFiltersState>([])
 
-  const sortableHeader = (label: string) =>
-    ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
-      h(
+  const sortableHeader = (label: string, centered = false) =>
+    ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) => {
+      const button = h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        {
+          variant: 'ghost',
+          class: centered ? undefined : '-ml-3',
+          onClick: () => column.toggleSorting(column.getIsSorted() === 'asc'),
+        },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
+      return centered ? h('div', { class: 'flex justify-center' }, [button]) : button
+    }
 
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairVacancyDetails): RowActionHandlers => ({
@@ -71,95 +76,50 @@ export function useParticipantVacancies() {
     subtitle: [`${row.vacancy_count ?? 0} slot${row.vacancy_count === 1 ? '' : 's'}`, row.salary, row.status].filter(Boolean).join(' · '),
   })
 
+  const centeredHeader = (label: string) => () => h('div', { class: 'text-center' }, label)
+
   const columns: ColumnDef<JobFairVacancyDetails>[] = [
     {
       accessorKey: 'position_title',
       header: sortableHeader('Position'),
-      cell: ({ row }) =>
-        h('div', { class: 'min-w-[200px] space-y-0.5' }, [
-          h('div', { class: 'font-medium' }, row.original.position_title),
-          row.original.job_description
-            ? h('div', { class: 'line-clamp-2 text-xs text-muted-foreground' }, row.original.job_description)
-            : null,
-        ]),
-    },
-    {
-      accessorKey: 'nature_of_work',
-      header: 'Nature of Work',
-      filterFn: 'equalsString',
-      cell: ({ row }) => h(Badge, { variant: 'outline', class: 'whitespace-nowrap' }, () => row.original.nature_of_work),
-    },
-    {
-      accessorKey: 'vacancy_count',
-      header: sortableHeader('Openings'),
-      cell: ({ row }) =>
-        h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(row.original.vacancy_count ?? 0)),
+      cell: ({ row }) => h('div', { class: 'min-w-[200px] font-medium' }, row.original.position_title),
     },
     {
       accessorKey: 'salary',
-      header: 'Salary',
+      header: centeredHeader('Salary'),
       enableSorting: false,
-      cell: ({ row }) => h('div', { class: 'whitespace-nowrap text-sm' }, row.original.salary || '—'),
-    },
-    {
-      accessorKey: 'place_of_work',
-      header: 'Place of Work',
-      enableSorting: false,
-      cell: ({ row }) => h('div', { class: 'max-w-[180px] truncate text-sm' }, row.original.place_of_work || '—'),
-    },
-    {
-      id: 'qualifications',
-      header: 'Qualifications',
-      enableSorting: false,
-      cell: ({ row }) => {
-        const v = row.original
-        return h('div', { class: 'min-w-[180px] space-y-0.5 text-xs' }, [
-          h('div', { class: 'text-sm' }, v.educational_level || 'Any education level'),
-          v.course_shs_strand ? h('div', { class: 'text-muted-foreground' }, v.course_shs_strand) : null,
-          h('div', { class: 'text-muted-foreground' }, `Experience: ${formatWorkExperience(v.work_experience_months)}`),
-        ])
-      },
-    },
-    {
-      id: 'inclusivity',
-      header: 'Open To',
-      enableSorting: false,
-      cell: ({ row }) => {
-        const tags = [
-          row.original.accepts_pwd ? 'PWD' : null,
-          row.original.accepts_returning_ofw ? 'Returning OFW' : null,
-        ].filter((tag): tag is string => Boolean(tag))
-        if (!tags.length) return h('span', { class: 'text-sm text-muted-foreground' }, '—')
-        return h(
-          'div',
-          { class: 'flex flex-wrap gap-1' },
-          tags.map((tag) => h(Badge, { variant: 'secondary', class: 'whitespace-nowrap' }, () => tag))
-        )
-      },
+      cell: ({ row }) => h('div', { class: 'whitespace-nowrap text-center text-sm' }, row.original.salary || '—'),
     },
     {
       accessorKey: 'valid_until',
-      header: sortableHeader('Valid Until'),
-      cell: ({ row }) => h('div', { class: 'whitespace-nowrap text-sm' }, formatOptionalDate(row.original.valid_until)),
+      header: sortableHeader('Valid Until', true),
+      cell: ({ row }) =>
+        h('div', { class: 'whitespace-nowrap text-center text-sm' }, formatOptionalDate(row.original.valid_until)),
     },
     {
       accessorKey: 'status',
-      header: 'Status',
+      header: centeredHeader('Status'),
       cell: ({ row }) =>
-        row.original.status
-          ? h(
-              Badge,
-              { variant: 'outline', class: ['capitalize', getVacancyStatusBadgeClass(row.original.status)].join(' ') },
-              () => row.original.status
-            )
-          : h('span', { class: 'text-sm text-muted-foreground' }, '—'),
+        h('div', { class: 'text-center' }, [
+          row.original.status
+            ? h(
+                Badge,
+                { variant: 'outline', class: ['capitalize', getVacancyStatusBadgeClass(row.original.status)].join(' ') },
+                () => row.original.status
+              )
+            : h('span', { class: 'text-sm text-muted-foreground' }, '—'),
+        ]),
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: centeredHeader('Actions'),
       enableSorting: false,
-      cell: ({ row }) =>
-        renderRowActions(getRowActionHandlers(row.original)),
+      cell: ({ row }) => renderRowActions({ ...getRowActionHandlers(row.original), align: 'center' }),
+    },
+    // Hidden: only backs the toolbar's Nature of Work filter
+    {
+      accessorKey: 'nature_of_work',
+      filterFn: 'equalsString',
     },
   ]
 
@@ -174,6 +134,7 @@ export function useParticipantVacancies() {
     getFilteredRowModel: getFilteredRowModel(),
     onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
     onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
+    initialState: { columnVisibility: { nature_of_work: false } },
     state: {
       get sorting() {
         return sorting.value

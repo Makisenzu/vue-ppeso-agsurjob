@@ -39,7 +39,6 @@ import { useJobVacancyForm } from '@/composables/peso/provincialPeso/useJobVacan
 
 const {
   table,
-  columns,
   jobFair,
   jobFairId,
   participant,
@@ -250,7 +249,7 @@ const qualificationFields = [
             <TableBody>
               <template v-if="isLoading && vacancies.length === 0">
                 <TableRow v-for="i in 5" :key="i">
-                  <TableCell v-for="col in columns.length" :key="col">
+                  <TableCell v-for="col in table.getVisibleLeafColumns().length" :key="col">
                     <Skeleton class="h-4 w-full" />
                   </TableCell>
                 </TableRow>
@@ -265,7 +264,7 @@ const qualificationFields = [
               </template>
 
               <TableRow v-else>
-                <TableCell :colspan="columns.length" class="h-24 text-center text-muted-foreground">
+                <TableCell :colspan="table.getVisibleLeafColumns().length" class="h-24 text-center text-muted-foreground">
                   No vacancies match the current filters.
                 </TableCell>
               </TableRow>
