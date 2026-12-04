@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import {
   Attachment,
   AttachmentAction,
@@ -306,7 +306,6 @@ function onAttachmentDrop(event: DragEvent) {
                   class="w-full"
                 />
               </FormControl>
-              <FormDescription>Set automatically from the dates. Choose Cancelled to call off the job fair.</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
