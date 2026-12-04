@@ -8,6 +8,9 @@ import type {
 /** Most options a dropdown renders at once; the user types to narrow a longer list (DESIGN.md 5.2) */
 export const SEARCH_SELECT_RENDER_LIMIT = 50
 
+/** Lists this short show every choice at once, so they drop the search bar (DESIGN.md 5.2) */
+export const SEARCH_SELECT_SHORT_LIST_MAX = 5
+
 export function normalizeSearchSelectOptions(options: readonly SearchSelectOptionInput[]): SearchSelectOption[] {
   return options.map((option) =>
     typeof option === 'object' ? option : { value: option, label: String(option) }

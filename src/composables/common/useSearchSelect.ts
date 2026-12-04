@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 import {
   SEARCH_SELECT_RENDER_LIMIT,
+  SEARCH_SELECT_SHORT_LIST_MAX,
   filterSearchSelectOptions,
   groupSearchSelectOptions,
   isSameSearchSelectValue,
@@ -24,6 +25,11 @@ export function useSearchSelect(props: SearchSelectProps, emit: SearchSelectEmit
   const searchTerm = ref('')
 
   const allOptions = computed(() => normalizeSearchSelectOptions(props.options))
+
+  /** 5 or fewer options: rendered as a plain Select with no search bar */
+  const isShortList = computed(() => allOptions.value.length <= SEARCH_SELECT_SHORT_LIST_MAX)
+  /** Every option, grouped, for the short-list Select */
+  const allGroups = computed(() => groupSearchSelectOptions(allOptions.value))
 
   const selectedOption = computed(
     () => allOptions.value.find((option) => isSameSearchSelectValue(props.modelValue, option.value)) ?? null
@@ -52,6 +58,8 @@ export function useSearchSelect(props: SearchSelectProps, emit: SearchSelectEmit
   }
 
   return {
+    isShortList,
+    allGroups,
     searchTerm,
     selectedOption,
     selectedKey,

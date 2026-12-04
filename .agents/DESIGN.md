@@ -181,7 +181,7 @@ The project has **40 shadcn-vue primitives** already installed. When you need a 
 | Inline expandable content        | `Collapsible`, `Accordion`                           | `ExpandSection.vue`                  |
 | Tooltip / info hover             | `Tooltip`, `HoverCard`                               | `InfoPopup.vue`, `HoverInfo.vue`     |
 | Floating content / picker        | `Popover`                                            | `FloatingPanel.vue`                  |
-| Selection dropdown               | `SearchSelect`; `Select` for 5 or fewer options (see 5.2) | `CustomSelect.vue`, `NativeSelect`   |
+| Selection dropdown               | `SearchSelect` (see 5.2)                             | `CustomSelect.vue`, raw `Select` / `NativeSelect` |
 | Notifications / feedback         | `useToastAlert()` (wraps `Sonner`)                   | `NotificationBanner.vue`             |
 | Destructive confirmation         | `AlertDialog`                                        | `DeleteConfirm.vue`                  |
 | Step-by-step flow                | `Stepper`                                            | `WizardStepper.vue`                  |
@@ -270,14 +270,14 @@ Only create a new `.vue` component when you are composing **significant business
 > 3. If the same dialog/sheet pattern is reused across **3+ unrelated components**, extract it — but import and extend the shadcn-vue primitive, never re-implement its functionality.
 > 4. **Always check the installed primitives list** (Section 5) before building any UI pattern from scratch.
 
-### 5.2 Dropdowns — Searchable (`SearchSelect`) Unless 5 or Fewer Options — MANDATORY
+### 5.2 Dropdowns — `SearchSelect`, No Search Bar for 5 or Fewer Options — MANDATORY
 
-Every single-choice dropdown with **more than 5 options** uses [`SearchSelect.vue`](file:///src/components/SearchSelect.vue), the same searchable `Combobox` pattern as the PSGC pickers (region / province / city / barangay). It replaces `Select` and `NativeSelect` for those lists: a type-to-filter box is always at the top, and **at most 50 matches render at once** (`SEARCH_SELECT_RENDER_LIMIT`), with a "N more, type to narrow the list" line under them. Long data (municipalities, barangays, applicants, vacancies, years) never renders in full.
+Every single-choice dropdown uses [`SearchSelect.vue`](file:///src/components/SearchSelect.vue), the same searchable `Combobox` pattern as the PSGC pickers (region / province / city / barangay). It replaces `Select` and `NativeSelect` everywhere: above 5 options a type-to-filter box is always at the top, and **at most 50 matches render at once** (`SEARCH_SELECT_RENDER_LIMIT`), with a "N more, type to narrow the list" line under them. Long data (municipalities, barangays, applicants, vacancies, years) never renders in full.
 
 | Rule | Detail |
 | ---- | ------ |
-| **Component** | `<SearchSelect>` from `@/components/SearchSelect.vue`. Don't use `NativeSelect` or a hand-built `Combobox` for a pick list, and don't use `Select` for more than 5 options. |
-| **5 or fewer options — no search bar** | A list that can never have more than 5 options (e.g. Male / Female, a job fair's status, Yes / No) uses the shadcn-vue `Select` (`SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`), not `SearchSelect`: a search box is useless when every choice is already on screen. Count the options the user sees, including a filter's `'all'` option. A data-driven list that can grow past 5 (offices, vacancies, years) stays `SearchSelect` even when it is short today. |
+| **Component** | `<SearchSelect>` from `@/components/SearchSelect.vue`. Don't use `Select`, `SelectTrigger`, `SelectItem`, `NativeSelect` or a hand-built `Combobox` for a pick list. |
+| **5 or fewer options — no search bar** | A search box is useless when every choice is already on screen, so `SearchSelect` renders a plain shadcn-vue `Select` (no search bar) when it has 5 or fewer options (`SEARCH_SELECT_SHORT_LIST_MAX`), counting a filter's `'all'` option. It switches back to the searchable list by itself when the options grow past 5. Nothing to do in the page: keep using `SearchSelect`, never hand-build a `Select` for a short list. |
 | **Options** | `options` takes `{ value, label, description?, group?, disabled? }[]`, or plain strings / numbers when the label is the value. Data-driven options are built in the composable or helper; a short fixed list (e.g. Male / Female) may be an inline array literal. `group` replaces `SelectGroup` / `SelectLabel`. |
 | **Binding** | `v-model` for local state; `v-bind="componentField"` inside `<FormControl>` for vee-validate. Numbers and numeric strings match each other, so a year or page size works either way. |
 | **Placeholder / filters** | `placeholder` for the empty state; filter dropdowns keep their `'all'` option (`{ value: 'all', label: 'All Statuses' }`) as the first option. |
@@ -295,30 +295,13 @@ Every single-choice dropdown with **more than 5 options** uses [`SearchSelect.vu
   class="w-full sm:w-48"
 />
 
-<!-- vee-validate field (more than 5 options) -->
+<!-- vee-validate field -->
 <FormField v-slot="{ componentField }" name="office">
   <FormItem>
     <FormLabel>Office</FormLabel>
     <FormControl>
       <SearchSelect v-bind="componentField" :options="officeOptions" placeholder="Select office" class="w-full" />
     </FormControl>
-    <FormMessage />
-  </FormItem>
-</FormField>
-
-<!-- 5 or fewer options: plain Select, no search bar -->
-<FormField v-slot="{ componentField }" name="sex">
-  <FormItem>
-    <FormLabel>Sex</FormLabel>
-    <Select v-bind="componentField">
-      <FormControl>
-        <SelectTrigger class="w-full"><SelectValue placeholder="Select sex" /></SelectTrigger>
-      </FormControl>
-      <SelectContent>
-        <SelectItem value="Male">Male</SelectItem>
-        <SelectItem value="Female">Female</SelectItem>
-      </SelectContent>
-    </Select>
     <FormMessage />
   </FormItem>
 </FormField>

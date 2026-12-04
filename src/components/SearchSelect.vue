@@ -13,6 +13,7 @@ import {
   ComboboxTrigger,
   ComboboxViewport,
 } from '@/components/ui/combobox'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useSearchSelect } from '@/composables/common/useSearchSelect'
 import { toSearchSelectKey } from '@/helpers/common/searchSelectHelper'
@@ -20,6 +21,7 @@ import type { SearchSelectOptionInput, SearchSelectValue } from '@/types/common/
 
 /**
  * The app's dropdown (DESIGN.md 5.2): a searchable pick list that renders at most `limit` matches.
+ * With 5 or fewer options it renders a plain Select instead, since a search bar adds nothing there.
  * Works with v-model and with vee-validate's `componentField`; FormControl's id / aria attributes
  * land on the trigger. The optional `icon` slot (`{ option }`) renders before each label.
  */
@@ -40,13 +42,50 @@ const props = defineProps<{
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: SearchSelectValue): void }>()
 
-const { searchTerm, selectedOption, selectedKey, visibleGroups, hiddenCount, onSelect, onOpenChange } =
+const { isShortList, allGroups, searchTerm, selectedOption, selectedKey, visibleGroups, hiddenCount, onSelect, onOpenChange } =
   useSearchSelect(props, emit)
 </script>
 
 <template>
+  <!-- 5 or fewer options: plain Select, no search bar -->
+  <Select v-if="isShortList" :model-value="selectedKey" :disabled="disabled" @update:model-value="onSelect">
+    <SelectTrigger
+      v-bind="$attrs"
+      :size="size ?? 'default'"
+      :class="cn('min-w-0', props.class)"
+    >
+      <span class="flex min-w-0 flex-1 items-center gap-1.5 text-left" :class="!selectedOption && 'text-muted-foreground'">
+        <slot v-if="selectedOption" name="icon" :option="selectedOption" />
+        <span class="truncate">{{ selectedOption?.label ?? placeholder ?? 'Select...' }}</span>
+      </span>
+    </SelectTrigger>
+    <SelectContent :class="contentClass">
+      <p v-if="allGroups.length === 0" class="py-6 text-center text-sm text-muted-foreground">
+        {{ emptyText ?? 'No options.' }}
+      </p>
+      <SelectGroup v-for="group in allGroups" :key="group.label">
+        <SelectLabel v-if="group.label">{{ group.label }}</SelectLabel>
+        <SelectItem
+          v-for="option in group.options"
+          :key="toSearchSelectKey(option.value)"
+          :value="toSearchSelectKey(option.value)"
+          :disabled="option.disabled"
+        >
+          <slot name="icon" :option="option" />
+          <span class="min-w-0 flex-1">
+            <span class="block truncate">{{ option.label }}</span>
+            <span v-if="option.description" class="block truncate text-[11px] text-muted-foreground">
+              {{ option.description }}
+            </span>
+          </span>
+        </SelectItem>
+      </SelectGroup>
+    </SelectContent>
+  </Select>
+
   <!-- The Combobox root renders a wrapper div: it gets the classes too so width / grid-span classes reach the layout -->
   <Combobox
+    v-else
     :class="props.class"
     :model-value="selectedKey"
     v-model:search-term="searchTerm"
