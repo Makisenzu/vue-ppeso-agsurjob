@@ -1,19 +1,16 @@
 import { computed, h, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import type { ColumnDef, ColumnFiltersState, SortingState } from '@tanstack/vue-table'
+import type { ColumnDef, ColumnFiltersState } from '@tanstack/vue-table'
 import {
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
-  getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { ArrowUpDown } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { useJobFairStore } from '@/stores/peso/provincialPeso/jobFairStore'
 import {
   formatJobFairSchedule,
@@ -36,16 +33,7 @@ export function useJobFairs() {
   const viewJobFair = (row: JobFairWithCounts) =>
     router.push({ name: 'provincial-peso-job-fair-participants', params: { jobFairId: row.id } })
 
-  const sorting = ref<SortingState>([{ id: 'start_date', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])
-
-  const sortableHeader = (label: string) =>
-    ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
-      h(
-        Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
-        () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
-      )
 
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairWithCounts): RowActionHandlers => ({
@@ -65,7 +53,7 @@ export function useJobFairs() {
   const columns: ColumnDef<JobFairWithCounts>[] = [
     {
       accessorKey: 'title',
-      header: sortableHeader('Job Fair'),
+      header: 'Job Fair',
       cell: ({ row }) =>
         h('div', { class: 'min-w-[200px] space-y-0.5' }, [
           h('div', { class: 'font-medium' }, row.original.title),
@@ -76,7 +64,7 @@ export function useJobFairs() {
     },
     {
       accessorKey: 'start_date',
-      header: sortableHeader('Schedule'),
+      header: 'Schedule',
       cell: ({ row }) =>
         h('div', { class: 'whitespace-nowrap text-sm' }, formatJobFairSchedule(row.original.start_date, row.original.end_date)),
     },
@@ -94,31 +82,30 @@ export function useJobFairs() {
     {
       id: 'employers',
       accessorFn: getJobFairParticipantCount,
-      header: sortableHeader('Employers'),
+      header: 'Employers',
       cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
     },
     {
       id: 'vacancies',
       accessorFn: getJobFairVacancyTotal,
-      header: sortableHeader('Vacancies'),
+      header: 'Vacancies',
       cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
     },
     {
       id: 'applicants',
       accessorFn: getJobFairApplicantCount,
-      header: sortableHeader('Applicants'),
+      header: 'Applicants',
       cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
     },
     {
       id: 'hots',
       accessorFn: getJobFairHotsCount,
-      header: sortableHeader('HOTS'),
+      header: 'HOTS',
       cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
     },
     {
       id: 'actions',
       header: () => h('div', { class: 'text-right' }, 'Actions'),
-      enableSorting: false,
       cell: ({ row }) =>
         renderRowActions(getRowActionHandlers(row.original)),
     },
@@ -131,14 +118,9 @@ export function useJobFairs() {
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
     onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
     state: {
-      get sorting() {
-        return sorting.value
-      },
       get columnFilters() {
         return columnFilters.value
       },
