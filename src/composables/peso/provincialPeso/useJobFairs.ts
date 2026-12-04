@@ -14,11 +14,8 @@ import { Badge } from '@/components/ui/badge'
 import { useJobFairStore } from '@/stores/peso/provincialPeso/jobFairStore'
 import {
   formatJobFairScheduleInWords,
-  getJobFairApplicantCount,
   getJobFairHotsCount,
-  getJobFairParticipantCount,
   getJobFairStatusBadgeClass,
-  getJobFairVacancyTotal,
 } from '@/helpers/peso/provincialPeso/jobFairHelper'
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
@@ -69,6 +66,12 @@ export function useJobFairs() {
         h('div', { class: 'whitespace-nowrap text-sm' }, formatJobFairScheduleInWords(row.original.start_date, row.original.end_date)),
     },
     {
+      id: 'hots',
+      accessorFn: getJobFairHotsCount,
+      header: 'HOTS',
+      cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
+    },
+    {
       accessorKey: 'status',
       header: 'Status',
       filterFn: 'equalsString',
@@ -78,30 +81,6 @@ export function useJobFairs() {
           { variant: 'outline', class: ['capitalize', getJobFairStatusBadgeClass(row.original.status)].join(' ') },
           () => row.original.status
         ),
-    },
-    {
-      id: 'employers',
-      accessorFn: getJobFairParticipantCount,
-      header: 'Employers',
-      cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
-    },
-    {
-      id: 'vacancies',
-      accessorFn: getJobFairVacancyTotal,
-      header: 'Vacancies',
-      cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
-    },
-    {
-      id: 'applicants',
-      accessorFn: getJobFairApplicantCount,
-      header: 'Applicants',
-      cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
-    },
-    {
-      id: 'hots',
-      accessorFn: getJobFairHotsCount,
-      header: 'HOTS',
-      cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
     },
     {
       id: 'actions',
