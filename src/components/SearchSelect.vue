@@ -13,7 +13,7 @@ import {
   ComboboxTrigger,
   ComboboxViewport,
 } from '@/components/ui/combobox'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger } from '@/components/ui/select'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useSearchSelect } from '@/composables/common/useSearchSelect'
 import { toSearchSelectKey } from '@/helpers/common/searchSelectHelper'
@@ -54,10 +54,13 @@ const { isShortList, allGroups, searchTerm, selectedOption, selectedKey, visible
       :size="size ?? 'default'"
       :class="cn('min-w-0', props.class)"
     >
-      <span class="flex min-w-0 flex-1 items-center gap-1.5 text-left" :class="!selectedOption && 'text-muted-foreground'">
-        <slot v-if="selectedOption" name="icon" :option="selectedOption" />
-        <span class="truncate">{{ selectedOption?.label ?? placeholder ?? 'Select...' }}</span>
-      </span>
+      <!-- SelectValue must be present: reka positions the open list against it, without it the list never shows -->
+      <SelectValue as-child>
+        <span class="flex min-w-0 flex-1 items-center gap-1.5 text-left" :class="!selectedOption && 'text-muted-foreground'">
+          <slot v-if="selectedOption" name="icon" :option="selectedOption" />
+          <span class="truncate">{{ selectedOption?.label ?? placeholder ?? 'Select...' }}</span>
+        </span>
+      </SelectValue>
     </SelectTrigger>
     <SelectContent :class="contentClass">
       <p v-if="allGroups.length === 0" class="py-6 text-center text-sm text-muted-foreground">

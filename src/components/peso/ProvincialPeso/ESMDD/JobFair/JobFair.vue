@@ -117,7 +117,7 @@ function onAttachmentDrop(event: DragEvent) {
           @update:model-value="(val) => table.getColumn('status')?.setFilterValue(val === 'all' ? undefined : val)"
           :options="[{ value: 'all', label: 'All Statuses' }, ...statusOptions]"
           placeholder="Status"
-          class="w-full sm:w-40"
+          class="w-full sm:w-48"
         />
       </div>
 
