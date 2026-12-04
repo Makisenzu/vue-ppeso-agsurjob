@@ -85,7 +85,6 @@ const {
   <section class="space-y-4">
     <!-- Section Header -->
     <div>
-      <h2 class="text-lg font-semibold tracking-tight">Attendees</h2>
       <p class="text-sm text-muted-foreground">
         Registry applicants who took part in this job fair
         <span class="tabular-nums">· {{ attendees.length }} listed · {{ attendedCount }} attended</span>

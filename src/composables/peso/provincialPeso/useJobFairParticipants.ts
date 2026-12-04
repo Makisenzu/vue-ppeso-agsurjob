@@ -34,6 +34,15 @@ export function useJobFairParticipants() {
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
 
+  /** Employers, attendees and hires share one spot on the page; the tab bar switches between them */
+  const sectionTabs = [
+    { value: 'employers', label: 'Employers' },
+    { value: 'attendees', label: 'Attendees' },
+    { value: 'hots', label: 'Hired on the Spot' },
+  ] as const
+  type SectionTab = (typeof sectionTabs)[number]['value']
+  const activeSection = ref<SectionTab>('employers')
+
   const jobFairSchedule = computed(() =>
     jobFair.value ? formatJobFairSchedule(jobFair.value.start_date, jobFair.value.end_date) : ''
   )
@@ -197,6 +206,8 @@ export function useJobFairParticipants() {
   watch(jobFairId, refreshParticipants, { immediate: true })
 
   return {
+    sectionTabs,
+    activeSection,
     getRowSwipeActions,
     getRowCard,
     table,

@@ -102,7 +102,6 @@ const walkInFields = [
   <section class="space-y-4">
     <!-- Section Header -->
     <div>
-      <h2 class="text-lg font-semibold tracking-tight">Hired on the Spot</h2>
       <p class="text-sm text-muted-foreground">
         Applicants hired during this job fair
         <span class="tabular-nums">· {{ hires.length }} hired<template v-if="totalSlots"> of {{ totalSlots }} openings</template></span>

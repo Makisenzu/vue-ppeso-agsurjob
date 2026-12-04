@@ -58,6 +58,8 @@ const {
   confirmDelete,
   getRowSwipeActions,
   getRowCard,
+  sectionTabs,
+  activeSection,
 } = useJobFairParticipants()
 
 const {
@@ -197,139 +199,150 @@ const textFields = {
     </div>
 
     <template v-if="jobFair">
-      <!-- Section Header -->
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="text-lg font-semibold tracking-tight">Employers</h2>
-          <p class="text-sm text-muted-foreground">Employers taking part in this job fair.</p>
+      <!-- Section tabs: employers, attendees and hires take turns in one spot -->
+      <div class="flex overflow-x-auto">
+        <div class="inline-flex items-center gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Job fair sections">
+          <Button
+            v-for="tab in sectionTabs"
+            :key="tab.value"
+            size="sm"
+            variant="ghost"
+            role="tab"
+            :aria-selected="activeSection === tab.value"
+            :class="['h-8 cursor-pointer px-3', activeSection === tab.value && 'bg-background shadow-xs hover:bg-background']"
+            @click="activeSection = tab.value"
+          >
+            {{ tab.label }}
+          </Button>
         </div>
-        <Button @click="openCreateDialog">
-          <Plus class="size-4" />
-          Add Employer
-        </Button>
       </div>
 
-      <!-- Empty State -->
-      <Empty v-if="!isLoading && participants.length === 0" class="border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Building2 />
-          </EmptyMedia>
-          <EmptyTitle>No employers yet</EmptyTitle>
-          <EmptyDescription>Add the employers joining this job fair to track their vacancies.</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
+      <!-- v-show keeps each section mounted, so switching back keeps its filters and page -->
+      <section v-show="activeSection === 'employers'" class="space-y-4" role="tabpanel">
+        <!-- Section Header -->
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-muted-foreground">Employers taking part in this job fair.</p>
           <Button @click="openCreateDialog">
             <Plus class="size-4" />
             Add Employer
           </Button>
-        </EmptyContent>
-      </Empty>
-
-      <template v-else>
-        <!-- Toolbar -->
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-            <Input
-              class="w-full sm:max-w-xs"
-              placeholder="Search employers..."
-              :model-value="(table.getColumn('business_name')?.getFilterValue() as string) ?? ''"
-              @update:model-value="table.getColumn('business_name')?.setFilterValue($event)"
-            />
-            <SearchSelect
-              :model-value="(table.getColumn('employer_category')?.getFilterValue() as string) ?? 'all'"
-              @update:model-value="(val) => table.getColumn('employer_category')?.setFilterValue(val === 'all' ? undefined : val)"
-              :options="[{ value: 'all', label: 'All Categories' }, ...categoryOptions]"
-              placeholder="Category"
-              class="w-full sm:w-40"
-            />
-          </div>
-
-          <Button variant="outline" :disabled="isLoading" @click="refreshParticipants">
-            <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
-            <span class="hidden sm:inline">Refresh</span>
-          </Button>
         </div>
 
-        <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
-        <SwipeCardList
-          class="md:hidden"
-          :items="table.getRowModel().rows"
-          :item-key="(row) => row.id"
-          :card="(row) => getRowCard(row.original)"
-          :actions="(row) => getRowSwipeActions(row.original)"
-          :loading="isLoading && participants.length === 0"
-        >
-          <template #empty>
-            <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">No employers match the current filters.</p>
-          </template>
-        </SwipeCardList>
-
-        <!-- Desktop: table -->
-        <div class="hidden overflow-x-auto rounded-md border md:block">
-          <Table>
-            <TableHeader>
-              <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
-                <TableHead v-for="header in headerGroup.headers" :key="header.id">
-                  <FlexRender
-                    v-if="!header.isPlaceholder"
-                    :render="header.column.columnDef.header"
-                    :props="header.getContext()"
-                  />
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <template v-if="isLoading && participants.length === 0">
-                <TableRow v-for="i in 5" :key="i">
-                  <TableCell v-for="col in columns.length" :key="col">
-                    <Skeleton class="h-4 w-full" />
-                  </TableCell>
-                </TableRow>
-              </template>
-
-              <template v-else-if="table.getRowModel().rows.length">
-                <TableRow v-for="row in table.getRowModel().rows" :key="row.id">
-                  <TableCell v-for="cell in row.getVisibleCells()" :key="cell.id">
-                    <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
-                  </TableCell>
-                </TableRow>
-              </template>
-
-              <TableRow v-else>
-                <TableCell :colspan="columns.length" class="h-24 text-center text-muted-foreground">
-                  No employers match the current filters.
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
-
-        <!-- Pagination -->
-        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
-            {{ table.getFilteredRowModel().rows.length }} employer(s)
-          </p>
-          <div class="flex justify-center gap-2 sm:justify-end">
-            <Button variant="outline" size="sm" :disabled="!table.getCanPreviousPage()" @click="table.previousPage()">
-              Previous
+        <!-- Empty State -->
+        <Empty v-if="!isLoading && participants.length === 0" class="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Building2 />
+            </EmptyMedia>
+            <EmptyTitle>No employers yet</EmptyTitle>
+            <EmptyDescription>Add the employers joining this job fair to track their vacancies.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button @click="openCreateDialog">
+              <Plus class="size-4" />
+              Add Employer
             </Button>
-            <Button variant="outline" size="sm" :disabled="!table.getCanNextPage()" @click="table.nextPage()">
-              Next
+          </EmptyContent>
+        </Empty>
+
+        <template v-else>
+          <!-- Toolbar -->
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              <Input
+                class="w-full sm:max-w-xs"
+                placeholder="Search employers..."
+                :model-value="(table.getColumn('business_name')?.getFilterValue() as string) ?? ''"
+                @update:model-value="table.getColumn('business_name')?.setFilterValue($event)"
+              />
+              <SearchSelect
+                :model-value="(table.getColumn('employer_category')?.getFilterValue() as string) ?? 'all'"
+                @update:model-value="(val) => table.getColumn('employer_category')?.setFilterValue(val === 'all' ? undefined : val)"
+                :options="[{ value: 'all', label: 'All Categories' }, ...categoryOptions]"
+                placeholder="Category"
+                class="w-full sm:w-40"
+              />
+            </div>
+
+            <Button variant="outline" :disabled="isLoading" @click="refreshParticipants">
+              <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
+              <span class="hidden sm:inline">Refresh</span>
             </Button>
           </div>
-        </div>
-      </template>
 
-      <Separator class="my-2" />
+          <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
+          <SwipeCardList
+            class="md:hidden"
+            :items="table.getRowModel().rows"
+            :item-key="(row) => row.id"
+            :card="(row) => getRowCard(row.original)"
+            :actions="(row) => getRowSwipeActions(row.original)"
+            :loading="isLoading && participants.length === 0"
+          >
+            <template #empty>
+              <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">No employers match the current filters.</p>
+            </template>
+          </SwipeCardList>
 
-      <!-- Attendees -->
-      <JobFairAttendees />
+          <!-- Desktop: table -->
+          <div class="hidden overflow-x-auto rounded-md border md:block">
+            <Table>
+              <TableHeader>
+                <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+                  <TableHead v-for="header in headerGroup.headers" :key="header.id">
+                    <FlexRender
+                      v-if="!header.isPlaceholder"
+                      :render="header.column.columnDef.header"
+                      :props="header.getContext()"
+                    />
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <template v-if="isLoading && participants.length === 0">
+                  <TableRow v-for="i in 5" :key="i">
+                    <TableCell v-for="col in columns.length" :key="col">
+                      <Skeleton class="h-4 w-full" />
+                    </TableCell>
+                  </TableRow>
+                </template>
 
-      <Separator class="my-2" />
+                <template v-else-if="table.getRowModel().rows.length">
+                  <TableRow v-for="row in table.getRowModel().rows" :key="row.id">
+                    <TableCell v-for="cell in row.getVisibleCells()" :key="cell.id">
+                      <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
+                    </TableCell>
+                  </TableRow>
+                </template>
 
-      <!-- Hired on the Spot -->
-      <JobFairHots />
+                <TableRow v-else>
+                  <TableCell :colspan="columns.length" class="h-24 text-center text-muted-foreground">
+                    No employers match the current filters.
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
+              {{ table.getFilteredRowModel().rows.length }} employer(s)
+            </p>
+            <div class="flex justify-center gap-2 sm:justify-end">
+              <Button variant="outline" size="sm" :disabled="!table.getCanPreviousPage()" @click="table.previousPage()">
+                Previous
+              </Button>
+              <Button variant="outline" size="sm" :disabled="!table.getCanNextPage()" @click="table.nextPage()">
+                Next
+              </Button>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <JobFairAttendees v-show="activeSection === 'attendees'" role="tabpanel" />
+      <JobFairHots v-show="activeSection === 'hots'" role="tabpanel" />
     </template>
 
     <!-- Add / Edit Participant -->
