@@ -239,3 +239,7 @@ Component (.vue) ──► Composable (useXxx) ──► Store (xxxStore) ──
 >     and `npm run typecheck`; CI (`.github/workflows/ci.yml`) runs them plus the build on every push.
 >     Keep components under ~1,500 lines: split big pages into section components that share the page composable
 >     through provide / inject (`toPageContext`, e.g. `applicantNsrpDetailsContext.ts`).
+> 22. **DO NOT create a modal / overlay `.vue` file.** No new file whose root is `Dialog`, `AlertDialog`, `Sheet` or
+>     `Drawer` (`*Dialog.vue`, `*Modal.vue`, `*Sheet.vue`, …): compose the overlay inline in the page that opens it.
+>     Viewing a record's full details is its own route page built from a reusable, overlay-free detail component.
+>     Check this before creating any `.vue` file. See [`DESIGN.md`](.agents/DESIGN.md) §5.1.

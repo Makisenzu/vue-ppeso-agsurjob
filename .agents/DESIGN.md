@@ -171,6 +171,19 @@ Located in [`src/components/ui/`](file:///c:/Users/Denmark%20B.%20Rivera/OneDriv
 
 The project has **40 shadcn-vue primitives** already installed. When you need a dialog, drawer, alert, dropdown, popover, tooltip, or any other standard UI pattern, **use the installed shadcn-vue component directly** in your template. **DO NOT create a new `.vue` wrapper file** for something that shadcn-vue already provides.
 
+> [!CAUTION]
+> **HARD STOP — no modal / overlay files.** Never create a `.vue` file whose template root is `Dialog`, `AlertDialog`,
+> `Sheet` or `Drawer`, whatever it is called (`*Dialog.vue`, `*Modal.vue`, `*Sheet.vue`, `*Drawer.vue`, `*Popup.vue`).
+> The overlay goes **inline in the page that opens it**; its state and logic live in that page's composable.
+> Before creating **any** new `.vue` file, ask: "Is its root a shadcn overlay?" If yes, stop and write it inline instead.
+> An existing file that breaks this rule is not a precedent. Passing the overlay's content to a child is fine only when
+> the child is a plain content component (below) that does not know it is inside an overlay.
+>
+> **Viewing a record's full details is a page, not a modal.** A vacancy, an intern or any record with more than a few
+> fields opens on its own route (like `GipInternDetails.vue`), with a Back button that returns to the list. The
+> read-only content is a **reusable detail component**: props in, no overlay, no data fetching of its own, so any page
+> (PESO, employer, applicant) can render the same record the same way. Example: `JobVacancyDetails.vue`.
+
 #### UI Need → shadcn-vue Component Mapping
 
 | UI Need                          | Use This Component(s)                                | ❌ Do NOT Create                     |
@@ -902,7 +915,7 @@ Not all information needs to be visible at once. Use installed shadcn-vue compon
 | Optional/advanced settings                | Hide in a `Collapsible` or `Sheet` — show a "More options" trigger  |
 | Bulk actions on selected rows             | Show action bar only when `selectedIds.length > 0` (see Section 13.1) |
 | Supplementary context (history, metadata) | Place in a `Sheet` (side panel) triggered by a link or button       |
-| Viewing full record details               | Use `Dialog` or dedicated route — don't inline everything in a list |
+| Viewing full record details               | Dedicated route page with a reusable detail component (5.1) — never a modal file, never everything inline in a list |
 | Tooltips for field explanations            | Use `Tooltip` with concise text, not a paragraph                    |
 
 ### 16.4 Content Layout Patterns
