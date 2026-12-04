@@ -58,7 +58,6 @@ const {
   clearSelection,
   requestBulkDelete,
   employerOptions,
-  totalSlots,
   hasVacancies,
   refreshHots,
   openCreateDialog,
@@ -100,14 +99,6 @@ const walkInFields = [
 
 <template>
   <section class="space-y-4">
-    <!-- Section Header -->
-    <div>
-      <p class="text-sm text-muted-foreground">
-        Applicants hired during this job fair
-        <span class="tabular-nums">· {{ hires.length }} hired<template v-if="totalSlots"> of {{ totalSlots }} openings</template></span>
-      </p>
-    </div>
-
     <!-- Error Banner -->
     <div
       v-if="errorMessage"

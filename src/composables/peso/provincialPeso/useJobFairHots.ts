@@ -35,7 +35,6 @@ export function useJobFairHots() {
   const employerOptions = computed(() =>
     [...new Set(hires.value.map((row) => row.job_fair_participants?.business_name).filter(Boolean) as string[])].sort()
   )
-  const totalSlots = computed(() => vacancyOptions.value.reduce((sum, v) => sum + (v.vacancy_count ?? 0), 0))
   const hasVacancies = computed(() => vacancyOptions.value.length > 0)
 
   const sorting = ref<SortingState>([{ id: 'hired_date', desc: true }])
@@ -217,7 +216,6 @@ export function useJobFairHots() {
     clearSelection,
     requestBulkDelete,
     employerOptions,
-    totalSlots,
     hasVacancies,
     refreshHots,
     openCreateDialog,

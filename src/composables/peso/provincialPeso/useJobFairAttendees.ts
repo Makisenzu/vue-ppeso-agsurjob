@@ -37,8 +37,6 @@ export function useJobFairAttendees() {
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
 
-  const attendedCount = computed(() => attendees.value.filter((row) => row.status === 'Attended').length)
-
   const sorting = ref<SortingState>([{ id: 'applicant', desc: false }])
   const columnFilters = ref<ColumnFiltersState>([])
   const rowSelection = ref<RowSelectionState>({})
@@ -244,7 +242,6 @@ export function useJobFairAttendees() {
     table,
     columns,
     attendees,
-    attendedCount,
     isLoading,
     errorMessage,
     isDeleting,

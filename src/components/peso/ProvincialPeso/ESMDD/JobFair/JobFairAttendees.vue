@@ -48,7 +48,6 @@ const {
   table,
   columns,
   attendees,
-  attendedCount,
   isLoading,
   errorMessage,
   isDeleting,
@@ -83,14 +82,6 @@ const {
 
 <template>
   <section class="space-y-4">
-    <!-- Section Header -->
-    <div>
-      <p class="text-sm text-muted-foreground">
-        Registry applicants who took part in this job fair
-        <span class="tabular-nums">· {{ attendees.length }} listed · {{ attendedCount }} attended</span>
-      </p>
-    </div>
-
     <!-- Error Banner -->
     <div
       v-if="errorMessage"

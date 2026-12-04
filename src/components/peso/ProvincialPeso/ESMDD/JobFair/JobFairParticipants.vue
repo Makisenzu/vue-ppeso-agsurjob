@@ -219,15 +219,6 @@ const textFields = {
 
       <!-- v-show keeps each section mounted, so switching back keeps its filters and page -->
       <section v-show="activeSection === 'employers'" class="space-y-4" role="tabpanel">
-        <!-- Section Header -->
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p class="text-sm text-muted-foreground">Employers taking part in this job fair.</p>
-          <Button @click="openCreateDialog">
-            <Plus class="size-4" />
-            Add Employer
-          </Button>
-        </div>
-
         <!-- Empty State -->
         <Empty v-if="!isLoading && participants.length === 0" class="border">
           <EmptyHeader>
@@ -264,10 +255,16 @@ const textFields = {
               />
             </div>
 
-            <Button variant="outline" :disabled="isLoading" @click="refreshParticipants">
-              <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
-              <span class="hidden sm:inline">Refresh</span>
-            </Button>
+            <div class="flex gap-2">
+              <Button variant="outline" :disabled="isLoading" @click="refreshParticipants">
+                <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
+                <span class="hidden sm:inline">Refresh</span>
+              </Button>
+              <Button @click="openCreateDialog">
+                <Plus class="size-4" />
+                Add Employer
+              </Button>
+            </div>
           </div>
 
           <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
