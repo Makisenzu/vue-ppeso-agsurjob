@@ -181,7 +181,7 @@ The project has **40 shadcn-vue primitives** already installed. When you need a 
 | Inline expandable content        | `Collapsible`, `Accordion`                           | `ExpandSection.vue`                  |
 | Tooltip / info hover             | `Tooltip`, `HoverCard`                               | `InfoPopup.vue`, `HoverInfo.vue`     |
 | Floating content / picker        | `Popover`                                            | `FloatingPanel.vue`                  |
-| Selection dropdown               | `SearchSelect` (see 5.2)                             | `CustomSelect.vue`, raw `Select` / `NativeSelect` |
+| Selection dropdown               | `SearchSelect`; `Select` for 5 or fewer options (see 5.2) | `CustomSelect.vue`, `NativeSelect`   |
 | Notifications / feedback         | `useToastAlert()` (wraps `Sonner`)                   | `NotificationBanner.vue`             |
 | Destructive confirmation         | `AlertDialog`                                        | `DeleteConfirm.vue`                  |
 | Step-by-step flow                | `Stepper`                                            | `WizardStepper.vue`                  |
@@ -199,7 +199,7 @@ A long add or edit form goes in a `Sheet` (side drawer), never a `Dialog`. A for
 
 Short forms (a few fields that always fit) and confirmations stay in a `Dialog` / `AlertDialog`.
 
-> **Exception: GIP appointment renewal is a full page, not a sheet.** Renewing or concluding a GIP intern's appointment (`GipRenewAppointment.vue`, route `provincial-peso-gip-renew` at `/gip/details/:id/renew`) shows the current appointment, its history and the decision form side by side, which is too much for a drawer. Open it with `router.push`, carrying the details page's query so Back / Cancel / Save return to the same filtered list. The intern comes from the route id, so the page also works after a reload or from a shared link. Lay it out like Deploy Intern (`GipAddIntern.vue`): a header with a Back button, then `Card`s, with the form actions in a normal footer row (no sticky sheet footer). Pick-one fields on this page, such as the concluding status, use `SearchSelect` (5.2), not radio cards. The renewed term's start date cannot be before the day after the intern's latest term ends (enforced by the calendar's `min-value` and the form schema).
+> **Exception: GIP appointment renewal is a full page, not a sheet.** Renewing or concluding a GIP intern's appointment (`GipRenewAppointment.vue`, route `provincial-peso-gip-renew` at `/gip/details/:id/renew`) shows the current appointment, its history and the decision form side by side, which is too much for a drawer. Open it with `router.push`, carrying the details page's query so Back / Cancel / Save return to the same filtered list. The intern comes from the route id, so the page also works after a reload or from a shared link. Lay it out like Deploy Intern (`GipAddIntern.vue`): a header with a Back button, then `Card`s, with the form actions in a normal footer row (no sticky sheet footer). Pick-one fields on this page, such as the concluding status, use a dropdown (5.2), not radio cards. The renewed term's start date cannot be before the day after the intern's latest term ends (enforced by the calendar's `min-value` and the form schema).
 >
 > **Viewing a GIP intern is a full page too, not a dialog:** `GipInternDetails.vue`, route `provincial-peso-gip-intern` at `/gip/details/:id` (Renew Appointment is nested under it). It holds the read-only deployment details, documents and the inline edit form; the registry's pencil button opens it with `?edit=1`, which starts edit mode and is then dropped from the URL.
 
@@ -270,13 +270,14 @@ Only create a new `.vue` component when you are composing **significant business
 > 3. If the same dialog/sheet pattern is reused across **3+ unrelated components**, extract it — but import and extend the shadcn-vue primitive, never re-implement its functionality.
 > 4. **Always check the installed primitives list** (Section 5) before building any UI pattern from scratch.
 
-### 5.2 Dropdowns — Always Searchable (`SearchSelect`) — MANDATORY
+### 5.2 Dropdowns — Searchable (`SearchSelect`) Unless 5 or Fewer Options — MANDATORY
 
-Every single-choice dropdown uses [`SearchSelect.vue`](file:///src/components/SearchSelect.vue), the same searchable `Combobox` pattern as the PSGC pickers (region / province / city / barangay). It replaces `Select` and `NativeSelect` everywhere: a type-to-filter box is always at the top, and **at most 50 matches render at once** (`SEARCH_SELECT_RENDER_LIMIT`), with a "N more, type to narrow the list" line under them. Long data (municipalities, barangays, applicants, vacancies, years) never renders in full.
+Every single-choice dropdown with **more than 5 options** uses [`SearchSelect.vue`](file:///src/components/SearchSelect.vue), the same searchable `Combobox` pattern as the PSGC pickers (region / province / city / barangay). It replaces `Select` and `NativeSelect` for those lists: a type-to-filter box is always at the top, and **at most 50 matches render at once** (`SEARCH_SELECT_RENDER_LIMIT`), with a "N more, type to narrow the list" line under them. Long data (municipalities, barangays, applicants, vacancies, years) never renders in full.
 
 | Rule | Detail |
 | ---- | ------ |
-| **Component** | `<SearchSelect>` from `@/components/SearchSelect.vue`. Don't use `Select`, `SelectTrigger`, `SelectItem`, `NativeSelect` or a hand-built `Combobox` for a pick list. |
+| **Component** | `<SearchSelect>` from `@/components/SearchSelect.vue`. Don't use `NativeSelect` or a hand-built `Combobox` for a pick list, and don't use `Select` for more than 5 options. |
+| **5 or fewer options — no search bar** | A list that can never have more than 5 options (e.g. Male / Female, a job fair's status, Yes / No) uses the shadcn-vue `Select` (`SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`), not `SearchSelect`: a search box is useless when every choice is already on screen. Count the options the user sees, including a filter's `'all'` option. A data-driven list that can grow past 5 (offices, vacancies, years) stays `SearchSelect` even when it is short today. |
 | **Options** | `options` takes `{ value, label, description?, group?, disabled? }[]`, or plain strings / numbers when the label is the value. Data-driven options are built in the composable or helper; a short fixed list (e.g. Male / Female) may be an inline array literal. `group` replaces `SelectGroup` / `SelectLabel`. |
 | **Binding** | `v-model` for local state; `v-bind="componentField"` inside `<FormControl>` for vee-validate. Numbers and numeric strings match each other, so a year or page size works either way. |
 | **Placeholder / filters** | `placeholder` for the empty state; filter dropdowns keep their `'all'` option (`{ value: 'all', label: 'All Statuses' }`) as the first option. |
@@ -294,13 +295,30 @@ Every single-choice dropdown uses [`SearchSelect.vue`](file:///src/components/Se
   class="w-full sm:w-48"
 />
 
-<!-- vee-validate field -->
-<FormField v-slot="{ componentField }" name="status">
+<!-- vee-validate field (more than 5 options) -->
+<FormField v-slot="{ componentField }" name="office">
   <FormItem>
-    <FormLabel>Status</FormLabel>
+    <FormLabel>Office</FormLabel>
     <FormControl>
-      <SearchSelect v-bind="componentField" :options="statusOptions" placeholder="Select status" class="w-full" />
+      <SearchSelect v-bind="componentField" :options="officeOptions" placeholder="Select office" class="w-full" />
     </FormControl>
+    <FormMessage />
+  </FormItem>
+</FormField>
+
+<!-- 5 or fewer options: plain Select, no search bar -->
+<FormField v-slot="{ componentField }" name="sex">
+  <FormItem>
+    <FormLabel>Sex</FormLabel>
+    <Select v-bind="componentField">
+      <FormControl>
+        <SelectTrigger class="w-full"><SelectValue placeholder="Select sex" /></SelectTrigger>
+      </FormControl>
+      <SelectContent>
+        <SelectItem value="Male">Male</SelectItem>
+        <SelectItem value="Female">Female</SelectItem>
+      </SelectContent>
+    </Select>
     <FormMessage />
   </FormItem>
 </FormField>
