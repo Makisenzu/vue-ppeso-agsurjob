@@ -34,7 +34,7 @@ const {
 </script>
 
 <template>
-  <div class="w-full min-w-0 max-w-3xl space-y-6">
+  <div class="mx-auto w-full min-w-0 max-w-3xl space-y-6">
     <Button variant="ghost" size="sm" class="-ml-2" as-child>
       <AppLink :to="backTo">
         <ArrowLeft class="size-4" />
