@@ -243,7 +243,7 @@ const textFields = {
                 @update:model-value="(val) => table.getColumn('employer_category')?.setFilterValue(val === 'all' ? undefined : val)"
                 :options="[{ value: 'all', label: 'All Categories' }, ...categoryOptions]"
                 placeholder="Category"
-                class="w-full sm:w-40"
+                class="w-full sm:w-56"
               />
             </div>
 

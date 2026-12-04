@@ -142,7 +142,7 @@ const walkInFields = [
             @update:model-value="(val) => table.getColumn('employer')?.setFilterValue(val === 'all' ? undefined : val)"
             :options="[{ value: 'all', label: 'All Employers' }, ...employerOptions]"
             placeholder="Employer"
-            class="w-full sm:w-48"
+            class="w-full sm:w-64"
           />
         </div>
 
