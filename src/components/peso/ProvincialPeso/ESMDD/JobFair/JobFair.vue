@@ -34,6 +34,7 @@ import { useJobFairForm } from '@/composables/peso/provincialPeso/useJobFairForm
 import JobFairLocationPicker from '@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairLocationPicker.vue'
 import JobFairAttachmentManager from '@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairAttachmentManager.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 const {
   table,
@@ -297,15 +298,19 @@ function onAttachmentDrop(event: DragEvent) {
           <FormField v-slot="{ componentField }" name="status">
             <FormItem>
               <FormLabel>Status</FormLabel>
-              <FormControl>
-                <SearchSelect
-                  v-bind="componentField"
-                  :disabled="isSubmitting"
-                  :options="formStatusOptions"
-                  placeholder="Select a status"
-                  class="w-full"
-                />
-              </FormControl>
+              <!-- Two options: plain Select, no search bar (DESIGN.md 5.2) -->
+              <Select v-bind="componentField" :disabled="isSubmitting">
+                <FormControl>
+                  <SelectTrigger class="w-full">
+                    <SelectValue placeholder="Select a status" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem v-for="option in formStatusOptions" :key="option" :value="option">
+                    {{ option }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           </FormField>
