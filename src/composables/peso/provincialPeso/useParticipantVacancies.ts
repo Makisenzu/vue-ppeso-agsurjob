@@ -1,6 +1,6 @@
 import { computed, h, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef, ColumnFiltersState, SortingState } from '@tanstack/vue-table'
 import {
   getCoreRowModel,
@@ -27,6 +27,7 @@ import { NATURE_OF_WORK_OPTIONS, type JobFairVacancyDetails } from '@/types/peso
 
 export function useParticipantVacancies() {
   const route = useRoute()
+  const router = useRouter()
   const store = useJobFairParticipantStore()
   const { jobFair, participant, vacancies, isVacanciesLoading, vacanciesErrorMessage, isDeleting, vacancyToDelete } =
     storeToRefs(store)
@@ -63,8 +64,17 @@ export function useParticipantVacancies() {
       return centered ? h('div', { class: 'flex justify-center' }, [button]) : button
     }
 
+  /** Full details on the vacancy's own page (DESIGN.md 5.1) */
+  const viewVacancy = (row: JobFairVacancyDetails) =>
+    router.push({
+      name: 'provincial-peso-job-fair-vacancy',
+      params: { jobFairId: jobFairId.value, participantId: participantId.value, vacancyId: row.id },
+    })
+
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairVacancyDetails): RowActionHandlers => ({
+    onView: () => viewVacancy(row),
+    viewLabel: 'View vacancy',
     onEdit: () => openEditVacancyDialog(row),
     onDelete: () => requestVacancyDelete(row),
   })

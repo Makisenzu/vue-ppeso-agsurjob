@@ -90,15 +90,6 @@ export function formatOptionalDate(value?: string | null): string {
   return Number.isNaN(date.getTime()) ? '—' : format(date, DISPLAY_DATE_FORMAT)
 }
 
-export function formatWorkExperience(months?: number | null): string {
-  if (!months) return 'None required'
-  if (months < 12) return `${months} mo${months > 1 ? 's' : ''}`
-  const years = Math.floor(months / 12)
-  const rest = months % 12
-  const yearLabel = `${years} yr${years > 1 ? 's' : ''}`
-  return rest ? `${yearLabel} ${rest} mo${rest > 1 ? 's' : ''}` : yearLabel
-}
-
 export function formatCoordinate(value?: number | null): string {
   return typeof value === 'number' ? value.toFixed(6) : '—'
 }

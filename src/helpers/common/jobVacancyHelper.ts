@@ -10,6 +10,7 @@ import type { JobVacancyFormValues, JobVacancyMatching } from '@/types/common/jo
 import { MAX_VACANCY_SKILLS, SKILL_NAME_MAX_LENGTH } from '@/helpers/common/skillHelper'
 import { NO_COURSE_REQUIRED } from '@/helpers/common/referenceListHelper'
 import { isNewPastDay } from '@/helpers/common/dateRuleHelper'
+import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 
 const requiredText = (label: string) => z.string().trim().min(1, `${label} is required.`)
 const NONE_HINT = 'Type "None" if not required.'
@@ -224,4 +225,88 @@ export function toJobVacancyFields(values: JobVacancyFormValues): JobVacancyDeta
     posting_date: orNull(values.postingDate),
     valid_until: orNull(values.validUntil),
   }
+}
+
+export function formatWorkExperience(months?: number | null): string {
+  if (!months) return 'None required'
+  if (months < 12) return `${months} mo${months > 1 ? 's' : ''}`
+  const years = Math.floor(months / 12)
+  const rest = months % 12
+  const yearLabel = `${years} yr${years > 1 ? 's' : ''}`
+  return rest ? `${yearLabel} ${rest} mo${rest > 1 ? 's' : ''}` : yearLabel
+}
+
+export interface JobVacancyDetailItem {
+  label: string
+  value: string
+  /** Spans both columns (long text) */
+  wide?: boolean
+}
+
+export interface JobVacancyDetailSection {
+  title: string
+  items: JobVacancyDetailItem[]
+}
+
+/** Any job vacancy's details (job fair, recruitment activity or employer posting), with its openings */
+export type JobVacancyDetailSource = JobVacancyDetailsFields & { vacancy_count?: number | null }
+
+const orDash = (value?: string | number | null) => (value === null || value === undefined || value === '' ? '—' : String(value))
+const joinOrDash = (values?: readonly string[] | null) => (values?.length ? values.join(', ') : '—')
+
+/** Every field of a job vacancy, grouped for its detail page; `matching` is null while its skills load */
+export function toJobVacancyDetailSections(
+  vacancy: JobVacancyDetailSource,
+  matching: JobVacancyMatching | null
+): JobVacancyDetailSection[] {
+  const skillsBy = (required: boolean) =>
+    matching
+      ? joinOrDash(matching.skills.filter((skill) => skill.is_required === required).map((skill) => skill.skill_name))
+      : 'Loading...'
+  const disabilities = [...(vacancy.pwd_disabilities ?? []), vacancy.pwd_other_disability].filter(Boolean) as string[]
+
+  return [
+    {
+      title: 'Overview',
+      items: [
+        { label: 'Openings', value: String(vacancy.vacancy_count ?? 0) },
+        { label: 'Salary', value: orDash(vacancy.salary) },
+        { label: 'Posting Date', value: formatDisplayDate(vacancy.posting_date, '—') },
+        { label: 'Valid Until', value: formatDisplayDate(vacancy.valid_until, '—') },
+        { label: 'Place of Work', value: orDash(vacancy.place_of_work), wide: true },
+      ],
+    },
+    {
+      title: 'Qualifications',
+      items: [
+        { label: 'Educational Level', value: orDash(vacancy.educational_level) },
+        { label: 'Course / SHS Strand', value: orDash(vacancy.course_shs_strand) },
+        { label: 'Work Experience', value: formatWorkExperience(vacancy.work_experience_months) },
+        { label: 'Training Hours', value: vacancy.training_hours ? `${vacancy.training_hours} hrs` : '—' },
+        { label: 'Eligibility', value: orDash(vacancy.eligibility) },
+        { label: 'License', value: orDash(vacancy.license) },
+        { label: 'Certification', value: orDash(vacancy.certification) },
+        { label: 'Languages / Dialects', value: joinOrDash(vacancy.language_dialect_spoken) },
+        { label: 'Other Qualifications', value: joinOrDash(vacancy.other_qualifications), wide: true },
+      ],
+    },
+    {
+      title: 'Skills and Courses',
+      items: [
+        { label: 'Required Skills', value: skillsBy(true), wide: true },
+        { label: 'Preferred Skills', value: skillsBy(false), wide: true },
+        { label: 'Related Courses', value: matching ? joinOrDash(matching.related_courses) : 'Loading...', wide: true },
+      ],
+    },
+    {
+      title: 'Open To',
+      items: [
+        {
+          label: 'Persons with Disability',
+          value: vacancy.accepts_pwd ? (disabilities.length ? `Yes · ${disabilities.join(', ')}` : 'Yes') : 'No',
+        },
+        { label: 'Returning OFWs', value: vacancy.accepts_returning_ofw ? 'Yes' : 'No' },
+      ],
+    },
+  ]
 }

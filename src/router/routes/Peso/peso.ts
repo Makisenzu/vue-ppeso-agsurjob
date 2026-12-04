@@ -244,9 +244,22 @@ export const pesoRoutes: RouteRecordRaw[] = [
               },
               {
                 path: 'participants/:participantId',
-                name: 'provincial-peso-job-fair-participant-vacancies',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairParticipantVacancies.vue'),
-                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Vacancies' },
+                meta: { breadcrumb: 'Vacancies', breadcrumbTo: { name: 'provincial-peso-job-fair-participant-vacancies' } },
+                children: [
+                  {
+                    path: '',
+                    name: 'provincial-peso-job-fair-participant-vacancies',
+                    component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairParticipantVacancies.vue'),
+                    meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+                  },
+                  {
+                    // One vacancy's full details (DESIGN.md 5.1: a page, not a modal)
+                    path: 'vacancies/:vacancyId',
+                    name: 'provincial-peso-job-fair-vacancy',
+                    component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairVacancyDetails.vue'),
+                    meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Vacancy' },
+                  },
+                ],
               },
             ],
           },
