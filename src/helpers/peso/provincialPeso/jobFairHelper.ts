@@ -1,4 +1,4 @@
-import { format, isSameDay, isSameMonth, isSameYear, parseISO } from 'date-fns'
+import { format, isSameDay, isSameMonth, parseISO } from 'date-fns'
 import type {
   JobFairRegistryApplicant,
   HotsVacancyOption,
@@ -38,15 +38,14 @@ export function formatJobFairSchedule(startDate: string, endDate: string): strin
   return `${format(start, DISPLAY_DATE_FORMAT)} – ${format(end, DISPLAY_DATE_FORMAT)}`
 }
 
-/** Schedule spelled out, e.g. "March 5, 2026", "March 5–7, 2026" or "March 30 – April 2, 2026" */
+/** Schedule in words: "Nov 4, 2026", "Nov 4 – 24, 2026" or "Nov 4, 2026 – Dec 14, 2026" */
 export function formatJobFairScheduleInWords(startDate: string, endDate: string): string {
   const start = parseISO(startDate)
   const end = parseISO(endDate)
   if (Number.isNaN(start.getTime())) return 'N/A'
-  if (Number.isNaN(end.getTime()) || isSameDay(start, end)) return format(start, 'MMMM d, yyyy')
-  if (isSameMonth(start, end)) return `${format(start, 'MMMM d')}–${format(end, 'd, yyyy')}`
-  if (isSameYear(start, end)) return `${format(start, 'MMMM d')} – ${format(end, 'MMMM d, yyyy')}`
-  return `${format(start, 'MMMM d, yyyy')} – ${format(end, 'MMMM d, yyyy')}`
+  if (Number.isNaN(end.getTime()) || isSameDay(start, end)) return format(start, 'MMM d, yyyy')
+  if (isSameMonth(start, end)) return `${format(start, 'MMM d')} – ${format(end, 'd, yyyy')}`
+  return `${format(start, 'MMM d, yyyy')} – ${format(end, 'MMM d, yyyy')}`
 }
 
 const PARTICIPANT_STATUS_BADGE_CLASS: Record<string, string> = {
