@@ -330,7 +330,6 @@ const {
                   class="w-full sm:w-48"
                 />
               </FormControl>
-              <FormDescription>Registered = signed up; Attended = showed up at the job fair.</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
