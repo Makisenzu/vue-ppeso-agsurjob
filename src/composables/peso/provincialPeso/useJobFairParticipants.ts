@@ -19,6 +19,8 @@ import {
   formatJobFairScheduleInWords,
   getJobFairStatusBadgeClass,
   getParticipantStatusBadgeClass,
+  toJobFairSection,
+  type JobFairSection,
 } from '@/helpers/peso/provincialPeso/jobFairHelper'
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
@@ -30,18 +32,26 @@ export function useJobFairParticipants() {
   const router = useRouter()
   const store = useJobFairParticipantStore()
   const { jobFair, participants, isLoading, errorMessage, isDeleting, participantToDelete } = storeToRefs(store)
-  const { loadJobFair, openCreateDialog, openEditDialog, requestDelete, cancelDelete, deleteParticipant } = store
+  const { loadJobFair, requestDelete, cancelDelete, deleteParticipant } = store
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
 
   /** Employers, attendees and hires share one spot on the page; the tab bar switches between them */
-  const sectionTabs = [
+  const sectionTabs: { value: JobFairSection; label: string }[] = [
     { value: 'employers', label: 'Employers' },
     { value: 'attendees', label: 'Attendees' },
     { value: 'hots', label: 'Hired on the Spot' },
-  ] as const
-  type SectionTab = (typeof sectionTabs)[number]['value']
-  const activeSection = ref<SectionTab>('employers')
+  ]
+  /** Kept in `?tab=` so the add / edit pages return to the tab they came from */
+  const activeSection = computed<JobFairSection>({
+    get: () => toJobFairSection(route.query.tab),
+    set: (section) => {
+      const query = { ...route.query }
+      if (section === 'employers') delete query.tab
+      else query.tab = section
+      void router.replace({ query })
+    },
+  })
 
   const jobFairSchedule = computed(() =>
     jobFair.value ? formatJobFairScheduleInWords(jobFair.value.start_date, jobFair.value.end_date) : ''
@@ -72,11 +82,18 @@ export function useJobFairParticipants() {
   const sorting = ref<SortingState>([{ id: 'business_name', desc: false }])
   const columnFilters = ref<ColumnFiltersState>([])
 
+  const openAddEmployer = () =>
+    router.push({ name: 'provincial-peso-job-fair-employer-new', params: { jobFairId: jobFairId.value } })
+
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairParticipantWithCount): RowActionHandlers => ({
     onView: () => viewVacancies(row),
     viewLabel: 'View vacancies',
-    onEdit: () => openEditDialog(row),
+    onEdit: () =>
+      router.push({
+        name: 'provincial-peso-job-fair-employer-edit',
+        params: { jobFairId: jobFairId.value, participantId: row.id },
+      }),
     onDelete: () => requestDelete(row),
   })
   const getRowSwipeActions = (row: JobFairParticipantWithCount) => toSwipeActions(getRowActionHandlers(row))
@@ -229,7 +246,7 @@ export function useJobFairParticipants() {
     totalVacancies,
     categoryOptions: EMPLOYER_CATEGORIES,
     refreshParticipants,
-    openCreateDialog,
+    openAddEmployer,
     confirmDelete: deleteParticipant,
   }
 }

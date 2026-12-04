@@ -26,8 +26,6 @@ export const useHotsStore = defineStore('pesoHots', () => {
   const isDeleting = ref(false)
 
   // ─── UI Flags ───
-  const isFormDialogOpen = ref(false)
-  const editingHire = ref<HotsWithDetails | null>(null)
   /** Rows awaiting delete confirmation: one from a row action, or the bulk selection. */
   const hiresToDelete = shallowRef<HotsWithDetails[]>([])
 
@@ -70,7 +68,6 @@ export const useHotsStore = defineStore('pesoHots', () => {
     try {
       const created = await hotsService.createHots(payload)
       hires.value = [created, ...hires.value]
-      isFormDialogOpen.value = false
       toastAlert.success(
         'Hire recorded',
         `${created.applicant_first_name} ${created.applicant_last_name} was hired as ${created.job_vacancies?.position_title ?? 'the vacancy'}.`
@@ -92,8 +89,6 @@ export const useHotsStore = defineStore('pesoHots', () => {
     try {
       const updated = await hotsService.updateHots(hotsId, payload)
       hires.value = hires.value.map((row) => (row.id === updated.id ? updated : row))
-      isFormDialogOpen.value = false
-      editingHire.value = null
       toastAlert.success('Hire updated', `${updated.applicant_first_name} ${updated.applicant_last_name}'s record has been updated.`)
       // A registry hire is marked Attended by trg_hots_mark_job_fair_attendance
       if (payload.applicant_id) attendeeStore.reloadAttendees()
@@ -147,21 +142,6 @@ export const useHotsStore = defineStore('pesoHots', () => {
   }
 
   // ─── UI Actions ───
-  function openCreateDialog() {
-    editingHire.value = null
-    isFormDialogOpen.value = true
-  }
-
-  function openEditDialog(row: HotsWithDetails) {
-    editingHire.value = row
-    isFormDialogOpen.value = true
-  }
-
-  function closeFormDialog() {
-    isFormDialogOpen.value = false
-    editingHire.value = null
-  }
-
   function requestDelete(rows: HotsWithDetails[]) {
     hiresToDelete.value = rows
   }
@@ -179,17 +159,12 @@ export const useHotsStore = defineStore('pesoHots', () => {
     errorMessage,
     isSubmitting,
     isDeleting,
-    isFormDialogOpen,
-    editingHire,
     hiresToDelete,
     loadHots,
     createHire,
     updateHire,
     deleteHires,
     searchRegistryApplicants,
-    openCreateDialog,
-    openEditDialog,
-    closeFormDialog,
     requestDelete,
     cancelDelete,
   }

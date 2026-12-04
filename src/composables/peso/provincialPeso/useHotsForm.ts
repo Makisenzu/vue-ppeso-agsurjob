@@ -1,5 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRoute, useRouter } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { watchDebounced } from '@vueuse/core'
@@ -7,13 +8,27 @@ import { format } from 'date-fns'
 import { isFutureDay } from '@/helpers/common/dateRuleHelper'
 import * as z from 'zod'
 import { useHotsStore } from '@/stores/peso/provincialPeso/hotsStore'
-import { getRegistryPhone, getVacancySlotsLeft } from '@/helpers/peso/provincialPeso/jobFairHelper'
+import {
+  formatRegistryName,
+  getRegistryPhone,
+  getVacancySlotsLeft,
+  jobFairSectionRoute,
+} from '@/helpers/peso/provincialPeso/jobFairHelper'
 import type { HotsInsert, JobFairRegistryApplicant, HotsWithDetails } from '@/types/peso/provincialPeso/jobFair'
 
 export const HOTS_APPLICANT_SOURCES = ['registry', 'walk-in'] as const
 export type HotsApplicantSource = (typeof HOTS_APPLICANT_SOURCES)[number]
 
 const REGISTRY_SEARCH_MIN_LENGTH = 2
+
+/** Who was hired, typed in for a walk-in (not in the registry) */
+const WALK_IN_FIELDS = [
+  { name: 'firstName', label: 'First Name', placeholder: 'Juan' },
+  { name: 'middleName', label: 'Middle Name', placeholder: 'Optional' },
+  { name: 'lastName', label: 'Last Name', placeholder: 'Dela Cruz' },
+  { name: 'contactPhone', label: 'Contact Number', placeholder: '09XX XXX XXXX', type: 'tel' },
+  { name: 'email', label: 'Email Address', placeholder: 'Optional', type: 'email' },
+] as const
 
 const hotsSchema = toTypedSchema(
   z
@@ -113,17 +128,29 @@ function toRegistryApplicant(row: HotsWithDetails): JobFairRegistryApplicant | n
 
 const orNull = (value?: string | null) => (value && value.trim() ? value.trim() : null)
 
+/**
+ * Record / Edit Hire page (routes provincial-peso-job-fair-hire-new / -edit). The hire comes from
+ * the route, so the page also works after a reload; saving returns to the Hired on the Spot tab.
+ */
 export function useHotsForm() {
+  const route = useRoute()
+  const router = useRouter()
   const store = useHotsStore()
-  const { jobFairId, vacancyOptions, isFormDialogOpen, editingHire, isSubmitting } = storeToRefs(store)
-  const { createHire, updateHire, closeFormDialog, searchRegistryApplicants } = store
+  const { jobFairId: loadedJobFairId, hires, vacancyOptions, isLoading, isSubmitting } = storeToRefs(store)
+  const { loadHots, createHire, updateHire, searchRegistryApplicants } = store
+
+  const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
+  const hireId = computed(() => (route.params.hireId ? String(route.params.hireId) : null))
+  const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'hots'))
+  const editingHire = computed(() => (hireId.value ? (hires.value.find((row) => row.id === hireId.value) ?? null) : null))
+  const isNotFound = computed(() => hireId.value !== null && !isLoading.value && !editingHire.value)
 
   const { handleSubmit, resetForm, values, setFieldValue, setFieldError } = useForm({
     validationSchema: hotsSchema,
     initialValues: initialValues(),
   })
 
-  const isEditMode = computed(() => editingHire.value !== null)
+  const isEditMode = computed(() => hireId.value !== null)
   const isRegistrySource = computed(() => values.applicantSource === 'registry')
 
   // ─── Employer → Vacancy ───
@@ -204,25 +231,35 @@ export function useHotsForm() {
     setFieldValue('applicantId', applicant?.id)
   }
 
+  /** The Combobox emits its value untyped */
+  const pickApplicant = (value: unknown) => selectApplicant((value as JobFairRegistryApplicant | null) ?? null)
+
   function setApplicantSource(source: HotsApplicantSource) {
     setFieldValue('applicantSource', source)
     if (source === 'walk-in') selectApplicant(null)
   }
 
-  // Load the selected row (or blank values) each time the dialog opens.
-  watch(isFormDialogOpen, (open) => {
-    if (!open) return
+  /** Loads this job fair's hires and vacancies when they are not in the store yet (reload, shared link) */
+  async function ensureHires() {
+    if (!jobFairId.value) return
+    if (loadedJobFairId.value !== jobFairId.value || (hireId.value && !editingHire.value)) {
+      await loadHots(jobFairId.value)
+    }
+  }
+
+  // Fill the form from the hire in the route (or blank values) once it is available
+  watch([jobFairId, hireId], () => void ensureHires(), { immediate: true })
+  watch(() => editingHire.value?.id, () => fillForm(), { immediate: true })
+
+  function fillForm() {
     const row = editingHire.value
     resetForm({ values: row ? toFormValues(row) : initialValues() })
     selectedApplicant.value = row ? toRegistryApplicant(row) : null
     registrySearchTerm.value = ''
     registryResults.value = []
-  })
-
-  const onFormDialogOpenChange = (open: boolean) => {
-    if (open || isSubmitting.value) return
-    closeFormDialog()
   }
+
+  const cancel = () => router.push(backTo.value)
 
   const submitHire = handleSubmit(async (formValues) => {
     if (!jobFairId.value) return
@@ -254,17 +291,16 @@ export function useHotsForm() {
       remarks: orNull(formValues.remarks),
     }
 
-    if (editingHire.value) {
-      await updateHire(editingHire.value.id, payload)
-    } else {
-      await createHire(payload)
-    }
+    const saved = editingHire.value ? await updateHire(editingHire.value.id, payload) : await createHire(payload)
+    if (saved) await router.push(backTo.value)
   })
 
   return {
     // Hired date picker stops at today
     todayMax: today(),
-    isFormDialogOpen,
+    backTo,
+    isLoading,
+    isNotFound,
     isSubmitting,
     isEditMode,
     isRegistrySource,
@@ -278,9 +314,12 @@ export function useHotsForm() {
     registryPhone,
     needsManualPhone,
     registrySearchMinLength: REGISTRY_SEARCH_MIN_LENGTH,
-    selectApplicant,
+    walkInFields: WALK_IN_FIELDS,
+    formatRegistryName,
+    getRegistryPhone,
+    pickApplicant,
     setApplicantSource,
-    onFormDialogOpenChange,
+    cancel,
     submitHire,
   }
 }

@@ -1,5 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRoute, useRouter } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useDebounceFn } from '@vueuse/core'
@@ -7,6 +8,7 @@ import * as z from 'zod'
 import { useJobFairParticipantStore } from '@/stores/peso/provincialPeso/jobFairParticipantStore'
 import { establishmentService } from '@/services/common/establishmentService'
 import { useToastAlert } from '@/composables/common/useToastAlert'
+import { jobFairSectionRoute } from '@/helpers/peso/provincialPeso/jobFairHelper'
 import type { EstablishmentFormFields, EstablishmentSearchResult } from '@/types/common/establishment'
 import {
   EMPLOYER_CATEGORIES,
@@ -127,19 +129,32 @@ function toFormValues(row: EstablishmentFormFields, status: string | null): Part
 
 const orNull = (value?: string | null) => (value && value.trim() ? value.trim() : null)
 
+/**
+ * Add / Edit Employer page (routes provincial-peso-job-fair-employer-new / -edit). The employer
+ * comes from the route, so the page also works after a reload; saving returns to the Employers tab.
+ */
 export function useJobFairParticipantForm() {
+  const route = useRoute()
+  const router = useRouter()
   const store = useJobFairParticipantStore()
-  const { jobFair, isFormDialogOpen, editingParticipant, isSubmitting } = storeToRefs(store)
-  const { createParticipant, updateParticipant, closeFormDialog } = store
+  const { jobFair, participants, isLoading, isSubmitting } = storeToRefs(store)
+  const { loadJobFair, createParticipant, updateParticipant } = store
   const toastAlert = useToastAlert()
+
+  const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
+  const participantId = computed(() => (route.params.participantId ? String(route.params.participantId) : null))
+  const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'employers'))
+  const editingParticipant = computed(() =>
+    participantId.value ? (participants.value.find((row) => row.id === participantId.value) ?? null) : null
+  )
+  const isNotFound = computed(() => participantId.value !== null && !isLoading.value && !editingParticipant.value)
 
   const { handleSubmit, resetForm, values } = useForm({
     validationSchema: participantSchema,
     initialValues: INITIAL_VALUES,
   })
 
-  const isEditMode = computed(() => editingParticipant.value !== null)
-  const isPublicEmployer = computed(() => values.employerCategory === 'Public')
+  const isEditMode = computed(() => participantId.value !== null)
 
   // ─── Existing establishment (NSRP Form 2) picker, add mode only ───
   const establishmentQuery = ref('')
@@ -183,25 +198,36 @@ export function useJobFairParticipantForm() {
     }
   }
 
+  /** "TIN 000-000 · Prosperidad · Agusan del Sur" under a search result */
+  const describeEstablishment = (result: EstablishmentSearchResult) =>
+    [result.tin && `TIN ${result.tin}`, result.city_municipality, result.province].filter(Boolean).join(' · ') || '—'
+
   const clearSelectedEstablishment = () => {
     selectedEstablishment.value = null
     resetForm({ values: INITIAL_VALUES })
   }
 
-  // Load the selected row (or blank values) each time the dialog opens.
-  watch(isFormDialogOpen, (open) => {
-    if (!open) return
+  /** Loads the job fair and its employers when they are not in the store yet (reload, shared link) */
+  async function ensureParticipants() {
+    if (!jobFairId.value) return
+    if (jobFair.value?.id !== jobFairId.value || (participantId.value && !editingParticipant.value)) {
+      await loadJobFair(jobFairId.value)
+    }
+  }
+
+  // Fill the form from the employer in the route (or blank values) once it is available
+  watch([jobFairId, participantId], () => void ensureParticipants(), { immediate: true })
+  watch(() => editingParticipant.value?.id, () => fillForm(), { immediate: true })
+
+  function fillForm() {
     selectedEstablishment.value = null
     establishmentQuery.value = ''
     establishmentResults.value = []
     const editing = editingParticipant.value
     resetForm({ values: editing ? toFormValues(editing, editing.status) : INITIAL_VALUES })
-  })
-
-  const onFormDialogOpenChange = (open: boolean) => {
-    if (open || isSubmitting.value) return
-    closeFormDialog()
   }
+
+  const cancel = () => router.push(backTo.value)
 
   const submitParticipant = handleSubmit(async (formValues) => {
     if (!jobFair.value) return
@@ -233,19 +259,19 @@ export function useJobFairParticipantForm() {
     }
     const payload: JobFairParticipantFormPayload = { establishment, status: orNull(formValues.status) }
 
-    if (editingParticipant.value) {
-      await updateParticipant(editingParticipant.value, payload)
-    } else {
-      await createParticipant(jobFair.value.id, payload, selectedEstablishment.value?.id ?? null)
-    }
+    const saved = editingParticipant.value
+      ? await updateParticipant(editingParticipant.value, payload)
+      : await createParticipant(jobFair.value.id, payload, selectedEstablishment.value?.id ?? null)
+    if (saved) await router.push(backTo.value)
   })
 
   return {
-    isFormDialogOpen,
+    backTo,
+    isLoading,
+    isNotFound,
     isSubmitting,
     isEditMode,
-    isPublicEmployer,
-    onFormDialogOpenChange,
+    cancel,
     submitParticipant,
     establishmentQuery,
     establishmentResults,
@@ -254,11 +280,8 @@ export function useJobFairParticipantForm() {
     selectedEstablishment,
     selectEstablishment,
     clearSelectedEstablishment,
+    describeEstablishment,
     establishmentSearchMinLength: ESTABLISHMENT_SEARCH_MIN_LENGTH,
-    categoryOptions: EMPLOYER_CATEGORIES,
-    publicTypeOptions: PUBLIC_EMPLOYER_TYPES,
-    privateTypeOptions: PRIVATE_EMPLOYER_TYPES,
-    workforceOptions: TOTAL_WORKFORCE_OPTIONS,
     statusOptions: PARTICIPANT_STATUSES,
   }
 }

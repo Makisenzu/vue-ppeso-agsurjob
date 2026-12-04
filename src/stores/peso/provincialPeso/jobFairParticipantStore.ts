@@ -31,8 +31,6 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
   const vacanciesErrorMessage = ref<string | null>(null)
 
   // ─── UI Flags ───
-  const isFormDialogOpen = ref(false)
-  const editingParticipant = ref<JobFairParticipantWithCount | null>(null)
   const participantToDelete = ref<JobFairParticipantWithCount | null>(null)
   const isVacancyFormOpen = ref(false)
   const editingVacancy = ref<JobFairVacancyDetails | null>(null)
@@ -73,7 +71,6 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
       participants.value = [...participants.value, created].sort((a, b) =>
         a.business_name.localeCompare(b.business_name)
       )
-      isFormDialogOpen.value = false
       toastAlert.success('Employer added', `${created.business_name} has been added to the job fair.`)
       return true
     } catch (error: any) {
@@ -93,8 +90,6 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
       const updated = await jobFairService.updateParticipant(target, payload)
       participants.value = participants.value.map((p) => (p.id === updated.id ? updated : p))
       if (participant.value?.id === updated.id) participant.value = updated
-      isFormDialogOpen.value = false
-      editingParticipant.value = null
       toastAlert.success('Employer updated', `${updated.business_name} has been updated.`)
       return true
     } catch (error: any) {
@@ -216,21 +211,6 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
   }
 
   // ─── UI Actions ───
-  function openCreateDialog() {
-    editingParticipant.value = null
-    isFormDialogOpen.value = true
-  }
-
-  function openEditDialog(row: JobFairParticipantWithCount) {
-    editingParticipant.value = row
-    isFormDialogOpen.value = true
-  }
-
-  function closeFormDialog() {
-    isFormDialogOpen.value = false
-    editingParticipant.value = null
-  }
-
   function requestDelete(row: JobFairParticipantWithCount) {
     participantToDelete.value = row
   }
@@ -275,17 +255,12 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
     vacancies,
     isVacanciesLoading,
     vacanciesErrorMessage,
-    isFormDialogOpen,
-    editingParticipant,
     participantToDelete,
     loadJobFair,
     createParticipant,
     updateParticipant,
     deleteParticipant,
     loadParticipantVacancies,
-    openCreateDialog,
-    openEditDialog,
-    closeFormDialog,
     requestDelete,
     cancelDelete,
     isVacancyFormOpen,

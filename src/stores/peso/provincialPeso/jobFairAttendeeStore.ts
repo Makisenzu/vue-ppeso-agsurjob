@@ -28,8 +28,6 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
   const updatingStatusId = ref<string | null>(null)
 
   // ─── UI Flags ───
-  const isFormDialogOpen = ref(false)
-  const editingAttendee = ref<JobFairAttendee | null>(null)
   /** Rows awaiting delete confirmation: one from a row action, or the bulk selection. */
   const attendeesToDelete = shallowRef<JobFairAttendee[]>([])
 
@@ -61,7 +59,6 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
     try {
       const created = await jobFairApplicantService.createAttendee(payload)
       attendees.value = [created, ...attendees.value]
-      isFormDialogOpen.value = false
       toastAlert.success('Attendee added', `${attendeeName(created)} was added as ${created.status}.`)
       return true
     } catch (error: any) {
@@ -77,8 +74,6 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
     try {
       const updated = await jobFairApplicantService.updateAttendee(attendeeId, payload)
       attendees.value = attendees.value.map((row) => (row.id === updated.id ? updated : row))
-      isFormDialogOpen.value = false
-      editingAttendee.value = null
       toastAlert.success('Attendee updated', `${attendeeName(updated)}'s record has been updated.`)
       return true
     } catch (error: any) {
@@ -140,21 +135,6 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
   }
 
   // ─── UI Actions ───
-  function openCreateDialog() {
-    editingAttendee.value = null
-    isFormDialogOpen.value = true
-  }
-
-  function openEditDialog(row: JobFairAttendee) {
-    editingAttendee.value = row
-    isFormDialogOpen.value = true
-  }
-
-  function closeFormDialog() {
-    isFormDialogOpen.value = false
-    editingAttendee.value = null
-  }
-
   function requestDelete(rows: JobFairAttendee[]) {
     attendeesToDelete.value = rows
   }
@@ -172,8 +152,6 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
     isSubmitting,
     isDeleting,
     updatingStatusId,
-    isFormDialogOpen,
-    editingAttendee,
     attendeesToDelete,
     loadAttendees,
     reloadAttendees,
@@ -182,9 +160,6 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
     setAttendeeStatus,
     deleteAttendees,
     searchRegistryApplicants,
-    openCreateDialog,
-    openEditDialog,
-    closeFormDialog,
     requestDelete,
     cancelDelete,
   }

@@ -1,4 +1,5 @@
 import { format, isSameDay, isSameMonth, parseISO } from 'date-fns'
+import type { RouteLocationRaw } from 'vue-router'
 import type {
   JobFairRegistryApplicant,
   HotsVacancyOption,
@@ -146,4 +147,22 @@ export function getRegistryPhone(applicant: JobFairRegistryApplicant): string {
 export function getVacancySlotsLeft(option: HotsVacancyOption): number | null {
   if (option.vacancy_count == null) return null
   return Math.max(option.vacancy_count - (option.hots?.[0]?.count ?? 0), 0)
+}
+
+// ─── Job fair page sections (tabs) ───
+export const JOB_FAIR_SECTIONS = ['employers', 'attendees', 'hots'] as const
+export type JobFairSection = (typeof JOB_FAIR_SECTIONS)[number]
+
+/** The `?tab=` value as a section; anything else opens Employers */
+export function toJobFairSection(value: unknown): JobFairSection {
+  return JOB_FAIR_SECTIONS.includes(value as JobFairSection) ? (value as JobFairSection) : 'employers'
+}
+
+/** The job fair page opened on one tab: where the add / edit pages return to */
+export function jobFairSectionRoute(jobFairId: string, section: JobFairSection): RouteLocationRaw {
+  return {
+    name: 'provincial-peso-job-fair-participants',
+    params: { jobFairId },
+    query: section === 'employers' ? {} : { tab: section },
+  }
 }

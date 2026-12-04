@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { FlexRender } from '@tanstack/vue-table'
 import SwipeCardList from '@/components/SwipeCardList.vue'
-import { CheckIcon, ChevronsUpDownIcon, Loader2, Plus, RefreshCw, Trash2, Users, X } from '@lucide/vue'
+import { Loader2, Plus, RefreshCw, Trash2, Users, X } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
@@ -17,32 +16,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import {
-  Combobox,
-  ComboboxAnchor,
-  ComboboxEmpty,
-  ComboboxGroup,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxItemIndicator,
-  ComboboxList,
-  ComboboxTrigger,
-  ComboboxViewport,
-} from '@/components/ui/combobox'
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useJobFairAttendees } from '@/composables/peso/provincialPeso/useJobFairAttendees'
-import { useJobFairAttendeeForm } from '@/composables/peso/provincialPeso/useJobFairAttendeeForm'
-import { formatRegistryName, getRegistryPhone } from '@/helpers/peso/provincialPeso/jobFairHelper'
-import type { JobFairRegistryApplicant } from '@/types/peso/provincialPeso/jobFair'
 
 const {
   table,
@@ -58,26 +33,12 @@ const {
   requestBulkDelete,
   statusOptions,
   refreshAttendees,
-  openCreateDialog,
+  openAddAttendee,
   confirmDelete,
   getRowSwipeActions,
   getRowCard,
+  deleteTargetName,
 } = useJobFairAttendees()
-
-const {
-  isFormDialogOpen,
-  isSubmitting,
-  isEditMode,
-  selectedApplicant,
-  registrySearchTerm,
-  registryResults,
-  isSearchingRegistry,
-  listedApplicantIds,
-  registrySearchMinLength,
-  selectApplicant,
-  onFormDialogOpenChange,
-  submitAttendee,
-} = useJobFairAttendeeForm()
 </script>
 
 <template>
@@ -103,7 +64,7 @@ const {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button @click="openCreateDialog">
+        <Button @click="openAddAttendee">
           <Plus class="size-4" />
           Add Attendee
         </Button>
@@ -134,7 +95,7 @@ const {
             <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
             <span class="hidden sm:inline">Refresh</span>
           </Button>
-          <Button @click="openCreateDialog">
+          <Button @click="openAddAttendee">
             <Plus class="size-4" />
             Add Attendee
           </Button>
@@ -233,130 +194,6 @@ const {
       </div>
     </template>
 
-    <!-- Add / Edit Attendee -->
-    <Dialog :open="isFormDialogOpen" @update:open="onFormDialogOpenChange">
-      <DialogContent class="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <form class="grid gap-5" @submit="submitAttendee">
-          <DialogHeader>
-            <DialogTitle>{{ isEditMode ? 'Edit Attendee' : 'Add Attendee' }}</DialogTitle>
-            <DialogDescription>
-              {{ isEditMode ? 'Update this applicant’s attendance.' : 'Pick an applicant from the registry who took part in this job fair.' }}
-            </DialogDescription>
-          </DialogHeader>
-
-          <!-- Applicant: fixed when editing -->
-          <div v-if="isEditMode" class="rounded-md border bg-muted/40 p-3 text-sm">
-            <div class="text-xs text-muted-foreground">Applicant</div>
-            <div class="font-medium">{{ selectedApplicant ? formatRegistryName(selectedApplicant) : 'Unknown applicant' }}</div>
-          </div>
-
-          <FormField v-else name="applicantId">
-            <FormItem>
-              <FormLabel>Applicant</FormLabel>
-              <Combobox
-                :model-value="selectedApplicant"
-                v-model:search-term="registrySearchTerm"
-                :ignore-filter="true"
-                by="id"
-                @update:model-value="(val) => selectApplicant((val as JobFairRegistryApplicant | null) ?? null)"
-              >
-                <ComboboxAnchor as-child>
-                  <ComboboxTrigger as-child>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      class="w-full justify-between overflow-hidden font-normal"
-                      :disabled="isSubmitting"
-                    >
-                      <span class="min-w-0 flex-1 truncate text-left">
-                        <template v-if="selectedApplicant">{{ formatRegistryName(selectedApplicant) }}</template>
-                        <span v-else class="text-muted-foreground">Search the applicant registry...</span>
-                      </span>
-                      <ChevronsUpDownIcon class="size-4 shrink-0 opacity-50" />
-                    </Button>
-                  </ComboboxTrigger>
-                </ComboboxAnchor>
-
-                <ComboboxList>
-                  <ComboboxInput
-                    placeholder="Type a first name or surname..."
-                    @input="registrySearchTerm = ($event.target as HTMLInputElement).value"
-                  />
-                  <ComboboxViewport>
-                    <div v-if="isSearchingRegistry" class="flex items-center gap-2 p-3 text-sm text-muted-foreground">
-                      <Loader2 class="size-4 animate-spin" />
-                      Searching...
-                    </div>
-                    <ComboboxEmpty v-else>
-                      {{
-                        registrySearchTerm.trim().length < registrySearchMinLength
-                          ? `Type at least ${registrySearchMinLength} letters.`
-                          : 'No applicant found.'
-                      }}
-                    </ComboboxEmpty>
-                    <ComboboxGroup>
-                      <ComboboxItem
-                        v-for="applicant in registryResults"
-                        :key="applicant.id"
-                        :value="applicant"
-                        :disabled="listedApplicantIds.has(applicant.id)"
-                      >
-                        <span class="min-w-0 flex-1 truncate">{{ formatRegistryName(applicant) }}</span>
-                        <span class="shrink-0 text-xs text-muted-foreground">
-                          {{ listedApplicantIds.has(applicant.id) ? 'Already listed' : getRegistryPhone(applicant) }}
-                        </span>
-                        <ComboboxItemIndicator>
-                          <CheckIcon class="size-4 shrink-0" />
-                        </ComboboxItemIndicator>
-                      </ComboboxItem>
-                    </ComboboxGroup>
-                  </ComboboxViewport>
-                </ComboboxList>
-              </Combobox>
-              <FormDescription>Only applicants in the registry can be listed. Each applicant counts once per job fair.</FormDescription>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-
-          <FormField v-slot="{ componentField }" name="status">
-            <FormItem>
-              <FormLabel>Status</FormLabel>
-              <FormControl>
-                <SearchSelect
-                  v-bind="componentField"
-                  :disabled="isSubmitting"
-                  :options="statusOptions"
-                  placeholder="Select status"
-                  class="w-full sm:w-48"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-
-          <FormField v-slot="{ componentField }" name="remarks">
-            <FormItem>
-              <FormLabel>Remarks</FormLabel>
-              <FormControl>
-                <Textarea v-bind="componentField" rows="2" placeholder="Optional notes" :disabled="isSubmitting" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-
-          <DialogFooter>
-            <Button type="button" variant="outline" :disabled="isSubmitting" @click="onFormDialogOpenChange(false)">
-              Cancel
-            </Button>
-            <Button type="submit" :disabled="isSubmitting">
-              <Loader2 v-if="isSubmitting" class="size-4 animate-spin" />
-              {{ isSubmitting ? 'Saving...' : isEditMode ? 'Save Changes' : 'Add Attendee' }}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-
     <!-- Remove Confirmation -->
     <AlertDialog v-model:open="isDeleteDialogOpen">
       <AlertDialogContent>
@@ -367,7 +204,7 @@ const {
           <AlertDialogDescription>
             <template v-if="attendeesToDelete.length === 1">
               <strong class="font-medium text-foreground">
-                {{ attendeesToDelete[0]?.applicant ? formatRegistryName(attendeesToDelete[0].applicant) : 'This applicant' }}
+                {{ deleteTargetName }}
               </strong>
               will no longer be counted for this job fair. Their registry record is not affected.
             </template>

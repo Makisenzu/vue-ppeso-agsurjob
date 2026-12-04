@@ -1,6 +1,6 @@
 import { computed, h, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef, ColumnFiltersState, RowSelectionState, SortingState } from '@tanstack/vue-table'
 import {
   getCoreRowModel,
@@ -23,9 +23,10 @@ const PAGE_SIZE = 10
 
 export function useJobFairHots() {
   const route = useRoute()
+  const router = useRouter()
   const store = useHotsStore()
   const { hires, vacancyOptions, isLoading, errorMessage, isDeleting, hiresToDelete } = storeToRefs(store)
-  const { loadHots, openCreateDialog, openEditDialog, requestDelete, cancelDelete, deleteHires } = store
+  const { loadHots, requestDelete, cancelDelete, deleteHires } = store
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
 
@@ -39,9 +40,11 @@ export function useJobFairHots() {
   const columnFilters = ref<ColumnFiltersState>([])
   const rowSelection = ref<RowSelectionState>({})
 
+  const openRecordHire = () => router.push({ name: 'provincial-peso-job-fair-hire-new', params: { jobFairId: jobFairId.value } })
+
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: HotsWithDetails): RowActionHandlers => ({
-    onEdit: () => openEditDialog(row),
+    onEdit: () => router.push({ name: 'provincial-peso-job-fair-hire-edit', params: { jobFairId: jobFairId.value, hireId: row.id } }),
     onDelete: () => requestDelete([row]),
   })
   const getRowSwipeActions = (row: HotsWithDetails) => toSwipeActions(getRowActionHandlers(row))
@@ -191,7 +194,11 @@ export function useJobFairHots() {
   watch(jobFairId, clearSelection)
   watch(jobFairId, refreshHots, { immediate: true })
 
+  /** Who the delete confirmation names */
+  const deleteTargetName = computed(() => (hiresToDelete.value[0] ? formatHireName(hiresToDelete.value[0]) : ''))
+
   return {
+    deleteTargetName,
     getRowSwipeActions,
     getRowCard,
     table,
@@ -208,7 +215,7 @@ export function useJobFairHots() {
     employerOptions,
     hasVacancies,
     refreshHots,
-    openCreateDialog,
+    openRecordHire,
     confirmDelete,
   }
 }

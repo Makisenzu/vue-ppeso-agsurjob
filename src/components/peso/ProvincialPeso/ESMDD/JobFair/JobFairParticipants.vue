@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { FlexRender } from '@tanstack/vue-table'
 import SwipeCardList from '@/components/SwipeCardList.vue'
-import { ArrowLeft, Building2, Loader2, Plus, RefreshCw, Search } from '@lucide/vue'
+import { ArrowLeft, Building2, Loader2, Plus, RefreshCw } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -20,17 +18,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { useJobFairParticipants } from '@/composables/peso/provincialPeso/useJobFairParticipants'
-import { useJobFairParticipantForm } from '@/composables/peso/provincialPeso/useJobFairParticipantForm'
 import JobFairMapPreview from '@/components/JobFairMapPreview.vue'
 import JobFairAttachmentManager from '@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairAttachmentManager.vue'
 import JobFairAttendees from '@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairAttendees.vue'
@@ -52,7 +40,7 @@ const {
   hasMapLocation,
   categoryOptions,
   refreshParticipants,
-  openCreateDialog,
+  openAddEmployer,
   confirmDelete,
   getRowSwipeActions,
   getRowCard,
@@ -60,51 +48,6 @@ const {
   sectionTabs,
   activeSection,
 } = useJobFairParticipants()
-
-const {
-  isFormDialogOpen,
-  isSubmitting,
-  isEditMode,
-  isPublicEmployer,
-  onFormDialogOpenChange,
-  submitParticipant,
-  establishmentQuery,
-  establishmentResults,
-  isSearchingEstablishments,
-  isLoadingEstablishment,
-  selectedEstablishment,
-  selectEstablishment,
-  clearSelectedEstablishment,
-  establishmentSearchMinLength,
-  publicTypeOptions,
-  privateTypeOptions,
-  workforceOptions,
-  statusOptions,
-} = useJobFairParticipantForm()
-
-const textFields = {
-  company: [
-    { name: 'tradeName', label: 'Trade Name', placeholder: 'Brand or trade name' },
-    { name: 'acronym', label: 'Acronym', placeholder: 'e.g. ABC' },
-    { name: 'industryLine', label: 'Line of Industry', placeholder: 'e.g. Manufacturing' },
-    { name: 'tin', label: 'TIN', placeholder: '000-000-000-000' },
-    { name: 'ownerPresidentName', label: 'Owner / President', placeholder: 'Full name' },
-  ],
-  contact: [
-    { name: 'contactPersonName', label: 'Contact Person', placeholder: 'Full name' },
-    { name: 'contactPersonPosition', label: 'Position', placeholder: 'e.g. HR Officer' },
-    { name: 'emailAddress', label: 'Email Address', placeholder: 'name@company.com', type: 'email' },
-    { name: 'mobileNumber', label: 'Mobile Number', placeholder: '09XX XXX XXXX', type: 'tel' },
-    { name: 'telephoneNumber', label: 'Telephone Number', placeholder: '(085) 000-0000', type: 'tel' },
-    { name: 'faxNumber', label: 'Fax Number', placeholder: 'Optional', type: 'tel' },
-  ],
-  address: [
-    { name: 'street', label: 'Street', placeholder: 'House no., street' },
-    { name: 'barangay', label: 'Barangay', placeholder: 'Barangay' },
-    { name: 'cityMunicipality', label: 'City / Municipality', placeholder: 'e.g. Prosperidad' },
-    { name: 'province', label: 'Province', placeholder: 'e.g. Agusan del Sur' },
-  ],
-} as const
 </script>
 
 <template>
@@ -221,7 +164,7 @@ const textFields = {
             <EmptyDescription>Add the employers joining this job fair to track their vacancies.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button @click="openCreateDialog">
+            <Button @click="openAddEmployer">
               <Plus class="size-4" />
               Add Employer
             </Button>
@@ -252,7 +195,7 @@ const textFields = {
                 <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
                 <span class="hidden sm:inline">Refresh</span>
               </Button>
-              <Button @click="openCreateDialog">
+              <Button @click="openAddEmployer">
                 <Plus class="size-4" />
                 Add Employer
               </Button>
@@ -333,259 +276,6 @@ const textFields = {
       <JobFairAttendees v-show="activeSection === 'attendees'" role="tabpanel" />
       <JobFairHots v-show="activeSection === 'hots'" role="tabpanel" />
     </template>
-
-    <!-- Add / Edit Participant -->
-    <Dialog :open="isFormDialogOpen" @update:open="onFormDialogOpenChange">
-      <DialogContent class="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <form class="grid gap-5" @submit="submitParticipant">
-          <DialogHeader>
-            <DialogTitle>{{ isEditMode ? 'Edit Employer' : 'Add Employer' }}</DialogTitle>
-            <DialogDescription>
-              {{
-                isEditMode
-                  ? "Changes update this establishment's NSRP Form 2, shared by every activity it joins."
-                  : 'Pick an establishment already on file, or fill in the NSRP Form 2 to register a new one.'
-              }}
-            </DialogDescription>
-          </DialogHeader>
-
-          <!-- Existing establishment picker (add mode) -->
-          <section v-if="!isEditMode" class="grid gap-2">
-            <div
-              v-if="selectedEstablishment"
-              class="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/40 px-3 py-2"
-            >
-              <div class="min-w-0 text-sm">
-                <div class="truncate font-medium">{{ selectedEstablishment.business_name }}</div>
-                <div class="truncate text-xs text-muted-foreground">
-                  Existing record — saving updates it and adds it to this job fair.
-                </div>
-              </div>
-              <Button type="button" variant="ghost" size="sm" :disabled="isSubmitting" @click="clearSelectedEstablishment">
-                Change
-              </Button>
-            </div>
-
-            <template v-else>
-              <Label for="establishment-search">Find an existing establishment</Label>
-              <div class="relative">
-                <Search class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="establishment-search"
-                  v-model="establishmentQuery"
-                  class="pl-8"
-                  placeholder="Business name, trade name, acronym or TIN"
-                  autocomplete="off"
-                  :disabled="isSubmitting || isLoadingEstablishment"
-                />
-                <Loader2
-                  v-if="isSearchingEstablishments || isLoadingEstablishment"
-                  class="absolute right-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground"
-                />
-              </div>
-
-              <ul
-                v-if="establishmentResults.length"
-                class="max-h-48 divide-y divide-border overflow-y-auto rounded-md border border-border"
-              >
-                <li v-for="result in establishmentResults" :key="result.id">
-                  <button
-                    type="button"
-                    class="flex w-full flex-col items-start px-3 py-2 text-left text-sm transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
-                    :disabled="isLoadingEstablishment"
-                    @click="selectEstablishment(result)"
-                  >
-                    <span class="font-medium">{{ result.business_name }}</span>
-                    <span class="text-xs text-muted-foreground">
-                      {{ [result.tin && `TIN ${result.tin}`, result.city_municipality, result.province].filter(Boolean).join(' · ') || '—' }}
-                    </span>
-                  </button>
-                </li>
-              </ul>
-              <p
-                v-else-if="establishmentQuery.trim().length >= establishmentSearchMinLength && !isSearchingEstablishments"
-                class="text-xs text-muted-foreground"
-              >
-                No establishment found. Fill in the form below to register a new one.
-              </p>
-              <p v-else class="text-xs text-muted-foreground">Leave this empty to register a new establishment.</p>
-            </template>
-          </section>
-
-          <!-- Employer -->
-          <section class="grid gap-4">
-            <h3 class="text-sm font-semibold">Employer Information</h3>
-
-            <FormField v-slot="{ componentField }" name="businessName">
-              <FormItem>
-                <FormLabel>Business Name</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" placeholder="Registered business name" :disabled="isSubmitting" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-              <FormField v-slot="{ componentField }" name="employerCategory">
-                <FormItem>
-                  <FormLabel>Employer Category</FormLabel>
-                  <FormControl>
-                    <SearchSelect
-                      v-bind="componentField"
-                      :disabled="isSubmitting"
-                      :options="categoryOptions"
-                      placeholder="Select category"
-                      class="w-full"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-
-              <FormField v-if="isPublicEmployer" v-slot="{ componentField }" name="publicEmployerType">
-                <FormItem>
-                  <FormLabel>Public Employer Type</FormLabel>
-                  <FormControl>
-                    <SearchSelect
-                      v-bind="componentField"
-                      :disabled="isSubmitting"
-                      :options="publicTypeOptions"
-                      placeholder="Select type"
-                      class="w-full"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-
-              <FormField v-else v-slot="{ componentField }" name="privateEmployerType">
-                <FormItem>
-                  <FormLabel>Private Employer Type</FormLabel>
-                  <FormControl>
-                    <SearchSelect
-                      v-bind="componentField"
-                      :disabled="isSubmitting"
-                      :options="privateTypeOptions"
-                      placeholder="Select type"
-                      class="w-full"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-
-              <FormField v-for="field in textFields.company" :key="field.name" v-slot="{ componentField }" :name="field.name">
-                <FormItem>
-                  <FormLabel>{{ field.label }}</FormLabel>
-                  <FormControl>
-                    <Input v-bind="componentField" :placeholder="field.placeholder" :disabled="isSubmitting" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-
-              <FormField v-slot="{ componentField }" name="totalWorkforce">
-                <FormItem>
-                  <FormLabel>Total Workforce</FormLabel>
-                  <FormControl>
-                    <SearchSelect
-                      v-bind="componentField"
-                      :disabled="isSubmitting"
-                      :options="workforceOptions"
-                      placeholder="Select size"
-                      class="w-full"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-            </div>
-          </section>
-
-          <Separator />
-
-          <!-- Contact -->
-          <section class="grid gap-4">
-            <h3 class="text-sm font-semibold">Contact Details</h3>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <FormField v-for="field in textFields.contact" :key="field.name" v-slot="{ componentField }" :name="field.name">
-                <FormItem>
-                  <FormLabel>{{ field.label }}</FormLabel>
-                  <FormControl>
-                    <Input
-                      v-bind="componentField"
-                      :type="'type' in field ? field.type : 'text'"
-                      :placeholder="field.placeholder"
-                      :disabled="isSubmitting"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-            </div>
-          </section>
-
-          <Separator />
-
-          <!-- Address -->
-          <section class="grid gap-4">
-            <h3 class="text-sm font-semibold">Office Address</h3>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <FormField v-for="field in textFields.address" :key="field.name" v-slot="{ componentField }" :name="field.name">
-                <FormItem>
-                  <FormLabel>{{ field.label }}</FormLabel>
-                  <FormControl>
-                    <Input v-bind="componentField" :placeholder="field.placeholder" :disabled="isSubmitting" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-            </div>
-
-            <FormField v-slot="{ value, handleChange }" name="isMainOffice">
-              <FormItem class="flex flex-row items-center justify-between gap-4 rounded-md border p-3">
-                <div class="space-y-0.5">
-                  <FormLabel>Main Office</FormLabel>
-                  <FormDescription>Turn off if this address is a branch office.</FormDescription>
-                </div>
-                <FormControl>
-                  <Switch :model-value="value" :disabled="isSubmitting" @update:model-value="handleChange" />
-                </FormControl>
-              </FormItem>
-            </FormField>
-          </section>
-
-          <Separator />
-
-          <FormField v-slot="{ componentField }" name="status">
-            <FormItem>
-              <FormLabel>Participation Status</FormLabel>
-              <FormControl>
-                <SearchSelect
-                  v-bind="componentField"
-                  :disabled="isSubmitting"
-                  :options="statusOptions"
-                  placeholder="Select status"
-                  class="w-full sm:w-60"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-
-          <DialogFooter>
-            <Button type="button" variant="outline" :disabled="isSubmitting" @click="onFormDialogOpenChange(false)">
-              Cancel
-            </Button>
-            <Button type="submit" :disabled="isSubmitting">
-              <Loader2 v-if="isSubmitting" class="size-4 animate-spin" />
-              {{ isSubmitting ? 'Saving...' : isEditMode ? 'Save Changes' : 'Add Employer' }}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
 
     <!-- Delete Confirmation -->
     <AlertDialog v-model:open="isDeleteDialogOpen">

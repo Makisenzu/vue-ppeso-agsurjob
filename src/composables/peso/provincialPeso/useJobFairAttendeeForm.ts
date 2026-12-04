@@ -1,10 +1,12 @@
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRoute, useRouter } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { watchDebounced } from '@vueuse/core'
 import * as z from 'zod'
 import { useJobFairAttendeeStore } from '@/stores/peso/provincialPeso/jobFairAttendeeStore'
+import { formatRegistryName, getRegistryPhone, jobFairSectionRoute } from '@/helpers/peso/provincialPeso/jobFairHelper'
 import {
   JOB_FAIR_APPLICANT_STATUSES,
   type JobFairApplicantStatus,
@@ -29,17 +31,31 @@ type AttendeeFormValues = {
 
 const initialValues = (): AttendeeFormValues => ({ applicantId: '', status: 'Attended', remarks: '' })
 
+/**
+ * Add / Edit Attendee page (routes provincial-peso-job-fair-attendee-new / -edit). The attendee
+ * comes from the route, so the page also works after a reload; saving returns to the Attendees tab.
+ */
 export function useJobFairAttendeeForm() {
+  const route = useRoute()
+  const router = useRouter()
   const store = useJobFairAttendeeStore()
-  const { jobFairId, attendees, isFormDialogOpen, editingAttendee, isSubmitting } = storeToRefs(store)
-  const { createAttendee, updateAttendee, closeFormDialog, searchRegistryApplicants } = store
+  const { jobFairId: loadedJobFairId, attendees, isLoading, isSubmitting } = storeToRefs(store)
+  const { loadAttendees, createAttendee, updateAttendee, searchRegistryApplicants } = store
+
+  const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
+  const attendeeId = computed(() => (route.params.attendeeId ? String(route.params.attendeeId) : null))
+  const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'attendees'))
 
   const { handleSubmit, resetForm, setFieldValue } = useForm({
     validationSchema: attendeeSchema,
     initialValues: initialValues(),
   })
 
-  const isEditMode = computed(() => editingAttendee.value !== null)
+  const isEditMode = computed(() => attendeeId.value !== null)
+  const editingAttendee = computed(() =>
+    attendeeId.value ? (attendees.value.find((row) => row.id === attendeeId.value) ?? null) : null
+  )
+  const isNotFound = computed(() => isEditMode.value && !isLoading.value && !editingAttendee.value)
 
   // ─── Registry Applicant ───
   const selectedApplicant = ref<JobFairRegistryApplicant | null>(null)
@@ -72,9 +88,22 @@ export function useJobFairAttendeeForm() {
     setFieldValue('applicantId', applicant?.id ?? '')
   }
 
-  // Load the selected row (or blank values) each time the dialog opens.
-  watch(isFormDialogOpen, (open) => {
-    if (!open) return
+  /** The Combobox emits its value untyped */
+  const pickApplicant = (value: unknown) => selectApplicant((value as JobFairRegistryApplicant | null) ?? null)
+
+  /** Loads this job fair's attendees when they are not in the store yet (reload, shared link) */
+  async function ensureAttendees() {
+    if (!jobFairId.value) return
+    if (loadedJobFairId.value !== jobFairId.value || (attendeeId.value && !editingAttendee.value)) {
+      await loadAttendees(jobFairId.value)
+    }
+  }
+
+  // Fill the form from the attendee in the route (or blank values) once it is available
+  watch([jobFairId, attendeeId], () => void ensureAttendees(), { immediate: true })
+  watch(() => editingAttendee.value?.id, () => fillForm(), { immediate: true })
+
+  function fillForm() {
     const row = editingAttendee.value
     resetForm({
       values: row
@@ -84,32 +113,30 @@ export function useJobFairAttendeeForm() {
     selectedApplicant.value = row?.applicant ?? null
     registrySearchTerm.value = ''
     registryResults.value = []
-  })
-
-  const onFormDialogOpenChange = (open: boolean) => {
-    if (open || isSubmitting.value) return
-    closeFormDialog()
   }
+
+  const cancel = () => router.push(backTo.value)
 
   const submitAttendee = handleSubmit(async (formValues) => {
     if (!jobFairId.value) return
     const remarks = formValues.remarks?.trim() || null
 
-    if (editingAttendee.value) {
-      // The applicant is fixed once listed; only attendance details change
-      await updateAttendee(editingAttendee.value.id, { status: formValues.status, remarks })
-    } else {
-      await createAttendee({
-        job_fair_id: jobFairId.value,
-        applicant_id: formValues.applicantId,
-        status: formValues.status,
-        remarks,
-      })
-    }
+    const saved = editingAttendee.value
+      ? // The applicant is fixed once listed; only attendance details change
+        await updateAttendee(editingAttendee.value.id, { status: formValues.status, remarks })
+      : await createAttendee({
+          job_fair_id: jobFairId.value,
+          applicant_id: formValues.applicantId,
+          status: formValues.status,
+          remarks,
+        })
+    if (saved) await router.push(backTo.value)
   })
 
   return {
-    isFormDialogOpen,
+    backTo,
+    isLoading,
+    isNotFound,
     isSubmitting,
     isEditMode,
     selectedApplicant,
@@ -119,8 +146,10 @@ export function useJobFairAttendeeForm() {
     listedApplicantIds,
     registrySearchMinLength: REGISTRY_SEARCH_MIN_LENGTH,
     statusOptions: JOB_FAIR_APPLICANT_STATUSES,
-    selectApplicant,
-    onFormDialogOpenChange,
+    pickApplicant,
+    formatRegistryName,
+    getRegistryPhone,
+    cancel,
     submitAttendee,
   }
 }

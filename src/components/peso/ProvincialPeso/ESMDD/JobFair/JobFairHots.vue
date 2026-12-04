@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { FlexRender } from '@tanstack/vue-table'
 import SwipeCardList from '@/components/SwipeCardList.vue'
-import { CheckIcon, ChevronsUpDownIcon, Loader2, Plus, RefreshCw, Trash2, UserCheck, X } from '@lucide/vue'
+import { Loader2, Plus, RefreshCw, Trash2, UserCheck, X } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
@@ -18,32 +16,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import {
-  Combobox,
-  ComboboxAnchor,
-  ComboboxEmpty,
-  ComboboxGroup,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxItemIndicator,
-  ComboboxList,
-  ComboboxTrigger,
-  ComboboxViewport,
-} from '@/components/ui/combobox'
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useJobFairHots } from '@/composables/peso/provincialPeso/useJobFairHots'
-import { useHotsForm } from '@/composables/peso/provincialPeso/useHotsForm'
-import { formatHireName, formatRegistryName, getRegistryPhone } from '@/helpers/peso/provincialPeso/jobFairHelper'
-import type { JobFairRegistryApplicant } from '@/types/peso/provincialPeso/jobFair'
 
 const {
   table,
@@ -60,41 +34,12 @@ const {
   employerOptions,
   hasVacancies,
   refreshHots,
-  openCreateDialog,
+  openRecordHire,
   confirmDelete,
   getRowSwipeActions,
   getRowCard,
+  deleteTargetName,
 } = useJobFairHots()
-
-const {
-  isFormDialogOpen,
-  isSubmitting,
-  isEditMode,
-  isRegistrySource,
-  participantOptions,
-  vacancyChoices,
-  vacancySelectOptions,
-  selectedApplicant,
-  registrySearchTerm,
-  registryResults,
-  isSearchingRegistry,
-  registryPhone,
-  needsManualPhone,
-  registrySearchMinLength,
-  selectApplicant,
-  setApplicantSource,
-  onFormDialogOpenChange,
-  submitHire,
-  todayMax,
-} = useHotsForm()
-
-const walkInFields = [
-  { name: 'firstName', label: 'First Name', placeholder: 'Juan' },
-  { name: 'middleName', label: 'Middle Name', placeholder: 'Optional' },
-  { name: 'lastName', label: 'Last Name', placeholder: 'Dela Cruz' },
-  { name: 'contactPhone', label: 'Contact Number', placeholder: '09XX XXX XXXX', type: 'tel' },
-  { name: 'email', label: 'Email Address', placeholder: 'Optional', type: 'email' },
-] as const
 </script>
 
 <template>
@@ -120,7 +65,7 @@ const walkInFields = [
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button :disabled="!hasVacancies" @click="openCreateDialog">
+        <Button :disabled="!hasVacancies" @click="openRecordHire">
           <Plus class="size-4" />
           Record Hire
         </Button>
@@ -151,7 +96,7 @@ const walkInFields = [
             <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
             <span class="hidden sm:inline">Refresh</span>
           </Button>
-          <Button :disabled="!hasVacancies" @click="openCreateDialog">
+          <Button :disabled="!hasVacancies" @click="openRecordHire">
             <Plus class="size-4" />
             Record Hire
           </Button>
@@ -250,229 +195,6 @@ const walkInFields = [
       </div>
     </template>
 
-    <!-- Record / Edit Hire -->
-    <Dialog :open="isFormDialogOpen" @update:open="onFormDialogOpenChange">
-      <DialogContent class="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <form class="grid gap-5" @submit="submitHire">
-          <DialogHeader>
-            <DialogTitle>{{ isEditMode ? 'Edit Hire' : 'Record Hire' }}</DialogTitle>
-            <DialogDescription>
-              Pick the employer and vacancy, then the applicant they hired on the spot.
-            </DialogDescription>
-          </DialogHeader>
-
-          <!-- Employer + Vacancy -->
-          <section class="grid gap-4 sm:grid-cols-2">
-            <FormField v-slot="{ componentField }" name="participantId">
-              <FormItem>
-                <FormLabel>Employer</FormLabel>
-                <FormControl>
-                  <SearchSelect
-                    v-bind="componentField"
-                    :disabled="isSubmitting"
-                    :options="participantOptions"
-                    placeholder="Select employer"
-                    class="w-full"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <FormField v-slot="{ componentField }" name="jobFairVacancyId">
-              <FormItem>
-                <FormLabel>Vacancy</FormLabel>
-                <FormControl>
-                  <SearchSelect
-                    v-bind="componentField"
-                    :options="vacancySelectOptions"
-                    :disabled="isSubmitting || vacancyChoices.length === 0"
-                    :placeholder="vacancyChoices.length ? 'Select vacancy' : 'Select an employer first'"
-                    search-placeholder="Search vacancy..."
-                    class="w-full"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-          </section>
-
-          <Separator />
-
-          <!-- Applicant -->
-          <section class="grid gap-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-semibold">Hired Applicant</h3>
-              <div class="inline-flex rounded-md border p-0.5" role="group" aria-label="Applicant source">
-                <Button
-                  type="button"
-                  size="sm"
-                  :variant="isRegistrySource ? 'secondary' : 'ghost'"
-                  :aria-pressed="isRegistrySource"
-                  :disabled="isSubmitting"
-                  @click="setApplicantSource('registry')"
-                >
-                  From Registry
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  :variant="isRegistrySource ? 'ghost' : 'secondary'"
-                  :aria-pressed="!isRegistrySource"
-                  :disabled="isSubmitting"
-                  @click="setApplicantSource('walk-in')"
-                >
-                  Walk-in
-                </Button>
-              </div>
-            </div>
-
-            <template v-if="isRegistrySource">
-              <FormField name="applicantId">
-                <FormItem>
-                  <FormLabel>Applicant</FormLabel>
-                  <Combobox
-                    :model-value="selectedApplicant"
-                    v-model:search-term="registrySearchTerm"
-                    :ignore-filter="true"
-                    by="id"
-                    @update:model-value="(val) => selectApplicant((val as JobFairRegistryApplicant | null) ?? null)"
-                  >
-                    <ComboboxAnchor as-child>
-                      <ComboboxTrigger as-child>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          class="w-full justify-between overflow-hidden font-normal"
-                          :disabled="isSubmitting"
-                        >
-                          <span class="min-w-0 flex-1 truncate text-left">
-                            <template v-if="selectedApplicant">{{ formatRegistryName(selectedApplicant) }}</template>
-                            <span v-else class="text-muted-foreground">Search the applicant registry...</span>
-                          </span>
-                          <ChevronsUpDownIcon class="size-4 shrink-0 opacity-50" />
-                        </Button>
-                      </ComboboxTrigger>
-                    </ComboboxAnchor>
-
-                    <ComboboxList>
-                      <ComboboxInput
-                        placeholder="Type a first name or surname..."
-                        @input="registrySearchTerm = ($event.target as HTMLInputElement).value"
-                      />
-                      <ComboboxViewport>
-                        <div v-if="isSearchingRegistry" class="flex items-center gap-2 p-3 text-sm text-muted-foreground">
-                          <Loader2 class="size-4 animate-spin" />
-                          Searching...
-                        </div>
-                        <ComboboxEmpty v-else>
-                          {{
-                            registrySearchTerm.trim().length < registrySearchMinLength
-                              ? `Type at least ${registrySearchMinLength} letters.`
-                              : 'No applicant found.'
-                          }}
-                        </ComboboxEmpty>
-                        <ComboboxGroup>
-                          <ComboboxItem v-for="applicant in registryResults" :key="applicant.id" :value="applicant">
-                            <span class="min-w-0 flex-1 truncate">{{ formatRegistryName(applicant) }}</span>
-                            <span class="shrink-0 text-xs text-muted-foreground">{{ getRegistryPhone(applicant) }}</span>
-                            <ComboboxItemIndicator>
-                              <CheckIcon class="size-4 shrink-0" />
-                            </ComboboxItemIndicator>
-                          </ComboboxItem>
-                        </ComboboxGroup>
-                      </ComboboxViewport>
-                    </ComboboxList>
-                  </Combobox>
-                  <FormDescription>Name and contact details are filled in from the registry and kept in sync.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-
-              <!-- Read-only registry details -->
-              <dl v-if="selectedApplicant" class="grid gap-3 rounded-md border bg-muted/40 p-3 text-sm sm:grid-cols-2">
-                <div class="sm:col-span-2">
-                  <dt class="text-xs text-muted-foreground">Name</dt>
-                  <dd class="font-medium">{{ formatRegistryName(selectedApplicant) }}</dd>
-                </div>
-                <div>
-                  <dt class="text-xs text-muted-foreground">Contact Number</dt>
-                  <dd class="font-medium">{{ registryPhone || '—' }}</dd>
-                </div>
-                <div>
-                  <dt class="text-xs text-muted-foreground">Email</dt>
-                  <dd class="font-medium break-all">{{ selectedApplicant.email || '—' }}</dd>
-                </div>
-              </dl>
-
-              <FormField v-if="needsManualPhone" v-slot="{ componentField }" name="contactPhone">
-                <FormItem>
-                  <FormLabel>Contact Number</FormLabel>
-                  <FormControl>
-                    <Input v-bind="componentField" type="tel" placeholder="09XX XXX XXXX" :disabled="isSubmitting" />
-                  </FormControl>
-                  <FormDescription>This applicant has no contact number in the registry.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-            </template>
-
-            <div v-else class="grid gap-4 sm:grid-cols-2">
-              <FormField v-for="field in walkInFields" :key="field.name" v-slot="{ componentField }" :name="field.name">
-                <FormItem>
-                  <FormLabel>{{ field.label }}</FormLabel>
-                  <FormControl>
-                    <Input
-                      v-bind="componentField"
-                      :type="'type' in field ? field.type : 'text'"
-                      :placeholder="field.placeholder"
-                      :disabled="isSubmitting"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-            </div>
-          </section>
-
-          <Separator />
-
-          <!-- Hire Details -->
-          <section class="grid gap-4 sm:grid-cols-2">
-            <FormField v-slot="{ componentField }" name="hiredDate">
-              <FormItem>
-                <FormLabel>Hired Date</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" type="date" :max="todayMax" :disabled="isSubmitting" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <FormField v-slot="{ componentField }" name="remarks">
-              <FormItem class="sm:col-span-2">
-                <FormLabel>Remarks</FormLabel>
-                <FormControl>
-                  <Textarea v-bind="componentField" rows="2" placeholder="Optional notes" :disabled="isSubmitting" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-          </section>
-
-          <DialogFooter>
-            <Button type="button" variant="outline" :disabled="isSubmitting" @click="onFormDialogOpenChange(false)">
-              Cancel
-            </Button>
-            <Button type="submit" :disabled="isSubmitting">
-              <Loader2 v-if="isSubmitting" class="size-4 animate-spin" />
-              {{ isSubmitting ? 'Saving...' : isEditMode ? 'Save Changes' : 'Record Hire' }}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-
     <!-- Delete Confirmation -->
     <AlertDialog v-model:open="isDeleteDialogOpen">
       <AlertDialogContent>
@@ -483,7 +205,7 @@ const walkInFields = [
           <AlertDialogDescription>
             <template v-if="hiresToDelete.length === 1 && hiresToDelete[0]">
               The record of
-              <strong class="font-medium text-foreground">{{ formatHireName(hiresToDelete[0]) }}</strong>
+              <strong class="font-medium text-foreground">{{ deleteTargetName }}</strong>
               being hired as {{ hiresToDelete[0].job_vacancies?.position_title ?? 'this vacancy' }} will be permanently
               removed, freeing up the slot. This action cannot be undone.
             </template>

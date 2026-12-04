@@ -242,6 +242,37 @@ export const pesoRoutes: RouteRecordRaw[] = [
                 component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairParticipants.vue'),
                 meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
               },
+              // Add / edit forms are pages, not modals (DESIGN.md 5.1); one page serves both modes
+              {
+                path: 'employers/new',
+                name: 'provincial-peso-job-fair-employer-new',
+                component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairEmployerForm.vue'),
+                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Add Employer' },
+              },
+              {
+                path: 'attendees/new',
+                name: 'provincial-peso-job-fair-attendee-new',
+                component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairAttendeeForm.vue'),
+                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Add Attendee' },
+              },
+              {
+                path: 'attendees/:attendeeId/edit',
+                name: 'provincial-peso-job-fair-attendee-edit',
+                component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairAttendeeForm.vue'),
+                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Edit Attendee' },
+              },
+              {
+                path: 'hires/new',
+                name: 'provincial-peso-job-fair-hire-new',
+                component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairHireForm.vue'),
+                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Record Hire' },
+              },
+              {
+                path: 'hires/:hireId/edit',
+                name: 'provincial-peso-job-fair-hire-edit',
+                component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairHireForm.vue'),
+                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Edit Hire' },
+              },
               {
                 path: 'participants/:participantId',
                 meta: { breadcrumb: 'Vacancies', breadcrumbTo: { name: 'provincial-peso-job-fair-participant-vacancies' } },
@@ -251,6 +282,12 @@ export const pesoRoutes: RouteRecordRaw[] = [
                     name: 'provincial-peso-job-fair-participant-vacancies',
                     component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairParticipantVacancies.vue'),
                     meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+                  },
+                  {
+                    path: 'edit',
+                    name: 'provincial-peso-job-fair-employer-edit',
+                    component: () => import('@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairEmployerForm.vue'),
+                    meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Edit Employer' },
                   },
                   {
                     // One vacancy's full details (DESIGN.md 5.1: a page, not a modal)

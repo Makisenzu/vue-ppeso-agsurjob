@@ -1,6 +1,6 @@
 import { computed, h, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef, ColumnFiltersState, RowSelectionState, SortingState } from '@tanstack/vue-table'
 import {
   getCoreRowModel,
@@ -30,9 +30,10 @@ const PAGE_SIZE = 10
 
 export function useJobFairAttendees() {
   const route = useRoute()
+  const router = useRouter()
   const store = useJobFairAttendeeStore()
   const { attendees, isLoading, errorMessage, isDeleting, attendeesToDelete, updatingStatusId } = storeToRefs(store)
-  const { loadAttendees, openCreateDialog, openEditDialog, requestDelete, cancelDelete, deleteAttendees, setAttendeeStatus } =
+  const { loadAttendees, requestDelete, cancelDelete, deleteAttendees, setAttendeeStatus } =
     store
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
@@ -61,9 +62,11 @@ export function useJobFairAttendees() {
     )
   }
 
+  const openAddAttendee = () => router.push({ name: 'provincial-peso-job-fair-attendee-new', params: { jobFairId: jobFairId.value } })
+
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairAttendee): RowActionHandlers => ({
-    onEdit: () => openEditDialog(row),
+    onEdit: () => router.push({ name: 'provincial-peso-job-fair-attendee-edit', params: { jobFairId: jobFairId.value, attendeeId: row.id } }),
     onDelete: () => requestDelete([row]),
   })
   // Mobile also gets the attended toggle, after Delete so Delete stays on the outer edge
@@ -228,7 +231,14 @@ export function useJobFairAttendees() {
   watch(jobFairId, clearSelection)
   watch(jobFairId, refreshAttendees, { immediate: true })
 
+  /** Who the remove confirmation names */
+  const deleteTargetName = computed(() => {
+    const applicant = attendeesToDelete.value[0]?.applicant
+    return applicant ? formatRegistryName(applicant) : 'This applicant'
+  })
+
   return {
+    deleteTargetName,
     getRowSwipeActions,
     getRowCard,
     table,
@@ -244,7 +254,7 @@ export function useJobFairAttendees() {
     requestBulkDelete,
     statusOptions: JOB_FAIR_APPLICANT_STATUSES,
     refreshAttendees,
-    openCreateDialog,
+    openAddAttendee,
     confirmDelete,
   }
 }
