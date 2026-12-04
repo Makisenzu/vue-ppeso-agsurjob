@@ -13,7 +13,7 @@ import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
 import { useJobFairStore } from '@/stores/peso/provincialPeso/jobFairStore'
 import {
-  formatJobFairSchedule,
+  formatJobFairScheduleInWords,
   getJobFairApplicantCount,
   getJobFairHotsCount,
   getJobFairParticipantCount,
@@ -47,7 +47,7 @@ export function useJobFairs() {
   /** Mobile card: main name, then one line of key details */
   const getRowCard = (row: JobFairWithCounts): SwipeCard => ({
     title: row.title,
-    subtitle: [formatJobFairSchedule(row.start_date, row.end_date), row.location, row.status].filter(Boolean).join(' · '),
+    subtitle: [formatJobFairScheduleInWords(row.start_date, row.end_date), row.location, row.status].filter(Boolean).join(' · '),
   })
 
   const columns: ColumnDef<JobFairWithCounts>[] = [
@@ -66,7 +66,7 @@ export function useJobFairs() {
       accessorKey: 'start_date',
       header: 'Schedule',
       cell: ({ row }) =>
-        h('div', { class: 'whitespace-nowrap text-sm' }, formatJobFairSchedule(row.original.start_date, row.original.end_date)),
+        h('div', { class: 'whitespace-nowrap text-sm' }, formatJobFairScheduleInWords(row.original.start_date, row.original.end_date)),
     },
     {
       accessorKey: 'status',
