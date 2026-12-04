@@ -135,12 +135,6 @@ function onDrop(event: DragEvent) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem as-child>
-                <AppLink :href="attachment.url" target="_blank">
-                  <ExternalLink class="size-4" />
-                  Open
-                </AppLink>
-              </DropdownMenuItem>
               <DropdownMenuItem @select="pickReplacement(attachment)">
                 <RefreshCw class="size-4" />
                 Replace
