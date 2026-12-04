@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { FlexRender } from '@tanstack/vue-table'
 import SwipeCardList from '@/components/SwipeCardList.vue'
-import { ArrowLeft, Briefcase, Building2, Loader2, Mail, MapPin, Phone, Plus, RefreshCw, UserRound } from '@lucide/vue'
+import { ArrowLeft, Briefcase, Loader2, Plus, RefreshCw } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
@@ -84,7 +83,7 @@ const qualificationFields = [
 </script>
 
 <template>
-  <div class="w-full min-w-0 space-y-4">
+  <div class="w-full min-w-0 space-y-6">
     <Button variant="ghost" size="sm" class="-ml-2" as-child>
       <AppLink :to="{ name: 'provincial-peso-job-fair-participants', params: { jobFairId } }">
         <ArrowLeft class="size-4" />
@@ -92,77 +91,72 @@ const qualificationFields = [
       </AppLink>
     </Button>
 
-    <!-- Participant Overview -->
-    <Card v-if="isLoading && !participant">
-      <CardContent class="space-y-3">
-        <Skeleton class="h-7 w-2/3" />
+    <!-- Participant Overview: page header, no card -->
+    <div v-if="isLoading && !participant" class="space-y-6">
+      <div class="space-y-2">
+        <Skeleton class="h-8 w-2/3" />
         <Skeleton class="h-4 w-1/2" />
-        <Skeleton class="h-4 w-1/3" />
-      </CardContent>
-    </Card>
+      </div>
+      <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
+        <Skeleton v-for="i in 4" :key="i" class="h-10" />
+      </div>
+    </div>
 
-    <Card v-else-if="participant">
-      <CardContent class="space-y-4">
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ participant.business_name }}</h1>
-            <Badge v-if="participant.status" variant="outline" :class="participantStatusClass">
-              {{ participant.status }}
-            </Badge>
-          </div>
-          <p class="text-sm text-muted-foreground">
-            {{ [participant.trade_name, participant.industry_line].filter(Boolean).join(' · ') || 'Job fair employer' }}
-            <template v-if="jobFair"> — {{ jobFair.title }}</template>
-          </p>
+    <header v-else-if="participant" class="space-y-6">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ participant.business_name }}</h1>
+          <Badge v-if="participant.status" variant="outline" :class="participantStatusClass">
+            {{ participant.status }}
+          </Badge>
         </div>
+        <p class="text-base font-medium text-muted-foreground">
+          {{ [participant.trade_name, participant.industry_line].filter(Boolean).join(' · ') || 'Job fair employer' }}
+          <template v-if="jobFair"> · {{ jobFair.title }}</template>
+        </p>
+      </div>
 
-        <dl class="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          <div class="flex items-start gap-2">
-            <Building2 class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div>
-              <dt class="text-xs text-muted-foreground">Category</dt>
-              <dd class="font-medium">
-                {{ participant.employer_category }}
-                <span v-if="participant.public_employer_type ?? participant.private_employer_type" class="font-normal text-muted-foreground">
-                  · {{ participant.public_employer_type ?? participant.private_employer_type }}
-                </span>
-              </dd>
-            </div>
-          </div>
-          <div class="flex items-start gap-2">
-            <UserRound class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div>
-              <dt class="text-xs text-muted-foreground">Contact Person</dt>
-              <dd class="font-medium">
-                {{ participant.contact_person_name || '—' }}
-                <span v-if="participant.contact_person_position" class="font-normal text-muted-foreground">
-                  · {{ participant.contact_person_position }}
-                </span>
-              </dd>
-            </div>
-          </div>
-          <div class="flex items-start gap-2">
-            <Phone class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div class="min-w-0">
-              <dt class="text-xs text-muted-foreground">Contact</dt>
-              <dd class="font-medium">{{ participant.mobile_number || participant.telephone_number || '—' }}</dd>
-              <dd v-if="participant.email_address" class="flex items-center gap-1 truncate text-xs text-muted-foreground">
-                <Mail class="size-3 shrink-0" />{{ participant.email_address }}
-              </dd>
-            </div>
-          </div>
-          <div class="flex items-start gap-2">
-            <MapPin class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div class="min-w-0">
-              <dt class="text-xs text-muted-foreground">
-                {{ participant.is_main_office === false ? 'Branch Office' : 'Main Office' }}
-              </dt>
-              <dd class="font-medium">{{ participantAddress }}</dd>
-            </div>
-          </div>
-        </dl>
-      </CardContent>
-    </Card>
+      <!-- Headline numbers -->
+      <dl class="grid grid-cols-2 gap-x-8 gap-y-5 border-t pt-6 sm:grid-cols-4">
+        <div class="space-y-1">
+          <dt class="text-xs text-muted-foreground">Positions</dt>
+          <dd class="text-2xl font-semibold tabular-nums">{{ vacancies.length }}</dd>
+        </div>
+        <div class="space-y-1">
+          <dt class="text-xs text-muted-foreground">Openings</dt>
+          <dd class="text-2xl font-semibold tabular-nums">{{ totalOpenings }}</dd>
+        </div>
+      </dl>
+
+      <!-- Details -->
+      <dl class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="space-y-1">
+          <dt class="text-xs text-muted-foreground">Category</dt>
+          <dd class="text-sm font-medium">{{ participant.employer_category }}</dd>
+          <dd v-if="participant.public_employer_type ?? participant.private_employer_type" class="text-xs text-muted-foreground">
+            {{ participant.public_employer_type ?? participant.private_employer_type }}
+          </dd>
+        </div>
+        <div class="space-y-1">
+          <dt class="text-xs text-muted-foreground">Contact Person</dt>
+          <dd class="text-sm font-medium">{{ participant.contact_person_name || '—' }}</dd>
+          <dd v-if="participant.contact_person_position" class="text-xs text-muted-foreground">
+            {{ participant.contact_person_position }}
+          </dd>
+        </div>
+        <div class="min-w-0 space-y-1">
+          <dt class="text-xs text-muted-foreground">Contact</dt>
+          <dd class="text-sm font-medium">{{ participant.mobile_number || participant.telephone_number || '—' }}</dd>
+          <dd v-if="participant.email_address" class="truncate text-xs text-muted-foreground">{{ participant.email_address }}</dd>
+        </div>
+        <div class="min-w-0 space-y-1">
+          <dt class="text-xs text-muted-foreground">
+            {{ participant.is_main_office === false ? 'Branch Office' : 'Main Office' }}
+          </dt>
+          <dd class="text-sm font-medium">{{ participantAddress }}</dd>
+        </div>
+      </dl>
+    </header>
 
     <!-- Error Banner -->
     <div
@@ -173,14 +167,11 @@ const qualificationFields = [
     </div>
 
     <template v-if="participant">
+      <Separator />
+
       <!-- Section Header -->
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="text-lg font-semibold tracking-tight">Vacancies</h2>
-          <p class="text-sm text-muted-foreground">
-            {{ vacancies.length }} position(s) · {{ totalOpenings }} total opening(s) for this job fair.
-          </p>
-        </div>
+        <h2 class="text-lg font-semibold tracking-tight">Vacancies</h2>
         <div class="flex gap-2">
           <Button variant="outline" :disabled="isLoading" @click="refreshVacancies">
             <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
