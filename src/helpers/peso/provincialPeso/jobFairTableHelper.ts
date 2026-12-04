@@ -8,13 +8,15 @@ export interface RowActionHandlers {
   viewLabel?: string
   onEdit: () => void
   onDelete: () => void
+  /** Where the buttons sit in the cell; defaults to the right edge */
+  align?: 'end' | 'center'
 }
 
 /**
  * Renders the inline View / Edit / Delete icon buttons shared by the
  * job fair, participant and vacancy data tables.
  */
-export function renderRowActions({ onView, viewLabel = 'View', onEdit, onDelete }: RowActionHandlers) {
+export function renderRowActions({ onView, viewLabel = 'View', onEdit, onDelete, align = 'end' }: RowActionHandlers) {
   const iconButton = (label: string, icon: typeof Eye, onClick: () => void, extraClass = '') =>
     h(
       Button,
@@ -22,7 +24,7 @@ export function renderRowActions({ onView, viewLabel = 'View', onEdit, onDelete 
       () => h(icon, { class: 'size-4' })
     )
 
-  return h('div', { class: 'flex items-center justify-end gap-1' }, [
+  return h('div', { class: ['flex items-center gap-1', align === 'center' ? 'justify-center' : 'justify-end'].join(' ') }, [
     onView ? iconButton(viewLabel, Eye, onView) : null,
     iconButton('Edit', Pencil, onEdit),
     iconButton('Delete', Trash2, onDelete, 'text-destructive hover:bg-destructive/10 hover:text-destructive'),

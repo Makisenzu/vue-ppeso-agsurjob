@@ -47,6 +47,8 @@ export function useJobFairs() {
     subtitle: [formatJobFairScheduleInWords(row.start_date, row.end_date), row.location, row.status].filter(Boolean).join(' · '),
   })
 
+  const centeredHeader = (label: string) => () => h('div', { class: 'text-center' }, label)
+
   const columns: ColumnDef<JobFairWithCounts>[] = [
     {
       accessorKey: 'title',
@@ -61,32 +63,34 @@ export function useJobFairs() {
     },
     {
       accessorKey: 'start_date',
-      header: 'Schedule',
+      header: centeredHeader('Schedule'),
       cell: ({ row }) =>
-        h('div', { class: 'whitespace-nowrap text-sm' }, formatJobFairScheduleInWords(row.original.start_date, row.original.end_date)),
+        h('div', { class: 'whitespace-nowrap text-center text-sm' }, formatJobFairScheduleInWords(row.original.start_date, row.original.end_date)),
     },
     {
       id: 'hots',
       accessorFn: getJobFairHotsCount,
-      header: 'HOTS',
+      header: centeredHeader('HOTS'),
       cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
     },
     {
       accessorKey: 'status',
-      header: 'Status',
+      header: centeredHeader('Status'),
       filterFn: 'equalsString',
       cell: ({ row }) =>
-        h(
-          Badge,
-          { variant: 'outline', class: ['capitalize', getJobFairStatusBadgeClass(row.original.status)].join(' ') },
-          () => row.original.status
-        ),
+        h('div', { class: 'text-center' }, [
+          h(
+            Badge,
+            { variant: 'outline', class: ['capitalize', getJobFairStatusBadgeClass(row.original.status)].join(' ') },
+            () => row.original.status
+          ),
+        ]),
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: centeredHeader('Actions'),
       cell: ({ row }) =>
-        renderRowActions(getRowActionHandlers(row.original)),
+        renderRowActions({ ...getRowActionHandlers(row.original), align: 'center' }),
     },
   ]
 
