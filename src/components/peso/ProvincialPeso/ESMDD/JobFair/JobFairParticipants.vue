@@ -50,13 +50,13 @@ const {
   jobFairSchedule,
   jobFairStatusClass,
   hasMapLocation,
-  totalVacancies,
   categoryOptions,
   refreshParticipants,
   openCreateDialog,
   confirmDelete,
   getRowSwipeActions,
   getRowCard,
+  jobFairStats,
   sectionTabs,
   activeSection,
 } = useJobFairParticipants()
@@ -130,49 +130,49 @@ const textFields = {
     <template v-else-if="jobFair">
       <header class="grid gap-6" :class="{ 'lg:grid-cols-[minmax(0,1fr)_20rem]': hasMapLocation }">
         <div class="min-w-0 space-y-6">
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-3">
               <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ jobFair.title }}</h1>
               <Badge variant="outline" :class="jobFairStatusClass">{{ jobFair.status }}</Badge>
             </div>
+            <p class="text-base font-medium text-muted-foreground">{{ jobFairSchedule }}</p>
             <p v-if="jobFair.description" class="max-w-3xl text-sm text-muted-foreground">{{ jobFair.description }}</p>
+            <AppLink
+              v-if="jobFair.registration_link"
+              :href="jobFair.registration_link"
+              target="_blank"
+              class="inline-block text-sm font-medium text-primary hover:underline"
+            >
+              Open registration link
+            </AppLink>
           </div>
 
-          <dl class="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
-            <div class="space-y-1">
-              <dt class="text-xs text-muted-foreground">Schedule</dt>
-              <dd class="text-sm font-medium">{{ jobFairSchedule }}</dd>
+          <!-- Headline numbers -->
+          <dl class="grid grid-cols-2 gap-x-8 gap-y-5 border-t pt-6 sm:grid-cols-4">
+            <div v-for="stat in jobFairStats" :key="stat.label" class="space-y-1">
+              <dt class="text-xs text-muted-foreground">{{ stat.label }}</dt>
+              <dd class="text-2xl font-semibold tabular-nums">{{ stat.value }}</dd>
             </div>
-            <div class="col-span-2 space-y-1 sm:col-span-1">
+            <!-- With a map, the venue sits above it instead -->
+            <div v-if="!hasMapLocation" class="col-span-2 space-y-1 sm:col-span-full">
               <dt class="text-xs text-muted-foreground">Venue</dt>
               <dd class="text-sm font-medium">{{ jobFair.location }}</dd>
-            </div>
-            <div class="space-y-1">
-              <dt class="text-xs text-muted-foreground">Employers</dt>
-              <dd class="text-sm font-medium tabular-nums">{{ participants.length }}</dd>
-            </div>
-            <div class="space-y-1">
-              <dt class="text-xs text-muted-foreground">Vacancies</dt>
-              <dd class="text-sm font-medium tabular-nums">{{ totalVacancies }}</dd>
-            </div>
-            <div v-if="jobFair.registration_link" class="col-span-2 space-y-1 sm:col-span-4">
-              <dt class="text-xs text-muted-foreground">Registration</dt>
-              <dd class="text-sm">
-                <AppLink :href="jobFair.registration_link" target="_blank" class="font-medium text-primary hover:underline">
-                  Open registration link
-                </AppLink>
-              </dd>
             </div>
           </dl>
         </div>
 
-        <JobFairMapPreview
-          v-if="hasMapLocation"
-          class="h-48 lg:h-full"
-          :latitude="jobFair.latitude as number"
-          :longitude="jobFair.longitude as number"
-          :label="jobFair.location"
-        />
+        <div v-if="hasMapLocation" class="flex min-w-0 flex-col gap-2">
+          <div class="space-y-1">
+            <p class="text-xs text-muted-foreground">Venue</p>
+            <p class="text-sm font-medium">{{ jobFair.location }}</p>
+          </div>
+          <JobFairMapPreview
+            class="h-48 lg:h-auto lg:flex-1"
+            :latitude="jobFair.latitude as number"
+            :longitude="jobFair.longitude as number"
+            :label="jobFair.location"
+          />
+        </div>
       </header>
 
       <Separator />

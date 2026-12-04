@@ -15,8 +15,10 @@ import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useJobFairParticipantStore } from '@/stores/peso/provincialPeso/jobFairParticipantStore'
+import { useJobFairAttendeeStore } from '@/stores/peso/provincialPeso/jobFairAttendeeStore'
+import { useHotsStore } from '@/stores/peso/provincialPeso/hotsStore'
 import {
-  formatJobFairSchedule,
+  formatJobFairScheduleInWords,
   getJobFairStatusBadgeClass,
   getParticipantStatusBadgeClass,
 } from '@/helpers/peso/provincialPeso/jobFairHelper'
@@ -44,13 +46,24 @@ export function useJobFairParticipants() {
   const activeSection = ref<SectionTab>('employers')
 
   const jobFairSchedule = computed(() =>
-    jobFair.value ? formatJobFairSchedule(jobFair.value.start_date, jobFair.value.end_date) : ''
+    jobFair.value ? formatJobFairScheduleInWords(jobFair.value.start_date, jobFair.value.end_date) : ''
   )
   const jobFairStatusClass = computed(() => getJobFairStatusBadgeClass(jobFair.value?.status))
   const hasMapLocation = computed(() => hasValidCoordinates(jobFair.value?.latitude, jobFair.value?.longitude))
   const totalVacancies = computed(() =>
     participants.value.reduce((sum, p) => sum + (p.job_fair_vacancies?.[0]?.count ?? 0), 0)
   )
+
+  // Attendees and hires load in their own tabs; the header only reads their counts
+  const { attendees } = storeToRefs(useJobFairAttendeeStore())
+  const { hires } = storeToRefs(useHotsStore())
+  /** Headline numbers under the job fair title */
+  const jobFairStats = computed(() => [
+    { label: 'Employers', value: participants.value.length },
+    { label: 'Vacancies', value: totalVacancies.value },
+    { label: 'Attendees', value: attendees.value.length },
+    { label: 'Hired on the Spot', value: hires.value.length },
+  ])
 
   const viewVacancies = (row: JobFairParticipantWithCount) =>
     router.push({
@@ -206,6 +219,7 @@ export function useJobFairParticipants() {
   watch(jobFairId, refreshParticipants, { immediate: true })
 
   return {
+    jobFairStats,
     sectionTabs,
     activeSection,
     getRowSwipeActions,
