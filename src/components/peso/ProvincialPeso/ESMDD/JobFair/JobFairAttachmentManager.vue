@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ExternalLink, FileText, Loader2, Paperclip, RefreshCw, Trash2 } from '@lucide/vue'
+import { Ellipsis, ExternalLink, FileText, Loader2, Paperclip, Plus, RefreshCw, Trash2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import {
   Attachment,
   AttachmentAction,
@@ -26,6 +27,8 @@ import { useJobFairAttachments, type SavedAttachment } from '@/composables/peso/
 const props = defineProps<{
   jobFairId: string
   disabled?: boolean
+  /** Job fair page: a row of thumbnails with a ⋯ menu each, instead of file rows and a drop zone */
+  gallery?: boolean
 }>()
 
 const {
@@ -94,8 +97,88 @@ function onDrop(event: DragEvent) {
       <span class="text-xs text-muted-foreground">{{ attachments.length }} / {{ attachmentMaxFiles }}</span>
     </div>
 
+    <!-- Gallery: thumbnails, then an add tile -->
+    <div v-if="gallery" class="flex flex-wrap gap-3">
+      <template v-if="isLoading">
+        <Skeleton v-for="i in 2" :key="i" class="aspect-[4/3] w-32 rounded-md" />
+      </template>
+      <template v-else>
+        <div v-for="attachment in attachments" :key="attachment.id" class="relative w-32 min-w-0">
+          <AppLink
+            :href="attachment.url"
+            target="_blank"
+            :aria-label="`Open ${attachment.filename}`"
+            class="block aspect-[4/3] overflow-hidden rounded-md border bg-muted transition-opacity hover:opacity-90"
+          >
+            <img v-if="attachment.isImage" :src="attachment.url" :alt="attachment.filename" class="size-full object-cover">
+            <span v-else class="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground">
+              <FileText class="size-6" />
+              <span class="text-[10px] font-medium uppercase">PDF</span>
+            </span>
+          </AppLink>
+          <div
+            v-if="busyIds.has(attachment.id)"
+            class="absolute inset-x-0 top-0 flex aspect-[4/3] items-center justify-center rounded-md bg-background/70"
+          >
+            <Loader2 class="size-5 animate-spin text-muted-foreground" />
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger as-child>
+              <Button
+                variant="secondary"
+                size="icon"
+                class="absolute top-1.5 right-1.5 size-6 cursor-pointer bg-background/85 backdrop-blur-sm hover:bg-background"
+                :aria-label="`Options for ${attachment.filename}`"
+                :disabled="disabled || busyIds.has(attachment.id)"
+              >
+                <Ellipsis class="size-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem as-child>
+                <AppLink :href="attachment.url" target="_blank">
+                  <ExternalLink class="size-4" />
+                  Open
+                </AppLink>
+              </DropdownMenuItem>
+              <DropdownMenuItem @select="pickReplacement(attachment)">
+                <RefreshCw class="size-4" />
+                Replace
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" @select="requestDeleteAttachment(attachment)">
+                <Trash2 class="size-4" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <p class="mt-1.5 truncate text-xs text-muted-foreground" :title="attachment.filename">{{ attachment.filename }}</p>
+        </div>
+
+        <label
+          v-if="remainingSlots > 0"
+          class="flex aspect-[4/3] w-32 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground has-disabled:cursor-not-allowed has-disabled:opacity-50"
+          :class="{ 'border-primary bg-primary/5 text-foreground': isDraggingFiles }"
+          @dragover.prevent="isDraggingFiles = true"
+          @dragleave.prevent="isDraggingFiles = false"
+          @drop.prevent="onDrop"
+        >
+          <Loader2 v-if="isUploading" class="size-5 animate-spin" />
+          <Plus v-else class="size-5" />
+          <span class="text-xs font-medium">{{ isUploading ? 'Uploading...' : 'Add' }}</span>
+          <input
+            type="file"
+            class="sr-only"
+            multiple
+            :accept="attachmentAccept"
+            :disabled="!canAdd"
+            @change="onAddInputChange"
+          >
+        </label>
+      </template>
+    </div>
+
     <!-- Saved attachments -->
-    <div v-if="isLoading" class="grid gap-2 sm:grid-cols-2">
+    <div v-else-if="isLoading" class="grid gap-2 sm:grid-cols-2">
       <Skeleton v-for="i in 2" :key="i" class="h-14 w-full rounded-xl" />
     </div>
 
@@ -146,7 +229,7 @@ function onDrop(event: DragEvent) {
 
     <!-- Add more -->
     <label
-      v-if="remainingSlots > 0"
+      v-if="!gallery && remainingSlots > 0"
       class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 py-5 text-center transition-colors hover:bg-muted/50 has-disabled:cursor-not-allowed has-disabled:opacity-50"
       :class="{ 'border-primary bg-primary/5': isDraggingFiles }"
       @dragover.prevent="isDraggingFiles = true"
@@ -177,7 +260,9 @@ function onDrop(event: DragEvent) {
       @change="onReplaceInputChange"
     >
 
-    <p class="text-xs text-muted-foreground">Images appear on the job fair post. The first is the cover.</p>
+    <p class="text-xs text-muted-foreground">
+      Images appear on the job fair post. The first is the cover.<template v-if="gallery"> Images or PDF, up to {{ attachmentMaxSizeMB }}MB each.</template>
+    </p>
     <p v-if="attachmentError" class="text-sm text-destructive">{{ attachmentError }}</p>
 
     <!-- Delete Confirmation -->

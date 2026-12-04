@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { FlexRender } from '@tanstack/vue-table'
 import SwipeCardList from '@/components/SwipeCardList.vue'
-import { ArrowLeft, Building2, CalendarDays, ExternalLink, Loader2, MapPin, Plus, RefreshCw, Search } from '@lucide/vue'
+import { ArrowLeft, Building2, Loader2, Plus, RefreshCw, Search } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -109,7 +108,7 @@ const textFields = {
 </script>
 
 <template>
-  <div class="w-full min-w-0 space-y-4">
+  <div class="w-full min-w-0 space-y-6">
     <Button variant="ghost" size="sm" class="-ml-2" as-child>
       <AppLink :to="{ name: 'provincial-peso-job-fair' }">
         <ArrowLeft class="size-4" />
@@ -117,78 +116,71 @@ const textFields = {
       </AppLink>
     </Button>
 
-    <!-- Job Fair Overview -->
-    <Card v-if="isLoading && !jobFair">
-      <CardContent class="space-y-3">
-        <Skeleton class="h-7 w-2/3" />
+    <!-- Job Fair Overview: page header, no card -->
+    <div v-if="isLoading && !jobFair" class="space-y-6">
+      <div class="space-y-2">
+        <Skeleton class="h-8 w-2/3" />
         <Skeleton class="h-4 w-1/2" />
-        <Skeleton class="h-4 w-1/3" />
-      </CardContent>
-    </Card>
+      </div>
+      <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
+        <Skeleton v-for="i in 4" :key="i" class="h-10" />
+      </div>
+    </div>
 
-    <Card v-else-if="jobFair">
-      <CardContent class="grid gap-6" :class="{ 'lg:grid-cols-[1fr_minmax(0,22rem)]': hasMapLocation }">
-        <div class="min-w-0 space-y-4">
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center gap-2">
+    <template v-else-if="jobFair">
+      <header class="grid gap-6" :class="{ 'lg:grid-cols-[minmax(0,1fr)_20rem]': hasMapLocation }">
+        <div class="min-w-0 space-y-6">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-3">
               <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ jobFair.title }}</h1>
               <Badge variant="outline" :class="jobFairStatusClass">{{ jobFair.status }}</Badge>
             </div>
-            <p v-if="jobFair.description" class="text-sm text-muted-foreground">{{ jobFair.description }}</p>
+            <p v-if="jobFair.description" class="max-w-3xl text-sm text-muted-foreground">{{ jobFair.description }}</p>
           </div>
 
-          <dl class="grid gap-3 text-sm sm:grid-cols-2">
-            <div class="flex items-start gap-2">
-              <CalendarDays class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              <div>
-                <dt class="text-xs text-muted-foreground">Schedule</dt>
-                <dd class="font-medium">{{ jobFairSchedule }}</dd>
-              </div>
+          <dl class="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
+            <div class="space-y-1">
+              <dt class="text-xs text-muted-foreground">Schedule</dt>
+              <dd class="text-sm font-medium">{{ jobFairSchedule }}</dd>
             </div>
-            <div class="flex items-start gap-2">
-              <MapPin class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              <div class="min-w-0">
-                <dt class="text-xs text-muted-foreground">Venue</dt>
-                <dd class="font-medium">{{ jobFair.location }}</dd>
-              </div>
+            <div class="col-span-2 space-y-1 sm:col-span-1">
+              <dt class="text-xs text-muted-foreground">Venue</dt>
+              <dd class="text-sm font-medium">{{ jobFair.location }}</dd>
             </div>
-            <div class="flex items-start gap-2">
-              <Building2 class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              <div>
-                <dt class="text-xs text-muted-foreground">Employers / Vacancies</dt>
-                <dd class="font-medium tabular-nums">{{ participants.length }} employers · {{ totalVacancies }} vacancies</dd>
-              </div>
+            <div class="space-y-1">
+              <dt class="text-xs text-muted-foreground">Employers</dt>
+              <dd class="text-sm font-medium tabular-nums">{{ participants.length }}</dd>
             </div>
-            <div v-if="jobFair.registration_link" class="flex items-start gap-2">
-              <ExternalLink class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              <div class="min-w-0">
-                <dt class="text-xs text-muted-foreground">Registration</dt>
-                <dd>
-                  <AppLink
-                    :href="jobFair.registration_link"
-                    target="_blank"
-                    class="font-medium text-primary hover:underline"
-                  >
-                    Open registration link
-                  </AppLink>
-                </dd>
-              </div>
+            <div class="space-y-1">
+              <dt class="text-xs text-muted-foreground">Vacancies</dt>
+              <dd class="text-sm font-medium tabular-nums">{{ totalVacancies }}</dd>
+            </div>
+            <div v-if="jobFair.registration_link" class="col-span-2 space-y-1 sm:col-span-4">
+              <dt class="text-xs text-muted-foreground">Registration</dt>
+              <dd class="text-sm">
+                <AppLink :href="jobFair.registration_link" target="_blank" class="font-medium text-primary hover:underline">
+                  Open registration link
+                </AppLink>
+              </dd>
             </div>
           </dl>
-
-          <Separator />
-          <JobFairAttachmentManager :job-fair-id="jobFair.id" />
         </div>
 
         <JobFairMapPreview
           v-if="hasMapLocation"
-          class="h-56 lg:h-full"
+          class="h-48 lg:h-full"
           :latitude="jobFair.latitude as number"
           :longitude="jobFair.longitude as number"
           :label="jobFair.location"
         />
-      </CardContent>
-    </Card>
+      </header>
+
+      <Separator />
+
+      <JobFairAttachmentManager :job-fair-id="jobFair.id" gallery />
+
+      <Separator />
+    </template>
 
     <!-- Error Banner -->
     <div
