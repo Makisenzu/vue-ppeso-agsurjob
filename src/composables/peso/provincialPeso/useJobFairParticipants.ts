@@ -9,11 +9,9 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { ArrowUpDown } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { useJobFairParticipantStore } from '@/stores/peso/provincialPeso/jobFairParticipantStore'
 import { useJobFairAttendeeStore } from '@/stores/peso/provincialPeso/jobFairAttendeeStore'
 import { useHotsStore } from '@/stores/peso/provincialPeso/hotsStore'
@@ -74,14 +72,6 @@ export function useJobFairParticipants() {
   const sorting = ref<SortingState>([{ id: 'business_name', desc: false }])
   const columnFilters = ref<ColumnFiltersState>([])
 
-  const sortableHeader = (label: string) =>
-    ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
-      h(
-        Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
-        () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
-      )
-
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairParticipantWithCount): RowActionHandlers => ({
     onView: () => viewVacancies(row),
@@ -100,7 +90,7 @@ export function useJobFairParticipants() {
   const columns: ColumnDef<JobFairParticipantWithCount>[] = [
     {
       accessorKey: 'business_name',
-      header: sortableHeader('Employer'),
+      header: 'Employer',
       cell: ({ row }) =>
         h('div', { class: 'min-w-[200px] space-y-0.5' }, [
           h(
@@ -160,7 +150,7 @@ export function useJobFairParticipants() {
     {
       id: 'vacancies',
       accessorFn: (row) => row.job_fair_vacancies?.[0]?.count ?? 0,
-      header: sortableHeader('Vacancies'),
+      header: 'Vacancies',
       cell: ({ getValue }) => h('div', { class: 'text-center text-sm font-medium tabular-nums' }, String(getValue())),
     },
     {

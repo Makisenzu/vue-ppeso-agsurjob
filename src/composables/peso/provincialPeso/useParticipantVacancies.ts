@@ -9,11 +9,9 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { ArrowUpDown } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { useJobFairParticipantStore } from '@/stores/peso/provincialPeso/jobFairParticipantStore'
 import {
   formatOptionalDate,
@@ -50,20 +48,6 @@ export function useParticipantVacancies() {
   const sorting = ref<SortingState>([{ id: 'position_title', desc: false }])
   const columnFilters = ref<ColumnFiltersState>([])
 
-  const sortableHeader = (label: string, centered = false) =>
-    ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) => {
-      const button = h(
-        Button,
-        {
-          variant: 'ghost',
-          class: centered ? undefined : '-ml-3',
-          onClick: () => column.toggleSorting(column.getIsSorted() === 'asc'),
-        },
-        () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
-      )
-      return centered ? h('div', { class: 'flex justify-center' }, [button]) : button
-    }
-
   /** Full details on the vacancy's own page (DESIGN.md 5.1) */
   const viewVacancy = (row: JobFairVacancyDetails) =>
     router.push({
@@ -91,7 +75,7 @@ export function useParticipantVacancies() {
   const columns: ColumnDef<JobFairVacancyDetails>[] = [
     {
       accessorKey: 'position_title',
-      header: sortableHeader('Position'),
+      header: 'Position',
       cell: ({ row }) => h('div', { class: 'min-w-[200px] font-medium' }, row.original.position_title),
     },
     {
@@ -102,7 +86,7 @@ export function useParticipantVacancies() {
     },
     {
       accessorKey: 'valid_until',
-      header: sortableHeader('Valid Until', true),
+      header: centeredHeader('Valid Until'),
       cell: ({ row }) =>
         h('div', { class: 'whitespace-nowrap text-center text-sm' }, formatOptionalDate(row.original.valid_until)),
     },

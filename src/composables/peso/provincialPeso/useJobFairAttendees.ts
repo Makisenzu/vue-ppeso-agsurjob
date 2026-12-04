@@ -9,7 +9,7 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { ArrowUpDown, Loader2, UserCheck, UserMinus } from '@lucide/vue'
+import { Loader2, UserCheck, UserMinus } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
@@ -40,14 +40,6 @@ export function useJobFairAttendees() {
   const sorting = ref<SortingState>([{ id: 'applicant', desc: false }])
   const columnFilters = ref<ColumnFiltersState>([])
   const rowSelection = ref<RowSelectionState>({})
-
-  const sortableHeader = (label: string) =>
-    ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
-      h(
-        Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
-        () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
-      )
 
   /** Mark Attended / back to Registered straight from the table. */
   const renderStatusToggle = (row: JobFairAttendee) => {
@@ -117,7 +109,7 @@ export function useJobFairAttendees() {
     {
       id: 'applicant',
       accessorFn: (row) => (row.applicant ? formatRegistryName(row.applicant) : ''),
-      header: sortableHeader('Applicant'),
+      header: 'Applicant',
       cell: ({ row }) =>
         h('div', { class: 'min-w-[200px] space-y-0.5' }, [
           h('div', { class: 'font-medium' }, row.original.applicant ? formatRegistryName(row.original.applicant) : 'Unknown applicant'),
@@ -145,7 +137,7 @@ export function useJobFairAttendees() {
     },
     {
       accessorKey: 'attended_at',
-      header: sortableHeader('Attended'),
+      header: 'Attended',
       cell: ({ row }) => h('div', { class: 'whitespace-nowrap text-sm tabular-nums' }, formatOptionalDate(row.original.attended_at)),
     },
     {

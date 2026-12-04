@@ -9,11 +9,9 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { ArrowUpDown } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useHotsStore } from '@/stores/peso/provincialPeso/hotsStore'
 import { formatHireName, formatOptionalDate } from '@/helpers/peso/provincialPeso/jobFairHelper'
@@ -40,14 +38,6 @@ export function useJobFairHots() {
   const sorting = ref<SortingState>([{ id: 'hired_date', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])
   const rowSelection = ref<RowSelectionState>({})
-
-  const sortableHeader = (label: string) =>
-    ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
-      h(
-        Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
-        () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
-      )
 
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: HotsWithDetails): RowActionHandlers => ({
@@ -82,7 +72,7 @@ export function useJobFairHots() {
     {
       id: 'applicant',
       accessorFn: (row) => formatHireName(row),
-      header: sortableHeader('Applicant'),
+      header: 'Applicant',
       cell: ({ row }) =>
         h('div', { class: 'min-w-[200px] space-y-0.5' }, [
           h('div', { class: 'flex flex-wrap items-center gap-2' }, [
@@ -101,19 +91,19 @@ export function useJobFairHots() {
     {
       id: 'employer',
       accessorFn: (row) => row.job_fair_participants?.business_name ?? '',
-      header: sortableHeader('Employer'),
+      header: 'Employer',
       filterFn: 'equalsString',
       cell: ({ getValue }) => h('div', { class: 'min-w-[160px] text-sm' }, String(getValue() || '—')),
     },
     {
       id: 'position',
       accessorFn: (row) => row.job_vacancies?.position_title ?? '',
-      header: sortableHeader('Position'),
+      header: 'Position',
       cell: ({ getValue }) => h('div', { class: 'min-w-[140px] text-sm' }, String(getValue() || '—')),
     },
     {
       accessorKey: 'hired_date',
-      header: sortableHeader('Hired'),
+      header: 'Hired',
       cell: ({ row }) => h('div', { class: 'text-sm tabular-nums' }, formatOptionalDate(row.original.hired_date)),
     },
     {
