@@ -44,7 +44,7 @@ const {
 
           <dl class="flex flex-wrap gap-x-8 gap-y-3 border-t border-border pt-6">
             <div v-for="law in laws" :key="law.code" class="flex flex-col">
-              <dt class="text-sm font-semibold text-primary">{{ law.code }}</dt>
+              <dt class="text-sm font-semibold text-foreground">{{ law.code }}</dt>
               <dd class="text-sm text-muted-foreground">{{ law.title }}</dd>
             </div>
           </dl>
