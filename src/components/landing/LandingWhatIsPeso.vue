@@ -49,16 +49,9 @@ const {
           </dl>
         </div>
 
-        <!-- Numbered rows instead of icon cards: the order reads as the path an applicant takes -->
+        <!-- Ruled rows instead of icon cards, in the order an applicant usually meets them -->
         <ol class="flex flex-col" aria-label="PESO services">
-          <li
-            v-for="(service, index) in services"
-            :key="service.name"
-            class="grid grid-cols-[2.5rem_1fr] gap-x-4 border-t border-border py-6 last:border-b sm:grid-cols-[3rem_1fr]"
-          >
-            <span class="text-sm font-semibold text-muted-foreground tabular-nums" aria-hidden="true">
-              {{ String(index + 1).padStart(2, '0') }}
-            </span>
+          <li v-for="service in services" :key="service.name" class="border-t border-border py-6 last:border-b">
             <div class="flex flex-col gap-1">
               <h3 class="text-base font-semibold text-foreground sm:text-lg">{{ service.name }}</h3>
               <p class="text-sm text-pretty text-muted-foreground sm:text-base">{{ service.description }}</p>
