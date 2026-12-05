@@ -376,7 +376,6 @@ export type SiteContentSectionId =
   | 'page-heroes'
   | 'job-fairs-page'
   | 'achievements'
-  | 'news'
 
 export interface SiteContentSectionMeta {
   id: SiteContentSectionId

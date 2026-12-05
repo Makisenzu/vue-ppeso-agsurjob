@@ -5,7 +5,6 @@ import ProgramCards from '@/components/peso/ProvincialPeso/Administrative/SiteCo
 import MunicipalityLogos from '@/components/peso/ProvincialPeso/Administrative/SiteContents/MunicipalityLogos.vue'
 import PageHeroes from '@/components/peso/ProvincialPeso/Administrative/SiteContents/PageHeroes.vue'
 import Achievements from '@/components/peso/ProvincialPeso/Administrative/SiteContents/Achievements.vue'
-import NewsPosts from '@/components/peso/ProvincialPeso/Administrative/SiteContents/NewsPosts.vue'
 import { findSiteContentSection } from '@/helpers/peso/provincialPeso/siteContentManagerHelper'
 import { provideSiteContentEmbedded } from '@/composables/peso/provincialPeso/useSiteContentSection'
 import type { SiteContentSectionId } from '@/types/common/siteContent'
@@ -34,7 +33,6 @@ const SECTION_EDITORS: Record<SiteContentSectionId, { component: Component; prop
     },
   },
   achievements: { component: Achievements },
-  news: { component: NewsPosts },
 }
 
 /**

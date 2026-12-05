@@ -41,7 +41,7 @@ const {
     <Button variant="ghost" size="sm" class="-ml-2" as-child>
       <AppLink :to="backTo">
         <ArrowLeft class="size-4" />
-        Back to News &amp; Updates
+        Back to Publications
       </AppLink>
     </Button>
 

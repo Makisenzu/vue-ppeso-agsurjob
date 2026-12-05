@@ -357,24 +357,37 @@ export const pesoRoutes: RouteRecordRaw[] = [
             component: () => import('@/components/peso/ProvincialPeso/Administrative/SiteContents/SiteContents.vue'),
             meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
           },
-          // News & Updates posts open on their own form pages (migration 136)
-          {
-            path: 'news/new',
-            name: 'provincial-peso-news-post-new',
-            component: () => import('@/components/peso/ProvincialPeso/Administrative/SiteContents/NewsPostForm.vue'),
-            meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'New Post' },
-          },
-          {
-            path: 'news/:postId/edit',
-            name: 'provincial-peso-news-post-edit',
-            component: () => import('@/components/peso/ProvincialPeso/Administrative/SiteContents/NewsPostForm.vue'),
-            meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Edit Post' },
-          },
           {
             path: ':section',
             name: 'provincial-peso-site-content-section',
             component: () => import('@/components/peso/ProvincialPeso/Administrative/SiteContents/SiteContentSectionPage.vue'),
             meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Manage' },
+          },
+        ],
+      },
+      // Publications of the Administrative Support Unit: the News & Updates posts (migration 136), moved out of
+      // Site Contents; posts open on their own form pages
+      {
+        path: 'publications',
+        meta: { breadcrumb: 'Publications', breadcrumbTo: { name: 'provincial-peso-publications' } },
+        children: [
+          {
+            path: '',
+            name: 'provincial-peso-publications',
+            component: () => import('@/components/peso/ProvincialPeso/Administrative/Publications/Publications.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+          },
+          {
+            path: 'news/new',
+            name: 'provincial-peso-news-post-new',
+            component: () => import('@/components/peso/ProvincialPeso/Administrative/Publications/NewsPostForm.vue'),
+            meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'New Post' },
+          },
+          {
+            path: 'news/:postId/edit',
+            name: 'provincial-peso-news-post-edit',
+            component: () => import('@/components/peso/ProvincialPeso/Administrative/Publications/NewsPostForm.vue'),
+            meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Edit Post' },
           },
         ],
       },

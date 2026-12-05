@@ -56,7 +56,7 @@ const toFormValues = (post: NewsPostItem | null): PostFormValues => ({
 /**
  * Add / Edit News Post page (routes provincial-peso-news-post-new / -edit, DESIGN.md 5.1: a page, not a
  * modal). The post comes from the route, so the page also works after a reload; saving returns to
- * Site Contents → News & Updates.
+ * Publications (Administrative Support Unit).
  */
 export function useNewsPostForm() {
   const route = useRoute()
@@ -66,7 +66,7 @@ export function useNewsPostForm() {
 
   const postId = computed(() => (route.params.postId ? String(route.params.postId) : null))
   const isEditMode = computed(() => postId.value !== null)
-  const backTo = { name: 'provincial-peso-site-content-section', params: { section: 'news' } }
+  const backTo = { name: 'provincial-peso-publications' }
 
   const post = ref<NewsPostItem | null>(null)
   const isLoading = ref(false)

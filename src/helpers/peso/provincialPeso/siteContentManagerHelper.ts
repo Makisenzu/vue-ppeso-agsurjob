@@ -137,7 +137,6 @@ export const SITE_CONTENT_SECTIONS: readonly SiteContentSectionMeta[] = [
   { id: 'page-heroes', title: 'Page banners', shownOn: 'What is PESO? page' },
   { id: 'job-fairs-page', title: 'Job Fairs page', shownOn: 'Job Fairs pages' },
   { id: 'achievements', title: 'Achievements', shownOn: 'What is PESO? page' },
-  { id: 'news', title: 'News & Updates', shownOn: 'What is PESO? page and News pages' },
 ]
 
 /** The section a :section route param names, or null for an unknown one */

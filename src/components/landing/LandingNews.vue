@@ -9,7 +9,7 @@ const { title, description, cards, isLoading, isVisible, allNewsTo } = useLandin
 </script>
 
 <template>
-  <!-- Latest News & Updates on the What is PESO? page, managed in Site Contents → News & Updates; hidden while there are none -->
+  <!-- Latest News & Updates on the What is PESO? page, managed in Publications (Administrative Support Unit); hidden while there are none -->
   <section v-if="isVisible" class="flex flex-col gap-10" aria-labelledby="peso-news-title">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex flex-col gap-3">

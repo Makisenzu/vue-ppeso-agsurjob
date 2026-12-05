@@ -4,7 +4,6 @@ import type { RouteLocationRaw } from 'vue-router'
 import {
   BookMarked,
   Building2,
-  CalendarDays,
   Database,
   File,
   GalleryHorizontalEnd,
@@ -14,6 +13,7 @@ import {
   ListChecks,
   Mail,
   MapPinned,
+  Newspaper,
   Phone,
   Plane,
   Search,
@@ -61,7 +61,7 @@ const employmentItems: ProvincialPesoSidebarItem[] = [
 ]
 
 const companyItems: ProvincialPesoSidebarItem[] = [
-  { title: 'Events', to: { name: 'company-profile' }, icon: CalendarDays },
+  { title: 'Publications', to: { name: 'provincial-peso-publications' }, icon: Newspaper },
   { title: 'Organizational Chart', to: { name: 'provincial-peso-organizational-chart' }, icon: File },
   { title: 'Site Contents', to: { name: 'provincial-peso-site-contents' }, icon: GalleryHorizontalEnd },
 ]
