@@ -4,7 +4,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/
 import { formatSalaryDigits, toSalaryDigits } from '@/helpers/common/salaryGradeHelper'
 
 /**
- * Monthly salary in whole pesos: the model is digits only ("15000"), shown as "₱ 15,000 / month".
+ * Salary in whole pesos: the model is digits only ("15000"), shown as "₱ 15,000". The rate is its own field.
  * Letters and symbols are dropped as they are typed. FormControl's id / aria attributes land on the input.
  */
 defineOptions({ inheritAttrs: false })
@@ -45,8 +45,5 @@ function onInput(event: Event) {
       :readonly="readonly"
       @input="onInput"
     />
-    <InputGroupAddon align="inline-end">
-      <InputGroupText>/ month</InputGroupText>
-    </InputGroupAddon>
   </InputGroup>
 </template>

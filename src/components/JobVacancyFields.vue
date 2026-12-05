@@ -48,11 +48,19 @@ const salaryGrade = useFieldValue<string>('salaryGrade')
 const salaryStep = useFieldValue<string>('salaryStep')
 const setSalary = useSetFieldValue<string>('salary')
 const setSalaryStep = useSetFieldValue<string>('salaryStep')
+const setSalaryRate = useSetFieldValue<string>('salaryRate')
 // Picking a grade / step fills the salary from the current DBM schedule (migrations 132 / 133)
-const { salaryGradeOptions, salaryStepOptions, hasSalaryGrade, selectSalaryGrade, selectSalaryStep } = useSalaryGradeFields(
+const {
+  salaryGradeOptions,
+  salaryStepOptions,
+  salaryRateOptions,
+  hasSalaryGrade,
+  selectSalaryGrade,
+  selectSalaryStep,
+} = useSalaryGradeFields(
   salaryGrade,
   salaryStep,
-  (field, value) => (field === 'salary' ? setSalary(value) : setSalaryStep(value)),
+  (field, value) => ({ salary: setSalary, salaryStep: setSalaryStep, salaryRate: setSalaryRate })[field](value),
 )
 
 const acceptsPwd = computed(() => acceptsPwdValue.value === true)
@@ -186,6 +194,21 @@ const qualificationFields = computed(() => [
           </FormItem>
         </FormField>
 
+        <FormField v-slot="{ componentField }" name="salaryRate">
+          <FormItem>
+            <FormLabel>Rate</FormLabel>
+            <FormControl>
+              <SearchSelect
+                v-bind="componentField"
+                :disabled="disabled || hasSalaryGrade"
+                :options="salaryRateOptions"
+                placeholder="Select rate"
+                class="w-full"
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
 
         <FormField v-slot="{ componentField }" name="placeOfWork">
           <FormItem>

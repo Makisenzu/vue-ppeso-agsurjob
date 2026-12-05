@@ -3070,6 +3070,8 @@ export type Database = {
           salary: string | null
           salary_grade: number | null
           salary_step: number | null
+          salary_amount: number | null
+          salary_rate: string | null
           status: string | null
           training_hours: number | null
           updated_at: string | null
@@ -3105,6 +3107,8 @@ export type Database = {
           salary?: string | null
           salary_grade?: number | null
           salary_step?: number | null
+          salary_amount?: number | null
+          salary_rate?: string | null
           status?: string | null
           training_hours?: number | null
           updated_at?: string | null
@@ -3139,6 +3143,8 @@ export type Database = {
           salary?: string | null
           salary_grade?: number | null
           salary_step?: number | null
+          salary_amount?: number | null
+          salary_rate?: string | null
           status?: string | null
           training_hours?: number | null
           updated_at?: string | null

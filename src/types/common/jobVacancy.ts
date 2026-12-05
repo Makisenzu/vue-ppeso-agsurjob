@@ -1,5 +1,9 @@
 import type { DisabilityType, JobVacancyStatus, NATURE_OF_WORK_OPTIONS } from '@/types/peso/provincialPeso/jobFair'
 
+/** How often the salary amount is paid (job_vacancies.salary_rate, migration 135) */
+export const SALARY_RATES = ['monthly', 'daily', 'hourly'] as const
+export type SalaryRate = (typeof SALARY_RATES)[number]
+
 /**
  * Form values for every `esmdd.job_vacancies` field (see jobVacancyHelper for the schema and
  * payload). List columns (languages, other qualifications) are edited as comma-separated text.
@@ -9,7 +13,9 @@ export type JobVacancyFormValues = {
   jobDescription: string
   natureOfWork: (typeof NATURE_OF_WORK_OPTIONS)[number]
   vacancyCount: number
+  /** Whole pesos as digits only (see SalaryInput); saved as salary_amount and the `salary` text */
   salary: string
+  salaryRate: SalaryRate
   /** Government positions: Salary Grade 1–33 and step as text, '' when none (migration 133) */
   salaryGrade: string
   salaryStep: string

@@ -1,5 +1,6 @@
 import type { SearchSelectOption } from '@/types/common/searchSelect'
 import type { SalaryGradeStepRow } from '@/types/common/referenceList'
+import type { SalaryRate } from '@/types/common/jobVacancy'
 
 const pesoFormat = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 })
 
@@ -21,9 +22,43 @@ export const formatSalaryDigits = (digits?: string | null) => (digits ? groupFor
  */
 export const parseSavedSalary = (text?: string | null) => toSalaryDigits(text?.match(/\d[\d,]*/)?.[0])
 
-/** Digits as the saved salary text, e.g. "42178" → "₱42,178 / month"; null when empty */
-export const toMonthlySalaryText = (digits?: string | null) =>
-  digits ? `${pesoFormat.format(Number(digits))} / month` : null
+export const SALARY_RATE_OPTIONS: SearchSelectOption[] = [
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'daily', label: 'Daily' },
+  { value: 'hourly', label: 'Hourly' },
+]
+
+const RATE_UNIT: Record<SalaryRate, string> = { monthly: 'month', daily: 'day', hourly: 'hour' }
+
+/** Digits and rate as the salary display text, e.g. "570", daily → "₱570 / day"; null when empty */
+export const toSalaryText = (digits: string | null | undefined, rate: SalaryRate) =>
+  digits ? `${pesoFormat.format(Number(digits))} / ${RATE_UNIT[rate]}` : null
+
+/** The rate an older free-text salary names ("₱570 / day", "500 daily"); monthly otherwise */
+export function parseSavedSalaryRate(text?: string | null): SalaryRate {
+  if (/(day|daily)/i.test(text ?? '')) return 'daily'
+  if (/(hour|hourly|hr)/i.test(text ?? '')) return 'hourly'
+  return 'monthly'
+}
+
+type SavedSalary = { salary: string | null; salary_amount?: number | null; salary_rate?: string | null }
+
+/** A saved vacancy's pay as form values; rows from before migration 135 are read from the `salary` text */
+export function toSalaryFormValues(row: SavedSalary): { salary: string; salaryRate: SalaryRate } {
+  if (row.salary_amount && row.salary_rate) {
+    return { salary: toSalaryDigits(Math.round(row.salary_amount)), salaryRate: row.salary_rate as SalaryRate }
+  }
+  return { salary: parseSavedSalary(row.salary), salaryRate: parseSavedSalaryRate(row.salary) }
+}
+
+/** Form pay as job_vacancies columns: the amount, its rate and the display text (all null when empty) */
+export function toSalaryColumns(digits: string | null | undefined, rate: SalaryRate) {
+  return {
+    salary: toSalaryText(digits, rate),
+    salary_amount: digits ? Number(digits) : null,
+    salary_rate: digits ? rate : null,
+  }
+}
 
 /** "None" first, then each Salary Grade with its Step 1 amount */
 export function toSalaryGradeOptions(rows: readonly SalaryGradeStepRow[]): SearchSelectOption[] {

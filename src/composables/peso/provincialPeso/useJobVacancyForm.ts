@@ -7,7 +7,8 @@ import * as z from 'zod'
 import { useJobFairParticipantStore } from '@/stores/peso/provincialPeso/jobFairParticipantStore'
 import { useJobVacancyMatchingStore } from '@/stores/common/jobVacancyMatchingStore'
 import { useSalaryGradeFields } from '@/composables/common/useSalaryGradeFields'
-import { parseSavedSalary, toMonthlySalaryText } from '@/helpers/common/salaryGradeHelper'
+import { toSalaryColumns, toSalaryFormValues } from '@/helpers/common/salaryGradeHelper'
+import { SALARY_RATES, type SalaryRate } from '@/types/common/jobVacancy'
 import {
   jobVacancyRelatedCoursesSchema,
   jobVacancySkillsSchema,
@@ -42,6 +43,7 @@ const vacancySchema = toTypedSchema(
       natureOfWork: z.enum(NATURE_OF_WORK_OPTIONS),
       vacancyCount: z.coerce.number().int('Must be a whole number.').min(1, 'At least 1 opening.'),
       salary: z.string().trim().regex(/^\d*$/, 'Enter the salary as a number.').optional(),
+      salaryRate: z.enum(SALARY_RATES),
       // Government positions only; '' = none. Picking one fills `salary` (migrations 132 / 133)
       salaryGrade: optionalText,
       salaryStep: optionalText,
@@ -82,6 +84,7 @@ type VacancyFormValues = {
   natureOfWork: (typeof NATURE_OF_WORK_OPTIONS)[number]
   vacancyCount: number
   salary: string
+  salaryRate: SalaryRate
   salaryGrade: string
   salaryStep: string
   placeOfWork: string
@@ -110,6 +113,7 @@ const INITIAL_VALUES: VacancyFormValues = {
   natureOfWork: 'Permanent',
   vacancyCount: 1,
   salary: '',
+  salaryRate: 'monthly',
   salaryGrade: '',
   salaryStep: '',
   placeOfWork: '',
@@ -146,7 +150,7 @@ function toFormValues(row: JobFairVacancyDetails, matching: JobVacancyMatching):
     jobDescription: row.job_description ?? '',
     natureOfWork: row.nature_of_work,
     vacancyCount: row.vacancy_count ?? 1,
-    salary: parseSavedSalary(row.salary),
+    ...toSalaryFormValues(row),
     salaryGrade: row.salary_grade ? String(row.salary_grade) : '',
     salaryStep: row.salary_grade && row.salary_step ? String(row.salary_step) : '',
     placeOfWork: row.place_of_work ?? '',
@@ -251,7 +255,7 @@ export function useJobVacancyForm() {
       position_title: formValues.positionTitle,
       job_description: orNull(formValues.jobDescription),
       nature_of_work: formValues.natureOfWork,
-      salary: toMonthlySalaryText(formValues.salary),
+      ...toSalaryColumns(formValues.salary, formValues.salaryRate),
       salary_grade: formValues.salaryGrade ? Number(formValues.salaryGrade) : null,
       salary_step: formValues.salaryGrade && formValues.salaryStep ? Number(formValues.salaryStep) : null,
       place_of_work: orNull(formValues.placeOfWork),

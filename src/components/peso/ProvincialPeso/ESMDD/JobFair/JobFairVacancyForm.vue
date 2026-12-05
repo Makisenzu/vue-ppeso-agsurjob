@@ -35,6 +35,7 @@ const {
   natureOfWorkOptions,
   salaryGradeOptions,
   salaryStepOptions,
+  salaryRateOptions,
   hasSalaryGrade,
   selectSalaryGrade,
   selectSalaryStep,
@@ -159,6 +160,21 @@ const {
             </FormItem>
           </FormField>
 
+          <FormField v-slot="{ componentField }" name="salaryRate">
+            <FormItem>
+              <FormLabel>Rate</FormLabel>
+              <FormControl>
+                <SearchSelect
+                  v-bind="componentField"
+                  :disabled="isSubmitting || hasSalaryGrade"
+                  :options="salaryRateOptions"
+                  placeholder="Select rate"
+                  class="w-full"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
 
           <FormField v-slot="{ componentField }" name="placeOfWork">
             <FormItem>
