@@ -1,5 +1,6 @@
 import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
@@ -22,6 +23,14 @@ import {
 } from '@/types/peso/provincialPeso/jobFair'
 
 const optionalText = z.string().trim().optional()
+
+/** Plain text qualifications shown two per row */
+const QUALIFICATION_FIELDS = [
+  { name: 'educationalLevel', label: 'Educational Level', placeholder: 'e.g. College Graduate' },
+  { name: 'eligibility', label: 'Eligibility', placeholder: 'e.g. CSC Professional' },
+  { name: 'license', label: 'License', placeholder: 'e.g. Professional Driver’s License' },
+  { name: 'certification', label: 'Certification', placeholder: 'e.g. TESDA NC II' },
+] as const
 
 const vacancySchema = toTypedSchema(
   z
@@ -146,24 +155,50 @@ function toFormValues(row: JobFairVacancyDetails, matching: JobVacancyMatching):
   }
 }
 
+/**
+ * Add / Edit Vacancy page for a job fair employer (routes provincial-peso-job-fair-vacancy-new / -edit).
+ * The vacancy comes from the route, so the page also works after a reload; saving returns to the
+ * employer's vacancies.
+ */
 export function useJobVacancyForm() {
+  const route = useRoute()
+  const router = useRouter()
   const store = useJobFairParticipantStore()
   const matchingStore = useJobVacancyMatchingStore()
-  const { participant, isVacancyFormOpen, editingVacancy, isSubmitting } = storeToRefs(store)
-  const { createVacancy, updateVacancy, closeVacancyFormDialog } = store
+  const { participant, vacancies, isVacanciesLoading, isSubmitting } = storeToRefs(store)
+  const { loadParticipantVacancies, createVacancy, updateVacancy } = store
+
+  const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
+  const participantId = computed(() => String(route.params.participantId ?? ''))
+  const vacancyId = computed(() => (route.params.vacancyId ? String(route.params.vacancyId) : null))
+  const backTo = computed<RouteLocationRaw>(() => ({
+    name: 'provincial-peso-job-fair-participant-vacancies',
+    params: { jobFairId: jobFairId.value, participantId: participantId.value },
+  }))
+  const editingVacancy = computed(() =>
+    vacancyId.value ? (vacancies.value.find((row) => row.id === vacancyId.value) ?? null) : null
+  )
+  const isNotFound = computed(() => vacancyId.value !== null && !isVacanciesLoading.value && !editingVacancy.value)
 
   const { handleSubmit, resetForm, values, setFieldValue } = useForm({
     validationSchema: vacancySchema,
     initialValues: INITIAL_VALUES,
   })
 
-  const isEditMode = computed(() => editingVacancy.value !== null)
+  const isEditMode = computed(() => vacancyId.value !== null)
   const acceptsPwd = computed(() => values.acceptsPwd === true)
   const hasOtherDisability = computed(() => values.pwdDisabilities?.includes('Others') ?? false)
 
-  // Load the selected row with its skills (or blank values) each time the dialog opens.
-  watch(isVacancyFormOpen, async (open) => {
-    if (!open) return
+  /** Loads the employer and its vacancies when they are not in the store yet (reload, shared link) */
+  async function ensureVacancies() {
+    if (!jobFairId.value || !participantId.value) return
+    if (participant.value?.id !== participantId.value || (vacancyId.value && !editingVacancy.value)) {
+      await loadParticipantVacancies(jobFairId.value, participantId.value)
+    }
+  }
+
+  // Fill the form with the vacancy in the route and its skills (or blank values) once it is available
+  async function fillForm() {
     const editing = editingVacancy.value
     if (!editing) {
       resetForm({ values: INITIAL_VALUES })
@@ -171,15 +206,13 @@ export function useJobVacancyForm() {
     }
     resetForm({ values: toFormValues(editing, { skills: [], related_courses: [] }) })
     const matching = await matchingStore.loadMatching(editing.job_vacancy_id)
-    if (isVacancyFormOpen.value && editingVacancy.value?.id === editing.id) {
-      resetForm({ values: toFormValues(editing, matching) })
-    }
-  })
-
-  const onVacancyDialogOpenChange = (open: boolean) => {
-    if (open || isSubmitting.value) return
-    closeVacancyFormDialog()
+    if (editingVacancy.value?.id === editing.id) resetForm({ values: toFormValues(editing, matching) })
   }
+
+  watch([jobFairId, participantId, vacancyId], () => void ensureVacancies(), { immediate: true })
+  watch(() => editingVacancy.value?.id, () => void fillForm(), { immediate: true })
+
+  const cancel = () => router.push(backTo.value)
 
   const toggleDisability = (option: DisabilityType, checked: boolean) => {
     const current = values.pwdDisabilities ?? []
@@ -223,22 +256,25 @@ export function useJobVacancyForm() {
       matching: toJobVacancyMatching({ ...formValues, courseShsStrand: formValues.courseShsStrand ?? '' }),
     }
 
-    if (editingVacancy.value) {
-      await updateVacancy(editingVacancy.value, payload)
-    } else {
-      await createVacancy(participant.value.id, payload)
-    }
+    const saved = editingVacancy.value
+      ? await updateVacancy(editingVacancy.value, payload)
+      : await createVacancy(participant.value.id, payload)
+    if (saved) await router.push(backTo.value)
   })
 
   return {
-    isVacancyFormOpen,
+    backTo,
+    participant,
+    isLoading: isVacanciesLoading,
+    isNotFound,
+    cancel,
+    qualificationFields: QUALIFICATION_FIELDS,
     isSubmitting,
     isLoadingSkills: computed(() => matchingStore.isLoading),
     isEditMode,
     acceptsPwd,
     hasOtherDisability,
     formValues: values,
-    onVacancyDialogOpenChange,
     toggleDisability,
     submitVacancy,
     natureOfWorkOptions: NATURE_OF_WORK_OPTIONS,

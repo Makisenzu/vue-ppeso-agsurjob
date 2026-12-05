@@ -31,8 +31,6 @@ export function useParticipantVacancies() {
     storeToRefs(store)
   const {
     loadParticipantVacancies,
-    openCreateVacancyDialog,
-    openEditVacancyDialog,
     requestVacancyDelete,
     cancelVacancyDelete,
     deleteVacancy,
@@ -55,11 +53,21 @@ export function useParticipantVacancies() {
       params: { jobFairId: jobFairId.value, participantId: participantId.value, vacancyId: row.id },
     })
 
+  const openAddVacancy = () =>
+    router.push({
+      name: 'provincial-peso-job-fair-vacancy-new',
+      params: { jobFairId: jobFairId.value, participantId: participantId.value },
+    })
+
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairVacancyDetails): RowActionHandlers => ({
     onView: () => viewVacancy(row),
     viewLabel: 'View vacancy',
-    onEdit: () => openEditVacancyDialog(row),
+    onEdit: () =>
+      router.push({
+        name: 'provincial-peso-job-fair-vacancy-edit',
+        params: { jobFairId: jobFairId.value, participantId: participantId.value, vacancyId: row.id },
+      }),
     onDelete: () => requestVacancyDelete(row),
   })
   const getRowSwipeActions = (row: JobFairVacancyDetails) => toSwipeActions(getRowActionHandlers(row))
@@ -171,7 +179,7 @@ export function useParticipantVacancies() {
     vacancyToDelete,
     isDeleteDialogOpen,
     refreshVacancies,
-    openCreateVacancyDialog,
+    openAddVacancy,
     confirmDelete: deleteVacancy,
   }
 }

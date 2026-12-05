@@ -32,8 +32,6 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
 
   // ─── UI Flags ───
   const participantToDelete = ref<JobFairParticipantWithCount | null>(null)
-  const isVacancyFormOpen = ref(false)
-  const editingVacancy = ref<JobFairVacancyDetails | null>(null)
   const vacancyToDelete = ref<JobFairVacancyDetails | null>(null)
 
   // ─── Actions: Job Fair + Participants ───
@@ -158,7 +156,6 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
       const created = await jobFairService.createVacancy(participantId, payload)
       vacancies.value = [...vacancies.value, created].sort((a, b) => a.position_title.localeCompare(b.position_title))
       syncParticipantVacancyCount(created.participant_id)
-      isVacancyFormOpen.value = false
       // Skills / related courses go on the vacancy itself; the store toasts if only they failed
       if (await matchingStore.saveMatching(created.job_vacancy_id, payload.matching)) {
         toastAlert.success('Vacancy added', `${created.position_title} has been added.`)
@@ -178,8 +175,6 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
       const updated = await jobFairService.updateVacancy(target, payload)
       vacancies.value = vacancies.value.map((v) => (v.id === updated.id ? updated : v))
       const isMatchingSaved = await matchingStore.saveMatching(updated.job_vacancy_id, payload.matching)
-      isVacancyFormOpen.value = false
-      editingVacancy.value = null
       if (isMatchingSaved) toastAlert.success('Vacancy updated', `${updated.position_title} has been updated.`)
       return true
     } catch (error: any) {
@@ -220,21 +215,6 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
     participantToDelete.value = null
   }
 
-  function openCreateVacancyDialog() {
-    editingVacancy.value = null
-    isVacancyFormOpen.value = true
-  }
-
-  function openEditVacancyDialog(row: JobFairVacancyDetails) {
-    editingVacancy.value = row
-    isVacancyFormOpen.value = true
-  }
-
-  function closeVacancyFormDialog() {
-    isVacancyFormOpen.value = false
-    editingVacancy.value = null
-  }
-
   function requestVacancyDelete(row: JobFairVacancyDetails) {
     vacancyToDelete.value = row
   }
@@ -263,15 +243,10 @@ export const useJobFairParticipantStore = defineStore('pesoJobFairParticipant', 
     loadParticipantVacancies,
     requestDelete,
     cancelDelete,
-    isVacancyFormOpen,
-    editingVacancy,
     vacancyToDelete,
     createVacancy,
     updateVacancy,
     deleteVacancy,
-    openCreateVacancyDialog,
-    openEditVacancyDialog,
-    closeVacancyFormDialog,
     requestVacancyDelete,
     cancelVacancyDelete,
   }

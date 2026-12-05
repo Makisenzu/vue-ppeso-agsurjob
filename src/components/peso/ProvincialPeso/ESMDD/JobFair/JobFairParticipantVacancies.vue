@@ -5,10 +5,6 @@ import { ArrowLeft, Briefcase, Loader2, Plus, RefreshCw } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Switch } from '@/components/ui/switch'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -22,20 +18,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import SearchSelect from '@/components/SearchSelect.vue'
-import JobVacancyCourseFields from '@/components/JobVacancyCourseFields.vue'
-import JobVacancySkillsField from '@/components/JobVacancySkillsField.vue'
 import { useParticipantVacancies } from '@/composables/peso/provincialPeso/useParticipantVacancies'
-import { useJobVacancyForm } from '@/composables/peso/provincialPeso/useJobVacancyForm'
 
 const {
   table,
@@ -53,32 +37,11 @@ const {
   vacancyToDelete,
   isDeleteDialogOpen,
   refreshVacancies,
-  openCreateVacancyDialog,
+  openAddVacancy,
   confirmDelete,
   getRowSwipeActions,
   getRowCard,
 } = useParticipantVacancies()
-
-const {
-  isVacancyFormOpen,
-  isSubmitting,
-  isEditMode,
-  acceptsPwd,
-  hasOtherDisability,
-  formValues,
-  onVacancyDialogOpenChange,
-  toggleDisability,
-  submitVacancy,
-  disabilityOptions,
-  statusOptions,
-} = useJobVacancyForm()
-
-const qualificationFields = [
-  { name: 'educationalLevel', label: 'Educational Level', placeholder: 'e.g. College Graduate' },
-  { name: 'eligibility', label: 'Eligibility', placeholder: 'e.g. CSC Professional' },
-  { name: 'license', label: 'License', placeholder: 'e.g. Professional Driver’s License' },
-  { name: 'certification', label: 'Certification', placeholder: 'e.g. TESDA NC II' },
-] as const
 </script>
 
 <template>
@@ -176,7 +139,7 @@ const qualificationFields = [
             <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
             <span class="hidden sm:inline">Refresh</span>
           </Button>
-          <Button @click="openCreateVacancyDialog">
+          <Button @click="openAddVacancy">
             <Plus class="size-4" />
             Add Vacancy
           </Button>
@@ -193,7 +156,7 @@ const qualificationFields = [
           <EmptyDescription>This participant has not posted any vacancies for this job fair.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button @click="openCreateVacancyDialog">
+          <Button @click="openAddVacancy">
             <Plus class="size-4" />
             Add Vacancy
           </Button>
@@ -288,259 +251,6 @@ const qualificationFields = [
         </div>
       </template>
     </template>
-
-    <!-- Add / Edit Vacancy -->
-    <Dialog :open="isVacancyFormOpen" @update:open="onVacancyDialogOpenChange">
-      <DialogContent class="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <form class="grid gap-5" @submit="submitVacancy">
-          <DialogHeader>
-            <DialogTitle>{{ isEditMode ? 'Edit Vacancy' : 'Add Vacancy' }}</DialogTitle>
-            <DialogDescription>
-              {{ isEditMode ? 'Update this job fair vacancy.' : 'Post a vacancy offered by this participant at the job fair.' }}
-            </DialogDescription>
-          </DialogHeader>
-
-          <!-- Position -->
-          <section class="grid gap-4">
-            <h3 class="text-sm font-semibold">Position</h3>
-
-            <FormField v-slot="{ componentField }" name="positionTitle">
-              <FormItem>
-                <FormLabel>Position Title</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" placeholder="e.g. Production Operator" :disabled="isSubmitting" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-              <FormField v-slot="{ componentField }" name="natureOfWork">
-                <FormItem>
-                  <FormLabel>Nature of Work</FormLabel>
-                  <FormControl>
-                    <SearchSelect
-                      v-bind="componentField"
-                      :disabled="isSubmitting"
-                      :options="natureOfWorkOptions"
-                      placeholder="Select nature of work"
-                      class="w-full"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-
-              <FormField v-slot="{ componentField }" name="vacancyCount">
-                <FormItem>
-                  <FormLabel>Number of Openings</FormLabel>
-                  <FormControl>
-                    <Input v-bind="componentField" type="number" min="1" step="1" :disabled="isSubmitting" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-
-              <FormField v-slot="{ componentField }" name="salary">
-                <FormItem>
-                  <FormLabel>Salary</FormLabel>
-                  <FormControl>
-                    <Input v-bind="componentField" placeholder="e.g. ₱15,000 – ₱18,000 / month" :disabled="isSubmitting" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-
-              <FormField v-slot="{ componentField }" name="placeOfWork">
-                <FormItem>
-                  <FormLabel>Place of Work</FormLabel>
-                  <FormControl>
-                    <Input v-bind="componentField" placeholder="e.g. San Francisco, Agusan del Sur" :disabled="isSubmitting" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-            </div>
-
-            <FormField v-slot="{ componentField }" name="jobDescription">
-              <FormItem>
-                <FormLabel>Job Description</FormLabel>
-                <FormControl>
-                  <Textarea v-bind="componentField" rows="3" placeholder="Duties and responsibilities" :disabled="isSubmitting" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-          </section>
-
-          <Separator />
-
-          <!-- Qualifications -->
-          <section class="grid gap-4">
-            <h3 class="text-sm font-semibold">Qualifications</h3>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <FormField v-for="field in qualificationFields" :key="field.name" v-slot="{ componentField }" :name="field.name">
-                <FormItem>
-                  <FormLabel>{{ field.label }}</FormLabel>
-                  <FormControl>
-                    <Input v-bind="componentField" :placeholder="field.placeholder" :disabled="isSubmitting" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-
-              <FormField v-slot="{ componentField }" name="workExperienceMonths">
-                <FormItem>
-                  <FormLabel>Work Experience (months)</FormLabel>
-                  <FormControl>
-                    <Input v-bind="componentField" type="number" min="0" step="1" :disabled="isSubmitting" />
-                  </FormControl>
-                  <FormDescription>Use 0 if no experience is required.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-            </div>
-
-            <JobVacancyCourseFields :disabled="isSubmitting" />
-
-            <FormField v-slot="{ componentField }" name="languages">
-              <FormItem>
-                <FormLabel>Languages / Dialects Spoken</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" placeholder="e.g. English, Filipino, Cebuano" :disabled="isSubmitting" />
-                </FormControl>
-                <FormDescription>Separate multiple entries with commas.</FormDescription>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <FormField v-slot="{ componentField }" name="otherQualifications">
-              <FormItem>
-                <FormLabel>Other Qualifications</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" placeholder="e.g. Physically fit, Can work on shifts" :disabled="isSubmitting" />
-                </FormControl>
-                <FormDescription>Separate multiple entries with commas.</FormDescription>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-          </section>
-
-          <Separator />
-
-          <!-- Skills (for applicant matching) -->
-          <JobVacancySkillsField :disabled="isSubmitting" />
-
-          <Separator />
-
-          <!-- Inclusivity -->
-          <section class="grid gap-4">
-            <h3 class="text-sm font-semibold">Inclusivity</h3>
-
-            <FormField v-slot="{ value, handleChange }" name="acceptsReturningOfw">
-              <FormItem class="flex flex-row items-center justify-between gap-4 rounded-md border p-3">
-                <div class="space-y-0.5">
-                  <FormLabel>Open to Returning OFWs</FormLabel>
-                  <FormDescription>Overseas Filipino workers who have returned home.</FormDescription>
-                </div>
-                <FormControl>
-                  <Switch :model-value="value" :disabled="isSubmitting" @update:model-value="handleChange" />
-                </FormControl>
-              </FormItem>
-            </FormField>
-
-            <FormField v-slot="{ value, handleChange }" name="acceptsPwd">
-              <FormItem class="flex flex-row items-center justify-between gap-4 rounded-md border p-3">
-                <div class="space-y-0.5">
-                  <FormLabel>Open to Persons with Disability</FormLabel>
-                  <FormDescription>Specify which disabilities can be accommodated.</FormDescription>
-                </div>
-                <FormControl>
-                  <Switch :model-value="value" :disabled="isSubmitting" @update:model-value="handleChange" />
-                </FormControl>
-              </FormItem>
-            </FormField>
-
-            <div v-if="acceptsPwd" class="grid gap-3 rounded-md border border-dashed p-3">
-              <p class="text-sm font-medium">Disabilities Accommodated</p>
-              <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <div v-for="option in disabilityOptions" :key="option" class="flex items-center gap-2">
-                  <Checkbox
-                    :id="`pwd-${option}`"
-                    :model-value="formValues.pwdDisabilities?.includes(option) ?? false"
-                    :disabled="isSubmitting"
-                    @update:model-value="(checked) => toggleDisability(option, checked === true)"
-                  />
-                  <Label :for="`pwd-${option}`" class="font-normal">{{ option }}</Label>
-                </div>
-              </div>
-
-              <FormField v-if="hasOtherDisability" v-slot="{ componentField }" name="pwdOtherDisability">
-                <FormItem>
-                  <FormLabel>Other Disability</FormLabel>
-                  <FormControl>
-                    <Input v-bind="componentField" placeholder="Please specify" :disabled="isSubmitting" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-            </div>
-          </section>
-
-          <Separator />
-
-          <!-- Posting -->
-          <section class="grid gap-4 sm:grid-cols-3">
-            <FormField v-slot="{ componentField }" name="postingDate">
-              <FormItem>
-                <FormLabel>Posting Date</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" type="date" :disabled="isSubmitting" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <FormField v-slot="{ componentField }" name="validUntil">
-              <FormItem>
-                <FormLabel>Valid Until</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" type="date" :disabled="isSubmitting" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <FormField v-slot="{ componentField }" name="status">
-              <FormItem>
-                <FormLabel>Status</FormLabel>
-                <FormControl>
-                  <SearchSelect
-                    v-bind="componentField"
-                    :disabled="isSubmitting"
-                    :options="statusOptions"
-                    placeholder="Select status"
-                    class="w-full capitalize"
-                    content-class="capitalize"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-          </section>
-
-          <DialogFooter>
-            <Button type="button" variant="outline" :disabled="isSubmitting" @click="onVacancyDialogOpenChange(false)">
-              Cancel
-            </Button>
-            <Button type="submit" :disabled="isSubmitting">
-              <Loader2 v-if="isSubmitting" class="size-4 animate-spin" />
-              {{ isSubmitting ? 'Saving...' : isEditMode ? 'Save Changes' : 'Add Vacancy' }}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
 
     <!-- Delete Confirmation -->
     <AlertDialog v-model:open="isDeleteDialogOpen">
