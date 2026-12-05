@@ -11,6 +11,7 @@ import { MAX_VACANCY_SKILLS, SKILL_NAME_MAX_LENGTH } from '@/helpers/common/skil
 import { NO_COURSE_REQUIRED } from '@/helpers/common/referenceListHelper'
 import { isNewPastDay } from '@/helpers/common/dateRuleHelper'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
+import { parseSavedSalary, toMonthlySalaryText } from '@/helpers/common/salaryGradeHelper'
 
 const requiredText = (label: string) => z.string().trim().min(1, `${label} is required.`)
 const NONE_HINT = 'Type "None" if not required.'
@@ -40,7 +41,7 @@ export const jobVacancyFormShape = {
   jobDescription: requiredText('Job description'),
   natureOfWork: z.enum(NATURE_OF_WORK_OPTIONS),
   vacancyCount: z.coerce.number().int('Must be a whole number.').min(1, 'At least 1 opening.'),
-  salary: requiredText('Salary'),
+  salary: requiredText('Salary').regex(/^\d+$/, 'Enter the salary as a number.'),
   salaryGrade: z.string().trim().optional(),
   salaryStep: z.string().trim().optional(),
   placeOfWork: requiredText('Place of work'),
@@ -147,7 +148,7 @@ export function toJobVacancyFormValues(
     jobDescription: row.job_description ?? '',
     natureOfWork: row.nature_of_work,
     vacancyCount: row.vacancy_count ?? 1,
-    salary: row.salary ?? '',
+    salary: parseSavedSalary(row.salary),
     salaryGrade: row.salary_grade ? String(row.salary_grade) : '',
     salaryStep: row.salary_grade && row.salary_step ? String(row.salary_step) : '',
     placeOfWork: row.place_of_work ?? '',
@@ -213,7 +214,7 @@ export function toJobVacancyFields(values: JobVacancyFormValues): JobVacancyDeta
     position_title: values.positionTitle.trim(),
     job_description: orNull(values.jobDescription),
     nature_of_work: values.natureOfWork,
-    salary: orNull(values.salary),
+    salary: toMonthlySalaryText(values.salary),
     salary_grade: values.salaryGrade ? Number(values.salaryGrade) : null,
     salary_step: values.salaryGrade && values.salaryStep ? Number(values.salaryStep) : null,
     place_of_work: orNull(values.placeOfWork),

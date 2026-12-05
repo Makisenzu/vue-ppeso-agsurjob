@@ -7,6 +7,7 @@ import * as z from 'zod'
 import { useJobFairParticipantStore } from '@/stores/peso/provincialPeso/jobFairParticipantStore'
 import { useJobVacancyMatchingStore } from '@/stores/common/jobVacancyMatchingStore'
 import { useSalaryGradeFields } from '@/composables/common/useSalaryGradeFields'
+import { parseSavedSalary, toMonthlySalaryText } from '@/helpers/common/salaryGradeHelper'
 import {
   jobVacancyRelatedCoursesSchema,
   jobVacancySkillsSchema,
@@ -40,7 +41,7 @@ const vacancySchema = toTypedSchema(
       jobDescription: optionalText,
       natureOfWork: z.enum(NATURE_OF_WORK_OPTIONS),
       vacancyCount: z.coerce.number().int('Must be a whole number.').min(1, 'At least 1 opening.'),
-      salary: optionalText,
+      salary: z.string().trim().regex(/^\d*$/, 'Enter the salary as a number.').optional(),
       // Government positions only; '' = none. Picking one fills `salary` (migrations 132 / 133)
       salaryGrade: optionalText,
       salaryStep: optionalText,
@@ -145,7 +146,7 @@ function toFormValues(row: JobFairVacancyDetails, matching: JobVacancyMatching):
     jobDescription: row.job_description ?? '',
     natureOfWork: row.nature_of_work,
     vacancyCount: row.vacancy_count ?? 1,
-    salary: row.salary ?? '',
+    salary: parseSavedSalary(row.salary),
     salaryGrade: row.salary_grade ? String(row.salary_grade) : '',
     salaryStep: row.salary_grade && row.salary_step ? String(row.salary_step) : '',
     placeOfWork: row.place_of_work ?? '',
@@ -250,7 +251,7 @@ export function useJobVacancyForm() {
       position_title: formValues.positionTitle,
       job_description: orNull(formValues.jobDescription),
       nature_of_work: formValues.natureOfWork,
-      salary: orNull(formValues.salary),
+      salary: toMonthlySalaryText(formValues.salary),
       salary_grade: formValues.salaryGrade ? Number(formValues.salaryGrade) : null,
       salary_step: formValues.salaryGrade && formValues.salaryStep ? Number(formValues.salaryStep) : null,
       place_of_work: orNull(formValues.placeOfWork),

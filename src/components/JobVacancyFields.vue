@@ -16,6 +16,7 @@ import { useSalaryGradeFields } from '@/composables/common/useSalaryGradeFields'
 import { toVacancyEducationOptions } from '@/helpers/common/referenceListHelper'
 import JobVacancyCourseFields from '@/components/JobVacancyCourseFields.vue'
 import JobVacancySkillsField from '@/components/JobVacancySkillsField.vue'
+import SalaryInput from '@/components/SalaryInput.vue'
 import {
   DISABILITY_TYPE_OPTIONS,
   NATURE_OF_WORK_OPTIONS,
@@ -179,11 +180,12 @@ const qualificationFields = computed(() => [
           <FormItem>
             <FormLabel>Salary</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" placeholder="e.g. ₱15,000 – ₱18,000 / month" :disabled="disabled" />
+              <SalaryInput v-bind="componentField" placeholder="15,000" :disabled="disabled" :readonly="hasSalaryGrade" />
             </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>
+
 
         <FormField v-slot="{ componentField }" name="placeOfWork">
           <FormItem>

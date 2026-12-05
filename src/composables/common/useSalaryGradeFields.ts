@@ -3,7 +3,7 @@ import { storeToRefs } from 'pinia'
 import { useReferenceListStore } from '@/stores/common/referenceListStore'
 import {
   findSalaryGradeStep,
-  toMonthlySalaryText,
+  toSalaryDigits,
   toSalaryGradeOptions,
   toSalaryStepOptions,
 } from '@/helpers/common/salaryGradeHelper'
@@ -12,7 +12,7 @@ type SalaryGradeField = 'salary' | 'salaryStep'
 
 /**
  * Salary Grade / Step pickers of a vacancy form (migrations 132 / 133). Picking a grade or step fills
- * the salary with that step's monthly amount from the schedule in effect today. Call the select
+ * the salary (digits, see SalaryInput) with that step's monthly amount from the schedule in effect today. Call the select
  * handlers after the field itself is updated (e.g. alongside vee-validate's `componentField`).
  */
 export function useSalaryGradeFields(
@@ -30,7 +30,7 @@ export function useSalaryGradeFields(
 
   function applyScheduledSalary(gradeValue: string, stepValue: string) {
     const row = findSalaryGradeStep(salaryGradeSteps.value, gradeValue, stepValue)
-    if (row) setField('salary', toMonthlySalaryText(row.monthly_salary))
+    if (row) setField('salary', toSalaryDigits(Math.round(row.monthly_salary)))
   }
 
   // Keeps the step if the new grade has it, else Step 1; "None" clears the step

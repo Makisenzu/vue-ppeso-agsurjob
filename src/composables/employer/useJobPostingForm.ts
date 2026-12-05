@@ -33,6 +33,7 @@ import {
 import { isPastDay, laterIsoDay, scheduledMinIso, todayIso } from '@/helpers/common/dateRuleHelper'
 import type { JobVacancySavedDates } from '@/helpers/common/jobVacancyHelper'
 import type { JobPostingFormValues } from '@/types/employer/jobPosting'
+import { toMonthlySalaryText } from '@/helpers/common/salaryGradeHelper'
 
 /**
  * The job_vacancies fields of PESO's vacancy forms, including the skills used for matching, plus the documents
@@ -191,7 +192,7 @@ export function useJobPostingForm() {
       title: values.positionTitle?.trim() || 'Untitled position',
       summary: [values.natureOfWork, values.placeOfWork?.trim(), plural(openings, 'opening')].filter(Boolean).join(' · '),
       details: [
-        { label: 'Salary rate / grade', value: values.salary?.trim() || '—' },
+        { label: 'Salary rate / grade', value: toMonthlySalaryText(values.salary) ?? '—' },
         { label: 'Posting period', value: `${formatJobPostingDate(values.postingDate)} – ${formatJobPostingDate(values.validUntil)}` },
         { label: 'Status', value: getJobPostingStatusLabel(values.status) },
         { label: 'Education', value: [values.educationalLevel, values.courseShsStrand].filter(Boolean).join(' · ') || '—' },

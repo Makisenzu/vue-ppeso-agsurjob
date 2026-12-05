@@ -12,6 +12,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import DatePickerField from '@/components/DatePickerField.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
+import SalaryInput from '@/components/SalaryInput.vue'
 import JobVacancyCourseFields from '@/components/JobVacancyCourseFields.vue'
 import JobVacancySkillsField from '@/components/JobVacancySkillsField.vue'
 import { useJobVacancyForm } from '@/composables/peso/provincialPeso/useJobVacancyForm'
@@ -152,11 +153,12 @@ const {
             <FormItem>
               <FormLabel>Salary</FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="e.g. ₱15,000 – ₱18,000 / month" :disabled="isSubmitting" />
+                <SalaryInput v-bind="componentField" placeholder="15,000" :disabled="isSubmitting" :readonly="hasSalaryGrade" />
               </FormControl>
               <FormMessage />
             </FormItem>
           </FormField>
+
 
           <FormField v-slot="{ componentField }" name="placeOfWork">
             <FormItem>
