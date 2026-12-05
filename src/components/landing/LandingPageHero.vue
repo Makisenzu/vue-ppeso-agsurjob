@@ -39,7 +39,7 @@ const { hero } = useLandingPageHero(props.page)
 
       <div class="mx-auto flex min-h-[18rem] max-w-7xl items-center px-4 py-14 sm:min-h-[22rem] sm:px-6 sm:py-16 lg:min-h-[24rem] lg:px-8">
         <div class="flex max-w-2xl flex-col gap-4">
-          <p class="text-sm font-semibold tracking-wide text-primary uppercase">{{ hero.eyebrow }}</p>
+          <p v-if="hero.eyebrow" class="text-sm font-semibold tracking-wide text-primary uppercase">{{ hero.eyebrow }}</p>
           <h1 id="page-hero-title" class="text-4xl leading-tight font-extrabold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
             {{ hero.title }}
           </h1>

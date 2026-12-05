@@ -91,7 +91,9 @@ const {
           <FormControl>
             <Input v-bind="componentField" :placeholder="defaults.eyebrow" :maxlength="limits.eyebrow" :disabled="isSavingText" />
           </FormControl>
-          <FormDescription>Small text above the title.</FormDescription>
+          <FormDescription>
+            Small text above the title.{{ defaults.eyebrow ? '' : ' Leave it blank to show none.' }}
+          </FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>

@@ -255,7 +255,8 @@ export const PUBLIC_PAGES: { key: PublicPage; name: string; path: string | null;
     name: 'What is PESO?',
     path: '/what-is-peso',
     defaults: {
-      eyebrow: 'Provincial PESO Agusan del Sur',
+      // No built-in label: left blank in Page Banners, the page shows none
+      eyebrow: '',
       title: 'What is PESO?',
       description: 'Free employment services for every Agsurnon, from a first job to the next one.',
     },
