@@ -27,7 +27,7 @@ export function useLandingLatestNews() {
   }
 }
 
-/** The /news page: every published post, newest first. */
+/** The /news page: the newest post as a hero, then every other published post, newest first. */
 export function useLandingNewsList() {
   const store = useNewsStore()
   const { allPosts, isAllLoading } = storeToRefs(store)
@@ -36,9 +36,13 @@ export function useLandingNewsList() {
     void store.loadAll()
   })
 
+  const cards = computed(() => allPosts.value.map(toNewsCardView))
+
   return {
     title: NEWS_TITLE,
-    cards: computed(() => allPosts.value.map(toNewsCardView)),
+    cards,
+    featured: computed(() => cards.value[0] ?? null),
+    rest: computed(() => cards.value.slice(1)),
     isLoading: isAllLoading,
   }
 }

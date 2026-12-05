@@ -7,7 +7,8 @@ import type { NewsPhotoItem, NewsPostItem, NewsPostRow } from '@/types/common/si
 export interface NewsCardView {
   id: string
   title: string
-  summary: string | null
+  /** The summary, or the start of the body when there is none */
+  excerpt: string
   date: string
   imageUrl: string | null
   width: number | null
@@ -30,11 +31,23 @@ const STATE_BADGE_CLASS: Record<NewsPostState, string> = {
 
 export const newsArticleRoute = (slug: string): RouteLocationRaw => ({ name: 'news-article', params: { slug } })
 
+/** Longest card excerpt taken from the body; the card clamps it to three lines */
+const NEWS_EXCERPT_MAX = 220
+
+/** The summary, or the body's first paragraph cut at a word near NEWS_EXCERPT_MAX characters */
+export function toNewsExcerpt(post: Pick<NewsPostItem, 'summary' | 'body'>): string {
+  if (post.summary?.trim()) return post.summary.trim()
+  const first = toNewsParagraphs(post.body ?? '')[0]?.replace(/\s+/g, ' ') ?? ''
+  if (first.length <= NEWS_EXCERPT_MAX) return first
+  const cut = first.slice(0, NEWS_EXCERPT_MAX)
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : NEWS_EXCERPT_MAX).replace(/[\s,.;:]+$/, '')}…`
+}
+
 export function toNewsCardView(post: NewsPostItem): NewsCardView {
   return {
     id: post.id,
     title: post.title,
-    summary: post.summary,
+    excerpt: toNewsExcerpt(post),
     // News dates read in words ("December 5, 2026"), unlike the MM/DD/YYYY of the rest of the app
     date: formatDisplayDateInWords(post.published_at),
     imageUrl: post.cover_url,

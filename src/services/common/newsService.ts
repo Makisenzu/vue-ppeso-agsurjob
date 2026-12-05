@@ -13,8 +13,9 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const newsTable = (table: 'peso_news_posts' | 'peso_news_photos') => (supabase.schema('system') as any).from(table)
 
-/** Card columns: everything but the body */
-const CARD_COLUMNS = 'id, slug, title, summary, cover_path, cover_width, cover_height, status, published_at, created_by, created_at, updated_at'
+/** Card columns; the body is included so a post without a summary still gets an excerpt on its card */
+const CARD_COLUMNS =
+  'id, slug, title, summary, body, cover_path, cover_width, cover_height, status, published_at, created_by, created_at, updated_at'
 
 export const toNewsPhotoItem = (row: NewsPhotoRow): NewsPhotoItem => ({
   ...row,
@@ -39,7 +40,7 @@ const publishedPosts = (columns: string) =>
     .lte('published_at', new Date().toISOString())
 
 export const newsService = {
-  /** Newest published posts first (latest publish date, then latest added), without their bodies; `excludeId` leaves out the article being read */
+  /** Newest published posts first (latest publish date, then latest added), without their photos; `excludeId` leaves out the article being read */
   async fetchLatestPosts(limit: number, excludeId?: string): Promise<NewsPostItem[]> {
     // Posts with the same publish date (it is a day, saved as midnight) go newest-added first
     let request = publishedPosts(CARD_COLUMNS)
