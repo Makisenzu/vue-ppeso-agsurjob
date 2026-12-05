@@ -3068,10 +3068,10 @@ export type Database = {
           pwd_other_disability: string | null
           related_courses: string[]
           salary: string | null
-          salary_grade: number | null
-          salary_step: number | null
           salary_amount: number | null
+          salary_grade: number | null
           salary_rate: string | null
+          salary_step: number | null
           status: string | null
           training_hours: number | null
           updated_at: string | null
@@ -3105,10 +3105,10 @@ export type Database = {
           pwd_other_disability?: string | null
           related_courses?: string[]
           salary?: string | null
-          salary_grade?: number | null
-          salary_step?: number | null
           salary_amount?: number | null
+          salary_grade?: number | null
           salary_rate?: string | null
+          salary_step?: number | null
           status?: string | null
           training_hours?: number | null
           updated_at?: string | null
@@ -3141,10 +3141,10 @@ export type Database = {
           pwd_other_disability?: string | null
           related_courses?: string[]
           salary?: string | null
-          salary_grade?: number | null
-          salary_step?: number | null
           salary_amount?: number | null
+          salary_grade?: number | null
           salary_rate?: string | null
+          salary_step?: number | null
           status?: string | null
           training_hours?: number | null
           updated_at?: string | null
