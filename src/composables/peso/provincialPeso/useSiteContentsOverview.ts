@@ -9,6 +9,8 @@ import { useProgramCardManagerStore } from '@/stores/peso/provincialPeso/program
 import { useMunicipalityLogoManagerStore } from '@/stores/peso/provincialPeso/municipalityLogoManagerStore'
 import { usePageHeroManagerStore } from '@/stores/peso/provincialPeso/pageHeroManagerStore'
 import { useAchievementManagerStore } from '@/stores/peso/provincialPeso/achievementManagerStore'
+import { useNewsManagerStore } from '@/stores/peso/provincialPeso/newsManagerStore'
+import { getNewsPostState } from '@/helpers/common/newsHelper'
 import { SITE_CONTENT_SECTIONS, getSiteContentState } from '@/helpers/peso/provincialPeso/siteContentManagerHelper'
 import {
   LANDING_MUNICIPALITIES,
@@ -35,12 +37,14 @@ export function useSiteContentsOverview() {
   const logoStore = useMunicipalityLogoManagerStore()
   const heroStore = usePageHeroManagerStore()
   const achievementStore = useAchievementManagerStore()
+  const newsStore = useNewsManagerStore()
 
   const { contents } = storeToRefs(slideStore)
   const { cards } = storeToRefs(programStore)
   const { logos } = storeToRefs(logoStore)
   const { heroes } = storeToRefs(heroStore)
   const { achievements } = storeToRefs(achievementStore)
+  const { posts: newsPosts } = storeToRefs(newsStore)
 
   // Every section loads here for its count
   onMounted(() => {
@@ -49,6 +53,7 @@ export function useSiteContentsOverview() {
     void logoStore.fetchLogos()
     void heroStore.fetchHeroes()
     void achievementStore.fetchAchievements()
+    void newsStore.fetchPosts()
   })
 
   const bannersSet = (pages: PublicPage[]) =>
@@ -63,6 +68,7 @@ export function useSiteContentsOverview() {
       'page-heroes': `${bannersSet(['what_is_peso'])} of 1 banner`,
       'job-fairs-page': `${bannersSet(['job_fairs_applicant', 'job_fairs_employer'])} of 2 banners`,
       achievements: plural(achievements.value.length, 'achievement'),
+      news: `${plural(newsPosts.value.length, 'post')} · ${newsPosts.value.filter((post) => getNewsPostState(post) === 'Published').length} published`,
     }
   })
 

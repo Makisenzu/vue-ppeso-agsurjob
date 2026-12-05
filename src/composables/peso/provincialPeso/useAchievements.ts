@@ -1,29 +1,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAchievementManagerStore, type AchievementUpload } from '@/stores/peso/provincialPeso/achievementManagerStore'
-import { assertAchievementPhoto } from '@/helpers/peso/provincialPeso/siteContentManagerHelper'
+import { assertAchievementPhoto, readImageSize } from '@/helpers/peso/provincialPeso/siteContentManagerHelper'
 import {
   ACHIEVEMENT_MAX_FILES_PER_UPLOAD,
   SITE_CONTENT_IMAGE_MAX_MB,
   type AchievementItem,
 } from '@/types/common/siteContent'
-
-/** The photo's own pixel size; null when the browser can't decode it (the masonry then uses a square tile). */
-function readImageSize(file: File): Promise<{ width: number | null; height: number | null }> {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file)
-    const image = new Image()
-    image.onload = () => {
-      resolve({ width: image.naturalWidth || null, height: image.naturalHeight || null })
-      URL.revokeObjectURL(url)
-    }
-    image.onerror = () => {
-      resolve({ width: null, height: null })
-      URL.revokeObjectURL(url)
-    }
-    image.src = url
-  })
-}
 
 /** "Achievements" panel of Site Contents: the PESO achievements masonry under the org chart on "What is PESO?". */
 export function useAchievements() {

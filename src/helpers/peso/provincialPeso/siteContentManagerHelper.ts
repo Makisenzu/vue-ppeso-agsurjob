@@ -88,6 +88,28 @@ export function assertAchievementPhoto(file: File): void {
   if (getSiteContentMediaType(file) === 'video') throw new Error('Achievements need a photo: use a JPG, PNG or WebP.')
 }
 
+/** News covers and body photos are images only (the article renders <img>); throws a readable message otherwise. */
+export function assertNewsPhoto(file: File): void {
+  if (getSiteContentMediaType(file) === 'video') throw new Error('News photos need an image: use a JPG, PNG or WebP.')
+}
+
+/** The photo's own pixel size; null when the browser can't decode it. Read before upload, for layout. */
+export function readImageSize(file: File): Promise<{ width: number | null; height: number | null }> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file)
+    const image = new Image()
+    image.onload = () => {
+      resolve({ width: image.naturalWidth || null, height: image.naturalHeight || null })
+      URL.revokeObjectURL(url)
+    }
+    image.onerror = () => {
+      resolve({ width: null, height: null })
+      URL.revokeObjectURL(url)
+    }
+    image.src = url
+  })
+}
+
 /** Organizational chart photos are images only (the avatar renders an <img>); throws a readable message otherwise. */
 export function assertOrgChartPhoto(file: File): void {
   if (getSiteContentMediaType(file) === 'video') throw new Error('Photos need an image: use a JPG, PNG or WebP.')
@@ -96,7 +118,7 @@ export function assertOrgChartPhoto(file: File): void {
 /**
  * Storage path for an uploaded photo / video: <folder>/<cleaned name>_<timestamp>.<ext>. The folder is a
  * site_contents id for slides (policy in 046), programs/<program> for program cards (policy in 049) or
- * municipalities/<municipality> for municipality logos (policy in 050) pages/<page> for page banners (policy in 051) or org-chart/<position id> for staff photos (policy in 052) or achievements for achievement photos (policy in 059).
+ * municipalities/<municipality> for municipality logos (policy in 050) pages/<page> for page banners (policy in 051) or org-chart/<position id> for staff photos (policy in 052) or achievements for achievement photos (policy in 059) or news for news photos (policy in 136).
  */
 export function buildSiteContentMediaPath(contentId: string, filename: string): string {
   const lastDot = filename.lastIndexOf('.')
@@ -115,6 +137,7 @@ export const SITE_CONTENT_SECTIONS: readonly SiteContentSectionMeta[] = [
   { id: 'page-heroes', title: 'Page banners', shownOn: 'What is PESO? page' },
   { id: 'job-fairs-page', title: 'Job Fairs page', shownOn: 'Job Fairs pages' },
   { id: 'achievements', title: 'Achievements', shownOn: 'What is PESO? page' },
+  { id: 'news', title: 'News & Updates', shownOn: 'What is PESO? page and News pages' },
 ]
 
 /** The section a :section route param names, or null for an unknown one */

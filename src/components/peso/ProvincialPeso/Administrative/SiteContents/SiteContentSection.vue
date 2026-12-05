@@ -17,7 +17,7 @@ const { isOpen, isEmbedded } = useSiteContentSection(props.sectionId)
        Accordion pattern: the heading holds the toggle button; the description stays outside it -->
   <!-- In the Site Contents sheet: the sheet header shows the title, so only the description and content -->
   <section v-if="isEmbedded" class="space-y-4" :aria-label="title">
-    <p class="text-sm text-muted-foreground">
+    <p v-if="$slots.description" class="text-sm text-muted-foreground">
       <slot name="description" />
     </p>
     <slot />
@@ -36,7 +36,7 @@ const { isOpen, isEmbedded } = useSiteContentSection(props.sectionId)
           />
         </CollapsibleTrigger>
       </h2>
-      <p class="text-sm text-muted-foreground">
+      <p v-if="$slots.description" class="text-sm text-muted-foreground">
         <slot name="description" />
       </p>
     </div>
