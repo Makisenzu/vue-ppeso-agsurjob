@@ -4,7 +4,6 @@ import { useNewsStore } from '@/stores/common/newsStore'
 import { toNewsCardView } from '@/helpers/common/newsHelper'
 
 const NEWS_TITLE = 'News & Updates'
-const NEWS_DESCRIPTION = 'Activities, job fairs and announcements of the Provincial Public Employment Service Office.'
 
 /** News & Updates section of the What is PESO? page: the latest posts as cards, hidden while there are none. */
 export function useLandingLatestNews() {
@@ -19,7 +18,6 @@ export function useLandingLatestNews() {
 
   return {
     title: NEWS_TITLE,
-    description: NEWS_DESCRIPTION,
     cards,
     isLoading: isLatestLoading,
     isVisible: computed(() => isLatestLoading.value || cards.value.length > 0),

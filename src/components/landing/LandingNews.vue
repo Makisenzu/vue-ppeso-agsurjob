@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import NewsCard from '@/components/landing/NewsCard.vue'
 import { useLandingLatestNews } from '@/composables/landing/useLandingNews'
 
-const { title, description, cards, isLoading, isVisible, allNewsTo } = useLandingLatestNews()
+const { title, cards, isLoading, isVisible, allNewsTo } = useLandingLatestNews()
 </script>
 
 <template>
@@ -20,7 +20,6 @@ const { title, description, cards, isLoading, isVisible, allNewsTo } = useLandin
         >
           {{ title }}
         </h2>
-        <p class="max-w-2xl text-base text-pretty text-muted-foreground sm:text-lg">{{ description }}</p>
       </div>
       <Button variant="outline" class="self-start sm:self-auto" as-child>
         <AppLink :to="allNewsTo">
