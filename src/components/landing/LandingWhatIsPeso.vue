@@ -3,6 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import LandingOrgChartCard from '@/components/landing/LandingOrgChartCard.vue'
 import Masonry from '@/components/Masonry.vue'
 import LandingNews from '@/components/landing/LandingNews.vue'
+import LandingMunicipalPesos from '@/components/landing/LandingMunicipalPesos.vue'
 import { useLandingWhatIsPeso } from '@/composables/landing/useLandingWhatIsPeso'
 
 const {
@@ -59,6 +60,9 @@ const {
           </li>
         </ol>
       </div>
+
+      <!-- The PESO of each municipality and the city, between the services and the provincial office's chart -->
+      <LandingMunicipalPesos />
 
       <!-- Organizational chart, after the sticky column above so it doesn't overlap it. Managed by PESO in
            Site Contents; left out if it fails to load -->
