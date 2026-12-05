@@ -41,6 +41,8 @@ export const jobVacancyFormShape = {
   natureOfWork: z.enum(NATURE_OF_WORK_OPTIONS),
   vacancyCount: z.coerce.number().int('Must be a whole number.').min(1, 'At least 1 opening.'),
   salary: requiredText('Salary'),
+  salaryGrade: z.string().trim().optional(),
+  salaryStep: z.string().trim().optional(),
   placeOfWork: requiredText('Place of work'),
   educationalLevel: requiredText('Educational level'),
   courseShsStrand: z.string().trim().min(1, NONE_HINT),
@@ -66,6 +68,7 @@ export function refineCompleteJobVacancyForm(values: Partial<JobVacancyFormValue
   const issue = (path: keyof JobVacancyFormValues, message: string) =>
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message })
 
+  if (values.salaryStep && !values.salaryGrade) issue('salaryStep', 'Pick a salary grade first.')
   if (values.acceptsPwd && !values.pwdDisabilities?.length) {
     issue('pwdDisabilities', 'Select at least one disability that can be accommodated.')
   }
@@ -103,6 +106,8 @@ export const EMPTY_JOB_VACANCY_FORM_VALUES: JobVacancyFormValues = {
   natureOfWork: 'Permanent',
   vacancyCount: 1,
   salary: '',
+  salaryGrade: '',
+  salaryStep: '',
   placeOfWork: '',
   educationalLevel: '',
   courseShsStrand: '',
@@ -143,6 +148,8 @@ export function toJobVacancyFormValues(
     natureOfWork: row.nature_of_work,
     vacancyCount: row.vacancy_count ?? 1,
     salary: row.salary ?? '',
+    salaryGrade: row.salary_grade ? String(row.salary_grade) : '',
+    salaryStep: row.salary_grade && row.salary_step ? String(row.salary_step) : '',
     placeOfWork: row.place_of_work ?? '',
     educationalLevel: row.educational_level ?? '',
     courseShsStrand: row.course_shs_strand ?? '',
@@ -207,6 +214,8 @@ export function toJobVacancyFields(values: JobVacancyFormValues): JobVacancyDeta
     job_description: orNull(values.jobDescription),
     nature_of_work: values.natureOfWork,
     salary: orNull(values.salary),
+    salary_grade: values.salaryGrade ? Number(values.salaryGrade) : null,
+    salary_step: values.salaryGrade && values.salaryStep ? Number(values.salaryStep) : null,
     place_of_work: orNull(values.placeOfWork),
     educational_level: orNull(values.educationalLevel),
     course_shs_strand: orNull(values.courseShsStrand),

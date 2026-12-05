@@ -10,6 +10,9 @@ export type JobVacancyFormValues = {
   natureOfWork: (typeof NATURE_OF_WORK_OPTIONS)[number]
   vacancyCount: number
   salary: string
+  /** Government positions: Salary Grade 1–33 and step as text, '' when none (migration 133) */
+  salaryGrade: string
+  salaryStep: string
   placeOfWork: string
   educationalLevel: string
   courseShsStrand: string

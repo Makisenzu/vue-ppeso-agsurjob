@@ -12,6 +12,7 @@ import SearchSelect from '@/components/SearchSelect.vue'
 import ReferencePicker from '@/components/ReferencePicker.vue'
 import DatePickerField from '@/components/DatePickerField.vue'
 import { useReferenceLists } from '@/composables/common/useReferenceLists'
+import { useSalaryGradeFields } from '@/composables/common/useSalaryGradeFields'
 import { toVacancyEducationOptions } from '@/helpers/common/referenceListHelper'
 import JobVacancyCourseFields from '@/components/JobVacancyCourseFields.vue'
 import JobVacancySkillsField from '@/components/JobVacancySkillsField.vue'
@@ -41,6 +42,17 @@ defineProps<{
 const acceptsPwdValue = useFieldValue<boolean>('acceptsPwd')
 const pwdDisabilities = useFieldValue<DisabilityType[]>('pwdDisabilities')
 const setPwdDisabilities = useSetFieldValue<DisabilityType[]>('pwdDisabilities')
+
+const salaryGrade = useFieldValue<string>('salaryGrade')
+const salaryStep = useFieldValue<string>('salaryStep')
+const setSalary = useSetFieldValue<string>('salary')
+const setSalaryStep = useSetFieldValue<string>('salaryStep')
+// Picking a grade / step fills the salary from the current DBM schedule (migrations 132 / 133)
+const { salaryGradeOptions, salaryStepOptions, hasSalaryGrade, selectSalaryGrade, selectSalaryStep } = useSalaryGradeFields(
+  salaryGrade,
+  salaryStep,
+  (field, value) => (field === 'salary' ? setSalary(value) : setSalaryStep(value)),
+)
 
 const acceptsPwd = computed(() => acceptsPwdValue.value === true)
 const hasOtherDisability = computed(() => pwdDisabilities.value?.includes('Others') ?? false)
@@ -122,6 +134,42 @@ const qualificationFields = computed(() => [
             <FormLabel>Number of Openings</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="number" min="1" step="1" :disabled="disabled" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-slot="{ componentField }" name="salaryGrade">
+          <FormItem>
+            <FormLabel>Salary Grade</FormLabel>
+            <FormControl>
+              <SearchSelect
+                v-bind="componentField"
+                :disabled="disabled"
+                :options="salaryGradeOptions"
+                placeholder="None"
+                search-placeholder="Search salary grade..."
+                class="w-full"
+                @update:model-value="selectSalaryGrade"
+              />
+            </FormControl>
+            <FormDescription>For government positions. Fills in the salary.</FormDescription>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-slot="{ componentField }" name="salaryStep">
+          <FormItem>
+            <FormLabel>Step</FormLabel>
+            <FormControl>
+              <SearchSelect
+                v-bind="componentField"
+                :disabled="disabled || !hasSalaryGrade"
+                :options="salaryStepOptions"
+                placeholder="Select step"
+                class="w-full"
+                @update:model-value="selectSalaryStep"
+              />
             </FormControl>
             <FormMessage />
           </FormItem>
