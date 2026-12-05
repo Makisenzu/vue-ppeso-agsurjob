@@ -86,8 +86,7 @@ export function useLandingMunicipalities() {
   return {
     titleLead: '13 Municipalities',
     titleAccent: 'and 1 City',
-    description:
-      'Provincial PESO serves job seekers and employers in every town of Agusan del Sur, together with the Public Employment Service Office of each local government.',
+    description: 'Serving job seekers and employers in every town of Agusan del Sur.',
     municipalities: LANDING_MUNICIPALITIES,
     spiralItems,
     isPhone,
