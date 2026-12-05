@@ -32,6 +32,11 @@ const {
   toggleDisability,
   submitVacancy,
   natureOfWorkOptions,
+  salaryGradeOptions,
+  salaryStepOptions,
+  hasSalaryGrade,
+  selectSalaryGrade,
+  selectSalaryStep,
   disabilityOptions,
   statusOptions,
 } = useJobVacancyForm()
@@ -102,6 +107,42 @@ const {
               <FormLabel>Number of Openings</FormLabel>
               <FormControl>
                 <Input v-bind="componentField" type="number" min="1" step="1" :disabled="isSubmitting" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+
+          <FormField v-slot="{ componentField }" name="salaryGrade">
+            <FormItem>
+              <FormLabel>Salary Grade</FormLabel>
+              <FormControl>
+                <SearchSelect
+                  v-bind="componentField"
+                  :disabled="isSubmitting"
+                  :options="salaryGradeOptions"
+                  placeholder="None"
+                  search-placeholder="Search salary grade..."
+                  class="w-full"
+                  @update:model-value="selectSalaryGrade"
+                />
+              </FormControl>
+              <FormDescription>For government positions. Fills in the salary.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+
+          <FormField v-slot="{ componentField }" name="salaryStep">
+            <FormItem>
+              <FormLabel>Step</FormLabel>
+              <FormControl>
+                <SearchSelect
+                  v-bind="componentField"
+                  :disabled="isSubmitting || !hasSalaryGrade"
+                  :options="salaryStepOptions"
+                  placeholder="Select step"
+                  class="w-full"
+                  @update:model-value="selectSalaryStep"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

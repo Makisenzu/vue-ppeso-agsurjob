@@ -6,6 +6,7 @@ import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
 import { useJobFairParticipantStore } from '@/stores/peso/provincialPeso/jobFairParticipantStore'
 import { useJobVacancyMatchingStore } from '@/stores/common/jobVacancyMatchingStore'
+import { useSalaryGradeFields } from '@/composables/common/useSalaryGradeFields'
 import {
   jobVacancyRelatedCoursesSchema,
   jobVacancySkillsSchema,
@@ -40,6 +41,9 @@ const vacancySchema = toTypedSchema(
       natureOfWork: z.enum(NATURE_OF_WORK_OPTIONS),
       vacancyCount: z.coerce.number().int('Must be a whole number.').min(1, 'At least 1 opening.'),
       salary: optionalText,
+      // Government positions only; '' = none. Picking one fills `salary` (migrations 132 / 133)
+      salaryGrade: optionalText,
+      salaryStep: optionalText,
       placeOfWork: optionalText,
       educationalLevel: optionalText,
       courseShsStrand: optionalText,
@@ -61,6 +65,10 @@ const vacancySchema = toTypedSchema(
       relatedCourses: jobVacancyRelatedCoursesSchema,
     })
     // ISO yyyy-mm-dd strings compare correctly as plain strings
+    .refine((v) => !v.salaryStep || !!v.salaryGrade, {
+      message: 'Pick a salary grade first.',
+      path: ['salaryStep'],
+    })
     .refine((v) => !v.postingDate || !v.validUntil || v.validUntil >= v.postingDate, {
       message: 'Valid until cannot be before the posting date.',
       path: ['validUntil'],
@@ -73,6 +81,8 @@ type VacancyFormValues = {
   natureOfWork: (typeof NATURE_OF_WORK_OPTIONS)[number]
   vacancyCount: number
   salary: string
+  salaryGrade: string
+  salaryStep: string
   placeOfWork: string
   educationalLevel: string
   courseShsStrand: string
@@ -99,6 +109,8 @@ const INITIAL_VALUES: VacancyFormValues = {
   natureOfWork: 'Permanent',
   vacancyCount: 1,
   salary: '',
+  salaryGrade: '',
+  salaryStep: '',
   placeOfWork: '',
   educationalLevel: '',
   courseShsStrand: '',
@@ -134,6 +146,8 @@ function toFormValues(row: JobFairVacancyDetails, matching: JobVacancyMatching):
     natureOfWork: row.nature_of_work,
     vacancyCount: row.vacancy_count ?? 1,
     salary: row.salary ?? '',
+    salaryGrade: row.salary_grade ? String(row.salary_grade) : '',
+    salaryStep: row.salary_grade && row.salary_step ? String(row.salary_step) : '',
     placeOfWork: row.place_of_work ?? '',
     educationalLevel: row.educational_level ?? '',
     courseShsStrand: row.course_shs_strand ?? '',
@@ -214,6 +228,13 @@ export function useJobVacancyForm() {
 
   const cancel = () => router.push(backTo.value)
 
+  // ─── Salary Grade ───
+  const salaryGradeFields = useSalaryGradeFields(
+    computed(() => values.salaryGrade),
+    computed(() => values.salaryStep),
+    (field, value) => setFieldValue(field, value),
+  )
+
   const toggleDisability = (option: DisabilityType, checked: boolean) => {
     const current = values.pwdDisabilities ?? []
     setFieldValue(
@@ -230,6 +251,8 @@ export function useJobVacancyForm() {
       job_description: orNull(formValues.jobDescription),
       nature_of_work: formValues.natureOfWork,
       salary: orNull(formValues.salary),
+      salary_grade: formValues.salaryGrade ? Number(formValues.salaryGrade) : null,
+      salary_step: formValues.salaryGrade && formValues.salaryStep ? Number(formValues.salaryStep) : null,
       place_of_work: orNull(formValues.placeOfWork),
       educational_level: orNull(formValues.educationalLevel),
       course_shs_strand: orNull(formValues.courseShsStrand),
@@ -278,6 +301,7 @@ export function useJobVacancyForm() {
     toggleDisability,
     submitVacancy,
     natureOfWorkOptions: NATURE_OF_WORK_OPTIONS,
+    ...salaryGradeFields,
     disabilityOptions: DISABILITY_TYPE_OPTIONS,
     statusOptions: VACANCY_STATUSES,
   }

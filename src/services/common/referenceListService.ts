@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
 import { fetchAllPages } from '@/helpers/common/supabasePaging'
-import type { CourseRow, EligibilityRow, ReligionRow } from '@/types/common/referenceList'
+import type { CourseRow, EligibilityRow, ReligionRow, SalaryGradeStepRow } from '@/types/common/referenceList'
 
 export const referenceListService = {
   /** Active religions in display order ("None" and "Others" last). */
@@ -51,5 +51,19 @@ export const referenceListService = {
 
     if (error) throw new Error(error.message || 'Failed to load eligibilities.')
     return (data ?? []) as EligibilityRow[]
+  },
+
+  /** Every Salary Grade and step of the DBM schedule in effect today (migration 132), SG 1 Step 1 first. */
+  async fetchCurrentSalaryGradeSteps(): Promise<SalaryGradeStepRow[]> {
+    const { data, error } = await supabase
+      .schema('core')
+      .from('current_salary_grade_steps')
+      .select('*')
+      .order('salary_grade', { ascending: true })
+      .order('step', { ascending: true })
+
+    if (error) throw new Error(error.message || 'Failed to load salary grades.')
+    // Columns of a view are typed nullable, but every row of this one is filled
+    return (data ?? []) as SalaryGradeStepRow[]
   },
 }

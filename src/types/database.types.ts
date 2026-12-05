@@ -1464,6 +1464,77 @@ export type Database = {
         }
         Relationships: []
       }
+      salary_grade_steps: {
+        Row: {
+          monthly_salary: number
+          salary_grade: number
+          schedule_id: number
+          step: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          monthly_salary: number
+          salary_grade: number
+          schedule_id: number
+          step: number
+          updated_at?: string
+        }
+        Update: {
+          monthly_salary?: number
+          salary_grade?: number
+          schedule_id?: number
+          step?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salary_grade_steps_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "current_salary_grade_steps"
+            referencedColumns: ["schedule_id"]
+          },
+          {
+            foreignKeyName: "salary_grade_steps_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "salary_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      salary_schedules: {
+        Row: {
+          created_at: string
+          effective_date: string
+          id: number
+          is_active: boolean
+          issuance: string | null
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          effective_date: string
+          id?: never
+          is_active?: boolean
+          issuance?: string | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          effective_date?: string
+          id?: never
+          is_active?: boolean
+          issuance?: string | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       skill_aliases: {
         Row: {
           alias: string
@@ -1561,7 +1632,19 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      current_salary_grade_steps: {
+        Row: {
+          effective_date: string | null
+          issuance: string | null
+          monthly_salary: number | null
+          salary_grade: number | null
+          schedule_id: number | null
+          schedule_name: string | null
+          step: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       accept_privacy_notice: { Args: { p_purposes: string[] }; Returns: Json }
@@ -2985,6 +3068,8 @@ export type Database = {
           pwd_other_disability: string | null
           related_courses: string[]
           salary: string | null
+          salary_grade: number | null
+          salary_step: number | null
           status: string | null
           training_hours: number | null
           updated_at: string | null
@@ -3018,6 +3103,8 @@ export type Database = {
           pwd_other_disability?: string | null
           related_courses?: string[]
           salary?: string | null
+          salary_grade?: number | null
+          salary_step?: number | null
           status?: string | null
           training_hours?: number | null
           updated_at?: string | null
@@ -3050,6 +3137,8 @@ export type Database = {
           pwd_other_disability?: string | null
           related_courses?: string[]
           salary?: string | null
+          salary_grade?: number | null
+          salary_step?: number | null
           status?: string | null
           training_hours?: number | null
           updated_at?: string | null

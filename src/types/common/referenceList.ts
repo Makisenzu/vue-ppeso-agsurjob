@@ -6,6 +6,13 @@ type CoreTables = Database['core']['Tables']
 export type ReligionRow = CoreTables['religions']['Row']
 export type CourseRow = CoreTables['courses']['Row']
 
+/** One Salary Grade / step of the schedule in effect today (view from migration 132, seeded by 005). */
+export type SalaryGradeStepRow = {
+  [K in keyof Database['core']['Views']['current_salary_grade_steps']['Row']]: NonNullable<
+    Database['core']['Views']['current_salary_grade_steps']['Row'][K]
+  >
+}
+
 export type CourseLevel = 'tertiary' | 'graduate' | 'shs_strand' | 'techvoc'
 
 export type EligibilityKind = 'eligibility' | 'license'
