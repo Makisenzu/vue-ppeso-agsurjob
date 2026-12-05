@@ -134,6 +134,65 @@ export type AchievementItem = AchievementRow & { image_url: string }
 /** Photos uploaded in one go from Site Contents → Achievements */
 export const ACHIEVEMENT_MAX_FILES_PER_UPLOAD = 20
 
+// ─── News & Updates (migration 136) ───
+// system.peso_news_posts / peso_news_photos are not in database.types.ts until `npm run types:gen` is re-run.
+
+export type NewsPostStatus = 'draft' | 'published'
+
+export interface NewsPostRow {
+  id: string
+  /** The article's URL part, made from the title when created; never changes */
+  slug: string
+  title: string
+  /** Short text under the title on the cards */
+  summary: string | null
+  /** Plain text; a blank line starts a new paragraph */
+  body: string
+  /** Path in 'site-content-media' at news/<filename> */
+  cover_path: string | null
+  cover_width: number | null
+  cover_height: number | null
+  status: NewsPostStatus
+  /** When it goes public; required once published (a future date schedules it) */
+  published_at: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type NewsPostInsert = Pick<
+  NewsPostRow,
+  'title' | 'summary' | 'body' | 'cover_path' | 'cover_width' | 'cover_height' | 'status' | 'published_at'
+>
+
+export interface NewsPhotoRow {
+  id: string
+  post_id: string
+  /** Path in 'site-content-media' at news/<filename> */
+  image_path: string
+  width: number | null
+  height: number | null
+  sort_order: number
+  created_at: string
+}
+
+export type NewsPhotoInsert = Pick<NewsPhotoRow, 'post_id' | 'image_path' | 'width' | 'height' | 'sort_order'>
+
+export type NewsPhotoItem = NewsPhotoRow & { image_url: string }
+
+/** A post resolved to its cover's public URL; `photos` is filled only where the body is shown. */
+export type NewsPostItem = NewsPostRow & { cover_url: string | null; photos: NewsPhotoItem[] }
+
+// Mirror the column CHECKs in 136
+export const NEWS_LIMITS = { title: 200, summary: 300, body: 20000, photos: 12 }
+
+/** Latest posts shown on the What is PESO? page; the rest are on /news */
+export const NEWS_LATEST_COUNT = 3
+/** Other posts listed under an article */
+export const NEWS_RELATED_COUNT = 3
+/** Latest posts in the side column of an article */
+export const NEWS_SIDEBAR_COUNT = 6
+
 /** The province's 13 municipalities and 1 city, the city first, then A to Z; the table only holds their logos. */
 export const LANDING_MUNICIPALITIES: { key: AgsurMunicipality; name: string; isCity: boolean }[] = [
   { key: 'bayugan', name: 'Bayugan', isCity: true },

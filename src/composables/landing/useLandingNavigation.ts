@@ -26,6 +26,7 @@ export const navLinks: LandingNavLink[] = [
     href: '#about',
     children: [
       { label: 'What is PESO?', to: { name: 'what-is-peso' } },
+      { label: 'News & Updates', to: { name: 'news' } },
     ],
   },
   { label: 'Announcements', href: '#contact' },

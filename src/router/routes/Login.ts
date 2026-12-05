@@ -18,6 +18,17 @@ export const loginRoutes: RouteRecordRaw[] = [
     component: WhatIsPesoView
   },
   {
+    // News & Updates (migration 136): every published post, then one page per article
+    path: '/news',
+    name: 'news',
+    component: () => import('@/views/landing/News.vue')
+  },
+  {
+    path: '/news/:slug',
+    name: 'news-article',
+    component: () => import('@/views/landing/NewsArticle.vue')
+  },
+  {
     path: '/gip',
     name: 'gip',
     component: () => import('@/views/landing/Gip.vue'),

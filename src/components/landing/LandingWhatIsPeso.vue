@@ -2,6 +2,7 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import LandingOrgChartCard from '@/components/landing/LandingOrgChartCard.vue'
 import Masonry from '@/components/Masonry.vue'
+import LandingNews from '@/components/landing/LandingNews.vue'
 import { useLandingWhatIsPeso } from '@/composables/landing/useLandingWhatIsPeso'
 
 const {
@@ -180,6 +181,9 @@ const {
           :color-shift-on-hover="false"
         />
       </section>
+
+      <!-- Latest News & Updates under the achievements; each card opens its article page -->
+      <LandingNews />
     </div>
   </section>
 </template>
