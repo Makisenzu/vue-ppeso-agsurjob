@@ -23,7 +23,7 @@ const { title, description, loopLogos, officeFor, isLoading } = useLandingMunici
     <!-- Same height as the loop, so the page doesn't jump when the logos arrive -->
     <div v-if="isLoading" class="flex gap-10 overflow-hidden py-2" aria-busy="true">
       <div v-for="i in 8" :key="i" class="flex w-32 shrink-0 flex-col items-center gap-3">
-        <Skeleton class="size-20 rounded-full" />
+        <Skeleton class="size-24 rounded-full" />
         <Skeleton class="h-4 w-24" />
       </div>
     </div>
@@ -41,13 +41,15 @@ const { title, description, loopLogos, officeFor, isLoading } = useLandingMunici
       class="py-2"
     >
       <template #renderItem="{ item }">
-        <div class="flex w-32 flex-col items-center gap-3 text-center sm:w-36">
+        <!-- py-1 leaves room for the circle's ring, which the loop's overflow would otherwise clip -->
+        <div class="flex w-32 flex-col items-center gap-3 py-1 text-center sm:w-36">
           <!-- Logos keep their own shape inside a white circle, so dark and light logos both read in either mode -->
+          <!-- The image fits inside the circle's padding (LogoLoop's own fixed img height would push it past the edge) -->
           <span
-            class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-2 ring-1 ring-border"
+            class="flex size-24 shrink-0 items-center justify-center rounded-full bg-white p-2.5 ring-1 ring-border"
             :class="{ 'ring-2 ring-primary/50': officeFor(item)?.isCity }"
           >
-            <img v-if="'src' in item" :src="item.src" :alt="item.alt" class="object-contain" />
+            <img v-if="'src' in item" :src="item.src" :alt="item.alt" class="h-full! w-full! object-contain" />
           </span>
           <span class="text-sm leading-tight font-semibold text-pretty text-foreground">{{ item.title }}</span>
         </div>
