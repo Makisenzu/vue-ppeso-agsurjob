@@ -6345,6 +6345,94 @@ export type Database = {
         }
         Relationships: []
       }
+      peso_news_photos: {
+        Row: {
+          created_at: string
+          height: number | null
+          id: string
+          image_path: string
+          post_id: string
+          sort_order: number
+          width: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          height?: number | null
+          id?: string
+          image_path: string
+          post_id: string
+          sort_order?: number
+          width?: number | null
+        }
+        Update: {
+          created_at?: string
+          height?: number | null
+          id?: string
+          image_path?: string
+          post_id?: string
+          sort_order?: number
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "peso_news_photos_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "peso_news_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      peso_news_posts: {
+        Row: {
+          body: string
+          cover_height: number | null
+          cover_path: string | null
+          cover_width: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          published_at: string | null
+          slug: string
+          status: string
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          cover_height?: number | null
+          cover_path?: string | null
+          cover_width?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          published_at?: string | null
+          slug: string
+          status?: string
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          cover_height?: number | null
+          cover_path?: string | null
+          cover_width?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          published_at?: string | null
+          slug?: string
+          status?: string
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       public_page_heroes: {
         Row: {
           description: string | null
