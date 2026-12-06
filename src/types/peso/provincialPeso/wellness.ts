@@ -1,4 +1,4 @@
-/** Free Wellness Services (migrations 140–144): esmdd.wellness_services, wellness_demonstrators, wellness_service_demonstrators */
+/** Free Wellness Services (migrations 140–145): esmdd.wellness_services, wellness_demonstrators, wellness_service_demonstrators */
 
 export const WELLNESS_CATEGORIES = ['Massage', 'Manicure / Pedicure', 'Haircut', 'Rebond'] as const
 export type WellnessCategory = (typeof WELLNESS_CATEGORIES)[number]
@@ -102,6 +102,8 @@ export interface WellnessBeneficiary {
   civil_status: (typeof WELLNESS_CIVIL_STATUSES)[number]
   religion: string | null
   contact_number: string | null
+  /** What they availed: one or more of the service's categories (migration 145) */
+  categories: WellnessCategory[]
 }
 
 export interface WellnessBeneficiaryFormValues {
@@ -120,4 +122,5 @@ export interface WellnessBeneficiaryFormValues {
   civilStatus: WellnessBeneficiary['civil_status'] | ''
   religion: string
   contactNumber: string
+  categories: WellnessCategory[]
 }

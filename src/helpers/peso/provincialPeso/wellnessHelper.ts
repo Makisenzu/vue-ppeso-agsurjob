@@ -198,6 +198,7 @@ export const emptyWellnessBeneficiaryForm = (): WellnessBeneficiaryFormValues =>
   civilStatus: '',
   religion: '',
   contactNumber: '',
+  categories: [],
 })
 
 export const toWellnessBeneficiaryForm = (person: WellnessBeneficiary): WellnessBeneficiaryFormValues => ({
@@ -214,10 +215,12 @@ export const toWellnessBeneficiaryForm = (person: WellnessBeneficiary): Wellness
   civilStatus: person.civil_status,
   religion: person.religion ?? '',
   contactNumber: person.contact_number ?? '',
+  categories: sortWellnessCategories(person.categories ?? []),
 })
 
 export function validateWellnessBeneficiaryForm(values: WellnessBeneficiaryFormValues): WellnessBeneficiaryFormErrors {
   const errors: WellnessBeneficiaryFormErrors = {}
+  if (values.categories.length === 0) errors.categories = 'Pick what they availed.'
   if (!values.firstName.trim()) errors.firstName = 'Enter the first name.'
   else if (values.firstName.trim().length > 80) errors.firstName = 'Keep it under 80 characters.'
   if (values.middleName.trim().length > 80) errors.middleName = 'Keep it under 80 characters.'
@@ -250,6 +253,7 @@ export const toWellnessBeneficiaryRow = (values: WellnessBeneficiaryFormValues) 
   civil_status: values.civilStatus,
   religion: values.religion.trim() || null,
   contact_number: values.contactNumber.trim() || null,
+  categories: sortWellnessCategories(values.categories),
 })
 
 /** "DELA CRUZ, Juan Santos" */

@@ -85,7 +85,7 @@ export const wellnessService = {
       .from('wellness_service_beneficiaries')
       .select(
         'id, service_id, first_name, middle_name, last_name, region, province, city_municipality, barangay, barangay_code, ' +
-          'birth_date, sex, civil_status, religion, contact_number',
+          'birth_date, sex, civil_status, religion, contact_number, categories',
       )
       .eq('service_id', serviceId)
       .order('last_name')

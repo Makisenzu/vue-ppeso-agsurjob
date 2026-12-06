@@ -8,6 +8,7 @@ import DateInputField from '@/components/DateInputField.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -24,9 +25,10 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useWellnessBeneficiaries } from '@/composables/peso/provincialPeso/useWellnessBeneficiaries'
+import type { WellnessCategory } from '@/types/peso/provincialPeso/wellness'
 
 // The Availed By section of a wellness service's page
-const props = defineProps<{ serviceId: string }>()
+const props = defineProps<{ serviceId: string; categories: WellnessCategory[] }>()
 
 const {
   beneficiaries,
@@ -37,6 +39,10 @@ const {
   name,
   address,
   age,
+  availed,
+  availedOptions,
+  isAvailed,
+  toggleAvailed,
   form,
   formTitle,
   formAge,
@@ -70,7 +76,7 @@ const {
   confirmDelete,
   getCard,
   getSwipeActions,
-} = useWellnessBeneficiaries(toRef(props, 'serviceId'))
+} = useWellnessBeneficiaries(toRef(props, 'serviceId'), toRef(props, 'categories'))
 </script>
 
 <template>
@@ -131,6 +137,7 @@ const {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
+              <TableHead class="text-center">Availed</TableHead>
               <TableHead class="text-center">Age</TableHead>
               <TableHead class="text-center">Sex</TableHead>
               <TableHead class="text-center">Civil Status</TableHead>
@@ -143,12 +150,13 @@ const {
           <TableBody>
             <template v-if="isLoading && beneficiaries.length === 0">
               <TableRow v-for="i in 3" :key="i">
-                <TableCell v-for="col in 8" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
+                <TableCell v-for="col in 9" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
               </TableRow>
             </template>
             <template v-else-if="rows.length">
               <TableRow v-for="person in rows" :key="person.id">
                 <TableCell class="font-medium whitespace-nowrap">{{ name(person) }}</TableCell>
+                <TableCell class="text-center">{{ availed(person) }}</TableCell>
                 <TableCell class="text-center tabular-nums">{{ age(person) }}</TableCell>
                 <TableCell class="text-center">{{ person.sex }}</TableCell>
                 <TableCell class="text-center">{{ person.civil_status }}</TableCell>
@@ -177,7 +185,7 @@ const {
               </TableRow>
             </template>
             <TableRow v-else>
-              <TableCell :colspan="8" class="h-24 text-center text-muted-foreground">
+              <TableCell :colspan="9" class="h-24 text-center text-muted-foreground">
                 <template v-if="search">No one matches your search.</template>
                 <template v-else>
                   No one has availed this service yet.
@@ -196,10 +204,33 @@ const {
     <SheetContent class="flex h-full w-full flex-col p-0 sm:max-w-xl">
       <SheetHeader class="shrink-0 border-b px-6 pt-6 pb-4">
         <SheetTitle>{{ formTitle }}</SheetTitle>
-        <SheetDescription class="sr-only">Name, address, birth date, sex, civil status, religion and contact number.</SheetDescription>
+        <SheetDescription class="sr-only">What they availed, name, address, birth date, sex, civil status, religion and contact number.</SheetDescription>
       </SheetHeader>
       <form class="contents" novalidate @submit.prevent="submit">
         <div class="flex-1 space-y-6 overflow-y-auto px-6 py-4">
+          <!-- What they availed: the service's categories -->
+          <section class="grid gap-4">
+            <h3 class="text-sm font-semibold">Availed</h3>
+            <div class="grid grid-cols-2 gap-2" role="group" aria-label="What they availed" :aria-invalid="!!form.errors.categories">
+              <Label
+                v-for="category in availedOptions"
+                :key="category"
+                :for="`availed-category-${category}`"
+                class="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+              >
+                <Checkbox
+                  :id="`availed-category-${category}`"
+                  :model-value="isAvailed(category)"
+                  @update:model-value="toggleAvailed(category, $event === true)"
+                />
+                {{ category }}
+              </Label>
+            </div>
+            <p v-if="form.errors.categories" class="text-sm text-destructive">{{ form.errors.categories }}</p>
+          </section>
+
+          <Separator />
+
           <!-- Personal information -->
           <section class="grid gap-4">
             <h3 class="text-sm font-semibold">Personal Information</h3>

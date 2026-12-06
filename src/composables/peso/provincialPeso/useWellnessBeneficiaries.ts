@@ -10,6 +10,7 @@ import { normalizePsgcName } from '@/helpers/peso/provincialPeso/spesHelper'
 import { todayIsoDate } from '@/helpers/common/signupHelper'
 import {
   emptyWellnessBeneficiaryForm,
+  sortWellnessCategories,
   toWellnessBeneficiaryForm,
   validateWellnessBeneficiaryForm,
   wellnessBeneficiaryAddress,
@@ -22,6 +23,7 @@ import {
   WELLNESS_SEXES,
   type WellnessBeneficiary,
   type WellnessBeneficiaryFormValues,
+  type WellnessCategory,
 } from '@/types/peso/provincialPeso/wellness'
 import type { SearchSelectValue } from '@/types/common/searchSelect'
 
@@ -42,7 +44,7 @@ const toOptions = (list: PsgcPlace[]) =>
   [...list].sort((a, b) => a.name.localeCompare(b.name)).map((place) => ({ value: String(place.code), label: place.name }))
 
 /** Wellness service page → Availed By: the people who availed it, with Add / Edit (a Sheet) and Delete */
-export function useWellnessBeneficiaries(serviceId: Ref<string>) {
+export function useWellnessBeneficiaries(serviceId: Ref<string>, serviceCategories: Ref<WellnessCategory[]>) {
   const store = useWellnessStore()
   const { beneficiaries, isLoadingBeneficiaries, beneficiariesError, isSavingBeneficiary, isDeletingBeneficiary } = storeToRefs(store)
   const { religionOptions, isLoadingReferenceLists } = useReferenceLists()
@@ -62,6 +64,8 @@ export function useWellnessBeneficiaries(serviceId: Ref<string>) {
   const name = (person: WellnessBeneficiary) => wellnessBeneficiaryName(person)
   const address = (person: WellnessBeneficiary) => wellnessBeneficiaryAddress(person)
   const age = (person: WellnessBeneficiary) => wellnessBeneficiaryAge(person) ?? '—'
+  /** "Massage, Haircut" */
+  const availed = (person: WellnessBeneficiary) => sortWellnessCategories(person.categories ?? []).join(', ') || '—'
 
   // ─── Add / edit ───
   const form = reactive({
@@ -75,6 +79,16 @@ export function useWellnessBeneficiaries(serviceId: Ref<string>) {
 
   const clearError = (key: keyof WellnessBeneficiaryFormValues) => {
     if (form.errors[key]) form.errors = { ...form.errors, [key]: undefined }
+  }
+
+  // ─── What they availed: one or more of the service's categories ───
+  const availedOptions = computed(() => sortWellnessCategories(serviceCategories.value))
+  const isAvailed = (category: WellnessCategory) => form.values.categories.includes(category)
+  function toggleAvailed(category: WellnessCategory, picked: boolean) {
+    form.values.categories = picked
+      ? sortWellnessCategories([...form.values.categories, category])
+      : form.values.categories.filter((value) => value !== category)
+    clearError('categories')
   }
 
   const sexOptions = WELLNESS_SEXES.map((sex) => ({ value: sex, label: sex }))
@@ -217,7 +231,9 @@ export function useWellnessBeneficiaries(serviceId: Ref<string>) {
     Object.assign(codes, { region: '', province: '', city: '' })
     void restoreAddress(values)
   }
-  const openCreate = () => openForm(null, emptyWellnessBeneficiaryForm())
+  /** A service with one category starts with it ticked */
+  const openCreate = () =>
+    openForm(null, { ...emptyWellnessBeneficiaryForm(), categories: availedOptions.value.length === 1 ? [...availedOptions.value] : [] })
   const openEdit = (person: WellnessBeneficiary) => openForm(person.id, toWellnessBeneficiaryForm(person))
 
   async function submit() {
@@ -246,7 +262,7 @@ export function useWellnessBeneficiaries(serviceId: Ref<string>) {
   // ─── Mobile cards (DESIGN.md §13.2) ───
   const getCard = (person: WellnessBeneficiary): SwipeCard => ({
     title: name(person),
-    subtitle: [`${age(person)} yrs`, person.sex, person.city_municipality].join(' · '),
+    subtitle: [availed(person), `${age(person)} yrs`, person.sex].join(' · '),
   })
   const getSwipeActions = (person: WellnessBeneficiary): SwipeAction[] => [
     { id: 'delete', label: 'Delete', icon: Trash2, onSelect: () => requestDelete(person), dismiss: true },
@@ -262,6 +278,10 @@ export function useWellnessBeneficiaries(serviceId: Ref<string>) {
     name,
     address,
     age,
+    availed,
+    availedOptions,
+    isAvailed,
+    toggleAvailed,
     form,
     formTitle,
     formAge,

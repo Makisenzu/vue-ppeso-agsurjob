@@ -158,7 +158,7 @@ const { form, title: formTitle, isSaving } = serviceForm
       </Card>
 
       <!-- ─── Who availed it ─── -->
-      <WellnessServiceBeneficiaries :service-id="service.id" />
+      <WellnessServiceBeneficiaries :service-id="service.id" :categories="service.categories" />
     </template>
 
     <!-- ─── Edit wellness service (a long form, so a Sheet: DESIGN.md 5.1) ─── -->
