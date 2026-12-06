@@ -1,17 +1,10 @@
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useSiteContentStore } from '@/stores/common/siteContentStore'
-import { ORG_EMPLOYMENT_STATUS_LABELS, type OrgChartStatus } from '@/types/common/siteContent'
 
 export interface LandingPesoService {
   name: string
   description: string
-}
-
-export interface LandingPesoStatusStyle {
-  label: string
-  /** Card border in the status color (also the legend's swatch) */
-  border: string
 }
 
 export interface LandingPesoLaw {
@@ -53,25 +46,13 @@ const SERVICES: LandingPesoService[] = [
   },
 ]
 
-// Legend colors are tokens in style.css (--org-*), following the office's own staffing pattern chart
-const STATUS_STYLES: Record<OrgChartStatus, LandingPesoStatusStyle> = {
-  elected: { label: ORG_EMPLOYMENT_STATUS_LABELS.elected, border: 'border-org-elected' },
-  permanent: { label: ORG_EMPLOYMENT_STATUS_LABELS.permanent, border: 'border-org-permanent' },
-  casual: { label: ORG_EMPLOYMENT_STATUS_LABELS.casual, border: 'border-org-casual' },
-  job_order: { label: ORG_EMPLOYMENT_STATUS_LABELS.job_order, border: 'border-org-job-order' },
-  vacant: { label: 'Vacant', border: 'border-dashed border-muted-foreground/60' },
-}
-
-const LEGEND = Object.values(STATUS_STYLES)
-
 /** "What is PESO?" page (/what-is-peso), under its banner: a definition and legal basis on the left, the office's services listed on the right,
- * then the organizational structure and staffing pattern below. */
+ * then the Municipal PESOs, achievements and news. The org chart has its own page (useLandingOrgStructure). */
 export function useLandingWhatIsPeso() {
-  // The chart is managed by Provincial PESO in Site Contents → Organizational chart (migration 052)
   const store = useSiteContentStore()
-  const { orgChart, isOrgChartLoading, achievements, isAchievementsLoading } = storeToRefs(store)
+  const { achievements, isAchievementsLoading } = storeToRefs(store)
 
-  // PESO's achievements under the chart, managed in Site Contents → Achievements (migration 059). Tiles keep
+  // PESO's achievements, managed in Site Contents → Achievements (migration 059). Tiles keep
   // each photo's aspect ratio from its stored size; photos without one get a square tile. A click opens the
   // full photo; the title shows on hover.
   const achievementItems = computed(() =>
@@ -86,7 +67,6 @@ export function useLandingWhatIsPeso() {
   )
 
   onMounted(() => {
-    void store.loadOrgChart()
     void store.loadAchievements()
   })
 
@@ -98,12 +78,6 @@ export function useLandingWhatIsPeso() {
       'It is the first stop for anyone looking for work, and for employers looking for workers, in the province.',
     laws: LAWS,
     services: SERVICES,
-    chartTitle: 'Provincial Public Employment Service Office',
-    chartDescription: 'Organizational Structure and Staffing Pattern.',
-    orgChart,
-    isOrgChartLoading,
-    legend: LEGEND,
-    statusStyles: STATUS_STYLES,
     achievementsTitle: 'Achievements',
     achievementsDescription: 'Awards, recognitions and milestones of the Provincial Public Employment Service Office.',
     achievementItems,

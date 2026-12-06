@@ -32,6 +32,12 @@ export const applicantRoutes : RouteRecordRaw[] = [
         meta: { fullWidth: true }
       },
       {
+        path: 'org-structure',
+        name: 'applicant-org-structure',
+        component: () => import('@/components/applicant/About/ApplicantOrgStructure.vue'),
+        meta: { fullWidth: true }
+      },
+      {
         path: 'notification',
         name: 'notification',
         component: () => import('@/components/NotificationCenter.vue'),

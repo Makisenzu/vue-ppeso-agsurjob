@@ -205,6 +205,7 @@ export const useSiteContentStore = defineStore('siteContent', () => {
     resetPageHero,
     orgChart,
     isOrgChartLoading,
+    isOrgChartLoaded,
     loadOrgChart,
     resetOrgChart,
     achievements,

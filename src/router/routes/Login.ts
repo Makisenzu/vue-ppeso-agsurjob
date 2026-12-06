@@ -18,6 +18,12 @@ export const loginRoutes: RouteRecordRaw[] = [
     component: WhatIsPesoView
   },
   {
+    // The Provincial PESO's org chart (Site Contents → Organizational chart), under About
+    path: '/org-structure',
+    name: 'org-structure',
+    component: () => import('@/views/landing/OrgStructure.vue')
+  },
+  {
     // News & Updates (migration 136): every published post, then one page per article
     path: '/news',
     name: 'news',

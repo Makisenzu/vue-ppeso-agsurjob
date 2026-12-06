@@ -36,6 +36,7 @@ const navItems: ApplicantNavItem[] = [
     title: 'About',
     children: [
       { title: 'What is PESO?', to: { name: 'applicant-what-is-peso' } },
+      { title: 'Organizational Structure', to: { name: 'applicant-org-structure' } },
     ],
   },
   { title: 'Announcements', to: { name: 'home' } },

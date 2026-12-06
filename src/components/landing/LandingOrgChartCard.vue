@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { UserRound } from '@lucide/vue'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import type { LandingPesoStatusStyle } from '@/composables/landing/useLandingWhatIsPeso'
+import type { LandingPesoStatusStyle } from '@/composables/landing/useLandingOrgStructure'
 import type { OrgChartPerson } from '@/types/common/siteContent'
 
 defineProps<{

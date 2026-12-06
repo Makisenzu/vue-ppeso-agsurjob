@@ -392,7 +392,7 @@ export const pesoRoutes: RouteRecordRaw[] = [
           },
         ],
       },
-      // Organizational chart of the What is PESO? page (moved out of Site Contents)
+      // Organizational chart of the public Organizational Structure page (moved out of Site Contents)
       {
         path: 'organizational-chart',
         name: 'provincial-peso-organizational-chart',
