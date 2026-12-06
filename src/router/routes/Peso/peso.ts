@@ -104,6 +104,38 @@ export const pesoRoutes: RouteRecordRaw[] = [
           },
         ],
       },
+      // ─── Free Wellness Services (breadcrumb hierarchy: Free Wellness Services > Demonstrators | Service Details) ───
+      {
+        path: 'wellness-services',
+        meta: { breadcrumb: 'Free Wellness Services', breadcrumbTo: { name: 'provincial-peso-wellness-services' } },
+        children: [
+          {
+            path: '',
+            name: 'provincial-peso-wellness-services',
+            component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessServices.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+          },
+          // Declared before ':id' so "new" and "demonstrators" are not read as a service id
+          {
+            path: 'new',
+            name: 'provincial-peso-wellness-service-new',
+            component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessServiceCreate.vue'),
+            meta: { breadcrumb: 'Add Wellness Service', requiresAuth: true, role: 'provincial_peso' },
+          },
+          {
+            path: 'demonstrators',
+            name: 'provincial-peso-wellness-demonstrators',
+            component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessDemonstrators.vue'),
+            meta: { breadcrumb: 'Demonstrators', requiresAuth: true, role: 'provincial_peso' },
+          },
+          {
+            path: ':id',
+            name: 'provincial-peso-wellness-service-details',
+            component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessServiceDetails.vue'),
+            meta: { breadcrumb: 'Service Details', requiresAuth: true, role: 'provincial_peso' },
+          },
+        ],
+      },
       // ─── GIP (breadcrumb hierarchy: GIP > Details > Deploy Intern | Appointments | Intern Details > Renew Appointment / GIP > Applicants > Applicant Details / Priority Ranking) ───
       {
         path: 'gip',

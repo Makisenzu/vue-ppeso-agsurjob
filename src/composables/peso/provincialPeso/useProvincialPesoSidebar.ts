@@ -36,7 +36,7 @@ export interface ProvincialPesoSidebarItem {
 const sddItems: ProvincialPesoSidebarItem[] = [
   { title: 'JobStart', to: { name: 'provincial-peso-dashboard' }, icon: TrendingUp },
   { title: 'Skills Training', to: { name: 'provincial-peso-skills-training' }, icon: SportShoe },
-  { title: 'Free Wellness Services', to: { name: 'provincial-peso-dashboard' }, icon: Leaf },
+  { title: 'Free Wellness Services', to: { name: 'provincial-peso-wellness-services' }, icon: Leaf },
   { title: 'Skill Tagging', to: { name: 'provincial-peso-skills-repository' }, icon: Database },
   { title: 'Skill List', to: { name: 'provincial-peso-skill-list' }, icon: ListChecks },
 ]
