@@ -302,6 +302,31 @@ export interface SkillsDemandVacancyOption extends SkillsDemandVacancy {
 }
 
 /** One required skill of a picked vacancy, counted in the vacancy's municipality (esmdd.skills_demand_vacancy_skills) */
+/** A jobseeker who meets the most of a vacancy's required skills (esmdd.skills_demand_vacancy_matches, migration 138) */
+export interface SkillsDemandVacancyMatch {
+  applicant_id: string
+  /** Upper case, as on the NSRP */
+  surname: string
+  first_name: string
+  middle_name: string | null
+  suffix: string | null
+  /** Contact numbers, comma-separated */
+  contact_number: string | null
+  email: string | null
+  sex: string | null
+  civil_status: string | null
+  /** ISO date */
+  date_of_birth: string | null
+  employment_status: string | null
+  barangay: string | null
+  municipality: string | null
+  /** Required skills met, of `required` */
+  matched: number
+  required: number
+  matched_skills: string[]
+  missing_skills: string[]
+}
+
 export interface SkillsDemandVacancySkill {
   skill_id: number
   skill_name: string

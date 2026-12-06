@@ -18,6 +18,7 @@ import type {
   SkillsDemandSupplier,
   SkillsDemandSupply,
   SkillsDemandVacancy,
+  SkillsDemandVacancyMatch,
   SkillsDemandVacancyOption,
   SkillsDemandVacancySkill,
   SkillsTraining,
@@ -340,6 +341,13 @@ export const skillsTrainingService = {
     const { data, error } = await esmdd().rpc('skills_demand_vacancy_skills', { p_vacancy_id: vacancyId, p_supply: supply })
     if (error) throw new Error(error.message || "Could not load the vacancy's skills.")
     return (data ?? []) as SkillsDemandVacancySkill[]
+  },
+
+  /** The jobseekers who meet the most of a vacancy's required skills (migration 138) */
+  async fetchDemandVacancyMatches(vacancyId: string, supply: SkillsDemandSupply, limit = 3): Promise<SkillsDemandVacancyMatch[]> {
+    const { data, error } = await esmdd().rpc('skills_demand_vacancy_matches', { p_vacancy_id: vacancyId, p_supply: supply, p_limit: limit })
+    if (error) throw new Error(error.message || 'Could not load the best matches.')
+    return (data ?? []) as SkillsDemandVacancyMatch[]
   },
 
   /** Trainings already conducted for a skill (newest first) */

@@ -9,6 +9,7 @@ import type {
   SkillsDemandSummary,
   SkillsDemandSupplier,
   SkillsDemandVacancy,
+  SkillsDemandVacancyMatch,
   SkillsDemandVacancyOption,
   SkillsDemandVacancySkill,
   SkillsTraining,
@@ -103,6 +104,11 @@ export const useSkillsDemandStore = defineStore('pesoSkillsDemand', () => {
   const vacancySkillsError = ref<string | null>(null)
   let vacancySkillsRequest = 0
 
+  // The jobseekers who meet the most of the picked vacancy's required skills, loaded with its skills
+  const vacancyMatches = ref<SkillsDemandVacancyMatch[]>([])
+  const isLoadingVacancyMatches = ref(false)
+  const vacancyMatchesError = ref<string | null>(null)
+
   async function loadVacancySkills(): Promise<void> {
     const current = ++vacancySkillsRequest
     const vacancyId = filters.vacancy
@@ -110,18 +116,37 @@ export const useSkillsDemandStore = defineStore('pesoSkillsDemand', () => {
       vacancySkills.value = []
       vacancySkillsError.value = null
       isLoadingVacancySkills.value = false
+      vacancyMatches.value = []
+      vacancyMatchesError.value = null
+      isLoadingVacancyMatches.value = false
       return
     }
     isLoadingVacancySkills.value = true
     vacancySkillsError.value = null
-    try {
-      const skills = await skillsTrainingService.fetchDemandVacancySkills(vacancyId, filters.supply)
-      if (current === vacancySkillsRequest) vacancySkills.value = skills
-    } catch (error) {
-      if (current === vacancySkillsRequest) vacancySkillsError.value = errorMessageOf(error, "Could not load the vacancy's skills.")
-    } finally {
-      if (current === vacancySkillsRequest) isLoadingVacancySkills.value = false
-    }
+    isLoadingVacancyMatches.value = true
+    vacancyMatchesError.value = null
+    await Promise.all([
+      (async () => {
+        try {
+          const skills = await skillsTrainingService.fetchDemandVacancySkills(vacancyId, filters.supply)
+          if (current === vacancySkillsRequest) vacancySkills.value = skills
+        } catch (error) {
+          if (current === vacancySkillsRequest) vacancySkillsError.value = errorMessageOf(error, "Could not load the vacancy's skills.")
+        } finally {
+          if (current === vacancySkillsRequest) isLoadingVacancySkills.value = false
+        }
+      })(),
+      (async () => {
+        try {
+          const matches = await skillsTrainingService.fetchDemandVacancyMatches(vacancyId, filters.supply)
+          if (current === vacancySkillsRequest) vacancyMatches.value = matches
+        } catch (error) {
+          if (current === vacancySkillsRequest) vacancyMatchesError.value = errorMessageOf(error, 'Could not load the best matches.')
+        } finally {
+          if (current === vacancySkillsRequest) isLoadingVacancyMatches.value = false
+        }
+      })(),
+    ])
   }
 
   // ─── One skill (its own page): the whole province, broken down by municipality ───
@@ -259,6 +284,9 @@ export const useSkillsDemandStore = defineStore('pesoSkillsDemand', () => {
     vacancySkills,
     isLoadingVacancySkills,
     vacancySkillsError,
+    vacancyMatches,
+    isLoadingVacancyMatches,
+    vacancyMatchesError,
     loadVacancySkills,
     skill,
     isLoadingSkill,
