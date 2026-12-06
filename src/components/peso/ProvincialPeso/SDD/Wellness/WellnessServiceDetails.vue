@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -134,17 +135,25 @@ const { form, title: formTitle, isSaving } = serviceForm
         </CardHeader>
         <CardContent class="p-0">
           <p v-if="service.demonstrators.length === 0" class="p-8 text-center text-sm text-muted-foreground">No demonstrators listed.</p>
-          <ul v-else class="divide-y">
-            <li v-for="demonstrator in service.demonstrators" :key="demonstrator.id" class="flex items-center gap-3 px-4 py-3">
-              <span class="grid min-w-0 flex-1 gap-0.5">
-                <span class="truncate text-sm font-medium">{{ demonstrator.full_name }}</span>
-                <span class="truncate text-xs text-muted-foreground">
-                  {{ demonstrator.category }} · {{ demonstrator.contact_number || 'No contact number' }}
-                </span>
-              </span>
-              <Badge v-if="!demonstrator.is_active" variant="outline" class="shrink-0 text-muted-foreground">Inactive</Badge>
-            </li>
-          </ul>
+          <Table v-else>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="pl-4">Name</TableHead>
+                <TableHead class="text-center">Category</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="demonstrator in service.demonstrators" :key="demonstrator.id">
+                <TableCell class="pl-4 font-medium">
+                  <span class="flex items-center gap-2">
+                    <span class="truncate">{{ demonstrator.full_name }}</span>
+                    <Badge v-if="!demonstrator.is_active" variant="outline" class="shrink-0 text-muted-foreground">Inactive</Badge>
+                  </span>
+                </TableCell>
+                <TableCell class="text-center">{{ demonstrator.category }}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 
