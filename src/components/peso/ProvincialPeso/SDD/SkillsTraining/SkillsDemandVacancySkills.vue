@@ -128,10 +128,6 @@ const {
     </div>
 
 
-    <p class="border-t px-4 py-3 text-xs text-muted-foreground">
-      Demand: slots. Supply: jobseekers in {{ vacancy?.place ?? 'its municipality' }} with the skill. Surplus: supply left after the slots.
-    </p>
-
     <!-- Best matches: the jobseekers who meet the most of the vacancy's required skills -->
     <section class="border-t px-4 py-3" aria-labelledby="vacancy-matches-title">
       <h3 id="vacancy-matches-title" class="text-sm font-semibold">Top 3 matches</h3>
