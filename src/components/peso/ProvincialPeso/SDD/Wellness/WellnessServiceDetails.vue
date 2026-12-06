@@ -88,16 +88,16 @@ const { form, title: formTitle, isSaving } = serviceForm
           <CardContent>
             <dl class="grid gap-4 text-sm sm:grid-cols-2">
               <div class="sm:col-span-2">
+                <dt class="text-xs text-muted-foreground">Categories</dt>
+                <dd class="font-medium">{{ service.categories.join(', ') }}</dd>
+              </div>
+              <div class="sm:col-span-2">
                 <dt class="text-xs text-muted-foreground">Schedule</dt>
                 <dd class="font-medium tabular-nums">{{ schedule }}</dd>
               </div>
               <div class="sm:col-span-2">
                 <dt class="text-xs text-muted-foreground">Location</dt>
                 <dd class="font-medium break-words">{{ place }}</dd>
-              </div>
-              <div class="sm:col-span-2">
-                <dt class="text-xs text-muted-foreground">Categories</dt>
-                <dd class="font-medium">{{ service.categories.join(', ') }}</dd>
               </div>
               <div>
                 <dt class="text-xs text-muted-foreground">Demonstrators</dt>
