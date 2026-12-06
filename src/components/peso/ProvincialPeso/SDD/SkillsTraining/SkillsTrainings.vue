@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FlexRender } from '@tanstack/vue-table'
-import { AlertCircle, GraduationCap, Loader2, Plus, RefreshCw, Search, Trash2, TrendingUp, X } from '@lucide/vue'
+import { AlertCircle, GraduationCap, Loader2, Plus, RefreshCw, Search, Trash2, X } from '@lucide/vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { Badge } from '@/components/ui/badge'
@@ -68,7 +68,6 @@ const {
   openCreateTraining,
   trainingAttachmentField,
   submitTraining,
-  goToDemand,
   goToRecommendations,
 } = useSkillsTrainings()
 </script>
@@ -91,17 +90,6 @@ const {
         >
           <GraduationCap class="size-4 shrink-0" />
           Recommended
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          class="cursor-pointer"
-          title="Skills Demand"
-          aria-label="Skills Demand"
-          @click="goToDemand"
-        >
-          <TrendingUp class="size-4 shrink-0" />
-          Demand
         </Button>
         <Button variant="outline" size="sm" class="cursor-pointer" :disabled="isLoadingTrainings" @click="reload">
           <RefreshCw :class="['size-4 shrink-0', isLoadingTrainings && 'animate-spin']" />

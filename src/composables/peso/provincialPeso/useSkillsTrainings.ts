@@ -219,7 +219,6 @@ export function useSkillsTrainings() {
     ]
   }
 
-  const goToDemand = () => router.push({ name: 'provincial-peso-skills-demand' })
   const goToRecommendations = () => router.push({ name: 'provincial-peso-training-recommendations' })
 
   return {
@@ -266,7 +265,6 @@ export function useSkillsTrainings() {
     openCreateTraining,
     trainingAttachmentField,
     submitTraining,
-    goToDemand,
     goToRecommendations,
   }
 }

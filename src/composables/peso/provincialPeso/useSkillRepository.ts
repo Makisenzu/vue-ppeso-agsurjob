@@ -68,6 +68,10 @@ export function useSkillRepository() {
     return store.loadRepositoryData()
   }
 
+  function goToDemand() {
+    void router.push({ name: 'provincial-peso-skills-demand' })
+  }
+
   function gotoMunicipality(name: string) {
     void router.push({
       name: 'provincial-peso-skills-repository-details',
@@ -151,6 +155,7 @@ export function useSkillRepository() {
 
     // Methods
     refreshRecords,
+    goToDemand,
     gotoMunicipality,
     selectMunicipality,
     selectSkillFilter,

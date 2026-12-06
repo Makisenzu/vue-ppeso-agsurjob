@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Eye, RefreshCw, Search, X, Info, MapPin } from '@lucide/vue'
+import { Eye, RefreshCw, Search, X, Info, MapPin, TrendingUp } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -31,6 +31,7 @@ const {
   hasAlternativeMatches,
   alternativeMatchesCount,
   refreshRecords,
+  goToDemand,
   gotoMunicipality,
   selectMunicipality,
   selectSkillFilter,
@@ -56,6 +57,10 @@ const {
         <Button variant="outline" :disabled="isLoading" @click="refreshRecords">
           <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': isLoading }" />
           <span class="ml-2">Refresh</span>
+        </Button>
+        <Button variant="outline" title="Skills Demand" aria-label="Skills Demand" @click="goToDemand">
+          <TrendingUp class="h-4 w-4" />
+          <span class="ml-2">Demand</span>
         </Button>
       </div>
     </div>

@@ -42,33 +42,7 @@ export const pesoRoutes: RouteRecordRaw[] = [
             component: () => import('@/components/peso/ProvincialPeso/Common/SkillRepository/SkillRepository.vue'),
             meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
           },
-          {
-            path: ':id',
-            name: 'provincial-peso-skills-repository-details',
-            component: () => import('@/components/peso/ProvincialPeso/Common/SkillRepository/MunicipalitySkillData.vue'),
-            meta: { breadcrumb: 'Municipality Skills', requiresAuth: true, role: 'provincial_peso' },
-          },
-        ],
-      },
-      // ─── Skills Training (breadcrumb hierarchy: Skills Training > Skills Demand > Skill Details | Training Details) ───
-      {
-        path: 'skills-training',
-        meta: { breadcrumb: 'Skills Training', breadcrumbTo: { name: 'provincial-peso-skills-training' } },
-        children: [
-          // Trainings Conducted: the module's main page
-          {
-            path: '',
-            name: 'provincial-peso-skills-training',
-            component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainings.vue'),
-            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-          },
-          // Declared before ':id' so "recommendations" / "demand" are not read as a training id
-          {
-            path: 'recommendations',
-            name: 'provincial-peso-training-recommendations',
-            component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/TrainingRecommendations.vue'),
-            meta: { breadcrumb: 'Recommended Trainings', requiresAuth: true, role: 'provincial_peso' },
-          },
+          // Declared before ':id' so "demand" is not read as a municipality
           {
             path: 'demand',
             meta: { breadcrumb: 'Skills Demand', breadcrumbTo: { name: 'provincial-peso-skills-demand' } },
@@ -94,6 +68,33 @@ export const pesoRoutes: RouteRecordRaw[] = [
                 meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Course Details' },
               },
             ],
+          },
+          {
+            path: ':id',
+            name: 'provincial-peso-skills-repository-details',
+            component: () => import('@/components/peso/ProvincialPeso/Common/SkillRepository/MunicipalitySkillData.vue'),
+            meta: { breadcrumb: 'Municipality Skills', requiresAuth: true, role: 'provincial_peso' },
+          },
+        ],
+      },
+      // ─── Skills Training (breadcrumb hierarchy: Skills Training > Training Details) ───
+      {
+        path: 'skills-training',
+        meta: { breadcrumb: 'Skills Training', breadcrumbTo: { name: 'provincial-peso-skills-training' } },
+        children: [
+          // Trainings Conducted: the module's main page
+          {
+            path: '',
+            name: 'provincial-peso-skills-training',
+            component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainings.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+          },
+          // Declared before ':id' so "recommendations" is not read as a training id
+          {
+            path: 'recommendations',
+            name: 'provincial-peso-training-recommendations',
+            component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/TrainingRecommendations.vue'),
+            meta: { breadcrumb: 'Recommended Trainings', requiresAuth: true, role: 'provincial_peso' },
           },
           {
             path: ':id',
