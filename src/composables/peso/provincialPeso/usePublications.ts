@@ -10,6 +10,6 @@ export function usePublications() {
 
   return {
     title: 'Publications',
-    description: 'News & Updates about the office’s activities, shown on the What is PESO? page and the News pages.',
+    description: 'News & Updates about the office’s activities.',
   }
 }

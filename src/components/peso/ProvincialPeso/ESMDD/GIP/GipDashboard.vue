@@ -98,7 +98,7 @@ const applicantsChart = computed(() => ({
       <div class="space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Government Internship Program (GIP)</h1>
         <p class="text-sm text-muted-foreground">
-          Monitoring and comparative demographic distribution of deployed interns for PGAS and DOLE.
+          Deployed interns of PGAS and DOLE.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
