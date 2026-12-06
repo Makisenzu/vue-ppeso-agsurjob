@@ -35,6 +35,14 @@ export const getCities = async (provinceCode: string) => {
   })
 }
 
+/** Cities / municipalities of a region with no provinces (NCR) */
+export const getRegionCities = async (regionCode: string) => {
+  return getOrSetPersistentCache(buildPsgcCacheKey(`/regions/${regionCode}/cities-municipalities/`), PSGC_CACHE_TTL_MS, async () => {
+    const { data } = await psgcApi.get(`/regions/${regionCode}/cities-municipalities/`)
+    return data.data || []
+  })
+}
+
 export const getBarangays = async (cityCode: string) => {
   return getOrSetPersistentCache(buildPsgcCacheKey(`/cities-municipalities/${cityCode}/barangays/`), PSGC_CACHE_TTL_MS, async () => {
     const { data } = await psgcApi.get(`/cities-municipalities/${cityCode}/barangays/`)
