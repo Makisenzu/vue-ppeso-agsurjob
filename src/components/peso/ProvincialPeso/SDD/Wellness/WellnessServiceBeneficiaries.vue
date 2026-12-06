@@ -4,7 +4,7 @@ import { AlertCircle, Loader2, Pencil, Plus, Search, Trash2, X } from '@lucide/v
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import ReferencePicker from '@/components/ReferencePicker.vue'
-import DatePickerField from '@/components/DatePickerField.vue'
+import DateInputField from '@/components/DateInputField.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -226,12 +226,12 @@ const {
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="grid min-w-0 gap-2">
                 <Label for="availed-birth">Birth date</Label>
-                <DatePickerField
+                <DateInputField
                   id="availed-birth"
                   v-model="form.values.birthDate"
                   :max="maxBirthDate"
                   placeholder="MM/DD/YYYY"
-                  class="w-full"
+                  class="w-full min-w-0"
                   :aria-invalid="!!form.errors.birthDate"
                 />
                 <p v-if="form.errors.birthDate" class="text-sm text-destructive">{{ form.errors.birthDate }}</p>
@@ -245,7 +245,7 @@ const {
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="grid min-w-0 gap-2">
                 <Label for="availed-sex">Sex</Label>
-                <SearchSelect id="availed-sex" v-model="sexModel" :options="sexOptions" placeholder="Select sex" class="w-full" :aria-invalid="!!form.errors.sex" />
+                <SearchSelect id="availed-sex" v-model="sexModel" :options="sexOptions" placeholder="Select sex" class="w-full min-w-0" :aria-invalid="!!form.errors.sex" />
                 <p v-if="form.errors.sex" class="text-sm text-destructive">{{ form.errors.sex }}</p>
               </div>
               <div class="grid min-w-0 gap-2">
@@ -255,7 +255,7 @@ const {
                   v-model="civilStatusModel"
                   :options="civilStatusOptions"
                   placeholder="Select civil status"
-                  class="w-full"
+                  class="w-full min-w-0"
                   :aria-invalid="!!form.errors.civilStatus"
                 />
                 <p v-if="form.errors.civilStatus" class="text-sm text-destructive">{{ form.errors.civilStatus }}</p>
@@ -315,7 +315,7 @@ const {
                   :options="regionOptions"
                   placeholder="Select region"
                   search-placeholder="Search region"
-                  class="w-full"
+                  class="w-full min-w-0"
                   :aria-invalid="!!form.errors.region"
                 />
                 <p v-if="form.errors.region" class="text-sm text-destructive">{{ form.errors.region }}</p>
@@ -329,7 +329,7 @@ const {
                   :disabled="!codes.region"
                   placeholder="Select province"
                   search-placeholder="Search province"
-                  class="w-full"
+                  class="w-full min-w-0"
                 />
               </div>
               <div class="grid min-w-0 gap-2">
@@ -341,7 +341,7 @@ const {
                   :disabled="cityOptions.length === 0"
                   placeholder="Select city / municipality"
                   search-placeholder="Search city / municipality"
-                  class="w-full"
+                  class="w-full min-w-0"
                   :aria-invalid="!!form.errors.cityMunicipality"
                 />
                 <p v-if="form.errors.cityMunicipality" class="text-sm text-destructive">{{ form.errors.cityMunicipality }}</p>
@@ -355,7 +355,7 @@ const {
                   :disabled="!codes.city"
                   placeholder="Select barangay"
                   search-placeholder="Search barangay"
-                  class="w-full"
+                  class="w-full min-w-0"
                   :aria-invalid="!!form.errors.barangay"
                 />
                 <p v-if="form.errors.barangay" class="text-sm text-destructive">{{ form.errors.barangay }}</p>
