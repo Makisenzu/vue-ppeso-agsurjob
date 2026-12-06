@@ -26,9 +26,6 @@ const {
   loadError,
   schedule,
   place,
-  status,
-  statusClass,
-  categoryClass,
   pin,
   directionsUrl,
   serviceForm,
@@ -55,12 +52,6 @@ const { form, title: formTitle, isSaving } = serviceForm
         <Skeleton v-if="isLoading && !service" class="h-8 w-72 max-w-full" />
         <template v-else-if="service">
           <h1 class="text-2xl font-bold tracking-tight break-words sm:text-3xl">{{ service.title }}</h1>
-          <div class="flex flex-wrap items-center gap-2">
-            <Badge v-for="category in service.categories" :key="category" variant="outline" :class="categoryClass(category)">
-              {{ category }}
-            </Badge>
-            <Badge v-if="status" variant="outline" :class="statusClass">{{ status }}</Badge>
-          </div>
         </template>
       </div>
       <div v-if="service" class="flex flex-wrap items-center gap-2">
