@@ -70,7 +70,7 @@ const {
       <div class="flex items-center gap-2.5 rounded-xl border bg-card p-2.5 shadow-2xs">
         <div>
           <p class="text-[11px] font-medium text-muted-foreground">Total Applicants</p>
-          <p class="text-base font-bold text-foreground">{{ stats.totalApplicants }}</p>
+          <p class="text-2xl leading-tight font-bold tabular-nums text-foreground">{{ stats.totalApplicants }}</p>
           <p v-if="stats.outsideApplicants > 0" class="text-[10px] text-muted-foreground">
             {{ stats.agusanApplicants }} in Agusan • {{ stats.outsideApplicants }} outside
           </p>
@@ -80,7 +80,7 @@ const {
       <div class="flex items-center gap-2.5 rounded-xl border bg-card p-2.5 shadow-2xs">
         <div>
           <p class="text-[11px] font-medium text-muted-foreground">Lowland Applicants</p>
-          <p class="text-base font-bold text-emerald-600 dark:text-emerald-400">
+          <p class="text-2xl leading-tight font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {{ stats.lowlandApplicants }}
           </p>
           <p class="text-[10px] text-muted-foreground">Agusan del Sur LPII</p>
@@ -90,7 +90,7 @@ const {
       <div class="flex items-center gap-2.5 rounded-xl border bg-card p-2.5 shadow-2xs">
         <div>
           <p class="text-[11px] font-medium text-muted-foreground">Upland Applicants</p>
-          <p class="text-base font-bold text-amber-600 dark:text-amber-400">
+          <p class="text-2xl leading-tight font-bold tabular-nums text-amber-600 dark:text-amber-400">
             {{ stats.uplandApplicants }}
           </p>
           <p class="text-[10px] text-muted-foreground">Agusan del Sur LPII</p>
@@ -100,7 +100,7 @@ const {
       <div class="flex items-center gap-2.5 rounded-xl border bg-card p-2.5 shadow-2xs">
         <div>
           <p class="text-[11px] font-medium text-muted-foreground">Wetland Applicants</p>
-          <p class="text-base font-bold text-sky-600 dark:text-sky-400">
+          <p class="text-2xl leading-tight font-bold tabular-nums text-sky-600 dark:text-sky-400">
             {{ stats.wetlandApplicants }}
           </p>
           <p class="text-[10px] text-muted-foreground">Agusan del Sur LPII</p>
@@ -110,7 +110,7 @@ const {
       <div class="col-span-2 sm:col-span-1 flex items-center gap-2.5 rounded-xl border bg-card p-2.5 shadow-2xs">
         <div>
           <p class="text-[11px] font-medium text-muted-foreground">Unique Skills</p>
-          <p class="text-base font-bold text-foreground">{{ stats.totalUniqueSkills }}</p>
+          <p class="text-2xl leading-tight font-bold tabular-nums text-foreground">{{ stats.totalUniqueSkills }}</p>
           <p class="text-[10px] text-muted-foreground">Repository wide</p>
         </div>
       </div>
@@ -266,7 +266,7 @@ const {
                 <TableHead class="text-center">Lowland</TableHead>
                 <TableHead class="text-center">Upland</TableHead>
                 <TableHead class="text-center">Wetland</TableHead>
-                <TableHead>Top Skills</TableHead>
+                <TableHead>Top Skill</TableHead>
                 <TableHead class="text-center">Action</TableHead>
               </TableRow>
             </TableHeader>
@@ -329,7 +329,7 @@ const {
                   <TableCell>
                     <div class="flex flex-wrap items-center gap-1 max-w-50">
                       <Badge
-                        v-for="skill in row.topSkills.slice(0, 2)"
+                        v-for="skill in row.topSkills.slice(0, 1)"
                         :key="skill.name"
                         variant="secondary"
                         class="text-[10px] px-1.5 py-0 cursor-pointer hover:bg-primary hover:text-primary-foreground transition"
@@ -338,10 +338,10 @@ const {
                         {{ skill.name }} ({{ skill.count }})
                       </Badge>
                       <span
-                        v-if="row.allSkills.length > 2"
+                        v-if="row.allSkills.length > 1"
                         class="text-[10px] text-muted-foreground whitespace-nowrap"
                       >
-                        +{{ row.allSkills.length - 2 }} more
+                        +{{ row.allSkills.length - 1 }} more
                       </span>
                       <span
                         v-if="row.topSkills.length === 0"
@@ -395,7 +395,7 @@ const {
                 <TableHead>Municipality / City</TableHead>
                 <TableHead>Province / Origin</TableHead>
                 <TableHead class="text-right">Applicants</TableHead>
-                <TableHead>Top Skills</TableHead>
+                <TableHead>Top Skill</TableHead>
                 <TableHead class="text-center">Action</TableHead>
               </TableRow>
             </TableHeader>
@@ -438,7 +438,7 @@ const {
                   <TableCell>
                     <div class="flex flex-wrap items-center gap-1 max-w-60">
                       <Badge
-                        v-for="skill in row.topSkills.slice(0, 2)"
+                        v-for="skill in row.topSkills.slice(0, 1)"
                         :key="skill.name"
                         variant="secondary"
                         class="text-[10px] px-1.5 py-0 cursor-pointer hover:bg-primary hover:text-primary-foreground transition"
@@ -447,10 +447,10 @@ const {
                         {{ skill.name }} ({{ skill.count }})
                       </Badge>
                       <span
-                        v-if="row.allSkills.length > 2"
+                        v-if="row.allSkills.length > 1"
                         class="text-[10px] text-muted-foreground whitespace-nowrap"
                       >
-                        +{{ row.allSkills.length - 2 }} more
+                        +{{ row.allSkills.length - 1 }} more
                       </span>
                       <span
                         v-if="row.topSkills.length === 0"
