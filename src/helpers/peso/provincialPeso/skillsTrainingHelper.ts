@@ -1,4 +1,6 @@
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
+import { AGUSAN_DEL_SUR_MUNICIPALITIES } from '@/helpers/common/mapboxHelpers'
+import { normalizePlace } from '@/helpers/peso/pesoScopeHelper'
 import type {
   ParticipantStatusFormValues,
   SkillsDemandCourseLevel,
@@ -13,6 +15,18 @@ import type {
 
 /** Rows per page of the trainings, participants, candidates and demand tables */
 export const SKILLS_TRAINING_PAGE_SIZE = 10
+
+/** place_key of the towns of Agusan del Sur (same normalizing as applicants.sr_normalize_geo) */
+const PROVINCE_PLACE_KEYS = new Set(AGUSAN_DEL_SUR_MUNICIPALITIES.map((town) => normalizePlace(town.municipality)))
+
+/**
+ * A By municipality row that belongs to the province. An employer from outside (e.g. Makati City, hiring
+ * through an LRA / SRA) still counts in the demand and gap totals, but its town is not listed. Vacancies with
+ * no town set stay ("unspecified").
+ */
+export function isProvincePlace(placeKey: string): boolean {
+  return placeKey === 'unspecified' || PROVINCE_PLACE_KEYS.has(normalizePlace(placeKey))
+}
 
 /** A training teaches 1 to this many skills (esmdd.save_skills_training) */
 export const TRAINING_MAX_SKILLS = 20

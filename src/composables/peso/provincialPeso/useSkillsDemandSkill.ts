@@ -9,6 +9,7 @@ import {
   trainingRecommendation,
   vacancyStatusBadgeClass,
   vacancyStatusLabel,
+  isProvincePlace,
 } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 import type { SkillsDemandPlace } from '@/types/peso/provincialPeso/skillsTraining'
@@ -33,7 +34,7 @@ export function useSkillsDemandSkill() {
     skill,
     isLoadingSkill,
     skillError,
-    places,
+    places: allPlaces,
     isLoadingPlaces,
     placesError,
     vacancies,
@@ -81,6 +82,9 @@ export function useSkillsDemandSkill() {
   )
 
   // ─── By municipality ───
+  /** Only the province's towns: an outside employer's demand stays in the totals, its town is not listed */
+  const places = computed(() => allPlaces.value.filter((place) => isProvincePlace(place.place_key)))
+
   /** What PESO can do in a municipality, from its own gap / surplus */
   function placeAction(place: SkillsDemandPlace): { label: string; tone: 'gap' | 'surplus' | 'even' } {
     if (place.gap > 0) return { label: `Short ${place.gap.toLocaleString()}`, tone: 'gap' }

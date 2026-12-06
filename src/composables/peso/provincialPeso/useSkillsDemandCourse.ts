@@ -2,7 +2,7 @@ import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useSkillsDemandCoursesStore } from '@/stores/peso/provincialPeso/skillsDemandCoursesStore'
-import { SKILLS_TRAINING_PAGE_SIZE, courseLevelLabel } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
+import { SKILLS_TRAINING_PAGE_SIZE, courseLevelLabel, isProvincePlace } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
 import type { SkillsDemandCoursePlace } from '@/types/peso/provincialPeso/skillsTraining'
 
 const SUPPLY_OPTIONS = [
@@ -24,7 +24,7 @@ export function useSkillsDemandCourse() {
     course,
     isLoadingCourse,
     courseError,
-    places,
+    places: allPlaces,
     isLoadingPlaces,
     placesError,
     suppliers,
@@ -59,6 +59,9 @@ export function useSkillsDemandCourse() {
   )
 
   // ─── By municipality ───
+  /** Only the province's towns: an outside employer's demand stays in the totals, its town is not listed */
+  const places = computed(() => allPlaces.value.filter((place) => isProvincePlace(place.place_key)))
+
   /** What PESO can do in a municipality, from its own gap / surplus */
   function placeStatus(place: SkillsDemandCoursePlace): { label: string; tone: 'gap' | 'surplus' | 'even' } {
     if (place.gap > 0) return { label: `Short ${place.gap.toLocaleString()}`, tone: 'gap' }
