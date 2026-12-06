@@ -236,7 +236,7 @@ export function useSkillsDemand() {
     return [{ id: 'view', label: 'View', icon: a.view.icon, onSelect: a.view.onSelect, dismiss: false }]
   }
 
-  const goToTrainings = () => router.push({ name: 'provincial-peso-skills-training' })
+  const goToSkillTagging = () => router.push({ name: 'provincial-peso-skills-repository' })
   const goToSkillList = () => router.push({ name: 'provincial-peso-skill-list' })
 
   return {
@@ -273,7 +273,7 @@ export function useSkillsDemand() {
     getCard,
     getSwipeActions,
     viewSkill,
-    goToTrainings,
+    goToSkillTagging,
     goToSkillList,
   }
 }

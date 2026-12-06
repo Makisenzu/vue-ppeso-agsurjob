@@ -47,7 +47,7 @@ const {
   getCard,
   getSwipeActions,
   viewSkill,
-  goToTrainings,
+  goToSkillTagging,
   goToSkillList,
 } = useSkillsDemand()
 </script>
@@ -57,9 +57,9 @@ const {
     <!-- ─── Header ─── -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="space-y-1">
-        <Button variant="ghost" size="sm" class="-ml-2 cursor-pointer" @click="goToTrainings">
+        <Button variant="ghost" size="sm" class="-ml-2 cursor-pointer" @click="goToSkillTagging">
           <ArrowLeft class="size-4 shrink-0" />
-          Trainings Conducted
+          Skill Tagging
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Skills Demand</h1>
       </div>
