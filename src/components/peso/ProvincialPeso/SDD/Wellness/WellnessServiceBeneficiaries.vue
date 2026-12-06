@@ -4,9 +4,11 @@ import { AlertCircle, Loader2, Pencil, Plus, Search, Trash2, X } from '@lucide/v
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import ReferencePicker from '@/components/ReferencePicker.vue'
+import DatePickerField from '@/components/DatePickerField.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -191,98 +193,121 @@ const {
 
   <!-- ─── Add / edit who availed (a long form, so a Sheet: DESIGN.md 5.1) ─── -->
   <Sheet v-model:open="form.open">
-    <SheetContent class="flex h-full flex-col p-0 sm:max-w-lg">
-      <SheetHeader class="shrink-0 px-6 pt-6 pb-2">
+    <SheetContent class="flex h-full w-full flex-col p-0 sm:max-w-xl">
+      <SheetHeader class="shrink-0 border-b px-6 pt-6 pb-4">
         <SheetTitle>{{ formTitle }}</SheetTitle>
         <SheetDescription class="sr-only">Name, address, birth date, sex, civil status, religion and contact number.</SheetDescription>
       </SheetHeader>
       <form class="contents" novalidate @submit.prevent="submit">
-        <div class="grid flex-1 grid-cols-1 content-start gap-5 overflow-y-auto px-6 py-4">
-          <!-- Name -->
-          <div class="grid gap-4 sm:grid-cols-3">
-            <div class="grid gap-2">
-              <Label for="availed-first">First name</Label>
-              <Input id="availed-first" v-model="form.values.firstName" maxlength="80" :aria-invalid="!!form.errors.firstName" />
-              <p v-if="form.errors.firstName" class="text-sm text-destructive">{{ form.errors.firstName }}</p>
+        <div class="flex-1 space-y-6 overflow-y-auto px-6 py-4">
+          <!-- Personal information -->
+          <section class="grid gap-4">
+            <h3 class="text-sm font-semibold">Personal Information</h3>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid min-w-0 gap-2">
+                <Label for="availed-first">First name</Label>
+                <Input id="availed-first" v-model="form.values.firstName" maxlength="80" :aria-invalid="!!form.errors.firstName" />
+                <p v-if="form.errors.firstName" class="text-sm text-destructive">{{ form.errors.firstName }}</p>
+              </div>
+              <div class="grid min-w-0 gap-2">
+                <Label for="availed-middle">Middle name <span class="font-normal text-muted-foreground">(optional)</span></Label>
+                <Input id="availed-middle" v-model="form.values.middleName" maxlength="80" :aria-invalid="!!form.errors.middleName" />
+                <p v-if="form.errors.middleName" class="text-sm text-destructive">{{ form.errors.middleName }}</p>
+              </div>
             </div>
-            <div class="grid gap-2">
-              <Label for="availed-middle">Middle name</Label>
-              <Input id="availed-middle" v-model="form.values.middleName" maxlength="80" :aria-invalid="!!form.errors.middleName" />
-              <p v-if="form.errors.middleName" class="text-sm text-destructive">{{ form.errors.middleName }}</p>
-            </div>
-            <div class="grid gap-2">
+
+            <div class="grid min-w-0 gap-2">
               <Label for="availed-last">Last name</Label>
               <Input id="availed-last" v-model="form.values.lastName" maxlength="80" :aria-invalid="!!form.errors.lastName" />
               <p v-if="form.errors.lastName" class="text-sm text-destructive">{{ form.errors.lastName }}</p>
             </div>
-          </div>
 
-          <!-- Birth date (the age shows beside it), sex, civil status -->
-          <div class="grid gap-2">
-            <Label for="availed-birth">Birth date</Label>
-            <div class="flex items-center gap-3">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid min-w-0 gap-2">
+                <Label for="availed-birth">Birth date</Label>
+                <DatePickerField
+                  id="availed-birth"
+                  v-model="form.values.birthDate"
+                  :max="maxBirthDate"
+                  placeholder="MM/DD/YYYY"
+                  class="w-full"
+                  :aria-invalid="!!form.errors.birthDate"
+                />
+                <p v-if="form.errors.birthDate" class="text-sm text-destructive">{{ form.errors.birthDate }}</p>
+              </div>
+              <div class="grid min-w-0 gap-2">
+                <Label for="availed-age">Age</Label>
+                <Input id="availed-age" :model-value="formAge" readonly tabindex="-1" placeholder="From the birth date" class="bg-muted/40" />
+              </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid min-w-0 gap-2">
+                <Label for="availed-sex">Sex</Label>
+                <SearchSelect id="availed-sex" v-model="sexModel" :options="sexOptions" placeholder="Select sex" class="w-full" :aria-invalid="!!form.errors.sex" />
+                <p v-if="form.errors.sex" class="text-sm text-destructive">{{ form.errors.sex }}</p>
+              </div>
+              <div class="grid min-w-0 gap-2">
+                <Label for="availed-civil">Civil status</Label>
+                <SearchSelect
+                  id="availed-civil"
+                  v-model="civilStatusModel"
+                  :options="civilStatusOptions"
+                  placeholder="Select civil status"
+                  class="w-full"
+                  :aria-invalid="!!form.errors.civilStatus"
+                />
+                <p v-if="form.errors.civilStatus" class="text-sm text-destructive">{{ form.errors.civilStatus }}</p>
+              </div>
+            </div>
+
+            <div class="grid min-w-0 gap-2">
+              <Label for="availed-religion">Religion <span class="font-normal text-muted-foreground">(optional)</span></Label>
+              <ReferencePicker
+                id="availed-religion"
+                :key="`religion-${form.id ?? 'new'}-${form.open}`"
+                v-model="form.values.religion"
+                :options="religionOptions"
+                :loading="isLoadingReferenceLists"
+                placeholder="Select religion"
+                search-placeholder="Search religion..."
+              />
+              <p v-if="form.errors.religion" class="text-sm text-destructive">{{ form.errors.religion }}</p>
+            </div>
+          </section>
+
+          <Separator />
+
+          <!-- Contact -->
+          <section class="grid gap-4">
+            <h3 class="text-sm font-semibold">Contact</h3>
+            <div class="grid min-w-0 gap-2">
+              <Label for="availed-contact">Contact number <span class="font-normal text-muted-foreground">(optional)</span></Label>
               <Input
-                id="availed-birth"
-                v-model="form.values.birthDate"
-                type="date"
-                :max="maxBirthDate"
-                class="flex-1"
-                :aria-invalid="!!form.errors.birthDate"
+                id="availed-contact"
+                v-model="form.values.contactNumber"
+                maxlength="30"
+                inputmode="tel"
+                placeholder="e.g. 09123456789"
+                :aria-invalid="!!form.errors.contactNumber"
               />
-              <span v-if="formAge" class="shrink-0 text-sm text-muted-foreground tabular-nums">{{ formAge }}</span>
+              <p v-if="form.errors.contactNumber" class="text-sm text-destructive">{{ form.errors.contactNumber }}</p>
             </div>
-            <p v-if="form.errors.birthDate" class="text-sm text-destructive">{{ form.errors.birthDate }}</p>
-          </div>
+          </section>
 
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div class="grid gap-2">
-              <Label for="availed-sex">Sex</Label>
-              <SearchSelect id="availed-sex" v-model="sexModel" :options="sexOptions" placeholder="Select sex" class="w-full" :aria-invalid="!!form.errors.sex" />
-              <p v-if="form.errors.sex" class="text-sm text-destructive">{{ form.errors.sex }}</p>
-            </div>
-            <div class="grid gap-2">
-              <Label for="availed-civil">Civil status</Label>
-              <SearchSelect
-                id="availed-civil"
-                v-model="civilStatusModel"
-                :options="civilStatusOptions"
-                placeholder="Select civil status"
-                class="w-full"
-                :aria-invalid="!!form.errors.civilStatus"
-              />
-              <p v-if="form.errors.civilStatus" class="text-sm text-destructive">{{ form.errors.civilStatus }}</p>
-            </div>
-          </div>
-
-          <div class="grid gap-2">
-            <Label for="availed-religion">Religion</Label>
-            <ReferencePicker
-              id="availed-religion"
-              :key="`religion-${form.id ?? 'new'}-${form.open}`"
-              v-model="form.values.religion"
-              :options="religionOptions"
-              :loading="isLoadingReferenceLists"
-              placeholder="Select religion"
-              search-placeholder="Search religion..."
-            />
-            <p v-if="form.errors.religion" class="text-sm text-destructive">{{ form.errors.religion }}</p>
-          </div>
-
-          <div class="grid gap-2">
-            <Label for="availed-contact">Contact number</Label>
-            <Input id="availed-contact" v-model="form.values.contactNumber" maxlength="30" inputmode="tel" :aria-invalid="!!form.errors.contactNumber" />
-            <p v-if="form.errors.contactNumber" class="text-sm text-destructive">{{ form.errors.contactNumber }}</p>
-          </div>
+          <Separator />
 
           <!-- Address (PSGC) -->
-          <fieldset class="grid gap-4 rounded-md border p-4">
-            <legend class="px-1 text-sm font-medium">
+          <section class="grid gap-4">
+            <h3 class="flex items-center gap-2 text-sm font-semibold">
               Address
-              <Loader2 v-if="isLoadingPlaces" class="ml-1 inline size-3.5 animate-spin text-muted-foreground" aria-label="Loading places" />
-            </legend>
+              <Loader2 v-if="isLoadingPlaces" class="size-3.5 animate-spin text-muted-foreground" aria-label="Loading places" />
+            </h3>
             <p v-if="addressError" class="text-sm text-destructive">{{ addressError }}</p>
+
             <div class="grid gap-4 sm:grid-cols-2">
-              <div class="grid gap-2">
+              <div class="grid min-w-0 gap-2">
                 <Label for="availed-region">Region</Label>
                 <SearchSelect
                   id="availed-region"
@@ -295,7 +320,7 @@ const {
                 />
                 <p v-if="form.errors.region" class="text-sm text-destructive">{{ form.errors.region }}</p>
               </div>
-              <div v-if="regionHasProvinces || !codes.region" class="grid gap-2">
+              <div v-if="regionHasProvinces || !codes.region" class="grid min-w-0 gap-2">
                 <Label for="availed-province">Province</Label>
                 <SearchSelect
                   id="availed-province"
@@ -307,7 +332,7 @@ const {
                   class="w-full"
                 />
               </div>
-              <div class="grid gap-2">
+              <div class="grid min-w-0 gap-2">
                 <Label for="availed-city">City / Municipality</Label>
                 <SearchSelect
                   id="availed-city"
@@ -321,7 +346,7 @@ const {
                 />
                 <p v-if="form.errors.cityMunicipality" class="text-sm text-destructive">{{ form.errors.cityMunicipality }}</p>
               </div>
-              <div class="grid gap-2">
+              <div class="grid min-w-0 gap-2">
                 <Label for="availed-barangay">Barangay</Label>
                 <SearchSelect
                   id="availed-barangay"
@@ -336,7 +361,7 @@ const {
                 <p v-if="form.errors.barangay" class="text-sm text-destructive">{{ form.errors.barangay }}</p>
               </div>
             </div>
-          </fieldset>
+          </section>
         </div>
 
         <div class="flex shrink-0 justify-end gap-3 border-t border-border px-6 py-4">

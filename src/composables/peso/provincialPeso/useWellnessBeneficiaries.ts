@@ -98,7 +98,7 @@ export function useWellnessBeneficiaries(serviceId: Ref<string>) {
   /** The age the birth date gives, shown beside it */
   const formAge = computed(() => {
     const years = wellnessBeneficiaryAge({ birth_date: form.values.birthDate })
-    return years === null ? '' : `${years} years old`
+    return years === null ? '' : `${years} ${years === 1 ? 'year' : 'years'} old`
   })
 
   // ─── Address (PSGC): region → province → city / municipality → barangay ───
