@@ -23,6 +23,8 @@ import WellnessServiceBeneficiaries from './WellnessServiceBeneficiaries.vue'
 
 const {
   service,
+  totalAvailed,
+  availedByCategory,
   isLoading,
   loadError,
   schedule,
@@ -96,8 +98,12 @@ const { form, title: formTitle, isSaving } = serviceForm
                 <dd class="font-medium tabular-nums">{{ service.demonstrators.length }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-muted-foreground">Availed</dt>
-                <dd class="font-medium tabular-nums">{{ service.beneficiary_count.toLocaleString() }}</dd>
+                <dt class="text-xs text-muted-foreground">Total Availed</dt>
+                <dd class="font-medium tabular-nums">{{ totalAvailed.toLocaleString() }}</dd>
+              </div>
+              <div v-for="item in availedByCategory" :key="item.category">
+                <dt class="text-xs text-muted-foreground">{{ item.category }} Availed</dt>
+                <dd class="font-medium tabular-nums">{{ item.count.toLocaleString() }}</dd>
               </div>
               <div class="sm:col-span-2">
                 <dt class="text-xs text-muted-foreground">Remarks</dt>

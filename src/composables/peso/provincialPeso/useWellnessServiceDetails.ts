@@ -17,7 +17,7 @@ export function useWellnessServiceDetails() {
   const route = useRoute()
   const router = useRouter()
   const store = useWellnessStore()
-  const { service, isLoadingService, serviceError, isDeletingServices } = storeToRefs(store)
+  const { service, isLoadingService, serviceError, isDeletingServices, beneficiaries } = storeToRefs(store)
   const serviceForm = useWellnessServiceForm()
 
   const serviceId = computed(() => (typeof route.params.id === 'string' ? route.params.id : ''))
@@ -57,8 +57,25 @@ export function useWellnessServiceDetails() {
     else void router.push({ name: 'provincial-peso-wellness-services' })
   }
 
+  // ─── Availed: the total, and per category (a person can avail several) ───
+  /** The Availed By list of this service, once loaded */
+  const serviceBeneficiaries = computed(() => beneficiaries.value.filter((person) => person.service_id === service.value?.id))
+
+  const totalAvailed = computed(() =>
+    serviceBeneficiaries.value.length ? serviceBeneficiaries.value.length : (service.value?.beneficiary_count ?? 0),
+  )
+
+  const availedByCategory = computed(() =>
+    (service.value?.categories ?? []).map((category) => ({
+      category,
+      count: serviceBeneficiaries.value.filter((person) => person.categories?.includes(category)).length,
+    })),
+  )
+
   return {
     service,
+    totalAvailed,
+    availedByCategory,
     isLoading: isLoadingService,
     loadError: serviceError,
     schedule,
