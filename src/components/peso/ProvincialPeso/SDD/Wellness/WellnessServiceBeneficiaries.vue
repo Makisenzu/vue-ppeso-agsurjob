@@ -140,8 +140,6 @@ const {
               <TableHead class="text-center">Availed</TableHead>
               <TableHead class="text-center">Age</TableHead>
               <TableHead class="text-center">Sex</TableHead>
-              <TableHead class="text-center">Civil Status</TableHead>
-              <TableHead class="text-center">Religion</TableHead>
               <TableHead class="text-center">Contact Number</TableHead>
               <TableHead>Address</TableHead>
               <TableHead class="text-center">Actions</TableHead>
@@ -150,7 +148,7 @@ const {
           <TableBody>
             <template v-if="isLoading && beneficiaries.length === 0">
               <TableRow v-for="i in 3" :key="i">
-                <TableCell v-for="col in 9" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
+                <TableCell v-for="col in 7" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
               </TableRow>
             </template>
             <template v-else-if="rows.length">
@@ -159,8 +157,6 @@ const {
                 <TableCell class="text-center">{{ availed(person) }}</TableCell>
                 <TableCell class="text-center tabular-nums">{{ age(person) }}</TableCell>
                 <TableCell class="text-center">{{ person.sex }}</TableCell>
-                <TableCell class="text-center">{{ person.civil_status }}</TableCell>
-                <TableCell class="text-center">{{ person.religion || '—' }}</TableCell>
                 <TableCell class="text-center whitespace-nowrap tabular-nums">{{ person.contact_number || '—' }}</TableCell>
                 <TableCell>
                   <span class="block max-w-[280px] truncate" :title="address(person)">{{ address(person) }}</span>
@@ -185,7 +181,7 @@ const {
               </TableRow>
             </template>
             <TableRow v-else>
-              <TableCell :colspan="9" class="h-24 text-center text-muted-foreground">
+              <TableCell :colspan="7" class="h-24 text-center text-muted-foreground">
                 <template v-if="search">No one matches your search.</template>
                 <template v-else>
                   No one has availed this service yet.
