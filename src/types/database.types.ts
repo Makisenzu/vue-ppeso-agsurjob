@@ -4307,6 +4307,212 @@ export type Database = {
         }
         Relationships: []
       }
+      wellness_demonstrators: {
+        Row: {
+          applicant_id: string | null
+          category: string
+          contact_number: string | null
+          created_at: string
+          created_by: string | null
+          full_name: string
+          id: string
+          is_active: boolean
+          remarks: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          applicant_id?: string | null
+          category: string
+          contact_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          full_name: string
+          id?: string
+          is_active?: boolean
+          remarks?: string | null
+          updated_at?: string
+        }
+        Update: {
+          applicant_id?: string | null
+          category?: string
+          contact_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          remarks?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_demonstrators_applicant_id_fkey"
+            columns: ["applicant_id"]
+            isOneToOne: false
+            referencedRelation: "gip_applicant_priority_scores"
+            referencedColumns: ["applicant_id"]
+          },
+        ]
+      }
+      wellness_service_beneficiaries: {
+        Row: {
+          barangay: string
+          barangay_code: string | null
+          birth_date: string
+          city_municipality: string
+          civil_status: string
+          contact_number: string | null
+          created_at: string
+          created_by: string | null
+          first_name: string
+          id: string
+          last_name: string
+          middle_name: string | null
+          province: string | null
+          region: string
+          religion: string | null
+          service_id: string
+          sex: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          barangay: string
+          barangay_code?: string | null
+          birth_date: string
+          city_municipality: string
+          civil_status: string
+          contact_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          first_name: string
+          id?: string
+          last_name: string
+          middle_name?: string | null
+          province?: string | null
+          region: string
+          religion?: string | null
+          service_id: string
+          sex: string
+          updated_at?: string
+        }
+        Update: {
+          barangay?: string
+          barangay_code?: string | null
+          birth_date?: string
+          city_municipality?: string
+          civil_status?: string
+          contact_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          first_name?: string
+          id?: string
+          last_name?: string
+          middle_name?: string | null
+          province?: string | null
+          region?: string
+          religion?: string | null
+          service_id?: string
+          sex?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_service_beneficiaries_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_service_demonstrators: {
+        Row: {
+          demonstrator_id: string
+          service_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          demonstrator_id: string
+          service_id: string
+        }
+        Update: {
+          demonstrator_id?: string
+          service_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_service_demonstrators_demonstrator_id_fkey"
+            columns: ["demonstrator_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_demonstrators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wellness_service_demonstrators_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_services: {
+        Row: {
+          barangay: string | null
+          barangay_code: string | null
+          categories: string[]
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          municipality: string | null
+          purok: string | null
+          remarks: string | null
+          starts_at: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          barangay?: string | null
+          barangay_code?: string | null
+          categories: string[]
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          municipality?: string | null
+          purok?: string | null
+          remarks?: string | null
+          starts_at: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          barangay?: string | null
+          barangay_code?: string | null
+          categories?: string[]
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          municipality?: string | null
+          purok?: string | null
+          remarks?: string | null
+          starts_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       gip_applicant_priority_scores: {
@@ -4867,6 +5073,14 @@ export type Database = {
         Args: { p_skill_ids: number[]; p_training: Json; p_training_id: string }
         Returns: string
       }
+      save_wellness_service: {
+        Args: {
+          p_demonstrator_ids: string[]
+          p_service: Json
+          p_service_id: string
+        }
+        Returns: string
+      }
       search_job_vacancy_applications: {
         Args: {
           p_fit_band?: string
@@ -5052,6 +5266,10 @@ export type Database = {
           vacancies: number
         }[]
       }
+      skills_demand_in_province: {
+        Args: { p_place_key: string }
+        Returns: boolean
+      }
       skills_demand_map: {
         Args: { p_category?: string; p_supply?: string }
         Returns: {
@@ -5168,6 +5386,28 @@ export type Database = {
           slots: number
           vacancy_id: string
           valid_until: string
+        }[]
+      }
+      skills_demand_vacancy_matches: {
+        Args: { p_limit?: number; p_supply?: string; p_vacancy_id: string }
+        Returns: {
+          applicant_id: string
+          barangay: string
+          civil_status: string
+          contact_number: string
+          date_of_birth: string
+          email: string
+          employment_status: string
+          first_name: string
+          matched: number
+          matched_skills: string[]
+          middle_name: string
+          missing_skills: string[]
+          municipality: string
+          required: number
+          sex: string
+          suffix: string
+          surname: string
         }[]
       }
       skills_demand_vacancy_options: {
@@ -5314,6 +5554,15 @@ export type Database = {
       vacancy_in_my_municipality: {
         Args: { p_establishment_id: string }
         Returns: boolean
+      }
+      wellness_applicant_name: {
+        Args: {
+          p_first: string
+          p_middle: string
+          p_suffix: string
+          p_surname: string
+        }
+        Returns: string
       }
       withdraw_from_job_fair: {
         Args: { p_job_fair_id: string }
