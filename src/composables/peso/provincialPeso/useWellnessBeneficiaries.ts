@@ -208,7 +208,9 @@ export function useWellnessBeneficiaries(serviceId: Ref<string>, serviceCategori
   })
 
   /** Selects the saved address again (edit), or Caraga → Agusan del Sur (new) */
-  async function restoreAddress(values: WellnessBeneficiaryFormValues) {
+  async function restoreAddress(formValues: WellnessBeneficiaryFormValues) {
+    // A copy: form.values is this same object, and each pick* below clears the levels under it
+    const values = { ...formValues }
     if (regions.value.length === 0) regions.value = (await withPlaces(getRegions)) ?? []
     const isNew = !values.region
     const region = isNew ? regions.value.find((place) => DEFAULT_REGION.test(place.name)) : byName(regions.value, values.region)
