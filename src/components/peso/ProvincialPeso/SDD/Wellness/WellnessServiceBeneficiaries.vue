@@ -52,6 +52,8 @@ const {
   sexModel,
   civilStatusOptions,
   civilStatusModel,
+  disabilityOptions,
+  disabilityModel,
   religionOptions,
   isLoadingReferenceLists,
   regionOptions,
@@ -137,9 +139,12 @@ const {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
+              <TableHead class="text-center">Position</TableHead>
               <TableHead class="text-center">Availed</TableHead>
               <TableHead class="text-center">Age</TableHead>
               <TableHead class="text-center">Sex</TableHead>
+              <TableHead class="text-center">Disability</TableHead>
+              <TableHead class="text-center">Ethnicity / Tribe</TableHead>
               <TableHead class="text-center">Contact Number</TableHead>
               <TableHead>Address</TableHead>
               <TableHead class="text-center">Actions</TableHead>
@@ -148,15 +153,20 @@ const {
           <TableBody>
             <template v-if="isLoading && beneficiaries.length === 0">
               <TableRow v-for="i in 3" :key="i">
-                <TableCell v-for="col in 7" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
+                <TableCell v-for="col in 10" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
               </TableRow>
             </template>
             <template v-else-if="rows.length">
               <TableRow v-for="person in rows" :key="person.id">
                 <TableCell class="font-medium whitespace-nowrap">{{ name(person) }}</TableCell>
+                <TableCell class="text-center">
+                  <span class="mx-auto block max-w-[180px] truncate" :title="person.position ?? undefined">{{ person.position || '—' }}</span>
+                </TableCell>
                 <TableCell class="text-center">{{ availed(person) }}</TableCell>
                 <TableCell class="text-center tabular-nums">{{ age(person) }}</TableCell>
                 <TableCell class="text-center">{{ person.sex }}</TableCell>
+                <TableCell class="text-center">{{ person.disability || '—' }}</TableCell>
+                <TableCell class="text-center">{{ person.ethnicity || '—' }}</TableCell>
                 <TableCell class="text-center whitespace-nowrap tabular-nums">{{ person.contact_number || '—' }}</TableCell>
                 <TableCell>
                   <span class="block max-w-[280px] truncate" :title="address(person)">{{ address(person) }}</span>
@@ -181,7 +191,7 @@ const {
               </TableRow>
             </template>
             <TableRow v-else>
-              <TableCell :colspan="7" class="h-24 text-center text-muted-foreground">
+              <TableCell :colspan="10" class="h-24 text-center text-muted-foreground">
                 <template v-if="search">No one matches your search.</template>
                 <template v-else>
                   No one has availed this service yet.
@@ -200,7 +210,7 @@ const {
     <SheetContent class="flex h-full w-full flex-col p-0 sm:max-w-xl">
       <SheetHeader class="shrink-0 border-b px-6 pt-6 pb-4">
         <SheetTitle>{{ formTitle }}</SheetTitle>
-        <SheetDescription class="sr-only">What they availed, name, address, birth date, sex, civil status, religion and contact number.</SheetDescription>
+        <SheetDescription class="sr-only">What they availed, name, position, address, birth date, sex, civil status, religion, disability, ethnicity / tribe and contact number.</SheetDescription>
       </SheetHeader>
       <form class="contents" novalidate @submit.prevent="submit">
         <div class="flex-1 space-y-6 overflow-y-auto px-6 py-4">
@@ -248,6 +258,18 @@ const {
               <Label for="availed-last">Last name</Label>
               <Input id="availed-last" v-model="form.values.lastName" maxlength="80" :aria-invalid="!!form.errors.lastName" />
               <p v-if="form.errors.lastName" class="text-sm text-destructive">{{ form.errors.lastName }}</p>
+            </div>
+
+            <div class="grid min-w-0 gap-2">
+              <Label for="availed-position">Position <span class="font-normal text-muted-foreground">(optional)</span></Label>
+              <Input
+                id="availed-position"
+                v-model="form.values.position"
+                maxlength="120"
+                placeholder="e.g. Barangay Captain"
+                :aria-invalid="!!form.errors.position"
+              />
+              <p v-if="form.errors.position" class="text-sm text-destructive">{{ form.errors.position }}</p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -301,6 +323,24 @@ const {
                 search-placeholder="Search religion..."
               />
               <p v-if="form.errors.religion" class="text-sm text-destructive">{{ form.errors.religion }}</p>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid min-w-0 gap-2">
+                <Label for="availed-disability">Disability <span class="font-normal text-muted-foreground">(optional)</span></Label>
+                <SearchSelect id="availed-disability" v-model="disabilityModel" :options="disabilityOptions" class="w-full min-w-0" />
+              </div>
+              <div class="grid min-w-0 gap-2">
+                <Label for="availed-ethnicity">Ethnicity / Tribe <span class="font-normal text-muted-foreground">(optional)</span></Label>
+                <Input
+                  id="availed-ethnicity"
+                  v-model="form.values.ethnicity"
+                  maxlength="100"
+                  placeholder="e.g. Manobo"
+                  :aria-invalid="!!form.errors.ethnicity"
+                />
+                <p v-if="form.errors.ethnicity" class="text-sm text-destructive">{{ form.errors.ethnicity }}</p>
+              </div>
             </div>
           </section>
 

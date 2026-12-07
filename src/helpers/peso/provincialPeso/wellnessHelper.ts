@@ -211,6 +211,9 @@ export const emptyWellnessBeneficiaryForm = (): WellnessBeneficiaryFormValues =>
   civilStatus: '',
   religion: '',
   contactNumber: '',
+  position: '',
+  disability: '',
+  ethnicity: '',
   categories: [],
 })
 
@@ -228,6 +231,9 @@ export const toWellnessBeneficiaryForm = (person: WellnessBeneficiary): Wellness
   civilStatus: person.civil_status,
   religion: person.religion ?? '',
   contactNumber: person.contact_number ?? '',
+  position: person.position ?? '',
+  disability: person.disability ?? '',
+  ethnicity: person.ethnicity ?? '',
   categories: sortWellnessCategories(person.categories ?? []),
 })
 
@@ -249,6 +255,8 @@ export function validateWellnessBeneficiaryForm(values: WellnessBeneficiaryFormV
   if (!values.civilStatus) errors.civilStatus = 'Pick the civil status.'
   if (values.religion.trim().length > 100) errors.religion = 'Keep it under 100 characters.'
   if (values.contactNumber.trim().length > 30) errors.contactNumber = 'Keep it under 30 characters.'
+  if (values.position.trim().length > 120) errors.position = 'Keep it under 120 characters.'
+  if (values.ethnicity.trim().length > 100) errors.ethnicity = 'Keep it under 100 characters.'
   return errors
 }
 
@@ -266,6 +274,9 @@ export const toWellnessBeneficiaryRow = (values: WellnessBeneficiaryFormValues) 
   civil_status: values.civilStatus,
   religion: values.religion.trim() || null,
   contact_number: values.contactNumber.trim() || null,
+  position: values.position.trim() || null,
+  disability: values.disability || null,
+  ethnicity: values.ethnicity.trim() || null,
   categories: sortWellnessCategories(values.categories),
 })
 

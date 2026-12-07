@@ -8,6 +8,7 @@ import { useReferenceLists } from '@/composables/common/useReferenceLists'
 import { getBarangays, getCities, getProvinces, getRegionCities, getRegions } from '@/helpers/common/psgcHelpers'
 import { normalizePsgcName } from '@/helpers/peso/provincialPeso/spesHelper'
 import { todayIsoDate } from '@/helpers/common/signupHelper'
+import { DISABILITY_OPTIONS } from '@/helpers/applicant/applicantCompletionHelper'
 import {
   emptyWellnessBeneficiaryForm,
   sortWellnessCategories,
@@ -106,6 +107,15 @@ export function useWellnessBeneficiaries(serviceId: Ref<string>, serviceCategori
     set: (value) => {
       form.values.civilStatus = (value ?? '') as WellnessBeneficiaryFormValues['civilStatus']
       clearError('civilStatus')
+    },
+  })
+
+  /** Optional: "None" saves no disability */
+  const disabilityOptions = [{ value: 'NONE', label: 'None' }, ...DISABILITY_OPTIONS.map((type) => ({ value: type, label: type }))]
+  const disabilityModel = computed<SearchSelectValue | null>({
+    get: () => form.values.disability || 'NONE',
+    set: (value) => {
+      form.values.disability = value == null || value === 'NONE' ? '' : String(value)
     },
   })
 
@@ -293,6 +303,8 @@ export function useWellnessBeneficiaries(serviceId: Ref<string>, serviceCategori
     sexModel,
     civilStatusOptions,
     civilStatusModel,
+    disabilityOptions,
+    disabilityModel,
     religionOptions,
     isLoadingReferenceLists,
     regionOptions,

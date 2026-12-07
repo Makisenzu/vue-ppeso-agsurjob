@@ -4363,12 +4363,15 @@ export type Database = {
           city_municipality: string
           civil_status: string
           contact_number: string | null
+          disability: string | null
+          ethnicity: string | null
           created_at: string
           created_by: string | null
           first_name: string
           id: string
           last_name: string
           middle_name: string | null
+          position: string | null
           province: string | null
           region: string
           religion: string | null
@@ -4384,12 +4387,15 @@ export type Database = {
           city_municipality: string
           civil_status: string
           contact_number?: string | null
+          disability?: string | null
+          ethnicity?: string | null
           created_at?: string
           created_by?: string | null
           first_name: string
           id?: string
           last_name: string
           middle_name?: string | null
+          position?: string | null
           province?: string | null
           region: string
           religion?: string | null
@@ -4404,12 +4410,15 @@ export type Database = {
           city_municipality?: string
           civil_status?: string
           contact_number?: string | null
+          disability?: string | null
+          ethnicity?: string | null
           created_at?: string
           created_by?: string | null
           first_name?: string
           id?: string
           last_name?: string
           middle_name?: string | null
+          position?: string | null
           province?: string | null
           region?: string
           religion?: string | null

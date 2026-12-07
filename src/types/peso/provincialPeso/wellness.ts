@@ -103,6 +103,12 @@ export interface WellnessBeneficiary {
   civil_status: (typeof WELLNESS_CIVIL_STATUSES)[number]
   religion: string | null
   contact_number: string | null
+  /** Optional (migration 146): e.g. Barangay Captain */
+  position: string | null
+  /** Optional (migration 146): an NSRP disability type; null = none */
+  disability: string | null
+  /** Optional (migration 146): ethnicity / tribe */
+  ethnicity: string | null
   /** What they availed: one or more of the service's categories (migration 145) */
   categories: WellnessCategory[]
 }
@@ -123,5 +129,9 @@ export interface WellnessBeneficiaryFormValues {
   civilStatus: WellnessBeneficiary['civil_status'] | ''
   religion: string
   contactNumber: string
+  position: string
+  /** '' = none */
+  disability: string
+  ethnicity: string
   categories: WellnessCategory[]
 }
