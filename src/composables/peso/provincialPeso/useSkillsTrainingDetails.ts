@@ -190,12 +190,6 @@ export function useSkillsTrainingDetails() {
           : h('span', { class: 'text-sm text-muted-foreground' }, '—'),
     },
     {
-      id: 'updated',
-      header: 'Updated',
-      cell: ({ row }) =>
-        h('span', { class: 'text-sm whitespace-nowrap text-muted-foreground tabular-nums' }, formatDisplayDate(row.original.status_updated_at, '—')),
-    },
-    {
       id: 'actions',
       header: () => h('div', { class: 'text-right' }, 'Actions'),
       cell: ({ row }) => {
