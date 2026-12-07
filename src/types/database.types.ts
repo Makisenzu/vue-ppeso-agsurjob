@@ -4360,13 +4360,14 @@ export type Database = {
           barangay: string
           barangay_code: string | null
           birth_date: string
+          categories: string[]
           city_municipality: string
           civil_status: string
           contact_number: string | null
-          disability: string | null
-          ethnicity: string | null
           created_at: string
           created_by: string | null
+          disability: string | null
+          ethnicity: string | null
           first_name: string
           id: string
           last_name: string
@@ -4384,13 +4385,14 @@ export type Database = {
           barangay: string
           barangay_code?: string | null
           birth_date: string
+          categories: string[]
           city_municipality: string
           civil_status: string
           contact_number?: string | null
-          disability?: string | null
-          ethnicity?: string | null
           created_at?: string
           created_by?: string | null
+          disability?: string | null
+          ethnicity?: string | null
           first_name: string
           id?: string
           last_name: string
@@ -4407,13 +4409,14 @@ export type Database = {
           barangay?: string
           barangay_code?: string | null
           birth_date?: string
+          categories?: string[]
           city_municipality?: string
           civil_status?: string
           contact_number?: string | null
-          disability?: string | null
-          ethnicity?: string | null
           created_at?: string
           created_by?: string | null
+          disability?: string | null
+          ethnicity?: string | null
           first_name?: string
           id?: string
           last_name?: string
