@@ -32,10 +32,8 @@ const {
   hasFilters,
   clearFilters,
   schedule,
-  place,
   status,
   statusClass,
-  categoryClass,
   openService,
   goToDemonstrators,
   pendingDelete,
@@ -123,7 +121,6 @@ const {
                 <TableHead>Title</TableHead>
                 <TableHead class="text-center">Categories</TableHead>
                 <TableHead class="text-center">Schedule</TableHead>
-                <TableHead>Location</TableHead>
                 <TableHead class="text-center">Status</TableHead>
                 <TableHead class="text-center">Actions</TableHead>
               </TableRow>
@@ -131,7 +128,7 @@ const {
             <TableBody>
               <template v-if="isLoading && services.length === 0">
                 <TableRow v-for="i in 3" :key="i">
-                  <TableCell v-for="col in 6" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
+                  <TableCell v-for="col in 5" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
                 </TableRow>
               </template>
               <template v-else-if="rows.length">
@@ -139,17 +136,8 @@ const {
                   <TableCell class="font-medium">
                     <span class="block max-w-[260px] truncate" :title="service.title">{{ service.title }}</span>
                   </TableCell>
-                  <TableCell class="text-center">
-                    <div class="flex flex-wrap items-center justify-center gap-1">
-                      <Badge v-for="category in service.categories" :key="category" variant="outline" :class="categoryClass(category)">
-                        {{ category }}
-                      </Badge>
-                    </div>
-                  </TableCell>
+                  <TableCell class="text-center">{{ service.categories.join(', ') }}</TableCell>
                   <TableCell class="text-center whitespace-nowrap tabular-nums">{{ schedule(service) }}</TableCell>
-                  <TableCell>
-                    <span class="block max-w-[240px] truncate" :title="place(service)">{{ place(service) }}</span>
-                  </TableCell>
                   <TableCell class="text-center">
                     <Badge variant="outline" :class="statusClass(service)">{{ status(service) }}</Badge>
                   </TableCell>
@@ -173,7 +161,7 @@ const {
                 </TableRow>
               </template>
               <TableRow v-else>
-                <TableCell :colspan="6" class="h-24 text-center text-muted-foreground">
+                <TableCell :colspan="5" class="h-24 text-center text-muted-foreground">
                   <template v-if="hasFilters">
                     No wellness services match your search.
                     <Button variant="link" size="sm" class="cursor-pointer" @click="clearFilters">Clear filters</Button>

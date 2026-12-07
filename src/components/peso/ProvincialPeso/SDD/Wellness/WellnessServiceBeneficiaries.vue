@@ -325,13 +325,18 @@ const {
               <p v-if="form.errors.religion" class="text-sm text-destructive">{{ form.errors.religion }}</p>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div class="grid min-w-0 content-start gap-2">
-                <Label for="availed-disability">Disability <span class="font-normal text-muted-foreground">(optional)</span></Label>
+            <!-- Subgrid rows: a label that wraps to two lines keeps both inputs level -->
+            <div class="grid gap-4 sm:grid-cols-2 sm:gap-y-2">
+              <div class="grid min-w-0 content-start gap-2 sm:row-span-3 sm:grid-rows-subgrid">
+                <Label for="availed-disability" class="block self-end leading-snug">
+                  Disability <span class="font-normal text-muted-foreground">(optional)</span>
+                </Label>
                 <SearchSelect id="availed-disability" v-model="disabilityModel" :options="disabilityOptions" class="w-full min-w-0" />
               </div>
-              <div class="grid min-w-0 content-start gap-2">
-                <Label for="availed-ethnicity">Ethnicity / Tribe <span class="font-normal text-muted-foreground">(optional)</span></Label>
+              <div class="grid min-w-0 content-start gap-2 sm:row-span-3 sm:grid-rows-subgrid">
+                <Label for="availed-ethnicity" class="block self-end leading-snug">
+                  Ethnicity / Tribe <span class="font-normal text-muted-foreground">(optional)</span>
+                </Label>
                 <Input
                   id="availed-ethnicity"
                   v-model="form.values.ethnicity"
