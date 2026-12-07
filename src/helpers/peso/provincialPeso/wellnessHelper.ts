@@ -256,9 +256,11 @@ export const toWellnessBeneficiaryRow = (values: WellnessBeneficiaryFormValues) 
   categories: sortWellnessCategories(values.categories),
 })
 
-/** "DELA CRUZ, Juan Santos" */
-export const wellnessBeneficiaryName = (person: Pick<WellnessBeneficiary, 'first_name' | 'middle_name' | 'last_name'>) =>
-  `${person.last_name.toUpperCase()}, ${[person.first_name, person.middle_name].filter(Boolean).join(' ')}`
+/** "DELA CRUZ, Juan S.": the middle name shown as its initial */
+export const wellnessBeneficiaryName = (person: Pick<WellnessBeneficiary, 'first_name' | 'middle_name' | 'last_name'>) => {
+  const middleInitial = person.middle_name?.trim().charAt(0).toUpperCase()
+  return `${person.last_name.toUpperCase()}, ${[person.first_name, middleInitial && `${middleInitial}.`].filter(Boolean).join(' ')}`
+}
 
 /** "Poblacion, Bayugan, Agusan del Sur" */
 export const wellnessBeneficiaryAddress = (person: Pick<WellnessBeneficiary, 'barangay' | 'city_municipality' | 'province'>) =>
