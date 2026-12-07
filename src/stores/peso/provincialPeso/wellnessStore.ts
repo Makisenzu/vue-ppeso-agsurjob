@@ -203,16 +203,6 @@ export const useWellnessStore = defineStore('pesoWellness', () => {
     }
   }
 
-  async function setDemonstratorActive(demonstrator: WellnessDemonstrator, isActive: boolean): Promise<void> {
-    try {
-      await wellnessService.setDemonstratorActive(demonstrator.id, isActive)
-      toastAlert.success('Demonstrator Updated', `${demonstrator.full_name} is now ${isActive ? 'active' : 'inactive'}.`)
-      await loadDemonstrators()
-    } catch (error) {
-      toastAlert.error('Update Failed', wellnessErrorMessage(error, 'Could not update the demonstrator.'))
-    }
-  }
-
   /** Entry of Applicants search for the demonstrator picker (first name / surname words) */
   async function searchApplicants(term: string): Promise<JobFairRegistryApplicant[]> {
     try {
@@ -267,7 +257,6 @@ export const useWellnessStore = defineStore('pesoWellness', () => {
     loadDemonstrators,
     isSavingDemonstrator,
     saveDemonstrator,
-    setDemonstratorActive,
     searchApplicants,
     isDeletingDemonstrator,
     deleteDemonstrator,

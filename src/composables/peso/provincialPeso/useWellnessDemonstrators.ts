@@ -154,8 +154,6 @@ export function useWellnessDemonstrators() {
     if (await store.saveDemonstrator(form.id, form.values)) form.open = false
   }
 
-  const toggleActive = (demonstrator: WellnessDemonstrator) => store.setDemonstratorActive(demonstrator, !demonstrator.is_active)
-
   // ─── Delete: only one never listed on a service; the others are set inactive ───
   const pendingDelete = ref<WellnessDemonstrator | null>(null)
   const isDeleteOpen = computed({
@@ -218,7 +216,6 @@ export function useWellnessDemonstrators() {
     openCreate,
     openEdit,
     submit,
-    toggleActive,
     pendingDelete,
     isDeleteOpen,
     isDeleting: isDeletingDemonstrator,

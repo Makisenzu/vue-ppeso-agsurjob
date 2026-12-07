@@ -65,7 +65,6 @@ const {
   openCreate,
   openEdit,
   submit,
-  toggleActive,
   pendingDelete,
   isDeleteOpen,
   isDeleting,
@@ -154,14 +153,13 @@ const {
                 <TableHead class="text-center">Category</TableHead>
                 <TableHead class="text-center">Contact Number</TableHead>
                 <TableHead class="text-center">Services</TableHead>
-                <TableHead class="text-center">Active</TableHead>
                 <TableHead class="text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <template v-if="isLoading && demonstrators.length === 0">
                 <TableRow v-for="i in 3" :key="i">
-                  <TableCell v-for="col in 6" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
+                  <TableCell v-for="col in 5" :key="col"><Skeleton class="h-4 w-full" /></TableCell>
                 </TableRow>
               </template>
               <template v-else-if="rows.length">
@@ -174,15 +172,6 @@ const {
                   </TableCell>
                   <TableCell class="text-center whitespace-nowrap tabular-nums">{{ demonstrator.contact_number || '—' }}</TableCell>
                   <TableCell class="text-center tabular-nums">{{ demonstrator.service_count }}</TableCell>
-                  <TableCell class="text-center">
-                    <div class="flex justify-center">
-                      <Switch
-                        :model-value="demonstrator.is_active"
-                        :aria-label="`${demonstrator.full_name} is active`"
-                        @update:model-value="toggleActive(demonstrator)"
-                      />
-                    </div>
-                  </TableCell>
                   <TableCell class="text-center">
                     <div class="flex items-center justify-center gap-1">
                       <Button variant="ghost" size="icon" class="size-8 cursor-pointer" title="Edit" aria-label="Edit" @click="openEdit(demonstrator)">
@@ -203,7 +192,7 @@ const {
                 </TableRow>
               </template>
               <TableRow v-else>
-                <TableCell :colspan="6" class="h-24 text-center text-muted-foreground">
+                <TableCell :colspan="5" class="h-24 text-center text-muted-foreground">
                   <template v-if="hasFilters">
                     No demonstrators match your search.
                     <Button variant="link" size="sm" class="cursor-pointer" @click="clearFilters">Clear filters</Button>

@@ -132,11 +132,6 @@ export const wellnessService = {
     if (error) throw new Error(error.message || 'Could not save the demonstrator.')
   },
 
-  async setDemonstratorActive(id: string, isActive: boolean): Promise<void> {
-    const { error } = await esmdd().from('wellness_demonstrators').update({ is_active: isActive }).eq('id', id)
-    if (error) throw new Error(error.message || 'Could not update the demonstrator.')
-  },
-
   async removeDemonstrator(id: string): Promise<void> {
     const { data, error } = await esmdd().from('wellness_demonstrators').delete().eq('id', id).select('id')
     // 23503: still listed on a service (ON DELETE RESTRICT)
