@@ -81,9 +81,13 @@ export function useSkillsTrainingBulkStatus() {
     if (form.errors.hires) form.errors = { ...form.errors, hires: undefined }
   }
 
+  /**
+   * To the training's page: back through history when that is where we came from (so it isn't left in
+   * history twice and its Back button isn't sent here), else replace this page with it
+   */
   function goBack() {
-    if (window.history.state?.back) router.back()
-    else void router.push(backTo.value)
+    if (window.history.state?.back === router.resolve(backTo.value).fullPath) router.back()
+    else void router.replace(backTo.value)
   }
 
   async function save() {
@@ -96,7 +100,7 @@ export function useSkillsTrainingBulkStatus() {
         ? `${updated.toLocaleString()} participant${updated === 1 ? ' is' : 's are'} now ${changedTo}.`
         : `${updated.toLocaleString()} participant${updated === 1 ? '' : 's'} updated.`,
     )
-    if (saved) void router.replace(backTo.value)
+    if (saved) goBack()
   }
 
   return {

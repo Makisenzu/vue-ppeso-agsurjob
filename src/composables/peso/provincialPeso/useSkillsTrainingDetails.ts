@@ -290,9 +290,9 @@ export function useSkillsTrainingDetails() {
   // ─── The training itself ───
   const isDeleteTrainingOpen = ref(false)
 
+  /** "Back to Trainings" always opens the list: history back could land on a page opened from here (Update Status) */
   function goBack() {
-    if (window.history.state?.back) router.back()
-    else void router.push({ name: 'provincial-peso-skills-training' })
+    void router.push({ name: 'provincial-peso-skills-training' })
   }
 
   async function confirmDeleteTraining() {
