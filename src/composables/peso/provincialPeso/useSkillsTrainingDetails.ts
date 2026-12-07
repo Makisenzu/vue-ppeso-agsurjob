@@ -11,7 +11,7 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import { useSkillsTrainingStore } from '@/stores/peso/provincialPeso/skillsTrainingStore'
 import { rowActionButton, selectColumn, useServerTable } from '@/composables/peso/provincialPeso/useSkillsTrainingTable'
 import { useSkillsTrainingForm } from '@/composables/peso/provincialPeso/useSkillsTrainingForm'
-import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
+import { formatDisplayDateInWords } from '@/helpers/common/dateFormatHelper'
 import { LANDING_MUNICIPALITIES } from '@/types/common/siteContent'
 import {
   COMPLETION_BADGE_CLASS,
@@ -202,7 +202,7 @@ export function useSkillsTrainingDetails() {
           ? h('div', { class: 'grid gap-0.5' }, [
               h('span', { class: 'block max-w-[220px] truncate text-sm', title: row.original.employer_name }, row.original.employer_name),
               row.original.date_hired
-                ? h('span', { class: 'text-xs text-muted-foreground tabular-nums' }, `Hired ${formatDisplayDate(row.original.date_hired)}`)
+                ? h('span', { class: 'text-xs text-muted-foreground' }, `Hired on ${formatDisplayDateInWords(row.original.date_hired)}`)
                 : null,
             ])
           : h('span', { class: 'text-sm text-muted-foreground' }, '—'),
