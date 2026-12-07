@@ -86,6 +86,42 @@ export interface ParticipantStatusFormValues {
   remarks: string
 }
 
+/** Bulk Update Status: leave a field as each participant has it */
+export type NoChange = 'NO_CHANGE'
+
+/** Bulk Update Status → Hired: each selected participant's own employer and date hired */
+export interface BulkHireRow {
+  id: string
+  name: string
+  employerName: string
+  /** yyyy-MM-dd */
+  dateHired: string
+}
+
+/** The Update Status form for several participants at once */
+export interface BulkStatusFormValues {
+  completionStatus: TrainingCompletionStatus | NoChange
+  employmentStatus: TrainingEmploymentStatus | NoChange
+  /** Blank keeps each one's own remarks */
+  remarks: string
+  hires: BulkHireRow[]
+}
+
+/** The columns an Update Status save writes (only those given) */
+export interface ParticipantStatusPatch {
+  completion_status?: TrainingCompletionStatus
+  employment_status?: TrainingEmploymentStatus
+  employer_name?: string | null
+  date_hired?: string | null
+  status_remarks?: string | null
+}
+
+/** One request: the same patch for these participants */
+export interface ParticipantStatusUpdate {
+  ids: string[]
+  patch: ParticipantStatusPatch
+}
+
 /** A registry applicant who can be added to a training (esmdd.skills_training_candidates) */
 export interface SkillsTrainingCandidate {
   applicant_id: string

@@ -5,7 +5,7 @@ import { skillsTrainingAttachmentService } from '@/services/peso/provincialPeso/
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import { SKILLS_TRAINING_PAGE_SIZE, errorMessageOf } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
 import type {
-  ParticipantStatusFormValues,
+  ParticipantStatusUpdate,
   SkillsTraining,
   SkillsTrainingCandidate,
   SkillsTrainingFilterOptions,
@@ -272,16 +272,29 @@ export const useSkillsTrainingStore = defineStore('pesoSkillsTraining', () => {
     }
   }
 
-  async function updateParticipantStatus(participant: SkillsTrainingParticipant, values: ParticipantStatusFormValues): Promise<boolean> {
+  /** The bulk Update Status page's participants; throws when they can't be loaded */
+  const fetchParticipantsByIds = (trainingId: string, ids: string[]) => skillsTrainingService.fetchParticipantsByIds(trainingId, ids)
+
+  /**
+   * Saves Update Status for one participant or several (one request per distinct patch). `describe` gives
+   * the toast text for how many were updated; returns false when none were.
+   */
+  async function saveParticipantStatuses(updates: ParticipantStatusUpdate[], describe: (updated: number) => string): Promise<boolean> {
+    const total = updates.reduce((sum, update) => sum + update.ids.length, 0)
+    if (total === 0 || isSavingParticipants.value) return false
     isSavingParticipants.value = true
     try {
-      await skillsTrainingService.updateParticipantStatus(participant.id, values)
-      toastAlert.success('Status Updated', `${participant.full_name} is now ${values.employmentStatus}.`)
+      const results = await Promise.allSettled(updates.map((update) => skillsTrainingService.updateParticipants(update.ids, update.patch)))
+      const updated = results.reduce((sum, result) => sum + (result.status === 'fulfilled' ? result.value.length : 0), 0)
+      if (updated === 0) {
+        const failure = results.find((result) => result.status === 'rejected')
+        toastAlert.error('Update Failed', errorMessageOf(failure?.reason, 'Could not update the status.'))
+        return false
+      }
+      const missed = total - updated
+      toastAlert.success('Status Updated', `${describe(updated)}${missed > 0 ? ` ${missed} could not be updated.` : ''}`)
       await refreshTraining()
       return true
-    } catch (error) {
-      toastAlert.error('Update Failed', errorMessageOf(error, 'Could not update the status.'))
-      return false
     } finally {
       isSavingParticipants.value = false
     }
@@ -351,7 +364,8 @@ export const useSkillsTrainingStore = defineStore('pesoSkillsTraining', () => {
     isSavingParticipants,
     isRemovingParticipants,
     addParticipants,
-    updateParticipantStatus,
+    saveParticipantStatuses,
+    fetchParticipantsByIds,
     removeParticipants,
   }
 })

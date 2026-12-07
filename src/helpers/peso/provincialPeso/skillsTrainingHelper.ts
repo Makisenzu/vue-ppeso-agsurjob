@@ -3,7 +3,10 @@ import { toDisplayableDate } from '@/helpers/common/dateFormatHelper'
 import { AGUSAN_DEL_SUR_MUNICIPALITIES } from '@/helpers/common/mapboxHelpers'
 import { normalizePlace } from '@/helpers/peso/pesoScopeHelper'
 import type {
+  BulkStatusFormValues,
   ParticipantStatusFormValues,
+  ParticipantStatusPatch,
+  ParticipantStatusUpdate,
   SkillsDemandCourseLevel,
   SkillsDemandCourseRow,
   SkillsDemandRow,
@@ -163,6 +166,94 @@ export function validateStatusForm(values: ParticipantStatusFormValues, today: s
   }
   if (values.remarks.trim().length > 500) errors.remarks = 'Keep the remarks under 500 characters.'
   return errors
+}
+
+const blankToNull = (value: string) => value.trim() || null
+
+/** One participant's Update Status form: every column */
+export function toParticipantStatusPatch(values: ParticipantStatusFormValues): ParticipantStatusPatch {
+  const hired = values.employmentStatus === 'Hired'
+  return {
+    completion_status: values.completionStatus,
+    employment_status: values.employmentStatus,
+    employer_name: hired ? blankToNull(values.employerName) : null,
+    date_hired: hired ? values.dateHired || null : null,
+    status_remarks: blankToNull(values.remarks),
+  }
+}
+
+// ─── Bulk Update Status (the selected participants) ───
+
+export const NO_CHANGE = 'NO_CHANGE' as const
+export const BULK_COMPLETION_OPTIONS = [{ value: NO_CHANGE, label: 'No change' }, ...COMPLETION_STATUSES.map((s) => ({ value: s, label: s }))]
+export const BULK_EMPLOYMENT_OPTIONS = [{ value: NO_CHANGE, label: 'No change' }, ...EMPLOYMENT_STATUSES.map((s) => ({ value: s, label: s }))]
+
+/** Both statuses start at No change; each one's employer and date hired start from what is saved */
+export const toBulkStatusForm = (participants: SkillsTrainingParticipant[]): BulkStatusFormValues => ({
+  completionStatus: NO_CHANGE,
+  employmentStatus: NO_CHANGE,
+  remarks: '',
+  hires: participants.map((participant) => ({
+    id: participant.id,
+    name: participant.full_name,
+    employerName: participant.employment_status === 'Hired' ? (participant.employer_name ?? '') : '',
+    dateHired: participant.employment_status === 'Hired' ? (participant.date_hired ?? '') : '',
+  })),
+})
+
+export interface BulkStatusFormErrors {
+  general?: string
+  remarks?: string
+  /** By participant id */
+  hires?: Record<string, { employerName?: string; dateHired?: string }>
+}
+
+export function validateBulkStatusForm(values: BulkStatusFormValues, today: string): BulkStatusFormErrors {
+  const errors: BulkStatusFormErrors = {}
+  if (values.completionStatus === NO_CHANGE && values.employmentStatus === NO_CHANGE && !values.remarks.trim()) {
+    errors.general = 'Pick a status to change, or type remarks.'
+  }
+  if (values.remarks.trim().length > 500) errors.remarks = 'Keep the remarks under 500 characters.'
+  if (values.employmentStatus === 'Hired') {
+    const hires: NonNullable<BulkStatusFormErrors['hires']> = {}
+    for (const row of values.hires) {
+      const employer = row.employerName.trim()
+      const rowErrors: { employerName?: string; dateHired?: string } = {}
+      if (!employer) rowErrors.employerName = 'Enter the company.'
+      else if (employer.length > 150) rowErrors.employerName = 'Keep it under 150 characters.'
+      if (row.dateHired && row.dateHired > today) rowErrors.dateHired = 'In the future.'
+      if (rowErrors.employerName || rowErrors.dateHired) hires[row.id] = rowErrors
+    }
+    if (Object.keys(hires).length > 0) errors.hires = hires
+  }
+  return errors
+}
+
+export const hasBulkStatusErrors = (errors: BulkStatusFormErrors) => !!(errors.general || errors.remarks || errors.hires)
+
+/**
+ * Only the fields changed. Hired: one request per distinct employer and date hired, so each participant
+ * keeps their own; another status clears the employer and date hired.
+ */
+export function toBulkStatusUpdates(values: BulkStatusFormValues): ParticipantStatusUpdate[] {
+  const base: ParticipantStatusPatch = {}
+  if (values.completionStatus !== NO_CHANGE) base.completion_status = values.completionStatus
+  if (values.employmentStatus !== NO_CHANGE) base.employment_status = values.employmentStatus
+  if (values.remarks.trim()) base.status_remarks = values.remarks.trim()
+  const ids = values.hires.map((row) => row.id)
+
+  if (values.employmentStatus === NO_CHANGE) return [{ ids, patch: base }]
+  if (values.employmentStatus !== 'Hired') return [{ ids, patch: { ...base, employer_name: null, date_hired: null } }]
+
+  const groups = new Map<string, ParticipantStatusUpdate>()
+  for (const row of values.hires) {
+    const employer = row.employerName.trim()
+    const key = JSON.stringify([employer, row.dateHired])
+    const group = groups.get(key)
+    if (group) group.ids.push(row.id)
+    else groups.set(key, { ids: [row.id], patch: { ...base, employer_name: employer, date_hired: row.dateHired || null } })
+  }
+  return [...groups.values()]
 }
 
 // ─── Skills Demand ───

@@ -96,11 +96,25 @@ export const pesoRoutes: RouteRecordRaw[] = [
             component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/TrainingRecommendations.vue'),
             meta: { breadcrumb: 'Recommended Trainings', requiresAuth: true, role: 'provincial_peso' },
           },
+          // A training's page, with the bulk Update Status page under it: Training Details > Update Status
           {
             path: ':id',
-            name: 'provincial-peso-skills-training-details',
-            component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainingDetails.vue'),
-            meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Training Details' },
+            meta: { breadcrumb: 'Training Details', breadcrumbTo: { name: 'provincial-peso-skills-training-details' } },
+            children: [
+              {
+                path: '',
+                name: 'provincial-peso-skills-training-details',
+                component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainingDetails.vue'),
+                meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+              },
+              // The selected participants at once (?ids=a,b,c); one participant is a Sheet on the training's page
+              {
+                path: 'update-status',
+                name: 'provincial-peso-skills-training-bulk-status',
+                component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainingBulkStatus.vue'),
+                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Update Status' },
+              },
+            ],
           },
         ],
       },

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FlexRender } from '@tanstack/vue-table'
-import { AlertCircle, ArrowLeft, Loader2, Pencil, Search, Trash2, UserPlus, X } from '@lucide/vue'
+import { AlertCircle, ArrowLeft, Loader2, Pencil, Search, SquarePen, Trash2, UserPlus, X } from '@lucide/vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { Badge } from '@/components/ui/badge'
@@ -55,6 +55,7 @@ const {
   getCard,
   getSwipeActions,
   statusDialog,
+  openBulkStatus,
   completionOptions,
   employmentOptions,
   isHiredSelected,
@@ -222,7 +223,7 @@ const {
             <AlertDescription>{{ participantsError }}</AlertDescription>
           </Alert>
 
-          <!-- Bulk remove -->
+          <!-- Bulk actions: update status, remove -->
           <div
             v-if="selectedRows.length > 0"
             class="flex flex-col gap-2 border-b bg-muted/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
@@ -233,9 +234,20 @@ const {
                 <X class="size-4" /> Clear
               </Button>
             </div>
-            <Button variant="destructive" size="sm" class="cursor-pointer" :disabled="isRemovingParticipants" @click="requestRemove(selectedRows)">
-              <Trash2 class="size-4" /> Remove Selected ({{ selectedRows.length }})
-            </Button>
+            <div class="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                class="cursor-pointer"
+                :disabled="isRemovingParticipants || isSavingParticipants"
+                @click="openBulkStatus(selectedRows)"
+              >
+                <SquarePen class="size-4" /> Update Status ({{ selectedRows.length }})
+              </Button>
+              <Button variant="destructive" size="sm" class="cursor-pointer" :disabled="isRemovingParticipants" @click="requestRemove(selectedRows)">
+                <Trash2 class="size-4" /> Remove Selected ({{ selectedRows.length }})
+              </Button>
+            </div>
           </div>
 
           <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->

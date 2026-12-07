@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabaseClient'
 import { skillsTrainingAttachmentService } from '@/services/peso/provincialPeso/skillsTrainingAttachmentService'
 import type {
   Paged,
-  ParticipantStatusFormValues,
+  ParticipantStatusPatch,
   SkillsDemandCourseFilters,
   SkillsDemandCoursePlace,
   SkillsDemandCourseRow,
@@ -147,6 +147,14 @@ export const skillsTrainingService = {
     return toPage<SkillsTrainingParticipant>(data)
   },
 
+  /** These participants of the training (the bulk Update Status page; its ids come from the URL) */
+  async fetchParticipantsByIds(trainingId: string, ids: string[]): Promise<SkillsTrainingParticipant[]> {
+    if (ids.length === 0) return []
+    const wanted = new Set(ids)
+    const page = await skillsTrainingService.searchParticipants(trainingId, { search: '', completion: 'ALL', employment: 'ALL' }, 0, 1000)
+    return page.rows.filter((participant) => wanted.has(participant.id))
+  },
+
   /** Registry applicants not in the training yet */
   async searchCandidates(
     trainingId: string,
@@ -180,21 +188,13 @@ export const skillsTrainingService = {
     return data?.length ?? 0
   },
 
-  async updateParticipantStatus(id: string, values: ParticipantStatusFormValues): Promise<void> {
-    const hired = values.employmentStatus === 'Hired'
-    const { data, error } = await esmdd()
-      .from('skills_training_participants')
-      .update({
-        completion_status: values.completionStatus,
-        employment_status: values.employmentStatus,
-        employer_name: hired ? blankToNull(values.employerName) : null,
-        date_hired: hired ? values.dateHired || null : null,
-        status_remarks: blankToNull(values.remarks),
-      })
-      .eq('id', id)
-      .select('id')
+  /** One request: the same status columns for one or many participants; returns the ids actually updated */
+  async updateParticipants(ids: string[], patch: ParticipantStatusPatch): Promise<string[]> {
+    if (ids.length === 0) return []
+    const { data, error } = await esmdd().from('skills_training_participants').update(patch).in('id', ids).select('id')
     if (error) throw new Error(error.message || 'Could not update the status.')
     if (!data?.length) throw new Error('The status could not be updated.')
+    return data.map((row) => row.id)
   },
 
   /** One request; returns the ids actually removed */

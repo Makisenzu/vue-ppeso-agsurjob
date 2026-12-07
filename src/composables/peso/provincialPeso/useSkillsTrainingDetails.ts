@@ -24,6 +24,7 @@ import {
   formatPlacementRate,
   formatTrainingDates,
   formatTrainingPlace,
+  toParticipantStatusPatch,
   toStatusForm,
   validateStatusForm,
   type StatusFormErrors,
@@ -108,7 +109,7 @@ export function useSkillsTrainingDetails() {
     Object.assign(participantFilters.value, { search: '', completion: 'ALL', employment: 'ALL' })
   }
 
-  // ─── Update status ───
+  // ─── Update status: one participant (row action) ───
   const statusDialog = reactive({
     open: false,
     participant: null as SkillsTrainingParticipant | null,
@@ -123,10 +124,27 @@ export function useSkillsTrainingDetails() {
   const isHiredSelected = computed(() => statusDialog.values.employmentStatus === 'Hired')
 
   async function saveStatus() {
-    if (!statusDialog.participant) return
+    const participant = statusDialog.participant
+    if (!participant) return
     statusDialog.errors = validateStatusForm(statusDialog.values, todayIso())
     if (Object.keys(statusDialog.errors).length > 0) return
-    if (await store.updateParticipantStatus(statusDialog.participant, statusDialog.values)) statusDialog.open = false
+    const employment = statusDialog.values.employmentStatus
+    const saved = await store.saveParticipantStatuses(
+      [{ ids: [participant.id], patch: toParticipantStatusPatch(statusDialog.values) }],
+      () => `${participant.full_name} is now ${employment}.`,
+    )
+    if (saved) statusDialog.open = false
+  }
+
+  // ─── Update status: the selected participants at once, on their own page ───
+  function openBulkStatus(list: SkillsTrainingParticipant[]) {
+    if (list.length === 0) return
+    if (list.length === 1) return openStatusDialog(list[0]!)
+    void router.push({
+      name: 'provincial-peso-skills-training-bulk-status',
+      params: { id: trainingId.value },
+      query: { ids: list.map((participant) => participant.id).join(',') },
+    })
   }
 
   // ─── Remove participants (one or many) ───
@@ -313,6 +331,7 @@ export function useSkillsTrainingDetails() {
     getCard,
     getSwipeActions,
     statusDialog,
+    openBulkStatus,
     completionOptions: COMPLETION_STATUSES,
     employmentOptions: EMPLOYMENT_STATUSES,
     isHiredSelected,
