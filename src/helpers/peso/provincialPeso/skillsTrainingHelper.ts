@@ -1,4 +1,5 @@
-import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
+import { format, isSameDay, isSameMonth, isSameYear } from 'date-fns'
+import { toDisplayableDate } from '@/helpers/common/dateFormatHelper'
 import { AGUSAN_DEL_SUR_MUNICIPALITIES } from '@/helpers/common/mapboxHelpers'
 import { normalizePlace } from '@/helpers/peso/pesoScopeHelper'
 import type {
@@ -66,11 +67,18 @@ export const EMPLOYMENT_BADGE_CLASS: Record<TrainingEmploymentStatus, string> = 
 export const errorMessageOf = (error: unknown, fallback: string): string =>
   (error instanceof Error && error.message) || (typeof (error as { message?: unknown })?.message === 'string' && (error as { message: string }).message) || fallback
 
-/** "10/05/2026 – 11/20/2026", or one date for a one-day training */
+/**
+ * In words, like the job fair schedule: "Oct 5, 2026", "Oct 5 – 20, 2026", "Oct 5 – Nov 20, 2026",
+ * "Dec 28, 2026 – Jan 8, 2027"; "—" when the start date is missing
+ */
 export function formatTrainingDates(training: Pick<SkillsTraining, 'start_date' | 'end_date'>): string {
-  const start = formatDisplayDate(training.start_date, '—')
-  if (!training.end_date || training.end_date === training.start_date) return start
-  return `${start} – ${formatDisplayDate(training.end_date, '—')}`
+  const start = toDisplayableDate(training.start_date)
+  if (!start) return '—'
+  const end = toDisplayableDate(training.end_date)
+  if (!end || isSameDay(start, end)) return format(start, 'MMM d, yyyy')
+  if (isSameMonth(start, end)) return `${format(start, 'MMM d')} – ${format(end, 'd, yyyy')}`
+  if (isSameYear(start, end)) return `${format(start, 'MMM d')} – ${format(end, 'MMM d, yyyy')}`
+  return `${format(start, 'MMM d, yyyy')} – ${format(end, 'MMM d, yyyy')}`
 }
 
 /** "Prosperidad Gymnasium, Prosperidad" */
