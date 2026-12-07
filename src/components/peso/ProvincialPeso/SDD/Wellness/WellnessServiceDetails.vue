@@ -24,7 +24,7 @@ import WellnessServiceBeneficiaries from './WellnessServiceBeneficiaries.vue'
 const {
   service,
   totalAvailed,
-  availedByCategory,
+  availedBars,
   isLoading,
   loadError,
   schedule,
@@ -101,9 +101,28 @@ const { form, title: formTitle, isSaving } = serviceForm
                 <dt class="text-xs text-muted-foreground">Total Availed</dt>
                 <dd class="font-medium tabular-nums">{{ totalAvailed.toLocaleString() }}</dd>
               </div>
-              <div v-for="item in availedByCategory" :key="item.category">
-                <dt class="text-xs text-muted-foreground">{{ item.category }} Availed</dt>
-                <dd class="font-medium tabular-nums">{{ item.count.toLocaleString() }}</dd>
+              <!-- One segmented bar per line: categories, then male / female -->
+              <div v-for="bar in availedBars" :key="bar.title" class="space-y-2 sm:col-span-2">
+                <dt class="text-xs text-muted-foreground">{{ bar.title }}</dt>
+                <dd class="space-y-2">
+                  <div role="img" :aria-label="bar.description" class="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-muted">
+                    <template v-for="segment in bar.segments" :key="segment.label">
+                      <div
+                        v-if="segment.count > 0"
+                        :class="['h-full rounded-full transition-[flex-grow] duration-300', segment.colorClass]"
+                        :style="{ flexGrow: segment.count, flexBasis: 0 }"
+                        :title="segment.description"
+                      />
+                    </template>
+                  </div>
+                  <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    <li v-for="segment in bar.segments" :key="segment.label" class="flex items-center gap-1.5">
+                      <span :class="['size-2.5 shrink-0 rounded-full', segment.colorClass]" aria-hidden="true" />
+                      <span class="text-muted-foreground">{{ segment.label }}</span>
+                      <span class="font-medium tabular-nums">{{ segment.count.toLocaleString() }}</span>
+                    </li>
+                  </ul>
+                </dd>
               </div>
               <div class="sm:col-span-2">
                 <dt class="text-xs text-muted-foreground">Remarks</dt>

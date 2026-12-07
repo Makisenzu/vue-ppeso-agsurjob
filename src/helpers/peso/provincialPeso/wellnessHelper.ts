@@ -9,6 +9,7 @@ import type {
   WellnessDemonstratorFormValues,
   WellnessService,
   WellnessServiceFormValues,
+  WellnessSex,
 } from '@/types/peso/provincialPeso/wellness'
 
 export type WellnessServiceFormErrors = Partial<Record<keyof WellnessServiceFormValues, string>>
@@ -20,6 +21,18 @@ export const WELLNESS_CATEGORY_BADGE: Record<WellnessCategory, string> = {
   'Manicure / Pedicure': 'border-warning/30 bg-warning/10 text-warning',
   Haircut: 'border-success/30 bg-success/10 text-success',
   Rebond: 'border-primary/30 bg-primary/10 text-primary',
+}
+
+/** Bar segment colors (validated categorical palette, light / dark): a color follows its category or sex, never its rank */
+export const WELLNESS_CATEGORY_CHART_COLOR: Record<WellnessCategory, string> = {
+  Massage: 'bg-[#257de0] dark:bg-[#338ced]',
+  'Manicure / Pedicure': 'bg-[#f47230] dark:bg-[#e76624]',
+  Haircut: 'bg-[#00b894] dark:bg-[#00a888]',
+  Rebond: 'bg-[#f2a600] dark:bg-[#d28e05]',
+}
+export const WELLNESS_SEX_CHART_COLOR: Record<WellnessSex, string> = {
+  Male: 'bg-[#6a4ce2] dark:bg-[#9887ef]',
+  Female: 'bg-[#ee7fac] dark:bg-[#e24d8b]',
 }
 
 /** The categories once each, in WELLNESS_CATEGORIES order */

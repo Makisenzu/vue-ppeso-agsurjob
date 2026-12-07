@@ -82,6 +82,7 @@ export interface WellnessDemonstratorFilters {
 }
 
 export const WELLNESS_SEXES = ['Male', 'Female'] as const
+export type WellnessSex = (typeof WELLNESS_SEXES)[number]
 export const WELLNESS_CIVIL_STATUSES = ['Single', 'Married', 'Widowed', 'Separated', 'Solo Parent'] as const
 
 /** Someone who availed a service (migration 141): basic information, no NSRP record */
@@ -98,7 +99,7 @@ export interface WellnessBeneficiary {
   barangay_code: string | null
   /** ISO date; the page shows the age */
   birth_date: string
-  sex: (typeof WELLNESS_SEXES)[number]
+  sex: WellnessSex
   civil_status: (typeof WELLNESS_CIVIL_STATUSES)[number]
   religion: string | null
   contact_number: string | null

@@ -5,12 +5,21 @@ import { useWellnessStore } from '@/stores/peso/provincialPeso/wellnessStore'
 import { useWellnessServiceForm } from '@/composables/peso/provincialPeso/useWellnessServiceForm'
 import {
   WELLNESS_CATEGORY_BADGE,
+  WELLNESS_CATEGORY_CHART_COLOR,
+  WELLNESS_SEX_CHART_COLOR,
   WELLNESS_STATUS_BADGE,
   formatWellnessSchedule,
   wellnessPlace,
   wellnessServiceStatus,
 } from '@/helpers/peso/provincialPeso/wellnessHelper'
-import type { WellnessCategory } from '@/types/peso/provincialPeso/wellness'
+import { WELLNESS_SEXES, type WellnessCategory } from '@/types/peso/provincialPeso/wellness'
+
+export interface AvailedBar {
+  title: string
+  total: number
+  segments: { label: string; count: number; share: number; colorClass: string; description: string }[]
+  description: string
+}
 
 /** One wellness service (its own page): details, map, demonstrators; Edit and Delete */
 export function useWellnessServiceDetails() {
@@ -65,17 +74,40 @@ export function useWellnessServiceDetails() {
     serviceBeneficiaries.value.length ? serviceBeneficiaries.value.length : (service.value?.beneficiary_count ?? 0),
   )
 
-  const availedByCategory = computed(() =>
-    (service.value?.categories ?? []).map((category) => ({
-      category,
-      count: serviceBeneficiaries.value.filter((person) => person.categories?.includes(category)).length,
-    })),
-  )
+  /** One segmented bar: each part's share of the bar's total, and the bar's accessible name */
+  function toAvailedBar(title: string, parts: { label: string; count: number; colorClass: string }[]): AvailedBar {
+    const total = parts.reduce((sum, part) => sum + part.count, 0)
+    const segments = parts.map((part) => {
+      const share = total ? Math.round((part.count / total) * 100) : 0
+      return { ...part, share, description: `${part.label}: ${part.count.toLocaleString()} (${share}%)` }
+    })
+    return { title, total, segments, description: `${title}. ${segments.map((part) => part.description).join(', ')}` }
+  }
+
+  /** Line 1: per category (a person can avail several); line 2: male and female */
+  const availedBars = computed(() => [
+    toAvailedBar(
+      'Availed by Category',
+      (service.value?.categories ?? []).map((category) => ({
+        label: category,
+        count: serviceBeneficiaries.value.filter((person) => person.categories?.includes(category)).length,
+        colorClass: WELLNESS_CATEGORY_CHART_COLOR[category],
+      })),
+    ),
+    toAvailedBar(
+      'Availed by Sex',
+      WELLNESS_SEXES.map((sex) => ({
+        label: sex,
+        count: serviceBeneficiaries.value.filter((person) => person.sex === sex).length,
+        colorClass: WELLNESS_SEX_CHART_COLOR[sex],
+      })),
+    ),
+  ])
 
   return {
     service,
     totalAvailed,
-    availedByCategory,
+    availedBars,
     isLoading: isLoadingService,
     loadError: serviceError,
     schedule,
