@@ -242,25 +242,25 @@ const {
             <h3 class="text-sm font-semibold">Personal Information</h3>
 
             <div class="grid gap-4 sm:grid-cols-2">
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-first">First name</Label>
                 <Input id="availed-first" v-model="form.values.firstName" maxlength="80" :aria-invalid="!!form.errors.firstName" />
                 <p v-if="form.errors.firstName" class="text-sm text-destructive">{{ form.errors.firstName }}</p>
               </div>
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-middle">Middle name <span class="font-normal text-muted-foreground">(optional)</span></Label>
                 <Input id="availed-middle" v-model="form.values.middleName" maxlength="80" :aria-invalid="!!form.errors.middleName" />
                 <p v-if="form.errors.middleName" class="text-sm text-destructive">{{ form.errors.middleName }}</p>
               </div>
             </div>
 
-            <div class="grid min-w-0 gap-2">
+            <div class="grid min-w-0 content-start gap-2">
               <Label for="availed-last">Last name</Label>
               <Input id="availed-last" v-model="form.values.lastName" maxlength="80" :aria-invalid="!!form.errors.lastName" />
               <p v-if="form.errors.lastName" class="text-sm text-destructive">{{ form.errors.lastName }}</p>
             </div>
 
-            <div class="grid min-w-0 gap-2">
+            <div class="grid min-w-0 content-start gap-2">
               <Label for="availed-position">Position <span class="font-normal text-muted-foreground">(optional)</span></Label>
               <Input
                 id="availed-position"
@@ -273,7 +273,7 @@ const {
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-birth">Birth date</Label>
                 <DateInputField
                   id="availed-birth"
@@ -285,19 +285,19 @@ const {
                 />
                 <p v-if="form.errors.birthDate" class="text-sm text-destructive">{{ form.errors.birthDate }}</p>
               </div>
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-age">Age</Label>
                 <Input id="availed-age" :model-value="formAge" readonly tabindex="-1" placeholder="From the birth date" class="bg-muted/40" />
               </div>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-sex">Sex</Label>
                 <SearchSelect id="availed-sex" v-model="sexModel" :options="sexOptions" placeholder="Select sex" class="w-full min-w-0" :aria-invalid="!!form.errors.sex" />
                 <p v-if="form.errors.sex" class="text-sm text-destructive">{{ form.errors.sex }}</p>
               </div>
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-civil">Civil status</Label>
                 <SearchSelect
                   id="availed-civil"
@@ -311,7 +311,7 @@ const {
               </div>
             </div>
 
-            <div class="grid min-w-0 gap-2">
+            <div class="grid min-w-0 content-start gap-2">
               <Label for="availed-religion">Religion <span class="font-normal text-muted-foreground">(optional)</span></Label>
               <ReferencePicker
                 id="availed-religion"
@@ -326,11 +326,11 @@ const {
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-disability">Disability <span class="font-normal text-muted-foreground">(optional)</span></Label>
                 <SearchSelect id="availed-disability" v-model="disabilityModel" :options="disabilityOptions" class="w-full min-w-0" />
               </div>
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-ethnicity">Ethnicity / Tribe <span class="font-normal text-muted-foreground">(optional)</span></Label>
                 <Input
                   id="availed-ethnicity"
@@ -349,7 +349,7 @@ const {
           <!-- Contact -->
           <section class="grid gap-4">
             <h3 class="text-sm font-semibold">Contact</h3>
-            <div class="grid min-w-0 gap-2">
+            <div class="grid min-w-0 content-start gap-2">
               <Label for="availed-contact">Contact number <span class="font-normal text-muted-foreground">(optional)</span></Label>
               <Input
                 id="availed-contact"
@@ -374,7 +374,7 @@ const {
             <p v-if="addressError" class="text-sm text-destructive">{{ addressError }}</p>
 
             <div class="grid gap-4 sm:grid-cols-2">
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-region">Region</Label>
                 <SearchSelect
                   id="availed-region"
@@ -387,7 +387,7 @@ const {
                 />
                 <p v-if="form.errors.region" class="text-sm text-destructive">{{ form.errors.region }}</p>
               </div>
-              <div v-if="regionHasProvinces || !codes.region" class="grid min-w-0 gap-2">
+              <div v-if="regionHasProvinces || !codes.region" class="grid min-w-0 content-start gap-2">
                 <Label for="availed-province">Province</Label>
                 <SearchSelect
                   id="availed-province"
@@ -399,7 +399,7 @@ const {
                   class="w-full min-w-0"
                 />
               </div>
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-city">City / Municipality</Label>
                 <SearchSelect
                   id="availed-city"
@@ -413,7 +413,7 @@ const {
                 />
                 <p v-if="form.errors.cityMunicipality" class="text-sm text-destructive">{{ form.errors.cityMunicipality }}</p>
               </div>
-              <div class="grid min-w-0 gap-2">
+              <div class="grid min-w-0 content-start gap-2">
                 <Label for="availed-barangay">Barangay</Label>
                 <SearchSelect
                   id="availed-barangay"
