@@ -32,6 +32,7 @@ const {
   coordinationItems,
   townLabel,
   townLogoUrl,
+  collapsedLogo,
   avatarUrl,
   state,
   isMobile,
@@ -101,13 +102,13 @@ const {
       <SidebarHeader class="p-2 flex items-center w-full transition-all duration-200">
   
         <div v-if="state === 'expanded'" class="w-full flex items-center gap-2 mr-auto p-2">
-          <img src="/src/assets/images/agsur.png" alt="Province of Agusan del Sur seal" class="size-8 shrink-0 object-contain">
-          <img src="/src/assets/images/peso.png" alt="PESO logo" class="size-8 shrink-0 object-contain">
           <!-- The town's logo, after the province's (Site Contents → Municipality logos) -->
           <img v-if="townLogoUrl" :src="townLogoUrl" :alt="`${townLabel} logo`" class="size-8 shrink-0 object-contain">
+          <img src="/src/assets/images/peso.png" alt="PESO logo" class="size-8 shrink-0 object-contain">
         </div>
+        <!-- Collapsed: the town's logo (the PGAS seal until the town has one) -->
         <div v-else class="flex items-center justify-center size-8 mx-auto overflow-hidden">
-          <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="size-full object-contain">
+          <img :src="collapsedLogo.src" :alt="collapsedLogo.alt" class="size-full object-contain">
         </div>
 
       </SidebarHeader>

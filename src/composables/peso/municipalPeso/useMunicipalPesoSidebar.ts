@@ -10,6 +10,7 @@ import { useMunicipalityLogo } from '@/composables/common/useMunicipalityLogo'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/common/auth'
 import { mediaService } from '@/services/common/mediaService'
+import agsurSeal from '@/assets/images/agsur.png'
 
 export interface MunicipalPesoSidebarItem {
   title: string
@@ -48,6 +49,13 @@ export function useMunicipalPesoSidebar() {
 
   // The town's logo sits after the province logo, and is the account's picture until admin sets one
   const { logoUrl: townLogoUrl } = useMunicipalityLogo(municipality)
+  /** Collapsed sidebar: the town's logo, or the PGAS seal until the town has one */
+  const collapsedLogo = computed(() =>
+    townLogoUrl.value
+      ? { src: townLogoUrl.value, alt: `${municipality.value} logo` }
+      : { src: agsurSeal, alt: 'Province of Agusan del Sur seal' }
+  )
+
   const avatarUrl = computed<string | null>(() => {
     const latest = profileMedia.value[0]
     return latest?.path ? mediaService.getPublicUrl(latest.path) : townLogoUrl.value
@@ -68,6 +76,7 @@ export function useMunicipalPesoSidebar() {
     registryItems,
     coordinationItems,
     townLogoUrl,
+    collapsedLogo,
     avatarUrl,
     townLabel: computed(() => (municipality.value ? `${municipality.value} PESO` : 'Municipal PESO')),
     state,
