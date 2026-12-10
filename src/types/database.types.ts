@@ -3009,6 +3009,7 @@ export type Database = {
           latitude: number | null
           location: string
           longitude: number | null
+          municipality: string | null
           registration_link: string | null
           start_date: string
           status: string
@@ -3026,6 +3027,7 @@ export type Database = {
           latitude?: number | null
           location: string
           longitude?: number | null
+          municipality?: string | null
           registration_link?: string | null
           start_date: string
           status?: string
@@ -3041,6 +3043,7 @@ export type Database = {
           latitude?: number | null
           location?: string
           longitude?: number | null
+          municipality?: string | null
           registration_link?: string | null
           start_date?: string
           status?: string
@@ -4287,6 +4290,7 @@ export type Database = {
           edl_number: string
           end_date: string | null
           id: string
+          municipality: string | null
           start_date: string | null
           status: string
           status_remarks: string | null
@@ -4298,6 +4302,7 @@ export type Database = {
           edl_number: string
           end_date?: string | null
           id?: string
+          municipality?: string | null
           start_date?: string | null
           status?: string
           status_remarks?: string | null
@@ -4308,6 +4313,7 @@ export type Database = {
           edl_number?: string
           end_date?: string | null
           id?: string
+          municipality?: string | null
           start_date?: string | null
           status?: string
           status_remarks?: string | null

@@ -289,15 +289,20 @@ export const applicantEntryService = {
 
   /**
    * Check referred_programs and automatically route to corresponding ESMDD program tables.
-   * Municipal PESO cannot add program slots: the database endorses its referrals to Provincial PESO
-   * instead (esmdd.endorse_referred_programs, migration 125), so nothing is routed here.
+   * Municipal PESO runs its own town's TUPAD (migration 148), so only its TUPAD referrals are routed
+   * here; its other referrals go to Provincial PESO as endorsements (esmdd.endorse_referred_programs).
    */
   async processReferrals(applicant: ApplicantRow): Promise<ProgramReferralSummary[]> {
     const results: ProgramReferralSummary[] = []
-    if (await isMunicipalPesoSession()) return results
     const programs = (applicant.referred_programs || []).map((p) => (p || '').trim().toUpperCase())
 
     if (programs.length === 0) {
+      return results
+    }
+
+    const isMunicipal = await isMunicipalPesoSession()
+    if (isMunicipal) {
+      if (hasTupadReferral(programs)) results.push(await this.referToTupadSummary(applicant))
       return results
     }
 
@@ -346,26 +351,21 @@ export const applicantEntryService = {
 
     // 3. TUPAD Referral check -> esmdd.tupad_applicants
     if (hasTupadReferral(programs)) {
-      try {
-        const tupadRow = await tupadService.referToTupad(applicant.id)
-        results.push({
-          program: 'TUPAD',
-          targetTable: 'esmdd.tupad_applicants',
-          success: true,
-          recordId: tupadRow.id,
-        })
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : String(err)
-        results.push({
-          program: 'TUPAD',
-          targetTable: 'esmdd.tupad_applicants',
-          success: false,
-          error: message,
-        })
-      }
+      results.push(await this.referToTupadSummary(applicant))
     }
 
     return results
+  },
+
+  /** Adds the jobseeker to esmdd.tupad_applicants and reports how it went */
+  async referToTupadSummary(applicant: ApplicantRow): Promise<ProgramReferralSummary> {
+    try {
+      const tupadRow = await tupadService.referToTupad(applicant.id)
+      return { program: 'TUPAD', targetTable: 'esmdd.tupad_applicants', success: true, recordId: tupadRow.id }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err)
+      return { program: 'TUPAD', targetTable: 'esmdd.tupad_applicants', success: false, error: message }
+    }
   },
 
   /**
