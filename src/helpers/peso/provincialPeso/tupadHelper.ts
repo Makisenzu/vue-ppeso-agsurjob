@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, format, parseISO } from 'date-fns'
+import { differenceInCalendarDays, format, isSameDay, isSameMonth, isSameYear, parseISO } from 'date-fns'
 import { calculateAgeFromDateString, parseApplicantAddress } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { TUPAD_DOCUMENT_OPTIONS } from '@/types/peso/provincialPeso/tupad'
 import type {
@@ -91,9 +91,18 @@ export function formatTupadDate(value?: string | null): string {
   return Number.isNaN(date.getTime()) ? '—' : format(date, DISPLAY_DATE_FORMAT)
 }
 
+/** Batch period in words: "Nov 4, 2026", "Nov 4 – 24, 2026" or "Nov 4, 2026 – Jan 14, 2027" */
 export function formatTupadPeriod(batch?: Pick<TupadBatchRow, 'start_date' | 'end_date'> | null): string {
-  if (!batch?.start_date && !batch?.end_date) return '—'
-  return `${formatTupadDate(batch.start_date)} – ${formatTupadDate(batch.end_date)}`
+  const start = batch?.start_date ? parseISO(batch.start_date) : null
+  const end = batch?.end_date ? parseISO(batch.end_date) : null
+  const validStart = start && !Number.isNaN(start.getTime()) ? start : null
+  const validEnd = end && !Number.isNaN(end.getTime()) ? end : null
+  if (!validStart && !validEnd) return '—'
+  if (!validStart || !validEnd) return format((validStart ?? validEnd)!, 'MMM d, yyyy')
+  if (isSameDay(validStart, validEnd)) return format(validStart, 'MMM d, yyyy')
+  if (isSameMonth(validStart, validEnd)) return `${format(validStart, 'MMM d')} – ${format(validEnd, 'd, yyyy')}`
+  if (isSameYear(validStart, validEnd)) return `${format(validStart, 'MMM d')} – ${format(validEnd, 'MMM d, yyyy')}`
+  return `${format(validStart, 'MMM d, yyyy')} – ${format(validEnd, 'MMM d, yyyy')}`
 }
 
 export function formatTupadIncome(value?: number | null): string {
