@@ -59,8 +59,7 @@ const {
         </EmptyMedia>
         <EmptyTitle>No attendees yet</EmptyTitle>
         <EmptyDescription>
-          Add applicants from the registry who registered for or attended this job fair. Registry applicants hired on the
-          spot are added automatically.
+          Add registry applicants who attended. On-the-spot hires are added automatically.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
