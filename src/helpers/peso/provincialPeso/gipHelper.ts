@@ -963,6 +963,7 @@ export function convertGipApplicantToEntryRecord(gipApp: GipApplicantRecord): Ap
 
   return {
     id: gipApp.applicantId || gipApp.id,
+    enteredBy: 'provincial_peso',
     profileId: null,
     firstName,
     middleName: null,

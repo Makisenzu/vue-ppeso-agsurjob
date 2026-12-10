@@ -61,8 +61,12 @@ export interface LanguageProficiencyItem {
   understand?: boolean
 }
 
+/** Who put the jobseeker in the registry (applicants.applicants.entered_by, migration 147) */
+export type ApplicantEntrySource = 'provincial_peso' | 'municipal_peso' | 'applicant'
+
 export interface ApplicantEntryRecord {
   id: string
+  enteredBy: ApplicantEntrySource
   profileId: string | null
   firstName: string
   middleName: string | null
@@ -122,6 +126,8 @@ export interface ApplicantRegistryFilters {
   employmentStatus: string
   program: string
   municipality: string
+  /** 'ALL' or an ApplicantEntrySource */
+  enteredBy: string
 }
 
 export interface ApplicantStatsSummary {
@@ -129,6 +135,9 @@ export interface ApplicantStatsSummary {
   gip: number
   tupad: number
   spes: number
+  byProvincialPeso: number
+  byMunicipalPeso: number
+  byApplicant: number
 }
 
 export interface ProgramReferralSummary {

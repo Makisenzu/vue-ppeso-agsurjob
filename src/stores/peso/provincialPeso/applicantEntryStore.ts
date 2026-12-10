@@ -25,6 +25,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
   const selectedEmploymentStatusFilter = ref<string>('ALL')
   const selectedProgramFilter = ref<string>('ALL')
   const selectedMunicipalityFilter = ref<string>('ALL')
+  const selectedEnteredByFilter = ref<string>('ALL')
 
   // ─── Pagination State ───
   const currentPage = ref<number>(1)
@@ -33,7 +34,15 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
   // ─── Server Totals ───
   // `applicants` holds only the current page; these come from the database.
   const filteredCount = ref<number>(0)
-  const stats = ref<ApplicantStatsSummary>({ total: 0, gip: 0, tupad: 0, spes: 0 })
+  const stats = ref<ApplicantStatsSummary>({
+    total: 0,
+    gip: 0,
+    tupad: 0,
+    spes: 0,
+    byProvincialPeso: 0,
+    byMunicipalPeso: 0,
+    byApplicant: 0,
+  })
   const municipalities = ref<string[]>([])
 
   // Incremented per fetch so a slow response for an old page/filter can't overwrite a newer one
@@ -51,6 +60,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
     employmentStatus: selectedEmploymentStatusFilter.value,
     program: selectedProgramFilter.value,
     municipality: selectedMunicipalityFilter.value,
+    enteredBy: selectedEnteredByFilter.value,
   })
 
   // ─── Actions ───
@@ -388,6 +398,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
     selectedEmploymentStatusFilter.value = 'ALL'
     selectedProgramFilter.value = 'ALL'
     selectedMunicipalityFilter.value = 'ALL'
+    selectedEnteredByFilter.value = 'ALL'
     currentPage.value = 1
   }
 
@@ -405,6 +416,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
     selectedEmploymentStatusFilter,
     selectedProgramFilter,
     selectedMunicipalityFilter,
+    selectedEnteredByFilter,
     currentPage,
     pageSize,
     fetchApplicants,

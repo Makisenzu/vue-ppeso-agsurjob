@@ -23,6 +23,7 @@ function toRegistryRpcArgs(filters: ApplicantRegistryFilters) {
     p_employment_status: filters.employmentStatus,
     p_program: filters.program,
     p_municipality: filters.municipality,
+    p_entered_by: filters.enteredBy,
   }
 }
 
@@ -113,6 +114,9 @@ export const applicantEntryService = {
       gip: Number(data?.gip ?? 0),
       tupad: Number(data?.tupad ?? 0),
       spes: Number(data?.spes ?? 0),
+      byProvincialPeso: Number(data?.by_provincial_peso ?? 0),
+      byMunicipalPeso: Number(data?.by_municipal_peso ?? 0),
+      byApplicant: Number(data?.by_applicant ?? 0),
     }
   },
 

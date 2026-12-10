@@ -263,6 +263,7 @@ export type Database = {
           email: string | null
           employment_status: string | null
           employment_type: string | null
+          entered_by: string
           first_name: string
           former_ofw_country: string | null
           former_ofw_return_date: string | null
@@ -320,6 +321,7 @@ export type Database = {
           email?: string | null
           employment_status?: string | null
           employment_type?: string | null
+          entered_by?: string
           first_name: string
           former_ofw_country?: string | null
           former_ofw_return_date?: string | null
@@ -371,6 +373,7 @@ export type Database = {
           email?: string | null
           employment_status?: string | null
           employment_type?: string | null
+          entered_by?: string
           first_name?: string
           former_ofw_country?: string | null
           former_ofw_return_date?: string | null
@@ -771,6 +774,9 @@ export type Database = {
       applicant_registry_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
+          by_applicant: number
+          by_municipal_peso: number
+          by_provincial_peso: number
           gip: number
           spes: number
           total: number
@@ -920,6 +926,7 @@ export type Database = {
       search_applicant_registry: {
         Args: {
           p_employment_status?: string
+          p_entered_by?: string
           p_gender?: string
           p_municipality?: string
           p_program?: string
@@ -943,6 +950,7 @@ export type Database = {
           email: string | null
           employment_status: string | null
           employment_type: string | null
+          entered_by: string
           first_name: string
           former_ofw_country: string | null
           former_ofw_return_date: string | null

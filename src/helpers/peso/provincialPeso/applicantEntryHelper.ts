@@ -1,5 +1,6 @@
 import type {
   ApplicantEntryRecord,
+  ApplicantEntrySource,
   ApplicantRow,
   EducationalBackgroundItem,
   EligibilityItem,
@@ -186,6 +187,7 @@ export function mapToApplicantEntryRecord(row: ApplicantRow): ApplicantEntryReco
 
   return {
     id: row.id,
+    enteredBy: (row.entered_by || 'provincial_peso') as ApplicantEntrySource,
     profileId: row.profile_id,
     firstName: row.first_name || '',
     middleName: row.middle_name,
@@ -243,6 +245,13 @@ export function mapToApplicantEntryRecord(row: ApplicantRow): ApplicantEntryReco
   }
 }
 
+// ─── Entry Source ───
+export const ENTRY_SOURCE_LABELS: Record<ApplicantEntrySource, string> = {
+  provincial_peso: 'PPESO',
+  municipal_peso: 'MPESO',
+  applicant: 'Applicant',
+}
+
 // ─── Utility Helpers ───
 export function getInitials(fullName: string): string {
   if (!fullName) return 'NA'
@@ -286,6 +295,7 @@ export function exportApplicantsToCsv(applicants: ApplicantEntryRecord[], filter
     'OFW Status',
     'Preferred Occupations',
     'Preferred Locations',
+    'Entered By',
     'Registered Date',
   ]
 
@@ -314,6 +324,7 @@ export function exportApplicantsToCsv(applicants: ApplicantEntryRecord[], filter
     a.isOfw ? 'Current OFW' : a.isFormerOfw ? 'Former OFW' : 'No',
     `"${a.preferredOccupations.join(', ')}"`,
     `"${a.preferredLocalLocations.join(', ')}"`,
+    `"${ENTRY_SOURCE_LABELS[a.enteredBy]}"`,
     a.createdAt ? a.createdAt.slice(0, 10) : 'N/A',
   ])
 
