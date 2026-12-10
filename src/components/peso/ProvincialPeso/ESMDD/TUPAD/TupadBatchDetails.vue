@@ -274,9 +274,7 @@ const { pesoRoute } = usePesoScope()
       <DialogHeader>
         <DialogTitle>Add Beneficiaries to EDL {{ currentBatch?.edl_number }}</DialogTitle>
         <DialogDescription>
-          Pick from the TUPAD applicants. Only applicants with their monthly income and the NSRP Form, Valid ID and
-          TUPAD Form submitted can be added. Rejected applicants, those already in this batch, and those still active
-          in another batch are not listed.
+          Only applicants with complete income and documents are listed.
         </DialogDescription>
       </DialogHeader>
 
