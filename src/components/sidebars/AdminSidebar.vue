@@ -49,15 +49,30 @@ const platformSettingItems = [
   { title: 'PSGC Geographic Data', to: {name: 'admin-dashboard'}, icon: Star },
   { title: 'General Setting', to: {name: 'admin-dashboard'}, icon: Settings },
 ]
-const managementItems = [
-  { title: 'Accounts', to: {name: 'accounts'}, icon: ShieldUser },
-  { title: 'Privacy Requests', to: {name: 'privacy-requests'}, icon: ShieldCheck },
-  { title: 'Directory', to: {name: 'directory'}, icon: BookOpenCheck },
-  { title: 'Geographic Data', to: {name: 'geographic-data'}, icon: Map },
-  { title: 'Document Templates', to: {name: 'document-templates'}, icon: FileText },
-  { title: 'Company Overview', to: {name: 'company'}, icon: FolderKanban },
-  { title: 'Posting Moderation', to: {name: 'posting'}, icon: Keyboard },
-  { title: 'Skill List', to: {name: 'admin-skill-list'}, icon: ListChecks },
+const managementGroups = [
+  {
+    label: 'Users & Access',
+    items: [
+      { title: 'Accounts', to: {name: 'accounts'}, icon: ShieldUser },
+      { title: 'Privacy Requests', to: {name: 'privacy-requests'}, icon: ShieldCheck },
+    ],
+  },
+  {
+    label: 'Employers & Postings',
+    items: [
+      { title: 'Company Overview', to: {name: 'company'}, icon: FolderKanban },
+      { title: 'Posting Moderation', to: {name: 'posting'}, icon: Keyboard },
+    ],
+  },
+  {
+    label: 'Reference Data',
+    items: [
+      { title: 'Directory', to: {name: 'directory'}, icon: BookOpenCheck },
+      { title: 'Geographic Data', to: {name: 'geographic-data'}, icon: Map },
+      { title: 'Document Templates', to: {name: 'document-templates'}, icon: FileText },
+      { title: 'Skill List', to: {name: 'admin-skill-list'}, icon: ListChecks },
+    ],
+  },
 ]
 </script>
 
@@ -137,18 +152,20 @@ const managementItems = [
               </SidebarMenuButton>
           </SidebarMenuItem>
           
-          <div class="my-1 h-px bg-sidebar-border" />
-          <SidebarGroupLabel>Management</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem v-for="item in managementItems" :key="item.title">
-                <SidebarMenuButton as-child :tooltip="item.title" :is-active="route.name === item.to.name">
-                  <AppLink :to="item.to">
-                    <component :is="item.icon" />
-                    <span>{{ item.title }}</span>
-                  </AppLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              <template v-for="group in managementGroups" :key="group.label">
+                <div class="my-1 h-px bg-sidebar-border" />
+                <SidebarGroupLabel>{{ group.label }}</SidebarGroupLabel>
+                <SidebarMenuItem v-for="item in group.items" :key="item.title">
+                  <SidebarMenuButton as-child :tooltip="item.title" :is-active="route.name === item.to.name">
+                    <AppLink :to="item.to">
+                      <component :is="item.icon" />
+                      <span>{{ item.title }}</span>
+                    </AppLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </template>
 
               <div class="my-1 h-px bg-sidebar-border" />
               <SidebarGroupLabel>Security</SidebarGroupLabel>
