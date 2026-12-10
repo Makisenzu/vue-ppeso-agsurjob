@@ -25,10 +25,12 @@ import {
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { JOB_FAIR_APPLICANT_STATUSES, type JobFairAttendee } from '@/types/peso/provincialPeso/jobFair'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const PAGE_SIZE = 10
 
 export function useJobFairAttendees() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairAttendeeStore()
@@ -62,11 +64,11 @@ export function useJobFairAttendees() {
     )
   }
 
-  const openAddAttendee = () => router.push({ name: 'provincial-peso-job-fair-attendee-new', params: { jobFairId: jobFairId.value } })
+  const openAddAttendee = () => router.push({ name: pesoRoute('provincial-peso-job-fair-attendee-new'), params: { jobFairId: jobFairId.value } })
 
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairAttendee): RowActionHandlers => ({
-    onEdit: () => router.push({ name: 'provincial-peso-job-fair-attendee-edit', params: { jobFairId: jobFairId.value, attendeeId: row.id } }),
+    onEdit: () => router.push({ name: pesoRoute('provincial-peso-job-fair-attendee-edit'), params: { jobFairId: jobFairId.value, attendeeId: row.id } }),
     onDelete: () => requestDelete([row]),
   })
   // Mobile also gets the attended toggle, after Delete so Delete stays on the outer edge

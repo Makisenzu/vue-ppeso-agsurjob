@@ -158,10 +158,17 @@ export function toJobFairSection(value: unknown): JobFairSection {
   return JOB_FAIR_SECTIONS.includes(value as JobFairSection) ? (value as JobFairSection) : 'employers'
 }
 
-/** The job fair page opened on one tab: where the add / edit pages return to */
-export function jobFairSectionRoute(jobFairId: string, section: JobFairSection): RouteLocationRaw {
+/**
+ * The job fair page opened on one tab: where the add / edit pages return to. `routeName` maps the
+ * Provincial PESO route name to the signed-in PESO's (usePesoScope().pesoRoute).
+ */
+export function jobFairSectionRoute(
+  jobFairId: string,
+  section: JobFairSection,
+  routeName: (name: string) => string = (name) => name
+): RouteLocationRaw {
   return {
-    name: 'provincial-peso-job-fair-participants',
+    name: routeName('provincial-peso-job-fair-participants'),
     params: { jobFairId },
     query: section === 'employers' ? {} : { tab: section },
   }

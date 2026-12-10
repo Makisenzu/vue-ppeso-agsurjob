@@ -29,6 +29,7 @@ import { useMunicipalPesoSidebar } from '@/composables/peso/municipalPeso/useMun
 const {
   generalItems,
   registryItems,
+  programItems,
   coordinationItems,
   townLabel,
   townLogoUrl,
@@ -142,6 +143,21 @@ const {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem v-for="item in registryItems" :key="item.title">
+                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
+                  <AppLink :to="item.to" @click="collapseSidebar">
+                    <component :is="item.icon" />
+                    <span>{{ item.title }}</span>
+                  </AppLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+
+          <div class="my-1 h-px bg-sidebar-border" />
+          <SidebarGroupLabel>Programs</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem v-for="item in programItems" :key="item.title">
                 <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
                   <AppLink :to="item.to" @click="collapseSidebar">
                     <component :is="item.icon" />

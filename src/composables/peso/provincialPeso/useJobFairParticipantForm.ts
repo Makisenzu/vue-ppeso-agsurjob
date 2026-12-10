@@ -18,6 +18,7 @@ import {
   TOTAL_WORKFORCE_OPTIONS,
   type JobFairParticipantFormPayload,
 } from '@/types/peso/provincialPeso/jobFair'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const optionalText = z.string().trim().optional()
 
@@ -134,6 +135,7 @@ const orNull = (value?: string | null) => (value && value.trim() ? value.trim() 
  * comes from the route, so the page also works after a reload; saving returns to the Employers tab.
  */
 export function useJobFairParticipantForm() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairParticipantStore()
@@ -143,7 +145,7 @@ export function useJobFairParticipantForm() {
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
   const participantId = computed(() => (route.params.participantId ? String(route.params.participantId) : null))
-  const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'employers'))
+  const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'employers', pesoRoute))
   const editingParticipant = computed(() =>
     participantId.value ? (participants.value.find((row) => row.id === participantId.value) ?? null) : null
   )

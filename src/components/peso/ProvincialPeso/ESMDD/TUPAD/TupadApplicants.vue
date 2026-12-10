@@ -30,6 +30,7 @@ import {
   getTupadMunicipality,
   getTupadStatusBadgeClass,
 } from '@/helpers/peso/provincialPeso/tupadHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const {
   table,
@@ -68,6 +69,9 @@ const {
   getRowCard,
   orientationDateMin,
 } = useTupadApplicants()
+
+// Links stay inside the signed-in PESO's own section (provincial / municipal)
+const { pesoRoute } = usePesoScope()
 </script>
 
 <template>
@@ -76,7 +80,7 @@ const {
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <Button variant="ghost" size="sm" class="-ml-2 mb-1 text-muted-foreground" as-child>
-          <AppLink :to="{ name: 'provincial-peso-tupad' }">
+          <AppLink :to="{ name: pesoRoute('provincial-peso-tupad') }">
             <ChevronLeft class="size-4 shrink-0" />
             TUPAD Dashboard
           </AppLink>

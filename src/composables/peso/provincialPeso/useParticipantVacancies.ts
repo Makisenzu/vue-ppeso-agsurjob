@@ -22,8 +22,10 @@ import {
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { NATURE_OF_WORK_OPTIONS, type JobFairVacancyDetails } from '@/types/peso/provincialPeso/jobFair'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useParticipantVacancies() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairParticipantStore()
@@ -49,13 +51,13 @@ export function useParticipantVacancies() {
   /** Full details on the vacancy's own page (DESIGN.md 5.1) */
   const viewVacancy = (row: JobFairVacancyDetails) =>
     router.push({
-      name: 'provincial-peso-job-fair-vacancy',
+      name: pesoRoute('provincial-peso-job-fair-vacancy'),
       params: { jobFairId: jobFairId.value, participantId: participantId.value, vacancyId: row.id },
     })
 
   const openAddVacancy = () =>
     router.push({
-      name: 'provincial-peso-job-fair-vacancy-new',
+      name: pesoRoute('provincial-peso-job-fair-vacancy-new'),
       params: { jobFairId: jobFairId.value, participantId: participantId.value },
     })
 
@@ -65,7 +67,7 @@ export function useParticipantVacancies() {
     viewLabel: 'View vacancy',
     onEdit: () =>
       router.push({
-        name: 'provincial-peso-job-fair-vacancy-edit',
+        name: pesoRoute('provincial-peso-job-fair-vacancy-edit'),
         params: { jobFairId: jobFairId.value, participantId: participantId.value, vacancyId: row.id },
       }),
     onDelete: () => requestVacancyDelete(row),

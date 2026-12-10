@@ -2,7 +2,7 @@ import type { Component } from 'vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
-import { FileBarChart, GraduationCap, LayoutDashboard, Send, Tags, UsersRound } from '@lucide/vue'
+import { FileBarChart, GraduationCap, Hammer, IdCardLanyard, LayoutDashboard, Send, Tags, UsersRound } from '@lucide/vue'
 import { useSidebar } from '@/components/ui/sidebar'
 import { useAuth } from '@/composables/common/useAuth'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
@@ -18,6 +18,8 @@ export interface MunicipalPesoSidebarItem {
   icon: Component
   /** Route names (besides `to`) that keep the item highlighted */
   activeFor?: string[]
+  /** Any route whose name starts with this keeps the item highlighted (a program's inner pages) */
+  activePrefix?: string
 }
 
 const generalItems: MunicipalPesoSidebarItem[] = [
@@ -34,6 +36,12 @@ const registryItems: MunicipalPesoSidebarItem[] = [
   },
   { title: 'Skill Tagging', to: { name: 'municipal-peso-skills-repository' }, icon: Tags },
   { title: 'Recommended Trainings', to: { name: 'municipal-peso-training-recommendations' }, icon: GraduationCap },
+]
+
+// The town's own Job Fairs and TUPAD batches (migration 148)
+const programItems: MunicipalPesoSidebarItem[] = [
+  { title: 'Job Fair', to: { name: 'municipal-peso-job-fair' }, icon: IdCardLanyard, activePrefix: 'municipal-peso-job-fair' },
+  { title: 'TUPAD', to: { name: 'municipal-peso-tupad' }, icon: Hammer, activePrefix: 'municipal-peso-tupad' },
 ]
 
 const coordinationItems: MunicipalPesoSidebarItem[] = [
@@ -63,7 +71,11 @@ export function useMunicipalPesoSidebar() {
 
   function isActive(item: MunicipalPesoSidebarItem) {
     const name = String(route.name ?? '')
-    return name === item.to.name || (item.activeFor ?? []).includes(name)
+    return (
+      name === item.to.name ||
+      (item.activeFor ?? []).includes(name) ||
+      (!!item.activePrefix && name.startsWith(item.activePrefix))
+    )
   }
 
   /** Closes the mobile sheet after a link is picked; the desktop sidebar stays as it is */
@@ -74,6 +86,7 @@ export function useMunicipalPesoSidebar() {
   return {
     generalItems,
     registryItems,
+    programItems,
     coordinationItems,
     townLogoUrl,
     collapsedLogo,

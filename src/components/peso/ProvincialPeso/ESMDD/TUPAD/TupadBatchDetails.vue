@@ -51,6 +51,7 @@ import {
   getTupadMunicipality,
   getTupadStatusBadgeClass,
 } from '@/helpers/peso/provincialPeso/tupadHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const {
   table,
@@ -102,6 +103,9 @@ const {
   getRowSwipeActions,
   getRowCard,
 } = useTupadBatchDetails()
+
+// Links stay inside the signed-in PESO's own section (provincial / municipal)
+const { pesoRoute } = usePesoScope()
 </script>
 
 <template>
@@ -110,7 +114,7 @@ const {
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div class="space-y-1">
         <Button variant="ghost" size="sm" class="-ml-2 mb-1 text-muted-foreground" as-child>
-          <AppLink :to="{ name: 'provincial-peso-tupad' }">
+          <AppLink :to="{ name: pesoRoute('provincial-peso-tupad') }">
             <ChevronLeft class="size-4 shrink-0" />
             TUPAD Dashboard
           </AppLink>
@@ -296,7 +300,7 @@ const {
       <p v-if="!isDaysValid" class="text-sm text-destructive">Enter whole days from 1 to 365.</p>
       <p v-if="notReadyCount > 0" class="text-sm text-muted-foreground">
         {{ notReadyCount }} applicant(s) are incomplete. Complete their income and documents in
-        <AppLink :to="{ name: 'provincial-peso-tupad-applicants' }" class="font-medium text-primary underline-offset-4 hover:underline">
+        <AppLink :to="{ name: pesoRoute('provincial-peso-tupad-applicants') }" class="font-medium text-primary underline-offset-4 hover:underline">
           TUPAD Applicants
         </AppLink>
         first.

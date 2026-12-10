@@ -12,6 +12,7 @@ import {
   type JobFairApplicantStatus,
   type JobFairRegistryApplicant,
 } from '@/types/peso/provincialPeso/jobFair'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const REGISTRY_SEARCH_MIN_LENGTH = 2
 
@@ -36,6 +37,7 @@ const initialValues = (): AttendeeFormValues => ({ applicantId: '', status: 'Att
  * comes from the route, so the page also works after a reload; saving returns to the Attendees tab.
  */
 export function useJobFairAttendeeForm() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairAttendeeStore()
@@ -44,7 +46,7 @@ export function useJobFairAttendeeForm() {
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
   const attendeeId = computed(() => (route.params.attendeeId ? String(route.params.attendeeId) : null))
-  const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'attendees'))
+  const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'attendees', pesoRoute))
 
   const { handleSubmit, resetForm, setFieldValue } = useForm({
     validationSchema: attendeeSchema,

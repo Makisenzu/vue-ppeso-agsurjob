@@ -18,10 +18,12 @@ import { formatHireName, formatOptionalDate } from '@/helpers/peso/provincialPes
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import type { HotsWithDetails } from '@/types/peso/provincialPeso/jobFair'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const PAGE_SIZE = 10
 
 export function useJobFairHots() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useHotsStore()
@@ -40,11 +42,11 @@ export function useJobFairHots() {
   const columnFilters = ref<ColumnFiltersState>([])
   const rowSelection = ref<RowSelectionState>({})
 
-  const openRecordHire = () => router.push({ name: 'provincial-peso-job-fair-hire-new', params: { jobFairId: jobFairId.value } })
+  const openRecordHire = () => router.push({ name: pesoRoute('provincial-peso-job-fair-hire-new'), params: { jobFairId: jobFairId.value } })
 
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: HotsWithDetails): RowActionHandlers => ({
-    onEdit: () => router.push({ name: 'provincial-peso-job-fair-hire-edit', params: { jobFairId: jobFairId.value, hireId: row.id } }),
+    onEdit: () => router.push({ name: pesoRoute('provincial-peso-job-fair-hire-edit'), params: { jobFairId: jobFairId.value, hireId: row.id } }),
     onDelete: () => requestDelete([row]),
   })
   const getRowSwipeActions = (row: HotsWithDetails) => toSwipeActions(getRowActionHandlers(row))

@@ -20,6 +20,7 @@ import {
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useParticipantVacancies } from '@/composables/peso/provincialPeso/useParticipantVacancies'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const {
   table,
@@ -42,12 +43,15 @@ const {
   getRowSwipeActions,
   getRowCard,
 } = useParticipantVacancies()
+
+// Links stay inside the signed-in PESO's own section (provincial / municipal)
+const { pesoRoute } = usePesoScope()
 </script>
 
 <template>
   <div class="w-full min-w-0 space-y-6">
     <Button variant="ghost" size="sm" class="-ml-2" as-child>
-      <AppLink :to="{ name: 'provincial-peso-job-fair-participants', params: { jobFairId } }">
+      <AppLink :to="{ name: pesoRoute('provincial-peso-job-fair-participants'), params: { jobFairId } }">
         <ArrowLeft class="size-4" />
         Back to {{ jobFair?.title ?? 'Employers' }}
       </AppLink>

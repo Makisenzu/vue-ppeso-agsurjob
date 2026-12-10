@@ -26,8 +26,10 @@ import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/help
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { hasValidCoordinates } from '@/helpers/common/mapboxHelpers'
 import { EMPLOYER_CATEGORIES, type JobFairParticipantWithCount } from '@/types/peso/provincialPeso/jobFair'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useJobFairParticipants() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairParticipantStore()
@@ -75,7 +77,7 @@ export function useJobFairParticipants() {
 
   const viewVacancies = (row: JobFairParticipantWithCount) =>
     router.push({
-      name: 'provincial-peso-job-fair-participant-vacancies',
+      name: pesoRoute('provincial-peso-job-fair-participant-vacancies'),
       params: { jobFairId: jobFairId.value, participantId: row.id },
     })
 
@@ -83,7 +85,7 @@ export function useJobFairParticipants() {
   const columnFilters = ref<ColumnFiltersState>([])
 
   const openAddEmployer = () =>
-    router.push({ name: 'provincial-peso-job-fair-employer-new', params: { jobFairId: jobFairId.value } })
+    router.push({ name: pesoRoute('provincial-peso-job-fair-employer-new'), params: { jobFairId: jobFairId.value } })
 
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairParticipantWithCount): RowActionHandlers => ({
@@ -91,7 +93,7 @@ export function useJobFairParticipants() {
     viewLabel: 'View vacancies',
     onEdit: () =>
       router.push({
-        name: 'provincial-peso-job-fair-employer-edit',
+        name: pesoRoute('provincial-peso-job-fair-employer-edit'),
         params: { jobFairId: jobFairId.value, participantId: row.id },
       }),
     onDelete: () => requestDelete(row),

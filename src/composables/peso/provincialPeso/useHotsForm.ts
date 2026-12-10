@@ -15,6 +15,7 @@ import {
   jobFairSectionRoute,
 } from '@/helpers/peso/provincialPeso/jobFairHelper'
 import type { HotsInsert, JobFairRegistryApplicant, HotsWithDetails } from '@/types/peso/provincialPeso/jobFair'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export const HOTS_APPLICANT_SOURCES = ['registry', 'walk-in'] as const
 export type HotsApplicantSource = (typeof HOTS_APPLICANT_SOURCES)[number]
@@ -133,6 +134,7 @@ const orNull = (value?: string | null) => (value && value.trim() ? value.trim() 
  * the route, so the page also works after a reload; saving returns to the Hired on the Spot tab.
  */
 export function useHotsForm() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useHotsStore()
@@ -141,7 +143,7 @@ export function useHotsForm() {
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
   const hireId = computed(() => (route.params.hireId ? String(route.params.hireId) : null))
-  const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'hots'))
+  const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'hots', pesoRoute))
   const editingHire = computed(() => (hireId.value ? (hires.value.find((row) => row.id === hireId.value) ?? null) : null))
   const isNotFound = computed(() => hireId.value !== null && !isLoading.value && !editingHire.value)
 

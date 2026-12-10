@@ -24,6 +24,7 @@ import JobFairAttachmentManager from '@/components/peso/ProvincialPeso/ESMDD/Job
 import JobFairAttendees from '@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairAttendees.vue'
 import JobFairHots from '@/components/peso/ProvincialPeso/ESMDD/JobFair/JobFairHots.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const {
   table,
@@ -48,12 +49,15 @@ const {
   sectionTabs,
   activeSection,
 } = useJobFairParticipants()
+
+// Links stay inside the signed-in PESO's own section (provincial / municipal)
+const { pesoRoute } = usePesoScope()
 </script>
 
 <template>
   <div class="w-full min-w-0 space-y-6">
     <Button variant="ghost" size="sm" class="-ml-2" as-child>
-      <AppLink :to="{ name: 'provincial-peso-job-fair' }">
+      <AppLink :to="{ name: pesoRoute('provincial-peso-job-fair') }">
         <ArrowLeft class="size-4" />
         Back to Job Fairs
       </AppLink>

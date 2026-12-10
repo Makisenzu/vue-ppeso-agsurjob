@@ -19,9 +19,12 @@ import { formatTupadDate, formatTupadPeriod, getTupadStatusBadgeClass } from '@/
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { TUPAD_BATCH_STATUSES, type TupadBatchWithCount } from '@/types/peso/provincialPeso/tupad'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 /** TUPAD dashboard — the list of batches (step 1 of the process) and the applicant pool summary. */
 export function useTupadBatches() {
+  // A Municipal PESO only reads its own town's batches (migration 148); Provincial PESO reads them all
+  const { pesoRoute, isMunicipal } = usePesoScope()
   const router = useRouter()
   const store = useTupadStore()
   const { batches, tupadApplicants, isLoadingBatches, isLoadingApplicants, batchesError, batchToDelete, isDeleting } =
@@ -29,8 +32,8 @@ export function useTupadBatches() {
   const { fetchBatches, fetchTupadApplicants, openCreateBatch, openEditBatch, requestDeleteBatch, cancelDeleteBatch, deleteBatch } = store
 
   const openBatch = (batch: TupadBatchWithCount) =>
-    router.push({ name: 'provincial-peso-tupad-batch-details', params: { id: batch.id } })
-  const openApplicants = () => router.push({ name: 'provincial-peso-tupad-applicants' })
+    router.push({ name: pesoRoute('provincial-peso-tupad-batch-details'), params: { id: batch.id } })
+  const openApplicants = () => router.push({ name: pesoRoute('provincial-peso-tupad-applicants') })
 
   const sorting = ref<SortingState>([{ id: 'created_at', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])
@@ -62,7 +65,13 @@ export function useTupadBatches() {
     {
       accessorKey: 'edl_number',
       header: sortableHeader('EDL Number'),
-      cell: ({ row }) => h('div', { class: 'font-medium whitespace-nowrap' }, row.original.edl_number),
+      cell: ({ row }) =>
+        h('div', { class: 'space-y-0.5' }, [
+          h('div', { class: 'font-medium whitespace-nowrap' }, row.original.edl_number),
+          !isMunicipal.value && row.original.municipality
+            ? h('div', { class: 'text-xs text-muted-foreground whitespace-nowrap' }, `Run by ${row.original.municipality} PESO`)
+            : null,
+        ]),
     },
     {
       id: 'period',

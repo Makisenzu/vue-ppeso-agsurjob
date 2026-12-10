@@ -24,6 +24,7 @@ import {
   type JobFairVacancyFormPayload,
   type JobVacancyDetailsFields,
 } from '@/types/peso/provincialPeso/jobFair'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const optionalText = z.string().trim().optional()
 
@@ -180,6 +181,7 @@ function toFormValues(row: JobFairVacancyDetails, matching: JobVacancyMatching):
  * employer's vacancies.
  */
 export function useJobVacancyForm() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairParticipantStore()
@@ -191,7 +193,7 @@ export function useJobVacancyForm() {
   const participantId = computed(() => String(route.params.participantId ?? ''))
   const vacancyId = computed(() => (route.params.vacancyId ? String(route.params.vacancyId) : null))
   const backTo = computed<RouteLocationRaw>(() => ({
-    name: 'provincial-peso-job-fair-participant-vacancies',
+    name: pesoRoute('provincial-peso-job-fair-participant-vacancies'),
     params: { jobFairId: jobFairId.value, participantId: participantId.value },
   }))
   const editingVacancy = computed(() =>

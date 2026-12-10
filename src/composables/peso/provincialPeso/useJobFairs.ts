@@ -20,15 +20,23 @@ import {
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import type { JobFairWithCounts } from '@/types/peso/provincialPeso/jobFair'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { isSamePlace } from '@/helpers/peso/pesoScopeHelper'
 
 export function useJobFairs() {
+  const { pesoRoute, isMunicipal, municipality } = usePesoScope()
   const router = useRouter()
   const store = useJobFairStore()
-  const { jobFairs, isLoading, errorMessage, isDeleting, jobFairToDelete } = storeToRefs(store)
+  const { jobFairs: allJobFairs, isLoading, errorMessage, isDeleting, jobFairToDelete } = storeToRefs(store)
+
+  // Every signed-in user reads every job fair, so a Municipal PESO's list keeps its own town's (migration 148)
+  const jobFairs = computed(() =>
+    isMunicipal.value ? allJobFairs.value.filter((fair) => isSamePlace(fair.municipality, municipality.value)) : allJobFairs.value
+  )
   const { fetchJobFairs, openAddDialog, openEditDialog, requestDelete, cancelDelete, deleteJobFair } = store
 
   const viewJobFair = (row: JobFairWithCounts) =>
-    router.push({ name: 'provincial-peso-job-fair-participants', params: { jobFairId: row.id } })
+    router.push({ name: pesoRoute('provincial-peso-job-fair-participants'), params: { jobFairId: row.id } })
 
   const columnFilters = ref<ColumnFiltersState>([])
 
@@ -58,6 +66,10 @@ export function useJobFairs() {
           h('div', { class: 'font-medium' }, row.original.title),
           row.original.description
             ? h('div', { class: 'line-clamp-1 text-xs text-muted-foreground' }, row.original.description)
+            : null,
+          // Provincial PESO sees every town's job fairs: name the town that runs this one
+          !isMunicipal.value && row.original.municipality
+            ? h('div', { class: 'text-xs text-muted-foreground' }, `Run by ${row.original.municipality} PESO`)
             : null,
         ]),
     },
