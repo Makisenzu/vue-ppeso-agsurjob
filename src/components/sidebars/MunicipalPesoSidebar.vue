@@ -101,10 +101,7 @@ const {
       <SidebarHeader class="p-2 flex items-center w-full transition-all duration-200">
   
         <div v-if="state === 'expanded'" class="w-full flex items-center gap-2 mr-auto p-2">
-          <div class="min-w-0 flex-1 max-w-50">
-            <img src="/src/assets/images/agsur-logo.png" alt="AGSURJOBS Logo" class="dark:hidden w-full h-auto object-contain">
-            <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="hidden dark:block size-8 object-contain">
-          </div>
+          <img src="/src/assets/images/agsur.png" alt="Province of Agusan del Sur seal" class="size-8 shrink-0 object-contain">
           <!-- The town's logo, after the province's (Site Contents → Municipality logos) -->
           <img v-if="townLogoUrl" :src="townLogoUrl" :alt="`${townLabel} logo`" class="size-8 shrink-0 object-contain">
         </div>
