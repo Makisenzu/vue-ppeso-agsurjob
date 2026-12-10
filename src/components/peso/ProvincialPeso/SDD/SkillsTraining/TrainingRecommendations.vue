@@ -51,7 +51,7 @@ const {
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Recommended Trainings</h1>
         <p class="text-sm text-muted-foreground">
-          Skills employers ask for in {{ scopeLabel }} that too few jobseekers have.
+          {{ scopeLabel }}'s hardest-to-fill skills.
         </p>
       </div>
       <Button variant="outline" size="sm" class="cursor-pointer self-start sm:self-auto" :disabled="isLoading" @click="reload">
