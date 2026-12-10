@@ -1,3 +1,5 @@
+import { LANDING_MUNICIPALITIES, type AgsurMunicipality } from '@/types/common/siteContent'
+
 /**
  * Town matching for Municipal PESO, the same rule as core.normalize_place (migration 125):
  * "City of Bayugan" / "Bayugan City" / " bayugan " → "bayugan".
@@ -13,6 +15,16 @@ export function normalizePlace(value: string | null | undefined): string {
     .replace(/^city\s+/, '')
     .replace(/\s+city$/, '')
     .trim()
+}
+
+/**
+ * The LGU key (system.agsur_municipality, migration 050) of a town name as typed on an account:
+ * "City of Bayugan" → 'bayugan', "Sta. Josefa" → 'santa_josefa'. Null for a place outside the province.
+ */
+export function municipalityKeyFor(place: string | null | undefined): AgsurMunicipality | null {
+  const target = normalizePlace(place).replace(/^sta\.?\s+/, 'santa ')
+  if (!target) return null
+  return LANDING_MUNICIPALITIES.find((town) => normalizePlace(town.name) === target)?.key ?? null
 }
 
 /** Same town? Blank never matches. */

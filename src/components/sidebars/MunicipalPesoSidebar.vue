@@ -21,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-import { Avatar, AvatarFallback} from '@/components/ui/avatar' 
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMunicipalPesoSidebar } from '@/composables/peso/municipalPeso/useMunicipalPesoSidebar'
@@ -31,6 +31,8 @@ const {
   registryItems,
   coordinationItems,
   townLabel,
+  townLogoUrl,
+  avatarUrl,
   state,
   isMobile,
   displayName,
@@ -98,9 +100,13 @@ const {
     <template v-else>
       <SidebarHeader class="p-2 flex items-center w-full transition-all duration-200">
   
-        <div v-if="state === 'expanded'" class="w-full max-w-50 flex justify-start mr-auto p-2">
-          <img src="/src/assets/images/agsur-logo.png" alt="AGSURJOBS Logo" class="dark:hidden w-full h-auto object-contain">
-          <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="hidden dark:block size-8 object-contain">
+        <div v-if="state === 'expanded'" class="w-full flex items-center gap-2 mr-auto p-2">
+          <div class="min-w-0 flex-1 max-w-50">
+            <img src="/src/assets/images/agsur-logo.png" alt="AGSURJOBS Logo" class="dark:hidden w-full h-auto object-contain">
+            <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="hidden dark:block size-8 object-contain">
+          </div>
+          <!-- The town's logo, after the province's (Site Contents → Municipality logos) -->
+          <img v-if="townLogoUrl" :src="townLogoUrl" :alt="`${townLabel} logo`" class="size-8 shrink-0 object-contain">
         </div>
         <div v-else class="flex items-center justify-center size-8 mx-auto overflow-hidden">
           <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="size-full object-contain">
@@ -174,6 +180,7 @@ const {
                   :class="state === 'collapsed' ? 'justify-center p-0' : 'justify-start px-2'"
                 >
                   <Avatar class="size-8 rounded-lg shrink-0">
+                    <AvatarImage v-if="avatarUrl" :src="avatarUrl" alt="" class="object-contain" />
                     <AvatarFallback class="rounded-lg">{{ userInitials }}</AvatarFallback>
                   </Avatar>
                   
@@ -202,6 +209,7 @@ const {
               >
                 <div class="flex items-center gap-2 px-2 py-1.5 text-sm font-normal">
                   <Avatar class="size-8 rounded-lg shrink-0">
+                    <AvatarImage v-if="avatarUrl" :src="avatarUrl" alt="" class="object-contain" />
                     <AvatarFallback class="rounded-lg">{{ userInitials }}</AvatarFallback>
                   </Avatar>
                   

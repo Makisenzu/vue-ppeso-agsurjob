@@ -6,6 +6,10 @@ import { FileBarChart, GraduationCap, LayoutDashboard, Send, Tags, UsersRound } 
 import { useSidebar } from '@/components/ui/sidebar'
 import { useAuth } from '@/composables/common/useAuth'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useMunicipalityLogo } from '@/composables/common/useMunicipalityLogo'
+import { storeToRefs } from 'pinia'
+import { useAuthStore } from '@/stores/common/auth'
+import { mediaService } from '@/services/common/mediaService'
 
 export interface MunicipalPesoSidebarItem {
   title: string
@@ -40,6 +44,14 @@ export function useMunicipalPesoSidebar() {
   const { state, isMobile, setOpenMobile } = useSidebar()
   const { displayName, userInitials, userEmail, isVerified, isLoading, handleSignOut } = useAuth()
   const { municipality } = usePesoScope()
+  const { profileMedia } = storeToRefs(useAuthStore())
+
+  // The town's logo sits after the province logo, and is the account's picture until admin sets one
+  const { logoUrl: townLogoUrl } = useMunicipalityLogo(municipality)
+  const avatarUrl = computed<string | null>(() => {
+    const latest = profileMedia.value[0]
+    return latest?.path ? mediaService.getPublicUrl(latest.path) : townLogoUrl.value
+  })
 
   function isActive(item: MunicipalPesoSidebarItem) {
     const name = String(route.name ?? '')
@@ -55,6 +67,8 @@ export function useMunicipalPesoSidebar() {
     generalItems,
     registryItems,
     coordinationItems,
+    townLogoUrl,
+    avatarUrl,
     townLabel: computed(() => (municipality.value ? `${municipality.value} PESO` : 'Municipal PESO')),
     state,
     isMobile,
