@@ -2,7 +2,7 @@ import type { Component } from 'vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
-import { Bell, FileBarChart, GraduationCap, LayoutDashboard, Send, Tags, UsersRound } from '@lucide/vue'
+import { FileBarChart, GraduationCap, LayoutDashboard, Send, Tags, UsersRound } from '@lucide/vue'
 import { useSidebar } from '@/components/ui/sidebar'
 import { useAuth } from '@/composables/common/useAuth'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
@@ -17,7 +17,6 @@ export interface MunicipalPesoSidebarItem {
 
 const generalItems: MunicipalPesoSidebarItem[] = [
   { title: 'Dashboard', to: { name: 'municipal-peso-dashboard' }, icon: LayoutDashboard },
-  { title: 'Notifications', to: { name: 'municipal-peso-notifications' }, icon: Bell },
   { title: 'Reports', to: { name: 'municipal-peso-reports' }, icon: FileBarChart },
 ]
 
