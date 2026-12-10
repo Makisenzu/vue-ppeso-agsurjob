@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import {
   Check,
-  CheckCircle2,
   Download,
   Eye,
   Filter,
   Loader2,
   MapPin,
   Minus,
-  Phone,
   RefreshCw,
   Search,
   Trash2,
-  UserX,
   UserPlus,
   X,
 } from '@lucide/vue'
@@ -27,7 +24,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import {
   Table,
@@ -38,13 +34,15 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import SwipeCardList from '@/components/SwipeCardList.vue'
+import SearchSelect from '@/components/SearchSelect.vue'
 import { useApplicantEntry } from '@/composables/peso/provincialPeso/useApplicantEntry'
 
 const {
   filteredCount,
   paginatedApplicants,
   visiblePages,
-  availableMunicipalities,
+  municipalityFilterOptions,
+  programFilterOptions,
   totalPages,
   statsSummary,
   isLoading,
@@ -53,6 +51,11 @@ const {
   selectedEmploymentStatusFilter,
   selectedProgramFilter,
   selectedMunicipalityFilter,
+  selectedEnteredByFilter,
+  entrySourceOptions,
+  entrySourceLabel,
+  getProgramCategoriesText,
+  toggleEnteredByFilter,
   currentPage,
   pageSize,
   openDetails,
@@ -100,7 +103,7 @@ const {
           Applicant Registry
         </h1>
         <p class="text-sm text-muted-foreground">
-          Comprehensive database of registered jobseekers {{ isMunicipal ? `in ${municipality || 'your municipality'}` : 'across Agusan del Sur' }}.
+          All registered jobseekers {{ isMunicipal ? `in ${municipality || 'your municipality'}` : 'across Agusan del Sur' }}.
         </p>
       </div>
 
@@ -216,6 +219,24 @@ const {
       </Card>
     </div>
 
+    <!-- ─── Entered By: who put each jobseeker in the registry (click to filter) ─── -->
+    <div class="flex flex-wrap items-center gap-2 -mt-2">
+      <span class="text-xs text-muted-foreground">Entered by:</span>
+      <button
+        v-for="source in entrySourceOptions"
+        :key="source.value"
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors cursor-pointer hover:border-primary/40"
+        :class="selectedEnteredByFilter === source.value
+          ? 'border-primary bg-primary/10 text-foreground ring-2 ring-primary/20'
+          : 'bg-card/60 text-muted-foreground'"
+        @click="toggleEnteredByFilter(source.value)"
+      >
+        <span>{{ source.label }}</span>
+        <span class="font-mono font-semibold text-foreground">{{ source.count.toLocaleString() }}</span>
+      </button>
+    </div>
+
     <!-- ─── Main Data Table Card ─── -->
     <Card class="border shadow-xs">
       <CardHeader class="pb-4">
@@ -231,7 +252,10 @@ const {
         </div>
 
         <!-- ─── Search & Multi-Filter Bar ─── -->
-        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div
+          class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"
+          :class="isMunicipal ? 'lg:grid-cols-6' : 'lg:grid-cols-7'"
+        >
           <!-- Search input -->
           <div class="sm:col-span-2 relative">
             <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -251,15 +275,14 @@ const {
 
           <!-- Municipality Filter (Municipal PESO sees its own town only) -->
           <div v-if="!isMunicipal">
-            <select
-              v-model="selectedMunicipalityFilter"
-              class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              <option value="ALL">All Municipalities</option>
-              <option v-for="muni in availableMunicipalities" :key="muni" :value="muni">
-                {{ muni }}
-              </option>
-            </select>
+            <SearchSelect
+              :model-value="selectedMunicipalityFilter"
+              :options="municipalityFilterOptions"
+              placeholder="All Municipalities"
+              search-placeholder="Search municipality..."
+              class="w-full text-xs"
+              @update:model-value="(val) => (selectedMunicipalityFilter = String(val))"
+            />
           </div>
 
           <!-- Employment Status Filter -->
@@ -289,18 +312,26 @@ const {
 
           <!-- Program Filter (SPES, GIP, TUPAD, JobStart, DILEEP, TESDA) -->
           <div>
+            <SearchSelect
+              :model-value="selectedProgramFilter"
+              :options="programFilterOptions"
+              placeholder="All Programs"
+              search-placeholder="Search program..."
+              class="w-full text-xs"
+              @update:model-value="(val) => (selectedProgramFilter = String(val))"
+            />
+          </div>
+
+          <!-- Entered By Filter -->
+          <div>
             <select
-              v-model="selectedProgramFilter"
+              v-model="selectedEnteredByFilter"
               class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <option value="ALL">All Programs</option>
-              <option value="SPES">SPES (Student Emp.)</option>
-              <option value="GIP">GIP (Govt Internship)</option>
-              <option value="TUPAD">TUPAD (Emergency Emp.)</option>
-              <option value="JobStart">JobStart</option>
-              <option value="DILEEP">DILEEP</option>
-              <option value="TESDA">TESDA Training</option>
-              <option value="NONE">No Program Assigned</option>
+              <option value="ALL">All Entries</option>
+              <option v-for="source in entrySourceOptions" :key="source.value" :value="source.value">
+                {{ source.label }}
+              </option>
             </select>
           </div>
         </div>
@@ -375,19 +406,18 @@ const {
                   </Checkbox>
                 </TableHead>
                 <TableHead class="w-60 text-xs font-semibold">Applicant Profile</TableHead>
-                <TableHead class="text-xs font-semibold">Sex & Age</TableHead>
-                <TableHead class="text-xs font-semibold">Municipality & Barangay</TableHead>
-                <TableHead class="text-xs font-semibold">Employment Status</TableHead>
-                <TableHead class="text-xs font-semibold">Highest Educational Attainment</TableHead>
-                <TableHead class="text-xs font-semibold">Programs & Categories</TableHead>
-                <TableHead class="text-right text-xs font-semibold">Action</TableHead>
+                <TableHead class="text-center text-xs font-semibold">Sex & Age</TableHead>
+                <TableHead class="text-center text-xs font-semibold">Municipality</TableHead>
+                <TableHead class="text-center text-xs font-semibold">Programs & Categories</TableHead>
+                <TableHead class="text-center text-xs font-semibold">Entered By</TableHead>
+                <TableHead class="text-center text-xs font-semibold">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <!-- Loading State -->
               <template v-if="isLoading">
                 <TableRow>
-                  <TableCell colspan="8" class="h-44 text-center text-muted-foreground">
+                  <TableCell colspan="7" class="h-44 text-center text-muted-foreground">
                     <div class="flex flex-col items-center justify-center gap-2 py-6">
                       <Loader2 class="h-8 w-8 animate-spin text-primary" />
                       <p class="text-xs text-muted-foreground">Loading applicants from applicants.applicants...</p>
@@ -422,17 +452,13 @@ const {
                         <span class="font-semibold text-xs sm:text-sm text-foreground truncate">
                           {{ applicant.fullName }}
                         </span>
-                        <div class="flex items-center gap-1.5 text-[11px] text-muted-foreground truncate">
-                          <Phone v-if="applicant.contactNumber && applicant.contactNumber !== 'N/A'" class="h-3 w-3 shrink-0" />
-                          <span class="font-mono truncate">{{ applicant.contactNumber }}</span>
-                        </div>
                       </div>
                     </div>
                   </TableCell>
 
                   <!-- Sex & Age -->
-                  <TableCell class="py-3">
-                    <div class="flex flex-col text-xs">
+                  <TableCell class="py-3 text-center">
+                    <div class="flex flex-col items-center text-xs">
                       <span class="font-medium text-foreground">{{ applicant.sex }}</span>
                       <span class="text-[11px] text-muted-foreground">
                         {{ applicant.age ? `${applicant.age} yrs old` : formatDateDisplay(applicant.dateOfBirth) }}
@@ -441,151 +467,32 @@ const {
                   </TableCell>
 
                   <!-- Location -->
-                  <TableCell class="py-3">
-                    <div class="flex flex-col text-xs">
+                  <TableCell class="py-3 text-center">
+                    <div class="flex flex-col items-center text-xs">
                       <span class="font-medium text-foreground flex items-center gap-1">
                         <MapPin class="h-3 w-3 text-muted-foreground shrink-0" />
                         {{ applicant.address.municipality }}
-                      </span>
-                      <span class="text-[11px] text-muted-foreground pl-4 truncate max-w-40">
-                        Brgy. {{ applicant.address.barangay }}
-                      </span>
-                    </div>
-                  </TableCell>
-
-                  <!-- Employment Status -->
-                  <TableCell class="py-3">
-                    <div class="flex flex-col gap-1">
-                      <Badge
-                        v-if="applicant.employmentStatus.toLowerCase().includes('employed') && !applicant.employmentStatus.toLowerCase().includes('unemployed')"
-                        variant="outline"
-                        class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[11px] gap-1 w-fit"
-                      >
-                        <CheckCircle2 class="h-3 w-3" />
-                        {{ applicant.employmentStatus }}
-                      </Badge>
-                      <Badge
-                        v-else
-                        variant="outline"
-                        class="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[11px] gap-1 w-fit"
-                      >
-                        <UserX class="h-3 w-3" />
-                        {{ applicant.employmentStatus }}
-                      </Badge>
-                      <span v-if="applicant.employmentType" class="text-[10px] text-muted-foreground">
-                        {{ applicant.employmentType }}
-                      </span>
-                    </div>
-                  </TableCell>
-
-                  <!-- Highest Educational Attainment -->
-                  <TableCell class="py-3">
-                    <div class="flex flex-col text-xs max-w-48">
-                      <span class="font-medium text-foreground truncate" :title="applicant.highestEducationalAttainment">
-                        {{ applicant.highestEducationalAttainment }}
-                      </span>
-                      <span v-if="applicant.currentlyInSchool" class="text-[10px] text-primary font-medium">
-                        • Currently in school
                       </span>
                     </div>
                   </TableCell>
 
                   <!-- Programs & Special Categories (GIP, TUPAD, SPES, 4Ps, PWD, OFW) -->
-                  <TableCell class="py-3">
-                    <div class="flex flex-wrap items-center gap-1 max-w-48">
-                      <!-- GIP -->
-                      <Badge
-                        v-if="applicant.referredPrograms.some((p) => p.toUpperCase().includes('GIP'))"
-                        variant="secondary"
-                        class="text-[10px] px-1.5 py-0 bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 font-semibold"
-                      >
-                        GIP
-                      </Badge>
-                      <!-- TUPAD -->
-                      <Badge
-                        v-if="applicant.referredPrograms.some((p) => p.toUpperCase().includes('TUPAD'))"
-                        variant="secondary"
-                        class="text-[10px] px-1.5 py-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-semibold"
-                      >
-                        TUPAD
-                      </Badge>
-                      <!-- SPES -->
-                      <Badge
-                        v-if="applicant.referredPrograms.some((p) => p.toUpperCase().includes('SPES'))"
-                        variant="secondary"
-                        class="text-[10px] px-1.5 py-0 bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-semibold"
-                      >
-                        SPES
-                      </Badge>
-                      <!-- JobStart -->
-                      <Badge
-                        v-if="applicant.referredPrograms.some((p) => p.toUpperCase().includes('JOBSTART'))"
-                        variant="secondary"
-                        class="text-[10px] px-1.5 py-0 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-semibold"
-                      >
-                        JobStart
-                      </Badge>
-                      <!-- DILEEP -->
-                      <Badge
-                        v-if="applicant.referredPrograms.some((p) => p.toUpperCase().includes('DILEEP'))"
-                        variant="secondary"
-                        class="text-[10px] px-1.5 py-0 bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30 font-semibold"
-                      >
-                        DILEEP
-                      </Badge>
-                      <!-- TESDA -->
-                      <Badge
-                        v-if="applicant.referredPrograms.some((p) => p.toUpperCase().includes('TESDA'))"
-                        variant="secondary"
-                        class="text-[10px] px-1.5 py-0 bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30 font-semibold"
-                      >
-                        TESDA
-                      </Badge>
-                      <!-- 4Ps -->
-                      <Badge
-                        v-if="applicant.is4psBeneficiary"
-                        variant="outline"
-                        class="text-[10px] px-1.5 py-0 bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20"
-                      >
-                        4Ps
-                      </Badge>
-                      <!-- PWD -->
-                      <Badge
-                        v-if="applicant.hasDisability"
-                        variant="outline"
-                        class="text-[10px] px-1.5 py-0 bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20"
-                      >
-                        PWD
-                      </Badge>
-                      <!-- OFW -->
-                      <Badge
-                        v-if="applicant.isOfw || applicant.isFormerOfw"
-                        variant="outline"
-                        class="text-[10px] px-1.5 py-0 bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/20"
-                      >
-                        OFW
-                      </Badge>
-                      <!-- General -->
-                      <span
-                        v-if="
-                          !applicant.referredPrograms.some((p) =>
-                            ['SPES', 'GIP', 'TUPAD', 'JOBSTART', 'DILEEP', 'TESDA'].some((key) => p.toUpperCase().includes(key))
-                          ) &&
-                          !applicant.is4psBeneficiary &&
-                          !applicant.hasDisability &&
-                          !applicant.isOfw &&
-                          !applicant.isFormerOfw
-                        "
-                        class="text-[11px] text-muted-foreground"
-                      >
-                        General
-                      </span>
-                    </div>
+                  <TableCell class="py-3 text-center">
+                    <span class="block max-w-48 mx-auto text-xs text-foreground">
+                      {{ getProgramCategoriesText(applicant) }}
+                    </span>
+                  </TableCell>
+
+                  <!-- Entered By -->
+                  <TableCell class="py-3 text-center">
+                    <span class="text-xs text-foreground whitespace-nowrap">
+                      {{ entrySourceLabel(applicant.enteredBy) }}
+                    </span>
                   </TableCell>
 
                   <!-- Action -->
-                  <TableCell class="py-3 text-right">
-                    <div class="flex items-center justify-end gap-1">
+                  <TableCell class="py-3 text-center">
+                    <div class="flex items-center justify-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -613,7 +520,7 @@ const {
 
               <!-- Empty State: Zero matches -->
               <TableRow v-else>
-                <TableCell colspan="8" class="h-44 text-center text-muted-foreground">
+                <TableCell colspan="7" class="h-44 text-center text-muted-foreground">
                   <div class="flex flex-col items-center justify-center gap-2 py-6">
                     <Filter class="h-8 w-8 text-muted-foreground/50" />
                     <p class="text-sm font-semibold text-foreground">

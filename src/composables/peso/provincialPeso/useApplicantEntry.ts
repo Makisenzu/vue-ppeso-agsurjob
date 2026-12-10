@@ -5,14 +5,20 @@ import { watchDebounced } from '@vueuse/core'
 import { Eye, Trash2 } from '@lucide/vue'
 import type { SwipeAction } from '@/components/SwipeRow.vue'
 import type { SwipeCard } from '@/types/common/swipeCard'
+import type { SearchSelectOption } from '@/types/common/searchSelect'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import { useApplicantEntryStore } from '@/stores/peso/provincialPeso/applicantEntryStore'
 import {
+  ENTRY_SOURCE_LABELS,
   exportApplicantsToCsv,
   formatDateDisplay,
   getInitials,
 } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
-import type { ApplicantEntryRecord, ApplicantStatsSummary } from '@/types/peso/provincialPeso/applicantEntry'
+import type {
+  ApplicantEntryRecord,
+  ApplicantEntrySource,
+  ApplicantStatsSummary,
+} from '@/types/peso/provincialPeso/applicantEntry'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useApplicantEntry() {
@@ -32,6 +38,7 @@ export function useApplicantEntry() {
     selectedEmploymentStatusFilter,
     selectedProgramFilter,
     selectedMunicipalityFilter,
+    selectedEnteredByFilter,
     currentPage,
     pageSize,
   } = storeToRefs(store)
@@ -65,6 +72,23 @@ export function useApplicantEntry() {
   const filteredCount = computed<number>(() => store.filteredCount)
   const availableMunicipalities = computed<string[]>(() => store.municipalities)
 
+  // ─── Filter dropdown options (SearchSelect) ───
+  const municipalityFilterOptions = computed<SearchSelectOption[]>(() => [
+    { value: 'ALL', label: 'All Municipalities' },
+    ...availableMunicipalities.value.map((muni) => ({ value: muni, label: muni })),
+  ])
+
+  const programFilterOptions: SearchSelectOption[] = [
+    { value: 'ALL', label: 'All Programs' },
+    { value: 'SPES', label: 'SPES (Student Emp.)' },
+    { value: 'GIP', label: 'GIP (Govt Internship)' },
+    { value: 'TUPAD', label: 'TUPAD (Emergency Emp.)' },
+    { value: 'JobStart', label: 'JobStart' },
+    { value: 'DILEEP', label: 'DILEEP' },
+    { value: 'TESDA', label: 'TESDA Training' },
+    { value: 'NONE', label: 'No Program Assigned' },
+  ]
+
   const totalPages = computed<number>(() => {
     const count = Math.ceil(filteredCount.value / pageSize.value)
     return count > 0 ? count : 1
@@ -89,7 +113,13 @@ export function useApplicantEntry() {
 
   watchDebounced(searchQuery, refetchFromFirstPage, { debounce: 350 })
   watch(
-    [selectedGenderFilter, selectedEmploymentStatusFilter, selectedProgramFilter, selectedMunicipalityFilter],
+    [
+      selectedGenderFilter,
+      selectedEmploymentStatusFilter,
+      selectedProgramFilter,
+      selectedMunicipalityFilter,
+      selectedEnteredByFilter,
+    ],
     refetchFromFirstPage
   )
   watch([currentPage, pageSize], () => fetchApplicants())
@@ -103,6 +133,54 @@ export function useApplicantEntry() {
 
   // ─── Stats Summary ───
   const statsSummary = computed<ApplicantStatsSummary>(() => store.stats)
+
+  // ─── Entered By (migration 147) ───
+  // The signed-in office's own entries come first.
+
+  const entrySourceOptions = computed(() => {
+    const counts: Record<ApplicantEntrySource, number> = {
+      provincial_peso: statsSummary.value.byProvincialPeso,
+      municipal_peso: statsSummary.value.byMunicipalPeso,
+      applicant: statsSummary.value.byApplicant,
+    }
+    const order: ApplicantEntrySource[] = isMunicipal.value
+      ? ['municipal_peso', 'provincial_peso', 'applicant']
+      : ['provincial_peso', 'municipal_peso', 'applicant']
+    return order.map((value) => ({
+      value,
+      label: ENTRY_SOURCE_LABELS[value],
+      count: counts[value],
+    }))
+  })
+
+  const entrySourceLabel = (source: ApplicantEntrySource): string => ENTRY_SOURCE_LABELS[source]
+
+  // ─── Programs & Categories (table cell, plain text) ───
+  const PROGRAM_COLUMN_KEYS: { key: string; label: string }[] = [
+    { key: 'GIP', label: 'GIP' },
+    { key: 'TUPAD', label: 'TUPAD' },
+    { key: 'SPES', label: 'SPES' },
+    { key: 'JOBSTART', label: 'JobStart' },
+    { key: 'DILEEP', label: 'DILEEP' },
+    { key: 'TESDA', label: 'TESDA' },
+  ]
+
+  const getProgramCategoriesText = (applicant: ApplicantEntryRecord): string => {
+    const programs = PROGRAM_COLUMN_KEYS
+      .filter(({ key }) => applicant.referredPrograms.some((p) => p.toUpperCase().includes(key)))
+      .map(({ label }) => label)
+    const categories = [
+      applicant.is4psBeneficiary && '4Ps',
+      applicant.hasDisability && 'PWD',
+      (applicant.isOfw || applicant.isFormerOfw) && 'OFW',
+    ].filter((c): c is string => Boolean(c))
+    const items = [...programs, ...categories]
+    return items.length > 0 ? items.join(', ') : 'General'
+  }
+
+  const toggleEnteredByFilter = (source: ApplicantEntrySource) => {
+    selectedEnteredByFilter.value = selectedEnteredByFilter.value === source ? 'ALL' : source
+  }
 
   // ─── Actions ───
   const refreshApplicants = () => {
@@ -247,7 +325,12 @@ export function useApplicantEntry() {
   // ─── Mobile Card View (DESIGN.md 13.2) ───
   const getApplicantCard = (applicant: ApplicantEntryRecord): SwipeCard => ({
     title: applicant.fullName,
-    subtitle: [applicant.address.municipality, applicant.sex, applicant.employmentStatus].filter(Boolean).join(' · '),
+    subtitle: [
+      applicant.address.municipality,
+      applicant.sex,
+      applicant.employmentStatus,
+      entrySourceLabel(applicant.enteredBy),
+    ].filter(Boolean).join(' · '),
   })
 
   /** Delete first (outer edge). Neither collapses the card: delete is confirmed, details is not destructive. */
@@ -270,6 +353,8 @@ export function useApplicantEntry() {
     paginatedApplicants,
     visiblePages,
     availableMunicipalities,
+    municipalityFilterOptions,
+    programFilterOptions,
     totalPages,
     statsSummary,
     selectedApplicant,
@@ -281,6 +366,11 @@ export function useApplicantEntry() {
     selectedEmploymentStatusFilter,
     selectedProgramFilter,
     selectedMunicipalityFilter,
+    selectedEnteredByFilter,
+    entrySourceOptions,
+    entrySourceLabel,
+    getProgramCategoriesText,
+    toggleEnteredByFilter,
     currentPage,
     pageSize,
     openDetails,
