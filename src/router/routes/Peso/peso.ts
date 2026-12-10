@@ -502,6 +502,12 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
         meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Endorsements' },
       },
+      {
+        path: 'reports',
+        name: 'provincial-peso-reports',
+        component: () => import('@/components/peso/ProvincialPeso/Common/Reports/PesoReports.vue'),
+        meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Reports' },
+      },
     ]
   },
   // ─── Municipal PESO: Provincial PESO's pages for one town (migration 125 scopes the rows) ───

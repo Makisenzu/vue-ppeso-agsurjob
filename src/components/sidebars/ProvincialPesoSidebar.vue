@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BetweenHorizontalEnd, Home, Send, Settings2, ChevronUp, ChevronRight, LayoutDashboard, UserRound } from '@lucide/vue'
+import { BetweenHorizontalEnd, FileBarChart, Home, Send, Settings2, ChevronUp, ChevronRight, LayoutDashboard, UserRound } from '@lucide/vue'
 
 import {
   Sidebar,
@@ -140,6 +140,12 @@ const {
                   <AppLink :to="{ name: 'provincial-peso-endorsements' }" @click="collapseSidebar">
                     <Send />
                     <span>Endorsements</span>
+                  </AppLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton as-child :tooltip="'Reports'" :is-active="isActive('provincial-peso-reports')">
+                  <AppLink :to="{ name: 'provincial-peso-reports' }" @click="collapseSidebar">
+                    <FileBarChart />
+                    <span>Reports</span>
                   </AppLink>
               </SidebarMenuButton>
           </SidebarMenuItem>
