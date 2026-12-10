@@ -7,6 +7,10 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
+
+// Shared by Provincial and Municipal PESO
+const { isMunicipal, municipality } = usePesoScope()
 </script>
 
 <template>
@@ -16,7 +20,7 @@ import {
         Reports
       </h1>
       <p class="text-sm text-muted-foreground">
-        Provincial PESO reports.
+        {{ isMunicipal ? `${municipality || 'Municipal'} PESO reports.` : 'Provincial PESO reports.' }}
       </p>
     </div>
 

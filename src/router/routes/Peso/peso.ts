@@ -573,6 +573,12 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
         meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Endorsements' },
       },
+      {
+        path: 'reports',
+        name: 'municipal-peso-reports',
+        component: () => import('@/components/peso/ProvincialPeso/Common/Reports/PesoReports.vue'),
+        meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Reports' },
+      },
     ]
   },
 ]
