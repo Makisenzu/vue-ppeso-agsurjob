@@ -26,10 +26,6 @@ const {
     <!-- ─── Header ─── -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="space-y-1">
-        <p v-if="municipality" class="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <MapPin class="size-4 shrink-0" />
-          {{ municipality }} PESO
-        </p>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Dashboard</h1>
       </div>
       <div class="flex flex-wrap gap-2 self-start sm:self-auto">
