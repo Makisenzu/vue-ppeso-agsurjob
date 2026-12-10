@@ -19,6 +19,7 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
   const isDetailsOpen = ref<boolean>(false)
   const isAddAccountOpen = ref<boolean>(false)
   const isEditStatusOpen = ref<boolean>(false)
+  const isSavingPhoto = ref<boolean>(false)
 
   const fetchProfiles = async () => {
     errorMessage.value = null
@@ -118,6 +119,39 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
     }
   }
 
+  // ─── Profile picture (admin) ───
+  const applyAvatarUrl = (profileId: string, avatarUrl: string | null) => {
+    profiles.value = profiles.value.map((p) => (p.id === profileId ? { ...p, avatarUrl } : p))
+    if (selectedProfile.value?.id === profileId) {
+      selectedProfile.value = { ...selectedProfile.value, avatarUrl }
+    }
+  }
+
+  const setAccountPhoto = async (profileId: string, file: File) => {
+    isSavingPhoto.value = true
+    try {
+      applyAvatarUrl(profileId, await userAccountService.setAccountPhoto(profileId, file))
+      toastAlert.success('Profile Picture Updated', 'The new picture is saved.')
+    } catch (err: any) {
+      toastAlert.error('Upload Failed', err.message || 'Failed to save the profile picture.')
+    } finally {
+      isSavingPhoto.value = false
+    }
+  }
+
+  const clearAccountPhoto = async (profileId: string) => {
+    isSavingPhoto.value = true
+    try {
+      await userAccountService.clearAccountPhoto(profileId)
+      applyAvatarUrl(profileId, null)
+      toastAlert.success('Profile Picture Removed', 'The account shows its default picture again.')
+    } catch (err: any) {
+      toastAlert.error('Remove Failed', err.message || 'Failed to remove the profile picture.')
+    } finally {
+      isSavingPhoto.value = false
+    }
+  }
+
   const createAccount = async (payload: CreateAccountPayload) => {
     isSubmitting.value = true
     errorMessage.value = null
@@ -194,6 +228,9 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
     isDetailsOpen,
     isAddAccountOpen,
     isEditStatusOpen,
+    isSavingPhoto,
+    setAccountPhoto,
+    clearAccountPhoto,
     fetchProfiles,
     refreshProfiles,
     openProfileDetails,

@@ -6,10 +6,12 @@ import {
   FlexRender,
 } from '@tanstack/vue-table'
 import { createReusableTemplate } from '@vueuse/core'
-import { ChevronDown, MoreHorizontal,RefreshCw,Plus, Loader2, Trash2 } from '@lucide/vue'
+import { ChevronDown, ImageUp, MoreHorizontal,RefreshCw,Plus, Loader2, Trash2 } from '@lucide/vue'
 import HoldButton from '@/components/HoldButton.vue'
 
 import { useUserAccounts } from '@/composables/admin/useUserAccounts'
+import { useAccountPhoto } from '@/composables/admin/useAccountPhoto'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { birthdateIssue, minBirthdateIso, todayIso } from '@/helpers/common/dateRuleHelper'
 import type { CreateAccountPayload } from '@/types/admin/userAccounts'
 import {
@@ -109,6 +111,17 @@ const {
   remindHoldToDelete,
   copyId,
 } = useUserAccounts(ReuseTemplate)
+
+const {
+  shownPhotoUrl,
+  uploadedPhotoUrl,
+  photoCaption,
+  removeLabel,
+  isSavingPhoto,
+  choosePhoto,
+  onPhotoChosen,
+  removePhoto,
+} = useAccountPhoto()
 
 const showLoadingRow = computed(() => isLoading.value && profiles.value.length === 0)
 
@@ -457,6 +470,47 @@ const handleCreateAccount = async () => {
         </DialogHeader>
 
         <div v-if="selectedProfile" class="space-y-6 py-2">
+          <!-- Profile Picture: a Municipal PESO shows its town logo until admin uploads one -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-semibold border-b pb-1">Profile Picture</h3>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <Avatar class="size-20 rounded-xl shrink-0 border">
+                <AvatarImage v-if="shownPhotoUrl" :src="shownPhotoUrl" alt="" class="object-contain" />
+                <AvatarFallback class="rounded-xl text-lg">
+                  {{ (selectedProfile.firstname?.[0] ?? '') + (selectedProfile.lastname?.[0] ?? '') || '?' }}
+                </AvatarFallback>
+              </Avatar>
+              <div class="space-y-2 min-w-0">
+                <p class="text-sm text-muted-foreground">{{ photoCaption }}</p>
+                <div class="flex flex-wrap gap-2">
+                  <input
+                    ref="accountPhotoInput"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="hidden"
+                    @change="onPhotoChosen"
+                  >
+                  <Button size="sm" variant="outline" class="cursor-pointer" :disabled="isSavingPhoto" @click="choosePhoto">
+                    <Loader2 v-if="isSavingPhoto" class="size-4 animate-spin" />
+                    <ImageUp v-else class="size-4" />
+                    {{ uploadedPhotoUrl ? 'Change picture' : 'Upload picture' }}
+                  </Button>
+                  <Button
+                    v-if="uploadedPhotoUrl"
+                    size="sm"
+                    variant="ghost"
+                    class="cursor-pointer"
+                    :disabled="isSavingPhoto"
+                    @click="removePhoto"
+                  >
+                    {{ removeLabel }}
+                  </Button>
+                </div>
+                <p class="text-xs text-muted-foreground">JPEG, PNG or WebP, up to 2 MB.</p>
+              </div>
+            </div>
+          </div>
+
           <!-- Overview Section -->
           <div class="space-y-3">
             <h3 class="text-sm font-semibold border-b pb-1">Overview / Account Summary</h3>

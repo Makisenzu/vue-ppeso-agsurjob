@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabaseClient'
 import { getOrSetPersistentCache, removePersistentCacheValue } from '@/helpers/common/persistentCache'
 import type { Database } from '@/types/database.types'
 import { mediaService } from '@/services/common/mediaService'
+import { fileHelpers } from '@/helpers/common/fileHelpers'
 import { fetchAllPages } from '@/helpers/common/supabasePaging'
 import type { ProfileRow, CreateAccountPayload } from '@/types/admin/userAccounts'
 import { assertStatusRemarks, normalizeStatusRemarks } from '@/helpers/common/statusRemarksHelper'
@@ -346,6 +347,50 @@ export const userAccountService = {
     removePersistentCacheValue(USER_ACCOUNTS_CACHE_KEY)
 
     return data as ProfileRow
+  },
+
+  /**
+   * Admin sets an account's profile picture: a new core.profile_media row (the latest row is the
+   * picture), with the file in the account's own media/<uid>/ folder. Admin may write any of them
+   * (admin_all_app_buckets and the profile_media admin policy, migration 034). Returns its URL.
+   */
+  async setAccountPhoto(profileId: string, file: File): Promise<string> {
+    fileHelpers.isValidImage(file)
+    const path = fileHelpers.generateUniquePath(profileId, file.name)
+    await mediaService.uploadToStorage(file, path)
+    await mediaService.saveMediaRecord({
+      profile_id: profileId,
+      filename: file.name,
+      path,
+      mime_type: file.type,
+      size: file.size,
+      alt_text: `Profile picture of user ${profileId}`,
+      description: 'Profile picture set by admin',
+    })
+    removePersistentCacheValue(USER_ACCOUNTS_CACHE_KEY)
+    return mediaService.getPublicUrl(path)
+  },
+
+  /**
+   * Removes every profile picture of an account, so it shows its default again
+   * (a Municipal PESO's town logo, initials for everyone else).
+   */
+  async clearAccountPhoto(profileId: string): Promise<void> {
+    const { data, error } = await supabase
+      .schema('core')
+      .from('profile_media')
+      .delete()
+      .eq('profile_id', profileId)
+      .select('path')
+    if (error) throw new Error(error.message || 'Failed to remove the profile picture.')
+    const paths = (data ?? []).flatMap((row) => (row.path ? [row.path] : []))
+    try {
+      await mediaService.removeFromStorage(paths)
+    } catch (storageError) {
+      // The picture is already gone from the account; a leftover file is harmless
+      console.warn('[userAccountService] Could not remove the old picture files:', storageError)
+    }
+    removePersistentCacheValue(USER_ACCOUNTS_CACHE_KEY)
   },
 
   /**
