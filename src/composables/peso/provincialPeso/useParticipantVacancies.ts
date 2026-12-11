@@ -83,7 +83,7 @@ export function useParticipantVacancies() {
   /** Mobile card: main name, then one line of key details */
   const getRowCard = (row: JobFairVacancyDetails): SwipeCard => ({
     title: row.position_title,
-    subtitle: [`${row.vacancy_count ?? 0} slot${row.vacancy_count === 1 ? '' : 's'}`, row.salary, row.status].filter(Boolean).join(' · '),
+    subtitle: [`${row.vacancy_count ?? 0} slot${row.vacancy_count === 1 ? '' : 's'}`, `${row.hots_count} hired`, row.salary, row.status].filter(Boolean).join(' · '),
   })
 
   const centeredHeader = (label: string) => () => h('div', { class: 'text-center' }, label)
@@ -105,6 +105,17 @@ export function useParticipantVacancies() {
       header: centeredHeader('Valid Until'),
       cell: ({ row }) =>
         h('div', { class: 'whitespace-nowrap text-center text-sm' }, formatOptionalDate(row.original.valid_until)),
+    },
+    {
+      // Hired on the spot out of the openings offered at this fair
+      accessorKey: 'hots_count',
+      header: centeredHeader('HOTS'),
+      cell: ({ row }) =>
+        h(
+          'div',
+          { class: 'whitespace-nowrap text-center text-sm tabular-nums' },
+          row.original.vacancy_count ? `${row.original.hots_count} / ${row.original.vacancy_count}` : String(row.original.hots_count)
+        ),
     },
     {
       accessorKey: 'status',

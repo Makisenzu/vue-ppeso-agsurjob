@@ -27,7 +27,7 @@ import type { Database } from '@/types/database.types'
 
 const JOB_FAIR_WITH_COUNTS_SELECT =
   '*, job_fair_participants(count), job_fair_vacancies(vacancy_count), job_fair_applicants(count), hots(count)'
-const JOB_FAIR_VACANCY_SELECT = '*, job_vacancies(*)'
+const JOB_FAIR_VACANCY_SELECT = '*, job_vacancies(*), hots(count)'
 const REGISTRY_COLUMNS = 'id, profile_id, first_name, middle_name, surname, suffix, sex, email, contact_numbers'
 const REGISTRY_SEARCH_LIMIT = 20
 // Keeps `.in('id', …)` URLs short when looking up many registry records
@@ -50,8 +50,10 @@ function toParticipantError(error: { code?: string; message?: string }, fallback
 }
 
 /** Flattens a job fair offer and its job into one row; the offer's id, openings and status win. */
-function toVacancyDetails(row: JobFairVacancyRow & { job_vacancies: JobVacancyRow }): JobFairVacancyDetails {
-  const { job_vacancies: job, ...offer } = row
+function toVacancyDetails(
+  row: JobFairVacancyRow & { job_vacancies: JobVacancyRow; hots?: { count: number }[] }
+): JobFairVacancyDetails {
+  const { job_vacancies: job, hots, ...offer } = row
   const {
     id: _jobId,
     vacancy_count: _jobCount,
@@ -61,7 +63,7 @@ function toVacancyDetails(row: JobFairVacancyRow & { job_vacancies: JobVacancyRo
     updated_at: _updatedAt,
     ...details
   } = job
-  return { ...details, ...offer }
+  return { ...details, ...offer, hots_count: hots?.[0]?.count ?? 0 }
 }
 
 function toVacancyError(error: { code?: string; message?: string }, fallback: string): Error {

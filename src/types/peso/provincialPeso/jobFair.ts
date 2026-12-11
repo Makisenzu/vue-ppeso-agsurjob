@@ -79,7 +79,10 @@ export type JobVacancyDetailsFields = Omit<
 
 /** Job fair offer with its job's details merged in; `id`, `vacancy_count` and `status` are the fair's. */
 export type JobFairVacancyDetails = JobFairVacancyRow &
-  Omit<JobVacancyRow, 'id' | 'vacancy_count' | 'status' | 'created_by' | 'created_at' | 'updated_at'>
+  Omit<JobVacancyRow, 'id' | 'vacancy_count' | 'status' | 'created_by' | 'created_at' | 'updated_at'> & {
+    /** Applicants hired on the spot into this vacancy at this fair (esmdd.hots) */
+    hots_count: number
+  }
 
 /** What the vacancy form saves: job details go to `job_vacancies`, openings / status to the fair offer. */
 export type JobFairVacancyFormPayload = {
