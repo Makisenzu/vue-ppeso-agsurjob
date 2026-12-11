@@ -6,8 +6,9 @@ import type { SwipeAction } from '@/components/SwipeRow.vue'
 export interface RowActionHandlers {
   onView?: () => void
   viewLabel?: string
-  onEdit: () => void
-  onDelete: () => void
+  /** Left out when the signed-in user may not edit / delete the row */
+  onEdit?: () => void
+  onDelete?: () => void
   /** Where the buttons sit in the cell; defaults to the right edge */
   align?: 'end' | 'center'
 }
@@ -26,8 +27,8 @@ export function renderRowActions({ onView, viewLabel = 'View', onEdit, onDelete,
 
   return h('div', { class: ['flex items-center gap-1', align === 'center' ? 'justify-center' : 'justify-end'].join(' ') }, [
     onView ? iconButton(viewLabel, Eye, onView) : null,
-    iconButton('Edit', Pencil, onEdit),
-    iconButton('Delete', Trash2, onDelete, 'text-destructive hover:bg-destructive/10 hover:text-destructive'),
+    onEdit ? iconButton('Edit', Pencil, onEdit) : null,
+    onDelete ? iconButton('Delete', Trash2, onDelete, 'text-destructive hover:bg-destructive/10 hover:text-destructive') : null,
   ])
 }
 
@@ -36,8 +37,9 @@ export function renderRowActions({ onView, viewLabel = 'View', onEdit, onDelete,
  * edge); none collapses the card, since delete is confirmed by an AlertDialog and the rest aren't destructive.
  */
 export function toSwipeActions({ onView, viewLabel = 'View', onEdit, onDelete }: RowActionHandlers): SwipeAction[] {
-  const actions: SwipeAction[] = [{ id: 'delete', label: 'Delete', icon: Trash2, dismiss: false, onSelect: onDelete }]
+  const actions: SwipeAction[] = []
+  if (onDelete) actions.push({ id: 'delete', label: 'Delete', icon: Trash2, dismiss: false, onSelect: onDelete })
   if (onView) actions.push({ id: 'view', label: viewLabel.split(' ')[0], icon: Eye, dismiss: false, onSelect: onView })
-  actions.push({ id: 'edit', label: 'Edit', icon: Pencil, dismiss: false, onSelect: onEdit })
+  if (onEdit) actions.push({ id: 'edit', label: 'Edit', icon: Pencil, dismiss: false, onSelect: onEdit })
   return actions
 }

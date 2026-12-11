@@ -29,6 +29,8 @@ const props = defineProps<{
   disabled?: boolean
   /** Job fair page: a row of thumbnails with a ⋯ menu each, instead of file rows and a drop zone */
   gallery?: boolean
+  /** View only (Provincial PESO on a town's job fair): no add, replace or delete */
+  readonly?: boolean
 }>()
 
 const {
@@ -122,7 +124,7 @@ function onDrop(event: DragEvent) {
           >
             <Loader2 class="size-5 animate-spin text-muted-foreground" />
           </div>
-          <DropdownMenu>
+          <DropdownMenu v-if="!readonly">
             <DropdownMenuTrigger as-child>
               <Button
                 variant="secondary"
@@ -149,7 +151,7 @@ function onDrop(event: DragEvent) {
         </div>
 
         <label
-          v-if="remainingSlots > 0"
+          v-if="!readonly && remainingSlots > 0"
           class="flex aspect-[4/3] w-32 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground has-disabled:cursor-not-allowed has-disabled:opacity-50"
           :class="{ 'border-primary bg-primary/5 text-foreground': isDraggingFiles }"
           @dragover.prevent="isDraggingFiles = true"

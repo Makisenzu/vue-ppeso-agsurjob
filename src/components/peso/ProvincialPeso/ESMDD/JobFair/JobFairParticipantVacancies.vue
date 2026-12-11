@@ -42,6 +42,7 @@ const {
   confirmDelete,
   getRowSwipeActions,
   getRowCard,
+  canManageJobFair,
 } = useParticipantVacancies()
 
 // Links stay inside the signed-in PESO's own section (provincial / municipal)
@@ -143,7 +144,7 @@ const { pesoRoute } = usePesoScope()
             <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
             <span class="hidden sm:inline">Refresh</span>
           </Button>
-          <Button @click="openAddVacancy">
+          <Button v-if="canManageJobFair" @click="openAddVacancy">
             <Plus class="size-4" />
             Add Vacancy
           </Button>
@@ -160,7 +161,7 @@ const { pesoRoute } = usePesoScope()
           <EmptyDescription>This participant has not posted any vacancies for this job fair.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button @click="openAddVacancy">
+          <Button v-if="canManageJobFair" @click="openAddVacancy">
             <Plus class="size-4" />
             Add Vacancy
           </Button>

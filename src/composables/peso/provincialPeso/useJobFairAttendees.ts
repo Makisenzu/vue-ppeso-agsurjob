@@ -26,11 +26,13 @@ import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/help
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { JOB_FAIR_APPLICANT_STATUSES, type JobFairAttendee } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAccess'
 
 const PAGE_SIZE = 10
 
 export function useJobFairAttendees() {
   const { pesoRoute } = usePesoScope()
+  const { canManageJobFair } = useJobFairAccess()
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairAttendeeStore()
@@ -73,6 +75,7 @@ export function useJobFairAttendees() {
   })
   // Mobile also gets the attended toggle, after Delete so Delete stays on the outer edge
   const getRowSwipeActions = (row: JobFairAttendee) => {
+    if (!canManageJobFair.value) return []
     const [remove, ...rest] = toSwipeActions(getRowActionHandlers(row))
     const isAttended = row.status === 'Attended'
     return [
@@ -191,6 +194,10 @@ export function useJobFairAttendees() {
       get rowSelection() {
         return rowSelection.value
       },
+      // View only: no selection or row actions
+      get columnVisibility() {
+        return { select: canManageJobFair.value, actions: canManageJobFair.value }
+      },
     },
   })
 
@@ -240,6 +247,7 @@ export function useJobFairAttendees() {
   })
 
   return {
+    canManageJobFair,
     deleteTargetName,
     getRowSwipeActions,
     getRowCard,

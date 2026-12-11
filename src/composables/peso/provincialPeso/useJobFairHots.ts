@@ -19,11 +19,13 @@ import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/help
 import type { SwipeCard } from '@/types/common/swipeCard'
 import type { HotsWithDetails } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAccess'
 
 const PAGE_SIZE = 10
 
 export function useJobFairHots() {
   const { pesoRoute } = usePesoScope()
+  const { canManageJobFair } = useJobFairAccess()
   const route = useRoute()
   const router = useRouter()
   const store = useHotsStore()
@@ -49,7 +51,7 @@ export function useJobFairHots() {
     onEdit: () => router.push({ name: pesoRoute('provincial-peso-job-fair-hire-edit'), params: { jobFairId: jobFairId.value, hireId: row.id } }),
     onDelete: () => requestDelete([row]),
   })
-  const getRowSwipeActions = (row: HotsWithDetails) => toSwipeActions(getRowActionHandlers(row))
+  const getRowSwipeActions = (row: HotsWithDetails) => (canManageJobFair.value ? toSwipeActions(getRowActionHandlers(row)) : [])
 
   /** Mobile card: main name, then one line of key details */
   const getRowCard = (row: HotsWithDetails): SwipeCard => ({
@@ -154,6 +156,10 @@ export function useJobFairHots() {
       get rowSelection() {
         return rowSelection.value
       },
+      // View only: no selection or row actions
+      get columnVisibility() {
+        return { select: canManageJobFair.value, actions: canManageJobFair.value }
+      },
     },
   })
 
@@ -200,6 +206,7 @@ export function useJobFairHots() {
   const deleteTargetName = computed(() => (hiresToDelete.value[0] ? formatHireName(hiresToDelete.value[0]) : ''))
 
   return {
+    canManageJobFair,
     deleteTargetName,
     getRowSwipeActions,
     getRowCard,

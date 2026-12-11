@@ -48,6 +48,7 @@ const {
   jobFairStats,
   sectionTabs,
   activeSection,
+  canManageJobFair,
 } = useJobFairParticipants()
 
 // Links stay inside the signed-in PESO's own section (provincial / municipal)
@@ -82,6 +83,10 @@ const { pesoRoute } = usePesoScope()
               <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ jobFair.title }}</h1>
               <Badge variant="outline" :class="jobFairStatusClass">{{ jobFair.status }}</Badge>
             </div>
+            <!-- Provincial PESO only views a town's job fair (migration 149) -->
+            <p v-if="!canManageJobFair && jobFair.municipality" class="text-sm text-muted-foreground">
+              Run by {{ jobFair.municipality }} PESO · view only
+            </p>
             <p class="text-base font-medium text-muted-foreground">{{ jobFairSchedule }}</p>
             <p v-if="jobFair.description" class="max-w-3xl text-sm text-muted-foreground">{{ jobFair.description }}</p>
             <AppLink
@@ -124,7 +129,7 @@ const { pesoRoute } = usePesoScope()
 
       <Separator />
 
-      <JobFairAttachmentManager :job-fair-id="jobFair.id" gallery />
+      <JobFairAttachmentManager :job-fair-id="jobFair.id" gallery :readonly="!canManageJobFair" />
 
       <Separator />
     </template>
@@ -168,7 +173,7 @@ const { pesoRoute } = usePesoScope()
             <EmptyDescription>Add the employers joining this job fair to track their vacancies.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button @click="openAddEmployer">
+            <Button v-if="canManageJobFair" @click="openAddEmployer">
               <Plus class="size-4" />
               Add Employer
             </Button>
@@ -199,7 +204,7 @@ const { pesoRoute } = usePesoScope()
                 <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
                 <span class="hidden sm:inline">Refresh</span>
               </Button>
-              <Button @click="openAddEmployer">
+              <Button v-if="canManageJobFair" @click="openAddEmployer">
                 <Plus class="size-4" />
                 Add Employer
               </Button>

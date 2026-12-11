@@ -38,6 +38,7 @@ const {
   getRowSwipeActions,
   getRowCard,
   deleteTargetName,
+  canManageJobFair,
 } = useJobFairAttendees()
 </script>
 
@@ -63,7 +64,7 @@ const {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button @click="openAddAttendee">
+        <Button v-if="canManageJobFair" @click="openAddAttendee">
           <Plus class="size-4" />
           Add Attendee
         </Button>
@@ -94,7 +95,7 @@ const {
             <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
             <span class="hidden sm:inline">Refresh</span>
           </Button>
-          <Button @click="openAddAttendee">
+          <Button v-if="canManageJobFair" @click="openAddAttendee">
             <Plus class="size-4" />
             Add Attendee
           </Button>
@@ -103,7 +104,7 @@ const {
 
       <!-- Bulk actions for the selected rows -->
       <div
-        v-if="selectedAttendees.length > 0"
+        v-if="canManageJobFair && selectedAttendees.length > 0"
         class="flex flex-col gap-2 rounded-md border bg-muted/50 p-3 sm:flex-row sm:items-center sm:justify-between"
       >
         <div class="flex items-center gap-2 text-sm">

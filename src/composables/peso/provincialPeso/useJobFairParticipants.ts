@@ -27,9 +27,11 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import { hasValidCoordinates } from '@/helpers/common/mapboxHelpers'
 import { EMPLOYER_CATEGORIES, type JobFairParticipantWithCount } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAccess'
 
 export function useJobFairParticipants() {
   const { pesoRoute } = usePesoScope()
+  const { canManageJobFair } = useJobFairAccess()
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairParticipantStore()
@@ -91,12 +93,16 @@ export function useJobFairParticipants() {
   const getRowActionHandlers = (row: JobFairParticipantWithCount): RowActionHandlers => ({
     onView: () => viewVacancies(row),
     viewLabel: 'View vacancies',
-    onEdit: () =>
-      router.push({
-        name: pesoRoute('provincial-peso-job-fair-employer-edit'),
-        params: { jobFairId: jobFairId.value, participantId: row.id },
-      }),
-    onDelete: () => requestDelete(row),
+    ...(canManageJobFair.value
+      ? {
+          onEdit: () =>
+            router.push({
+              name: pesoRoute('provincial-peso-job-fair-employer-edit'),
+              params: { jobFairId: jobFairId.value, participantId: row.id },
+            }),
+          onDelete: () => requestDelete(row),
+        }
+      : {}),
   })
   const getRowSwipeActions = (row: JobFairParticipantWithCount) => toSwipeActions(getRowActionHandlers(row))
 
@@ -228,6 +234,7 @@ export function useJobFairParticipants() {
   watch(jobFairId, refreshParticipants, { immediate: true })
 
   return {
+    canManageJobFair,
     jobFairStats,
     sectionTabs,
     activeSection,

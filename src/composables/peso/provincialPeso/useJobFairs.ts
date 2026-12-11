@@ -40,12 +40,14 @@ export function useJobFairs() {
 
   const columnFilters = ref<ColumnFiltersState>([])
 
+  // A town's job fair is edited / deleted only by its own Municipal PESO (migration 149); Provincial PESO views it
+  const canManage = (row: JobFairWithCounts) => isMunicipal.value || !row.municipality
+
   // Shared by the desktop action buttons and the mobile swipe actions (DESIGN.md 13.2)
   const getRowActionHandlers = (row: JobFairWithCounts): RowActionHandlers => ({
     onView: () => viewJobFair(row),
     viewLabel: 'View details',
-    onEdit: () => openEditDialog(row),
-    onDelete: () => requestDelete(row),
+    ...(canManage(row) ? { onEdit: () => openEditDialog(row), onDelete: () => requestDelete(row) } : {}),
   })
   const getRowSwipeActions = (row: JobFairWithCounts) => toSwipeActions(getRowActionHandlers(row))
 
