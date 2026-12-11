@@ -65,6 +65,56 @@ export const adminRoutes: RouteRecordRaw[] = [
         meta: { breadcrumb: 'Skill List' },
       },
       {
+        path: 'api',
+        meta: { breadcrumb: 'API', breadcrumbTo: { name: 'admin-api-docs' } },
+        children: [
+          { path: '', redirect: { name: 'admin-api-docs' } },
+          {
+            path: 'docs',
+            component: () => import('@/components/admin/management/api/docs/ApiDocsLayout.vue'),
+            meta: { breadcrumb: 'Documentation', breadcrumbTo: { name: 'admin-api-docs' } },
+            children: [
+              {
+                path: '',
+                name: 'admin-api-docs',
+                component: () => import('@/components/admin/management/api/docs/ApiDocsOverview.vue'),
+                meta: { breadcrumb: false },
+              },
+              {
+                path: ':schema/:table',
+                name: 'admin-api-docs-resource',
+                component: () => import('@/components/admin/management/api/docs/ApiResourceDocs.vue'),
+                meta: { breadcrumb: 'Resource' },
+              },
+            ],
+          },
+          {
+            path: 'keys',
+            meta: { breadcrumb: 'API Keys', breadcrumbTo: { name: 'admin-api-keys' } },
+            children: [
+              {
+                path: '',
+                name: 'admin-api-keys',
+                component: () => import('@/components/admin/management/api/ApiKeys.vue'),
+                meta: { breadcrumb: false },
+              },
+              {
+                path: 'new',
+                name: 'admin-api-new',
+                component: () => import('@/components/admin/management/api/ApiKeyCreate.vue'),
+                meta: { breadcrumb: 'New key' },
+              },
+              {
+                path: ':id',
+                name: 'admin-api-key',
+                component: () => import('@/components/admin/management/api/ApiKeyDetails.vue'),
+                meta: { breadcrumb: 'Key' },
+              },
+            ],
+          },
+        ],
+      },
+      {
         path: 'posting',
         name: 'posting',
         component: () => import('@/components/admin/management/posting/PostingModeration.vue'),

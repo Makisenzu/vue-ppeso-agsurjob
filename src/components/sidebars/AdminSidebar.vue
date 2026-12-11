@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Mail, Inbox, Search, Settings2, ChevronUp, ChevronRight, Phone, LayoutDashboard, SquareTerminal, BookOpenCheck, ShieldUser, FileText, UserRound, FolderKanban, MessageCircle, Star, Settings, Keyboard, Map, ShieldCheck, ListChecks} from '@lucide/vue'
+import { Mail, Inbox, Search, Settings2, ChevronUp, ChevronRight, Phone, LayoutDashboard, SquareTerminal, BookOpenCheck, ShieldUser, FileText, UserRound, FolderKanban, MessageCircle, Star, Settings, Keyboard, Map, ShieldCheck, ListChecks, BookOpen, KeyRound} from '@lucide/vue'
 
 import {
   Sidebar,
@@ -71,6 +71,13 @@ const managementGroups = [
       { title: 'Geographic Data', to: {name: 'geographic-data'}, icon: Map },
       { title: 'Document Templates', to: {name: 'document-templates'}, icon: FileText },
       { title: 'Skill List', to: {name: 'admin-skill-list'}, icon: ListChecks },
+    ],
+  },
+  {
+    label: 'API',
+    items: [
+      { title: 'Documentation', to: {name: 'admin-api-docs'}, icon: BookOpen },
+      { title: 'API Keys', to: {name: 'admin-api-keys'}, icon: KeyRound },
     ],
   },
 ]
