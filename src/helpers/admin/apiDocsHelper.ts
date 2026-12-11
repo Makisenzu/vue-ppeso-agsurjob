@@ -3,13 +3,13 @@ import type { ApiCodeLanguage, ApiColumn, ApiEndpoint, ApiEndpointDoc, ApiParame
 
 /** What each schema holds (DATABASE.md §2) */
 export const API_SCHEMA_DESCRIPTIONS: Record<string, string> = {
-  public: 'Shared reference data: regions, provinces, municipalities, barangays, job postings and templates.',
-  core: 'User profiles and identity, reference lists (skills, courses, religions) and privacy records.',
-  applicants: 'Job seeker data: applicant records, experience, skills and requirements.',
-  employers: 'Company data: companies, members, establishments (NSRP Form 2) and employer requirements.',
-  jobs: 'Hiring pipeline: job applications, interview schedules and referrals.',
-  esmdd: 'PESO programs: GIP, SPES, TUPAD, job fairs, recruitment activities, skills training and wellness services.',
-  system: 'Notifications, announcements, public site content and the audit trail.',
+  public: 'Locations, job postings, templates',
+  core: 'Profiles, reference lists, privacy records',
+  applicants: 'Job seekers',
+  employers: 'Companies and establishments',
+  jobs: 'Applications, interviews, referrals',
+  esmdd: 'PESO programs: GIP, SPES, TUPAD, job fairs, trainings',
+  system: 'Notifications, announcements, site content, audit trail',
 }
 
 export const API_CODE_LANGUAGES: { value: ApiCodeLanguage; label: string }[] = [
@@ -19,23 +19,23 @@ export const API_CODE_LANGUAGES: { value: ApiCodeLanguage; label: string }[] = [
 ]
 
 export const API_STATUS_CODES: { status: number; meaning: string }[] = [
-  { status: 200, meaning: 'OK. The request worked.' },
-  { status: 201, meaning: 'Created. POST inserted the rows.' },
-  { status: 400, meaning: 'Bad request: unknown column, invalid JSON, a missing id, or a database rule refused the data.' },
-  { status: 401, meaning: 'The x-api-key header is missing, or the key is invalid, expired or revoked.' },
-  { status: 403, meaning: 'The key is valid but may not call this method on this table.' },
-  { status: 404, meaning: 'No such table, or no record with that id.' },
-  { status: 405, meaning: 'The method is not GET, POST, PATCH or DELETE.' },
-  { status: 413, meaning: 'The request body is larger than 1 MB.' },
-  { status: 500, meaning: 'Something failed on the server. Try again later.' },
+  { status: 200, meaning: 'OK' },
+  { status: 201, meaning: 'Created' },
+  { status: 400, meaning: 'Invalid request or data' },
+  { status: 401, meaning: 'Missing, invalid, expired or revoked key' },
+  { status: 403, meaning: 'Key not allowed on this endpoint' },
+  { status: 404, meaning: 'Table or record not found' },
+  { status: 405, meaning: 'Method not supported' },
+  { status: 413, meaning: 'Body over 1 MB' },
+  { status: 500, meaning: 'Server error, try again' },
 ]
 
 export const API_LIST_PARAMETERS: ApiParameter[] = [
-  { name: 'limit', in: 'query', type: 'integer', required: false, description: 'Rows per page, 1 to 1000. Default 50.' },
-  { name: 'offset', in: 'query', type: 'integer', required: false, description: 'Rows to skip. Default 0.' },
-  { name: 'order', in: 'query', type: 'string', required: false, description: 'column.asc or column.desc. Default: the primary key, ascending.' },
-  { name: 'select', in: 'query', type: 'string', required: false, description: 'Comma-separated columns to return. Default: every column.' },
-  { name: '{column}', in: 'query', type: 'string', required: false, description: 'Any column name: returns only rows where it equals the value.' },
+  { name: 'limit', in: 'query', type: 'integer', required: false, description: 'Rows per page (1–1000, default 50)' },
+  { name: 'offset', in: 'query', type: 'integer', required: false, description: 'Rows to skip (default 0)' },
+  { name: 'order', in: 'query', type: 'string', required: false, description: 'column.asc or column.desc' },
+  { name: 'select', in: 'query', type: 'string', required: false, description: 'Columns to return, comma-separated' },
+  { name: '{column}', in: 'query', type: 'string', required: false, description: 'Equals filter, e.g. status=Approved' },
 ]
 
 const KEY_HEADER: ApiParameter = {
@@ -43,7 +43,7 @@ const KEY_HEADER: ApiParameter = {
   in: 'header',
   type: 'string',
   required: true,
-  description: 'Your API key.',
+  description: 'Your API key',
 }
 
 /** A short, readable type for the docs: "uuid", "string", "integer[]", "timestamp" … */
@@ -169,20 +169,17 @@ function snippets(method: string, url: string, body: string | null): Record<ApiC
   }
 }
 
-function describe(endpoint: ApiEndpoint, resource: ApiResource): string {
-  const name = `${resource.schema_name}.${resource.table_name}`
+function describe(endpoint: ApiEndpoint): string {
   const byId = endpoint.path.includes('{')
   switch (endpoint.method) {
     case 'GET':
-      return byId
-        ? `Returns one row of ${name} by its ${resource.primary_key}.`
-        : `Returns a page of rows from ${name}, with the total count. Filter, sort and pick columns with the query parameters.`
+      return byId ? 'Returns one row.' : 'Returns a page of rows and the total count.'
     case 'POST':
-      return `Inserts one row (JSON object) or many (JSON array) into ${name} and returns them as saved.`
+      return 'Send an object or an array. Returns the saved rows.'
     case 'PATCH':
-      return `Changes the columns you send on one row of ${name} and returns the row. Columns you leave out keep their value.`
+      return 'Send only the fields to change. Returns the row.'
     default:
-      return `Deletes one row of ${name}. This can't be undone.`
+      return 'Deletes the row. Cannot be undone.'
   }
 }
 
@@ -200,7 +197,7 @@ export function endpointDocsFor(resource: ApiResource): ApiEndpointDoc[] {
     }`
     const parameters: ApiParameter[] = [KEY_HEADER]
     if (byId && pkColumn) {
-      parameters.push({ name: pk!, in: 'path', type: displayType(pkColumn), required: true, description: 'The row\'s primary key.' })
+      parameters.push({ name: pk!, in: 'path', type: displayType(pkColumn), required: true, description: 'Primary key' })
     }
     if (endpoint.method === 'GET' && !byId) parameters.push(...API_LIST_PARAMETERS)
 
@@ -220,7 +217,7 @@ export function endpointDocsFor(resource: ApiResource): ApiEndpointDoc[] {
     return {
       ...endpoint,
       id: `${endpoint.method}-${byId ? 'one' : 'many'}`.toLowerCase(),
-      description: describe(endpoint, resource),
+      description: describe(endpoint),
       parameters,
       requestBody,
       response: toJson(response),

@@ -20,24 +20,21 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
   <Empty v-else-if="notFound || !header" class="border">
     <EmptyHeader>
       <EmptyTitle>Resource not found</EmptyTitle>
-      <EmptyDescription>The API has no table by this name.</EmptyDescription>
+      <EmptyDescription>No table by this name.</EmptyDescription>
     </EmptyHeader>
   </Empty>
 
   <article v-else class="flex max-w-4xl flex-col gap-10 pb-10">
     <header class="flex flex-col gap-2">
-      <span class="font-mono text-xs text-muted-foreground">{{ header.schema }}</span>
       <div class="flex flex-wrap items-center gap-2">
         <h1 class="break-all font-mono text-2xl font-bold tracking-tight">{{ header.name }}</h1>
         <Badge v-if="header.hasPersonalData" variant="outline" class="border-amber-500/40 text-amber-700 dark:text-amber-400">Personal data</Badge>
         <Badge v-if="header.readOnly" variant="secondary">Read-only</Badge>
       </div>
       <p v-if="header.description" class="text-sm text-muted-foreground">{{ header.description }}</p>
-      <p v-else class="text-sm text-muted-foreground">{{ header.schemaDescription }}</p>
       <p class="text-xs text-muted-foreground">
-        Primary key:
-        <code v-if="header.primaryKey" class="font-mono">{{ header.primaryKey }}</code>
-        <span v-else>none (list and create only)</span>
+        <template v-if="header.primaryKey">Primary key: <code class="font-mono">{{ header.primaryKey }}</code></template>
+        <template v-else>No primary key: list and create only.</template>
       </p>
     </header>
 
@@ -51,8 +48,7 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
               <TableHead>Field</TableHead>
               <TableHead class="text-center">Type</TableHead>
               <TableHead class="text-center">On create</TableHead>
-              <TableHead class="text-center">Null</TableHead>
-              <TableHead>Description</TableHead>
+              <TableHead>Notes</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -64,19 +60,10 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
                 </div>
               </TableCell>
               <TableCell class="text-center font-mono text-xs text-muted-foreground" :title="field.rawType">{{ field.type }}</TableCell>
-              <TableCell class="text-center text-xs">
-                <span v-if="field.generated" class="text-muted-foreground">Set by the system</span>
-                <span v-else-if="field.requiredOnInsert" class="font-medium">Required</span>
-                <span v-else class="text-muted-foreground">Optional</span>
+              <TableCell class="text-center text-xs" :class="field.usage === 'Required' ? 'font-medium' : 'text-muted-foreground'">
+                {{ field.usage }}
               </TableCell>
-              <TableCell class="text-center text-xs text-muted-foreground">{{ field.nullable ? 'Yes' : 'No' }}</TableCell>
-              <TableCell class="text-xs">
-                <p v-if="field.description">{{ field.description }}</p>
-                <p v-if="field.enumValues.length" class="text-muted-foreground">
-                  One of: <span class="font-mono">{{ field.enumValues.join(', ') }}</span>
-                </p>
-                <span v-if="!field.description && !field.enumValues.length" class="text-muted-foreground">—</span>
-              </TableCell>
+              <TableCell class="text-xs text-muted-foreground">{{ field.notes || '—' }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
@@ -95,38 +82,37 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
           <Badge variant="outline" class="font-mono" :class="endpoint.methodClass">{{ endpoint.method }}</Badge>
           <code class="break-all font-mono text-sm">{{ endpoint.path }}</code>
         </div>
-        <div>
-          <h3 class="text-sm font-semibold">{{ endpoint.summary }}</h3>
-          <p class="text-sm text-muted-foreground">{{ endpoint.description }}</p>
-          <p class="mt-1 text-xs text-muted-foreground">Key permission: <span class="font-mono">{{ endpoint.permission }}</span></p>
-        </div>
+        <p class="text-sm">
+          <span class="font-semibold">{{ endpoint.summary }}.</span>
+          <span class="text-muted-foreground"> {{ endpoint.description }}</span>
+        </p>
 
-        <div class="rounded-md border">
+        <div v-if="endpoint.parameters.length" class="rounded-md border">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Parameter</TableHead>
-                <TableHead class="text-center">In</TableHead>
                 <TableHead class="text-center">Type</TableHead>
-                <TableHead class="text-center">Required</TableHead>
-                <TableHead>Description</TableHead>
+                <TableHead>Use</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow v-for="parameter in endpoint.parameters" :key="`${parameter.in}-${parameter.name}`">
-                <TableCell class="font-mono text-xs">{{ parameter.name }}</TableCell>
-                <TableCell class="text-center text-xs text-muted-foreground">{{ parameter.in }}</TableCell>
+                <TableCell class="font-mono text-xs">
+                  {{ parameter.name }}<span v-if="parameter.required" class="text-destructive">*</span>
+                </TableCell>
                 <TableCell class="text-center font-mono text-xs text-muted-foreground">{{ parameter.type }}</TableCell>
-                <TableCell class="text-center text-xs">{{ parameter.required ? 'Yes' : 'No' }}</TableCell>
                 <TableCell class="text-xs">{{ parameter.description }}</TableCell>
               </TableRow>
             </TableBody>
           </Table>
         </div>
 
-        <ApiCodeBlock v-if="endpoint.requestBody" :code="endpoint.requestBody" label="Request body" />
-        <ApiCodeBlock :code="endpoint.examples[codeLanguage]" label="Example request" />
-        <ApiCodeBlock :code="endpoint.response" :label="`${endpoint.responseStatus} response`" />
+        <ApiCodeBlock v-if="endpoint.requestBody" :code="endpoint.requestBody" label="Body" />
+        <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <ApiCodeBlock :code="endpoint.examples[codeLanguage]" label="Request" />
+          <ApiCodeBlock :code="endpoint.response" :label="`Response ${endpoint.responseStatus}`" />
+        </div>
       </div>
     </section>
   </article>

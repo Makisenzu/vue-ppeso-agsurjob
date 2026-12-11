@@ -21,13 +21,20 @@ export function useApiDocsOverview() {
 
   const quickStart = quickStartExamples()
 
+  const routes = [
+    { method: 'GET', path: '/{schema}/{table}', summary: 'List rows' },
+    { method: 'GET', path: '/{schema}/{table}/{id}', summary: 'Get one row' },
+    { method: 'POST', path: '/{schema}/{table}', summary: 'Create rows' },
+    { method: 'PATCH', path: '/{schema}/{table}/{id}', summary: 'Update one row' },
+    { method: 'DELETE', path: '/{schema}/{table}/{id}', summary: 'Delete one row' },
+  ]
+
   const resourceGroups = computed(() => {
-    const bySchema = new Map<string, { table: string; endpointCount: number; hasPersonalData: boolean; readOnly: boolean; to: object }[]>()
+    const bySchema = new Map<string, { table: string; hasPersonalData: boolean; readOnly: boolean; to: object }[]>()
     for (const resource of resources.value) {
       const list = bySchema.get(resource.schema_name) ?? []
       list.push({
         table: resource.table_name,
-        endpointCount: endpointsFor(resource).length,
         hasPersonalData: resource.has_personal_data,
         readOnly: resource.read_only,
         to: { name: 'admin-api-docs-resource', params: { schema: resource.schema_name, table: resource.table_name } },
@@ -62,6 +69,7 @@ export function useApiDocsOverview() {
     codeLanguage,
     setCodeLanguage,
     quickStart,
+    routes,
     listParameters: API_LIST_PARAMETERS,
     listResponseExample: API_LIST_RESPONSE_EXAMPLE,
     errorExample: API_ERROR_EXAMPLE,

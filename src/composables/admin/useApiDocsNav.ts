@@ -7,10 +7,10 @@ import { useApiCatalogStore } from '@/stores/admin/apiCatalogStore'
 export const API_GUIDE_SECTIONS = [
   { id: 'introduction', title: 'Introduction' },
   { id: 'authentication', title: 'Authentication' },
-  { id: 'requests', title: 'Making requests' },
-  { id: 'listing', title: 'Listing, filtering and paging' },
-  { id: 'errors', title: 'Responses and errors' },
-  { id: 'privacy', title: 'Personal data and logging' },
+  { id: 'requests', title: 'Requests' },
+  { id: 'listing', title: 'Filters and paging' },
+  { id: 'errors', title: 'Errors' },
+  { id: 'privacy', title: 'Personal data' },
   { id: 'resources', title: 'Resources' },
 ] as const
 

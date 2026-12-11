@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import ApiCodeBlock from './ApiCodeBlock.vue'
 import ApiCodeLanguagePicker from './ApiCodeLanguagePicker.vue'
 import { useApiDocsOverview } from '@/composables/admin/useApiDocsOverview'
+import { getApiMethodBadgeClass } from '@/helpers/admin/apiKeyHelper'
 
 const {
   baseUrl,
@@ -16,6 +17,7 @@ const {
   codeLanguage,
   setCodeLanguage,
   quickStart,
+  routes,
   listParameters,
   listResponseExample,
   errorExample,
@@ -32,51 +34,36 @@ const {
     <section id="introduction" class="flex scroll-mt-6 flex-col gap-3">
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">AGSURJOBS API</h1>
       <p class="text-sm text-muted-foreground">
-        Other systems use this REST API to read and write AGSURJOBS data: applicants, employers, job postings,
-        PESO programs, reference lists and site content. Each table is a resource, and you call it with standard HTTP
-        methods. Requests and responses are JSON.
+        Read and write portal data from other systems. JSON in, JSON out.
+        <template v-if="!isLoading">{{ totals.tables }} resources, {{ totals.endpoints }} endpoints.</template>
       </p>
-      <p v-if="!isLoading" class="text-sm text-muted-foreground">
-        The API has {{ totals.tables }} resources and {{ totals.endpoints }} endpoints.
-      </p>
-      <div class="flex flex-col gap-1">
-        <span class="text-xs font-medium text-muted-foreground">Base URL</span>
-        <div class="flex items-center gap-2">
-          <code class="min-w-0 flex-1 break-all rounded-md border bg-muted/40 px-3 py-2 font-mono text-xs">{{ baseUrl }}</code>
-          <Button variant="outline" size="sm" aria-label="Copy the base URL" @click="copyBaseUrl">
-            <Check v-if="isBaseUrlCopied" class="size-4" />
-            <Copy v-else class="size-4" />
-          </Button>
-        </div>
+      <div class="flex items-center gap-2">
+        <code class="min-w-0 flex-1 break-all rounded-md border bg-muted/40 px-3 py-2 font-mono text-xs">{{ baseUrl }}</code>
+        <Button variant="outline" size="sm" aria-label="Copy the base URL" @click="copyBaseUrl">
+          <Check v-if="isBaseUrlCopied" class="size-4" />
+          <Copy v-else class="size-4" />
+        </Button>
       </div>
-      <div class="flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-sm font-semibold">Quick start</span>
-          <ApiCodeLanguagePicker :model-value="codeLanguage" :options="codeLanguages" @update:model-value="setCodeLanguage" />
-        </div>
-        <ApiCodeBlock :code="quickStart[codeLanguage]" label="List five municipalities" />
+      <div class="flex justify-end">
+        <ApiCodeLanguagePicker :model-value="codeLanguage" :options="codeLanguages" @update:model-value="setCodeLanguage" />
       </div>
+      <ApiCodeBlock :code="quickStart[codeLanguage]" label="Quick start" />
     </section>
 
     <!-- Authentication -->
     <section id="authentication" class="flex scroll-mt-6 flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Authentication</h2>
-      <p class="text-sm text-muted-foreground">
-        Every request needs an API key in the <code class="rounded bg-muted px-1 font-mono text-xs">x-api-key</code> header.
-        Admins create keys under <strong>API Keys</strong> and tick which endpoints each key may call. A key that calls
-        an endpoint it wasn't given gets <code class="font-mono text-xs">403</code>.
-      </p>
+      <p class="text-sm text-muted-foreground">Send your key in the <code class="font-mono text-xs">x-api-key</code> header. Call from a server only.</p>
+      <ApiCodeBlock code="x-api-key: agsur_1a2b3c4d_••••••••" label="Header" />
       <ul class="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
-        <li>The full key is shown once, when it is created. Store it in your system's secrets, not in code.</li>
-        <li>Call the API from a server. Browsers are refused, so a key never ends up in a web page.</li>
-        <li>A lost or leaked key is revoked on its page and replaced with a new one.</li>
+        <li>Each key works only on the endpoints granted to it.</li>
+        <li>The key is shown once. Lost it? Revoke it and create a new one.</li>
       </ul>
-      <ApiCodeBlock code="x-api-key: agsur_1a2b3c4d_••••••••••••••••••••••••••••••••••••••••••••••••" label="Header" />
       <div>
         <Button variant="outline" size="sm" as-child>
           <AppLink :to="{ name: 'admin-api-keys' }">
             <KeyRound class="size-4" />
-            Manage API keys
+            API Keys
           </AppLink>
         </Button>
       </div>
@@ -84,70 +71,40 @@ const {
 
     <!-- Requests -->
     <section id="requests" class="flex scroll-mt-6 flex-col gap-3">
-      <h2 class="text-xl font-semibold tracking-tight">Making requests</h2>
-      <p class="text-sm text-muted-foreground">
-        A resource is addressed by its schema and table. Tables with a single-column primary key also have routes for
-        one row. Send bodies as JSON with <code class="font-mono text-xs">Content-Type: application/json</code>, up to 1 MB.
-      </p>
+      <h2 class="text-xl font-semibold tracking-tight">Requests</h2>
       <div class="rounded-md border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead class="text-center">Method</TableHead>
               <TableHead>Path</TableHead>
-              <TableHead>Does</TableHead>
+              <TableHead>Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow>
-              <TableCell class="text-center"><Badge variant="outline" class="font-mono text-[10px]">GET</Badge></TableCell>
-              <TableCell class="font-mono text-xs">/{schema}/{table}</TableCell>
-              <TableCell class="text-sm">List rows</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell class="text-center"><Badge variant="outline" class="font-mono text-[10px]">GET</Badge></TableCell>
-              <TableCell class="font-mono text-xs">/{schema}/{table}/{id}</TableCell>
-              <TableCell class="text-sm">Get one row by its primary key</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell class="text-center"><Badge variant="outline" class="font-mono text-[10px]">POST</Badge></TableCell>
-              <TableCell class="font-mono text-xs">/{schema}/{table}</TableCell>
-              <TableCell class="text-sm">Insert a JSON object, or an array of objects</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell class="text-center"><Badge variant="outline" class="font-mono text-[10px]">PATCH</Badge></TableCell>
-              <TableCell class="font-mono text-xs">/{schema}/{table}/{id}</TableCell>
-              <TableCell class="text-sm">Update the columns you send on one row</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell class="text-center"><Badge variant="outline" class="font-mono text-[10px]">DELETE</Badge></TableCell>
-              <TableCell class="font-mono text-xs">/{schema}/{table}/{id}</TableCell>
-              <TableCell class="text-sm">Delete one row</TableCell>
+            <TableRow v-for="route in routes" :key="`${route.method} ${route.path}`">
+              <TableCell class="text-center">
+                <Badge variant="outline" class="font-mono text-[10px]" :class="getApiMethodBadgeClass(route.method)">{{ route.method }}</Badge>
+              </TableCell>
+              <TableCell class="font-mono text-xs">{{ route.path }}</TableCell>
+              <TableCell class="text-sm">{{ route.summary }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
       </div>
-      <p class="text-sm text-muted-foreground">
-        PATCH and DELETE always need an id, so one request can never change or remove many rows. Unknown columns are
-        refused with <code class="font-mono text-xs">400</code>. Read-only resources (the audit trail, privacy consents
-        and data subject requests) accept GET only.
-      </p>
+      <p class="text-xs text-muted-foreground">PATCH and DELETE change one row at a time. Bodies up to 1 MB.</p>
     </section>
 
     <!-- Listing -->
     <section id="listing" class="flex scroll-mt-6 flex-col gap-3">
-      <h2 class="text-xl font-semibold tracking-tight">Listing, filtering and paging</h2>
-      <p class="text-sm text-muted-foreground">
-        List endpoints return one page at a time and the total number of matching rows. Use
-        <code class="font-mono text-xs">offset</code> to walk through the pages.
-      </p>
+      <h2 class="text-xl font-semibold tracking-tight">Filters and paging</h2>
       <div class="rounded-md border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Parameter</TableHead>
               <TableHead class="text-center">Type</TableHead>
-              <TableHead>Description</TableHead>
+              <TableHead>Use</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -159,18 +116,13 @@ const {
           </TableBody>
         </Table>
       </div>
-      <ApiCodeBlock code="GET /esmdd/tupad?status=Approved&order=created_at.desc&limit=100&offset=200&select=id,status" label="Example" />
-      <ApiCodeBlock :code="listResponseExample" label="200 response" />
+      <ApiCodeBlock code="GET /esmdd/tupad?status=Approved&order=created_at.desc&limit=100" label="Example" />
+      <ApiCodeBlock :code="listResponseExample" label="Response" />
     </section>
 
     <!-- Errors -->
     <section id="errors" class="flex scroll-mt-6 flex-col gap-3">
-      <h2 class="text-xl font-semibold tracking-tight">Responses and errors</h2>
-      <p class="text-sm text-muted-foreground">
-        Success returns the data under <code class="font-mono text-xs">data</code>. Failure returns an HTTP status and
-        a message under <code class="font-mono text-xs">error</code>.
-      </p>
-      <ApiCodeBlock :code="errorExample" label="403 response" />
+      <h2 class="text-xl font-semibold tracking-tight">Errors</h2>
       <div class="rounded-md border bg-card">
         <Table>
           <TableHeader>
@@ -187,20 +139,18 @@ const {
           </TableBody>
         </Table>
       </div>
+      <ApiCodeBlock :code="errorExample" label="Error body" />
     </section>
 
     <!-- Privacy -->
     <section id="privacy" class="flex scroll-mt-6 flex-col gap-3">
-      <h2 class="text-xl font-semibold tracking-tight">Personal data and logging</h2>
-      <p class="text-sm text-muted-foreground">
-        Resources marked <Badge variant="outline" class="border-amber-500/40 text-[10px] text-amber-700 dark:text-amber-400">Personal data</Badge>
-        hold information protected by the Data Privacy Act of 2012. A system gets those endpoints only after a data
-        sharing or processing agreement with the Provincial PESO.
-      </p>
+      <h2 class="text-xl font-semibold tracking-tight">Personal data</h2>
       <ul class="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
-        <li>Every call is logged: which key, method, resource and record, and the status. The data itself is never logged.</li>
-        <li>Calls on personal data also go to the portal's audit trail.</li>
-        <li>Keep only what your system needs, and delete it when the purpose ends.</li>
+        <li>
+          <Badge variant="outline" class="border-amber-500/40 text-[10px] text-amber-700 dark:text-amber-400">Personal data</Badge>
+          endpoints need a data sharing agreement with the Provincial PESO.
+        </li>
+        <li>Every call is logged. Data values are never logged.</li>
       </ul>
     </section>
 
@@ -211,9 +161,9 @@ const {
         <Skeleton v-for="n in 4" :key="n" class="h-24 w-full" />
       </div>
       <div v-for="group in resourceGroups" v-else :key="group.schema" class="flex flex-col gap-2">
-        <div>
+        <div class="flex flex-wrap items-baseline gap-2">
           <h3 class="font-mono text-sm font-semibold">{{ group.schema }}</h3>
-          <p class="text-xs text-muted-foreground">{{ group.description }}</p>
+          <span class="text-xs text-muted-foreground">{{ group.description }}</span>
         </div>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <AppLink
@@ -224,9 +174,8 @@ const {
           >
             <span class="truncate font-mono text-xs">{{ item.table }}</span>
             <span class="flex shrink-0 items-center gap-1">
-              <Badge v-if="item.hasPersonalData" variant="outline" class="border-amber-500/40 px-1 text-[10px] text-amber-700 dark:text-amber-400">PII</Badge>
+              <Badge v-if="item.hasPersonalData" variant="outline" class="border-amber-500/40 px-1 text-[10px] text-amber-700 dark:text-amber-400">Personal</Badge>
               <Badge v-if="item.readOnly" variant="secondary" class="px-1 text-[10px]">Read-only</Badge>
-              <span class="text-[11px] tabular-nums text-muted-foreground">{{ item.endpointCount }} endpoints</span>
             </span>
           </AppLink>
         </div>

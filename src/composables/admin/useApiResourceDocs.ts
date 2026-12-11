@@ -20,8 +20,7 @@ export function useApiResourceDocs() {
     return {
       name: `${value.schema_name}.${value.table_name}`,
       schema: value.schema_name,
-      schemaDescription: API_SCHEMA_DESCRIPTIONS[value.schema_name] ?? '',
-      description: value.description,
+      description: value.description || API_SCHEMA_DESCRIPTIONS[value.schema_name] || '',
       primaryKey: value.primary_key,
       hasPersonalData: value.has_personal_data,
       readOnly: value.read_only,
@@ -34,11 +33,11 @@ export function useApiResourceDocs() {
       type: displayType(column),
       rawType: column.type,
       isPrimaryKey: column.name === resource.value?.primary_key,
-      requiredOnInsert: isRequiredOnInsert(column),
-      nullable: column.nullable,
-      generated: column.generated,
-      enumValues: column.enum_values ?? [],
-      description: column.description,
+      // On create: Required, Optional, or Auto (filled in by the system)
+      usage: column.generated ? 'Auto' : isRequiredOnInsert(column) ? 'Required' : 'Optional',
+      notes: [column.description, column.enum_values?.length ? `One of: ${column.enum_values.join(', ')}` : null]
+        .filter(Boolean)
+        .join(' · '),
     }))
   )
 
@@ -47,7 +46,8 @@ export function useApiResourceDocs() {
       ? endpointDocsFor(resource.value).map((endpoint) => ({
           ...endpoint,
           methodClass: getApiMethodBadgeClass(endpoint.method),
-          permission: `${endpoint.method} on ${header.value?.name}`,
+          // The x-api-key header is covered once in the guide, not on every endpoint
+          parameters: endpoint.parameters.filter((parameter) => parameter.in !== 'header'),
         }))
       : []
   )
