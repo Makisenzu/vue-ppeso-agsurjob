@@ -1,3 +1,5 @@
+import type { FitBand, JobVacancyFit } from '@/types/common/jobVacancyFit'
+
 /** Where a Municipal PESO vacancy row comes from (esmdd.municipal_vacancy_supply, migration 153) */
 export type MunicipalVacancySource = 'company' | 'job_fair'
 
@@ -54,6 +56,25 @@ export interface MunicipalVacancySkillPoint {
   gap: number
   /** 0–100: the share of the slots the supply fills (green); the rest is the gap (red) */
   supplyPercent: number
+}
+
+/** One of the town's jobseekers scored against a vacancy (esmdd.municipal_vacancy_candidates, migration 154) */
+export interface MunicipalVacancyCandidate {
+  applicant_id: string
+  /** "RIVERA, Denmark B." */
+  full_name: string
+  sex: string | null
+  date_of_birth: string | null
+  contact_number: string | null
+  barangay: string | null
+  employment_status: string | null
+  /** 0–100 */
+  score: number
+  band: FitBand | null
+  met_count: number
+  required_count: number
+  unknown_count: number
+  fit: JobVacancyFit
 }
 
 /** How the town's supply compares with the slots */

@@ -7,6 +7,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import JobVacancyDetails from '@/components/JobVacancyDetails.vue'
+import MunicipalVacancyCandidates from '@/components/peso/MunicipalPeso/MunicipalVacancyCandidates.vue'
 import { useMunicipalVacancyDetails } from '@/composables/peso/municipalPeso/useMunicipalVacancyDetails'
 
 const {
@@ -122,6 +123,9 @@ const {
           </p>
         </CardContent>
       </Card>
+
+      <!-- ─── The town's jobseekers who fit it ─── -->
+      <MunicipalVacancyCandidates :vacancy-id="row.vacancy_id" />
 
       <!-- ─── Every detail of the vacancy, in one card ─── -->
       <Card>

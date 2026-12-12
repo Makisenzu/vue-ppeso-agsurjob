@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
 import type {
+  MunicipalVacancyCandidate,
   MunicipalVacancyRow,
   MunicipalVacancySkillSupply,
   MunicipalVacancySupplyFilter,
@@ -24,6 +25,15 @@ export const municipalVacancyService = {
       .rpc('municipal_vacancy_skill_supply', { p_vacancy_id: vacancyId, p_supply: supply })
     if (error) throw new Error(error.message || "Failed to load the town's supply.")
     return (data ?? []) as MunicipalVacancySkillSupply[]
+  },
+
+  /** The town's jobseekers who fit one vacancy, best first (migration 154) */
+  async fetchCandidates(vacancyId: string, supply: MunicipalVacancySupplyFilter): Promise<MunicipalVacancyCandidate[]> {
+    const { data, error } = await (supabase as unknown as SupabaseClient)
+      .schema('esmdd')
+      .rpc('municipal_vacancy_candidates', { p_vacancy_id: vacancyId, p_supply: supply })
+    if (error) throw new Error(error.message || 'Failed to load the matching jobseekers.')
+    return (data ?? []) as MunicipalVacancyCandidate[]
   },
 
   /** Every field of one vacancy, for its details page (every signed-in account reads job_vacancies, 034) */
