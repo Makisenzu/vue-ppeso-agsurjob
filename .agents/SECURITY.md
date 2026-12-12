@@ -221,6 +221,32 @@ const { data: emailRows } = await (supabase.schema('core') as any).rpc('get_user
 >    `esmdd.job_vacancies` raise `42501` for unverified applicant / employer callers. New application or posting tables
 >    must get the same trigger.
 
+### 4.4 View-Only Screens Follow Ownership (AGENTS.md rule 23)
+
+RLS decides who may change a record; the screen must say the same thing. A record one role owns and another
+role only reads (a town's job fair seen by Provincial PESO, Provincial PESO's job fair seen by a Municipal PESO)
+renders as view-only for the reader:
+
+| Owner sees | View-only reader sees |
+| ---------- | --------------------- |
+| Add / Edit / Delete buttons, row actions, selection | nothing |
+| "Add the employers joining this job fair…" | "San Francisco PESO hasn't added any employers to this job fair yet." |
+| Upload tile, "Images or PDF, up to 20MB each", "0 / 10" | the files, or "No attachments." |
+| Edit → Save / Cancel | nothing (no `v-else` fallthrough) |
+| — | "Run by San Francisco PESO · view only" |
+
+#### Rules
+
+> [!IMPORTANT]
+> 1. Keep the ownership check in one composable per resource (e.g. `useJobFairAccess` → `canManageJobFair`,
+>    `jobFairOwner`) and make it match the RLS policy exactly: a Municipal PESO manages **its own town's** rows
+>    only, Provincial PESO **its own** (municipality `NULL`). Never "any Municipal PESO".
+> 2. Every owner-facing text (empty states, hints, limits, counters) sits behind the same check as the buttons,
+>    with a neutral owner-named alternative.
+> 3. A read-only route (route meta `readOnly`, e.g. a jobseeker opened from a vacancy) hides every section's
+>    Edit and its Save / Cancel group, and goes back to the page it came from (route meta `backTo`).
+> 4. The UI is never the only guard: RLS still refuses the write.
+
 ---
 
 ## 5. Credential & Secret Management

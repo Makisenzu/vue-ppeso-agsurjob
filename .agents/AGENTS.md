@@ -243,3 +243,11 @@ Component (.vue) ──► Composable (useXxx) ──► Store (xxxStore) ──
 >     `Drawer` (`*Dialog.vue`, `*Modal.vue`, `*Sheet.vue`, …): compose the overlay inline in the page that opens it.
 >     Viewing a record's full details is its own route page built from a reusable, overlay-free detail component.
 >     Check this before creating any `.vue` file. See [`DESIGN.md`](.agents/DESIGN.md) §5.1.
+> 23. **DO NOT show one role's instructions to a role that can only view.** When a role views a record another role
+>     owns (Provincial PESO on a Municipal PESO's job fair, a Municipal PESO on another town's or Provincial PESO's),
+>     hide every owner-facing thing, not just the buttons: "Add…" empty states, upload hints and limits ("up to
+>     20MB", "0 / 10"), Edit / Save / Cancel groups, row actions. Show neutral text naming the owner instead
+>     ("San Francisco PESO hasn't added any employers yet") and a "Run by … · view only" line. The UI check must
+>     match the RLS rule exactly (e.g. `useJobFairAccess`: own town only, never "any Municipal PESO"). Watch
+>     `v-if` / `v-else` pairs: hiding an Edit button must not reveal its `v-else`. See
+>     [`SECURITY.md`](.agents/SECURITY.md) §4.4.
