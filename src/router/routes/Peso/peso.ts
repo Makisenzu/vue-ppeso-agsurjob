@@ -577,6 +577,26 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/TrainingRecommendations.vue'),
         meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Recommended Trainings' },
       },
+      // The town's company openings and job fair vacancies against its jobseekers' skills (view only, 153)
+      {
+        path: 'vacancies',
+        meta: { breadcrumb: 'Vacancies', breadcrumbTo: { name: 'municipal-peso-vacancies' } },
+        children: [
+          {
+            path: '',
+            name: 'municipal-peso-vacancies',
+            component: () => import('@/components/peso/MunicipalPeso/MunicipalVacancies.vue'),
+            meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: false },
+          },
+          {
+            // One vacancy (DESIGN.md 5.1: a page, not a modal); source is company or job_fair
+            path: ':source(company|job_fair)/:id',
+            name: 'municipal-peso-vacancy',
+            component: () => import('@/components/peso/MunicipalPeso/MunicipalVacancyDetails.vue'),
+            meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Vacancy' },
+          },
+        ],
+      },
       {
         path: 'endorsements',
         name: 'municipal-peso-endorsements',

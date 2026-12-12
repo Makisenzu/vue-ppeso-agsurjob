@@ -2,7 +2,7 @@ import type { Component } from 'vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
-import { FileBarChart, GraduationCap, Hammer, IdCardLanyard, LayoutDashboard, Send, Tags, UsersRound } from '@lucide/vue'
+import { BriefcaseBusiness, FileBarChart, GraduationCap, Hammer, IdCardLanyard, LayoutDashboard, Send, Tags, UsersRound } from '@lucide/vue'
 import { useSidebar } from '@/components/ui/sidebar'
 import { useAuth } from '@/composables/common/useAuth'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
@@ -42,6 +42,7 @@ const registryItems: MunicipalPesoSidebarItem[] = [
 const programItems: MunicipalPesoSidebarItem[] = [
   { title: 'Job Fair', to: { name: 'municipal-peso-job-fair' }, icon: IdCardLanyard, activePrefix: 'municipal-peso-job-fair' },
   { title: 'TUPAD', to: { name: 'municipal-peso-tupad' }, icon: Hammer, activePrefix: 'municipal-peso-tupad' },
+  { title: 'Vacancies', to: { name: 'municipal-peso-vacancies' }, icon: BriefcaseBusiness, activeFor: ['municipal-peso-vacancy'] },
 ]
 
 const coordinationItems: MunicipalPesoSidebarItem[] = [
