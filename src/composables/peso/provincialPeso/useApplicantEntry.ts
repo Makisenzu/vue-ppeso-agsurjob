@@ -135,7 +135,7 @@ export function useApplicantEntry() {
   const statsSummary = computed<ApplicantStatsSummary>(() => store.stats)
 
   // ─── Entered By (migration 147) ───
-  // The signed-in office's own entries come first.
+  // The signed-in office's own entries come first; a municipal office sees its own as "My Entries".
 
   const entrySourceOptions = computed(() => {
     const counts: Record<ApplicantEntrySource, number> = {
@@ -148,7 +148,7 @@ export function useApplicantEntry() {
       : ['provincial_peso', 'municipal_peso', 'applicant']
     return order.map((value) => ({
       value,
-      label: ENTRY_SOURCE_LABELS[value],
+      label: isMunicipal.value && value === 'municipal_peso' ? 'My Entries' : ENTRY_SOURCE_LABELS[value],
       count: counts[value],
     }))
   })
