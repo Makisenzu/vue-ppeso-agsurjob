@@ -111,7 +111,7 @@ export function useMunicipalVacancies() {
 
   function supplyText(row: MunicipalVacancyRow): string {
     if (row.ready === null) return '—'
-    return `${row.ready.toLocaleString()} of ${row.slots.toLocaleString()}`
+    return row.ready.toLocaleString()
   }
 
   /** The vacancy's own page (DESIGN.md 5.1: a page, not a modal) */

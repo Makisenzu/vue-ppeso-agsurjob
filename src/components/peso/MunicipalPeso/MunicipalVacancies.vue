@@ -25,8 +25,6 @@ const {
   statusOptions,
   townOptions,
   supplyOptions,
-  coverageLabel,
-  coverageClass,
   sourceLabel,
   sourceDetail,
   supplyText,
@@ -147,21 +145,20 @@ const {
                 <TableHead>Position</TableHead>
                 <TableHead class="text-center">Source</TableHead>
                 <TableHead class="text-center">Slots</TableHead>
-                <TableHead class="text-center">Jobseekers Ready</TableHead>
-                <TableHead class="text-center">Partly Skilled</TableHead>
                 <TableHead class="text-center">Supply</TableHead>
+                <TableHead class="text-center">Partly Skilled</TableHead>
                 <TableHead class="text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <template v-if="isLoading && rows.length === 0">
                 <TableRow v-for="i in 5" :key="i">
-                  <TableCell colspan="7"><Skeleton class="h-8 w-full" /></TableCell>
+                  <TableCell colspan="6"><Skeleton class="h-8 w-full" /></TableCell>
                 </TableRow>
               </template>
 
               <TableRow v-else-if="rows.length === 0">
-                <TableCell colspan="7" class="h-32 text-center text-sm text-muted-foreground">
+                <TableCell colspan="6" class="h-32 text-center text-sm text-muted-foreground">
                   {{ hasFilters ? 'No vacancies match the filters.' : 'No vacancies yet.' }}
                 </TableCell>
               </TableRow>
@@ -184,9 +181,6 @@ const {
                   <TableCell class="py-3 text-center text-sm tabular-nums">{{ row.slots.toLocaleString() }}</TableCell>
                   <TableCell class="py-3 text-center text-sm tabular-nums">{{ supplyText(row) }}</TableCell>
                   <TableCell class="py-3 text-center text-sm tabular-nums">{{ row.partial === null ? '—' : row.partial.toLocaleString() }}</TableCell>
-                  <TableCell class="py-3 text-center">
-                    <Badge variant="outline" :class="coverageClass(row)">{{ coverageLabel(row) }}</Badge>
-                  </TableCell>
                   <TableCell class="py-3 text-center">
                     <Button variant="outline" size="sm" class="h-8 cursor-pointer" @click="viewVacancy(row)">
                       <Eye class="size-4 shrink-0" />
