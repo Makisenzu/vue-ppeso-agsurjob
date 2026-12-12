@@ -39,6 +39,7 @@ const {
   getRowCard,
   deleteTargetName,
   canManageJobFair,
+  jobFairOwner,
 } = useJobFairAttendees()
 </script>
 
@@ -59,9 +60,10 @@ const {
           <Users />
         </EmptyMedia>
         <EmptyTitle>No attendees yet</EmptyTitle>
-        <EmptyDescription>
+        <EmptyDescription v-if="canManageJobFair">
           Add registry applicants who attended. On-the-spot hires are added automatically.
         </EmptyDescription>
+        <EmptyDescription v-else>{{ jobFairOwner }} hasn't recorded any attendees yet.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button v-if="canManageJobFair" @click="openAddAttendee">

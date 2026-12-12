@@ -49,6 +49,7 @@ const {
   sectionTabs,
   activeSection,
   canManageJobFair,
+  jobFairOwner,
 } = useJobFairParticipants()
 
 // Links stay inside the signed-in PESO's own section (provincial / municipal)
@@ -83,10 +84,8 @@ const { pesoRoute } = usePesoScope()
               <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ jobFair.title }}</h1>
               <Badge variant="outline" :class="jobFairStatusClass">{{ jobFair.status }}</Badge>
             </div>
-            <!-- Provincial PESO only views a town's job fair (migration 149) -->
-            <p v-if="!canManageJobFair && jobFair.municipality" class="text-sm text-muted-foreground">
-              Run by {{ jobFair.municipality }} PESO · view only
-            </p>
+            <!-- Only the office that runs a job fair changes it (migrations 148, 149); others view it -->
+            <p v-if="!canManageJobFair" class="text-sm text-muted-foreground">Run by {{ jobFairOwner }} · view only</p>
             <p class="text-base font-medium text-muted-foreground">{{ jobFairSchedule }}</p>
             <p v-if="jobFair.description" class="max-w-3xl text-sm text-muted-foreground">{{ jobFair.description }}</p>
             <AppLink
@@ -170,7 +169,8 @@ const { pesoRoute } = usePesoScope()
               <Building2 />
             </EmptyMedia>
             <EmptyTitle>No employers yet</EmptyTitle>
-            <EmptyDescription>Add the employers joining this job fair to track their vacancies.</EmptyDescription>
+            <EmptyDescription v-if="canManageJobFair">Add the employers joining this job fair to track their vacancies.</EmptyDescription>
+            <EmptyDescription v-else>{{ jobFairOwner }} hasn't added any employers to this job fair yet.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button v-if="canManageJobFair" @click="openAddEmployer">

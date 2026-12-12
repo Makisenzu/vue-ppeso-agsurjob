@@ -96,7 +96,7 @@ function onDrop(event: DragEvent) {
   <div class="grid gap-2">
     <div class="flex items-baseline justify-between gap-2">
       <p class="text-sm font-medium">Attachments</p>
-      <span class="text-xs text-muted-foreground">{{ attachments.length }} / {{ attachmentMaxFiles }}</span>
+      <span v-if="!readonly" class="text-xs text-muted-foreground">{{ attachments.length }} / {{ attachmentMaxFiles }}</span>
     </div>
 
     <!-- Gallery: thumbnails, then an add tile -->
@@ -200,6 +200,7 @@ function onDrop(event: DragEvent) {
             </AppLink>
           </AttachmentAction>
           <AttachmentAction
+            v-if="!readonly"
             type="button"
             :aria-label="`Replace ${attachment.filename}`"
             :disabled="disabled || busyIds.has(attachment.id)"
@@ -209,6 +210,7 @@ function onDrop(event: DragEvent) {
             <RefreshCw v-else />
           </AttachmentAction>
           <AttachmentAction
+            v-if="!readonly"
             type="button"
             class="hover:text-destructive"
             :aria-label="`Delete ${attachment.filename}`"
@@ -225,7 +227,7 @@ function onDrop(event: DragEvent) {
 
     <!-- Add more -->
     <label
-      v-if="!gallery && remainingSlots > 0"
+      v-if="!readonly && !gallery && remainingSlots > 0"
       class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 py-5 text-center transition-colors hover:bg-muted/50 has-disabled:cursor-not-allowed has-disabled:opacity-50"
       :class="{ 'border-primary bg-primary/5': isDraggingFiles }"
       @dragover.prevent="isDraggingFiles = true"
@@ -256,7 +258,8 @@ function onDrop(event: DragEvent) {
       @change="onReplaceInputChange"
     >
 
-    <p class="text-xs text-muted-foreground">
+    <p v-if="readonly && !isLoading && attachments.length === 0 && gallery" class="text-sm text-muted-foreground">No attachments.</p>
+    <p v-if="!readonly" class="text-xs text-muted-foreground">
       Images appear on the job fair post. The first is the cover.<template v-if="gallery"> Images or PDF, up to {{ attachmentMaxSizeMB }}MB each.</template>
     </p>
     <p v-if="attachmentError" class="text-sm text-destructive">{{ attachmentError }}</p>

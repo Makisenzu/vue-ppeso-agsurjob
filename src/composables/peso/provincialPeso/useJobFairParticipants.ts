@@ -31,7 +31,7 @@ import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAc
 
 export function useJobFairParticipants() {
   const { pesoRoute } = usePesoScope()
-  const { canManageJobFair } = useJobFairAccess()
+  const { canManageJobFair, jobFairOwner } = useJobFairAccess()
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairParticipantStore()
@@ -235,6 +235,7 @@ export function useJobFairParticipants() {
 
   return {
     canManageJobFair,
+    jobFairOwner,
     jobFairStats,
     sectionTabs,
     activeSection,

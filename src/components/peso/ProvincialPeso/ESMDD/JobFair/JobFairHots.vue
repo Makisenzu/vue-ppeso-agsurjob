@@ -40,6 +40,7 @@ const {
   getRowCard,
   deleteTargetName,
   canManageJobFair,
+  jobFairOwner,
 } = useJobFairHots()
 </script>
 
@@ -60,7 +61,8 @@ const {
           <UserCheck />
         </EmptyMedia>
         <EmptyTitle>No hires recorded yet</EmptyTitle>
-        <EmptyDescription>
+        <EmptyDescription v-if="!canManageJobFair">{{ jobFairOwner }} hasn't recorded any hires yet.</EmptyDescription>
+        <EmptyDescription v-else>
           <template v-if="hasVacancies">Record applicants hired on the spot by participating employers.</template>
           <template v-else>Add participants and their vacancies first — every hire fills a vacancy.</template>
         </EmptyDescription>

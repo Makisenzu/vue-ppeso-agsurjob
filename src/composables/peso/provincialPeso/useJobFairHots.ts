@@ -25,7 +25,7 @@ const PAGE_SIZE = 10
 
 export function useJobFairHots() {
   const { pesoRoute } = usePesoScope()
-  const { canManageJobFair } = useJobFairAccess()
+  const { canManageJobFair, jobFairOwner } = useJobFairAccess()
   const route = useRoute()
   const router = useRouter()
   const store = useHotsStore()
@@ -207,6 +207,7 @@ export function useJobFairHots() {
 
   return {
     canManageJobFair,
+    jobFairOwner,
     deleteTargetName,
     getRowSwipeActions,
     getRowCard,
