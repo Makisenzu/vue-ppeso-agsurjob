@@ -289,8 +289,9 @@ export const applicantEntryService = {
 
   /**
    * Check referred_programs and automatically route to corresponding ESMDD program tables.
-   * Municipal PESO runs its own town's TUPAD (migration 148), so only its TUPAD referrals are routed
-   * here; its other referrals go to Provincial PESO as endorsements (esmdd.endorse_referred_programs).
+   * Municipal PESO runs its own town's TUPAD (migration 148) for the jobseekers it entered (152), so only
+   * those TUPAD referrals are routed here; its other referrals go to Provincial PESO as endorsements
+   * (esmdd.endorse_referred_programs).
    */
   async processReferrals(applicant: ApplicantRow): Promise<ProgramReferralSummary[]> {
     const results: ProgramReferralSummary[] = []
@@ -302,7 +303,9 @@ export const applicantEntryService = {
 
     const isMunicipal = await isMunicipalPesoSession()
     if (isMunicipal) {
-      if (hasTupadReferral(programs)) results.push(await this.referToTupadSummary(applicant))
+      if (applicant.entered_by === 'municipal_peso' && hasTupadReferral(programs)) {
+        results.push(await this.referToTupadSummary(applicant))
+      }
       return results
     }
 
