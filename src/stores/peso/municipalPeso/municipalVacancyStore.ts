@@ -22,6 +22,8 @@ export const useMunicipalVacancyStore = defineStore('municipalVacancy', () => {
   /** The supply the rows were counted with */
   const loadedSupply = ref<MunicipalVacancyFilters['supply'] | null>(null)
   const filters = reactive<MunicipalVacancyFilters>({ ...DEFAULT_VACANCY_FILTERS })
+  /** The list's page (1-based), kept so going back from a vacancy returns to it */
+  const page = ref(1)
 
   async function load() {
     isLoading.value = true
@@ -41,5 +43,5 @@ export const useMunicipalVacancyStore = defineStore('municipalVacancy', () => {
     if (loadedSupply.value === null && !isLoading.value) await load()
   }
 
-  return { rows, isLoading, loadError, filters, load, ensureLoaded }
+  return { rows, isLoading, loadError, filters, page, load, ensureLoaded }
 })

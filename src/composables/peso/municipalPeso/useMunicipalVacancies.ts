@@ -19,6 +19,7 @@ import { formatDisplayDateInWords } from '@/helpers/common/dateFormatHelper'
 import type { MunicipalVacancyRow } from '@/types/peso/municipalPeso/vacancy'
 
 const DEFAULT_FILTERS = DEFAULT_VACANCY_FILTERS
+const PAGE_SIZE = 10
 
 /**
  * Municipal PESO → Vacancies (view only): company openings and job fair vacancies across the province, each
@@ -29,7 +30,7 @@ export function useMunicipalVacancies() {
   const router = useRouter()
   const { municipality } = usePesoScope()
   const store = useMunicipalVacancyStore()
-  const { rows: allRows, isLoading, loadError } = storeToRefs(store)
+  const { rows: allRows, isLoading, loadError, page } = storeToRefs(store)
   const { filters, load } = store
 
   // Supply is counted in the database; the rest filters the loaded list
@@ -50,6 +51,34 @@ export function useMunicipalVacancies() {
         .toLowerCase()
         .includes(q)
     })
+  })
+
+  // ─── Pages of 10 ───
+  const pageCount = computed(() => Math.max(Math.ceil(rows.value.length / PAGE_SIZE), 1))
+  const pagedRows = computed(() => rows.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
+  const canPreviousPage = computed(() => page.value > 1)
+  const canNextPage = computed(() => page.value < pageCount.value)
+  const previousPage = () => {
+    if (canPreviousPage.value) page.value -= 1
+  }
+  const nextPage = () => {
+    if (canNextPage.value) page.value += 1
+  }
+  const setPage = (value: number) => {
+    page.value = Math.min(Math.max(value, 1), pageCount.value)
+  }
+  /** Up to 5 page numbers around the current one, as the Applicant Registry shows them */
+  const visiblePages = computed<number[]>(() => {
+    const windowSize = Math.min(5, pageCount.value)
+    const start = Math.min(Math.max(1, page.value - 2), pageCount.value - windowSize + 1)
+    return Array.from({ length: windowSize }, (_, i) => start + i)
+  })
+  const firstShown = computed(() => (rows.value.length === 0 ? 0 : (page.value - 1) * PAGE_SIZE + 1))
+  const lastShown = computed(() => Math.min(page.value * PAGE_SIZE, rows.value.length))
+  // A new search or filter starts on page 1; a shorter list never leaves the page past its end
+  watch(() => [filters.search, filters.source, filters.status, filters.town, filters.supply], () => (page.value = 1))
+  watch(pageCount, (count) => {
+    if (page.value > count) page.value = count
   })
 
   const hasFilters = computed(
@@ -131,6 +160,17 @@ export function useMunicipalVacancies() {
 
   return {
     rows,
+    pagedRows,
+    pageCount,
+    canPreviousPage,
+    canNextPage,
+    previousPage,
+    nextPage,
+    setPage,
+    page,
+    visiblePages,
+    firstShown,
+    lastShown,
     isLoading,
     loadError,
     load,

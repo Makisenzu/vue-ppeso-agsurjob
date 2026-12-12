@@ -13,6 +13,17 @@ import { useMunicipalVacancies } from '@/composables/peso/municipalPeso/useMunic
 
 const {
   rows,
+  pagedRows,
+  pageCount,
+  canPreviousPage,
+  canNextPage,
+  previousPage,
+  nextPage,
+  setPage,
+  page,
+  visiblePages,
+  firstShown,
+  lastShown,
   isLoading,
   loadError,
   load,
@@ -122,7 +133,7 @@ const {
         <!-- ─── Mobile: cards ─── -->
         <SwipeCardList
           class="p-3 md:hidden"
-          :items="rows"
+          :items="pagedRows"
           :item-key="(row) => row.row_id"
           :card="getCard"
           :actions="getSwipeActions"
@@ -164,7 +175,7 @@ const {
               </TableRow>
 
               <template v-else>
-                <TableRow v-for="row in rows" :key="row.row_id" class="align-top">
+                <TableRow v-for="row in pagedRows" :key="row.row_id" class="align-top">
                   <TableCell class="max-w-72 py-3">
                     <div class="grid gap-0.5">
                       <span class="truncate font-medium">{{ row.position_title }}</span>
@@ -191,6 +202,37 @@ const {
               </template>
             </TableBody>
           </Table>
+        </div>
+
+        <!-- Pages of 10 (same as the Applicant Registry) -->
+        <div class="flex flex-col items-center justify-between gap-3 border-t p-4 text-xs text-muted-foreground sm:flex-row">
+          <div>
+            Showing <span class="font-medium text-foreground">{{ firstShown }}</span>
+            to <span class="font-medium text-foreground">{{ lastShown }}</span>
+            of <span class="font-medium text-foreground">{{ rows.length.toLocaleString() }}</span> vacancies
+          </div>
+
+          <div class="flex items-center gap-2">
+            <Button variant="outline" size="sm" class="h-8 cursor-pointer px-2.5 text-xs" :disabled="!canPreviousPage" @click="previousPage">
+              Previous
+            </Button>
+            <div class="flex items-center gap-1">
+              <Button
+                v-for="p in visiblePages"
+                :key="p"
+                size="sm"
+                :variant="page === p ? 'default' : 'outline'"
+                class="h-8 w-8 cursor-pointer p-0 text-xs"
+                @click="setPage(p)"
+              >
+                {{ p }}
+              </Button>
+              <span v-if="visiblePages[visiblePages.length - 1]! < pageCount" class="px-1 text-xs">... {{ pageCount.toLocaleString() }}</span>
+            </div>
+            <Button variant="outline" size="sm" class="h-8 cursor-pointer px-2.5 text-xs" :disabled="!canNextPage" @click="nextPage">
+              Next
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>
