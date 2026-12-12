@@ -595,6 +595,19 @@ export const pesoRoutes: RouteRecordRaw[] = [
             component: () => import('@/components/peso/MunicipalPeso/MunicipalVacancyDetails.vue'),
             meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Vacancy' },
           },
+          {
+            // A matching jobseeker's NSRP record, view only (no section can be edited from a vacancy)
+            path: ':source(company|job_fair)/:id/jobseeker/:applicantId',
+            name: 'municipal-peso-vacancy-jobseeker',
+            component: () => import('@/components/peso/ProvincialPeso/Common/ApplicantNsrpDetails.vue'),
+            meta: {
+              requiresAuth: true,
+              role: 'municipal_peso',
+              breadcrumb: 'Jobseeker',
+              readOnly: true,
+              backTo: 'municipal-peso-vacancy',
+            },
+          },
         ],
       },
       {

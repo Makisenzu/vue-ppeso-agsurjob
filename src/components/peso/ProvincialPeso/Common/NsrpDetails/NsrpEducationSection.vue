@@ -12,6 +12,7 @@ const {
   editingSection,
   isSaving,
   startEdit,
+  isReadOnly,
   cancelEdit,
   saveSection,
   editCurrentlyInSchool,
@@ -34,7 +35,7 @@ const {
             </Badge>
           </div>
           <Button
-            v-if="editingSection !== 'education'"
+            v-if="editingSection !== 'education' && !isReadOnly"
             variant="ghost"
             size="sm"
             class="gap-1.5 text-xs cursor-pointer print:hidden h-7 px-2 hover:bg-muted"
@@ -43,7 +44,7 @@ const {
             <Pencil class="h-3.5 w-3.5 text-muted-foreground" />
             <span>Edit</span>
           </Button>
-          <div v-else class="flex items-center gap-1.5 print:hidden">
+          <div v-else-if="!isReadOnly" class="flex items-center gap-1.5 print:hidden">
             <Button
               variant="ghost"
               size="sm"

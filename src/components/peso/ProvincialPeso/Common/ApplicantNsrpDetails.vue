@@ -68,6 +68,7 @@ const {
   getInitials,
   avatarUrl,
   isSaving,
+  isReadOnly,
 } = nsrp
 
 // Endorsements to Provincial PESO (Municipal PESO endorses; both see the history)
@@ -97,13 +98,13 @@ const {
           @click="handleBack"
         >
           <ArrowLeft class="h-3.5 w-3.5" />
-          <span>Back to Registry</span>
+          <span>{{ isReadOnly ? 'Back to Vacancy' : 'Back to Registry' }}</span>
         </Button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <Button
-          v-if="canEndorse"
+          v-if="canEndorse && !isReadOnly"
           variant="outline"
           size="sm"
           class="gap-1.5 text-xs cursor-pointer shadow-xs hover:bg-muted"

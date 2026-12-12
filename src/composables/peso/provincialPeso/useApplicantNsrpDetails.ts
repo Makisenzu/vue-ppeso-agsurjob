@@ -64,9 +64,14 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   const isGeneratingPdf = ref(false)
   const isPrintingPdf = ref(false)
 
+  /** View only (route meta readOnly): opened from a vacancy's Matching Jobseekers, so no section is edited there */
+  const isReadOnly = computed(() => route.meta.readOnly === true)
+  /** The jobseeker's id: `applicantId` on the read-only route (its `id` is the vacancy's), `id` elsewhere */
+  const applicantId = computed(() => String(route.params.applicantId ?? route.params.id ?? ''))
+
   const applicant = computed<ApplicantEntryRecord | null>(() => {
     if (options?.props?.applicant) return options.props.applicant
-    const id = route.params.id as string
+    const id = applicantId.value
     if (store.selectedApplicant && store.selectedApplicant.id === id) {
       return store.selectedApplicant
     }
@@ -79,12 +84,19 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   onMounted(async () => {
     // The store only holds the current registry page, so load deep-linked records directly
     if (!applicant.value && !options?.props?.applicant) {
-      await store.loadApplicantById(route.params.id as string)
+      await store.loadApplicantById(applicantId.value)
     }
   })
 
   const handleBack = () => {
     options?.emit?.('back')
+    // The read-only view goes back to the page it was opened from (route meta backTo, same params)
+    const backTo = route.meta.backTo
+    if (typeof backTo === 'string') {
+      const { applicantId: _applicantId, ...params } = route.params
+      router.push({ name: backTo, params })
+      return
+    }
     router.push({ name: pesoRoute('provincial-peso-entry') })
   }
 
@@ -746,6 +758,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   // ═══════════════════════════════════════════════════════════════
 
   function startEdit(section: EditableSection) {
+    if (isReadOnly.value) return
     hydrateSection(section)
     editingSection.value = section
   }
@@ -790,6 +803,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
 
     // ─── Section Edit Mode State & Controls ───
     editingSection,
+    isReadOnly,
     isSaving,
     startEdit,
     cancelEdit,
