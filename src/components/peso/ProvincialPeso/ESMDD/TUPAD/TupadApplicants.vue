@@ -71,7 +71,7 @@ const {
 } = useTupadApplicants()
 
 // Links stay inside the signed-in PESO's own section (provincial / municipal)
-const { pesoRoute } = usePesoScope()
+const { pesoRoute, isMunicipal } = usePesoScope()
 </script>
 
 <template>
@@ -87,7 +87,7 @@ const { pesoRoute } = usePesoScope()
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">TUPAD Applicants</h1>
         <p class="text-sm text-muted-foreground">
-          Applicants who applied online or were referred in Entry of Applicants. Review them, then add them to a batch.
+          Online and referred applicants. Review, then add to a batch.
         </p>
       </div>
       <Button variant="outline" as-child>
@@ -109,14 +109,15 @@ const { pesoRoute } = usePesoScope()
           @update:model-value="(val) => table.getColumn('status')?.setFilterValue(val === 'all' ? undefined : val)"
           :options="[{ value: 'all', label: 'All Statuses' }, ...statusOptions]"
           placeholder="Status"
-          class="w-full sm:w-48"
+          class="w-full sm:w-56"
         />
         <SearchSelect
+          v-if="!isMunicipal"
           :model-value="(table.getColumn('municipality')?.getFilterValue() as string) ?? 'all'"
           @update:model-value="(val) => table.getColumn('municipality')?.setFilterValue(val === 'all' ? undefined : val)"
           :options="[{ value: 'all', label: 'All Municipalities' }, ...municipalityOptions]"
           placeholder="Municipality"
-          class="w-full sm:w-48"
+          class="w-full sm:w-56"
         />
       </div>
 

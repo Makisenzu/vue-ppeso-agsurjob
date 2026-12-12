@@ -12,7 +12,7 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { ArrowUpDown, Pencil, Trash2 } from '@lucide/vue'
+import { Pencil, Trash2 } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import type { SwipeAction } from '@/components/SwipeRow.vue'
@@ -151,7 +151,7 @@ export function useTupadApplicants() {
       h(
         Button,
         { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
-        () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
+        () => label
       )
 
   // Mobile card + swipe actions (DESIGN.md 13.2): the same handlers as the desktop buttons, Delete first (outer edge)
