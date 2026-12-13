@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BetweenHorizontalEnd, FileBarChart, Home, Send, Settings2, ChevronUp, ChevronRight, LayoutDashboard, UserRound } from '@lucide/vue'
+import { BetweenHorizontalEnd, Home, Settings2, ChevronUp, ChevronRight, LayoutDashboard, UserRound } from '@lucide/vue'
 
 import {
   Sidebar,
@@ -31,11 +31,12 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useProvincialPesoSidebar } from '@/composables/peso/provincialPeso/useProvincialPesoSidebar'
 
 const {
-  sddItems,
   contactSubItems,
   settingsSubItems,
-  employmentItems,
-  companyItems,
+  sections,
+  standaloneItems,
+  isItemActive,
+  isSectionActive,
   state,
   isMobile,
   displayName,
@@ -135,52 +136,58 @@ const {
                     <span>Entry of Applicants</span>
                   </AppLink>
               </SidebarMenuButton>
-              <!-- Jobseekers and companies the Municipal PESOs endorsed (migration 125) -->
-              <SidebarMenuButton as-child :tooltip="'Endorsements'" :is-active="isActive('provincial-peso-endorsements')">
-                  <AppLink :to="{ name: 'provincial-peso-endorsements' }" @click="collapseSidebar">
-                    <Send />
-                    <span>Endorsements</span>
-                  </AppLink>
-              </SidebarMenuButton>
-              <SidebarMenuButton as-child :tooltip="'Reports'" :is-active="isActive('provincial-peso-reports')">
-                  <AppLink :to="{ name: 'provincial-peso-reports' }" @click="collapseSidebar">
-                    <FileBarChart />
-                    <span>Reports</span>
-                  </AppLink>
-              </SidebarMenuButton>
           </SidebarMenuItem>
           
           <div class="my-1 h-px bg-sidebar-border" />
-          <SidebarGroupLabel>Administrative Support Unit</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem v-for="item in companyItems" :key="item.title">
-                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item.to.name)">
-                  <AppLink :to="item.to" @click="collapseSidebar">
-                    <component :is="item.icon" />
-                    <span>{{ item.title }}</span>
-                  </AppLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              <template v-for="section in sections" :key="section.title">
+                <!-- Expanded (and the mobile sheet): one collapsible button per section -->
+                <Collapsible
+                  v-if="state === 'expanded' || isMobile"
+                  as-child
+                  :default-open="isSectionActive(section)"
+                  class="group/collapsible"
+                >
+                  <SidebarMenuItem>
+                    <CollapsibleTrigger as-child>
+                      <SidebarMenuButton :tooltip="section.title" :is-active="isSectionActive(section)">
+                        <component :is="section.icon" />
+                        <span>{{ section.title }}</span>
+                        <ChevronRight class="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                      </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <SidebarMenuSub>
+                        <SidebarMenuSubItem v-for="item in section.items" :key="item.title">
+                          <SidebarMenuSubButton as-child :is-active="isItemActive(item)">
+                            <AppLink :to="item.to" @click="collapseSidebar">
+                              <component :is="item.icon" />
+                              <span>{{ item.title }}</span>
+                            </AppLink>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      </SidebarMenuSub>
+                    </CollapsibleContent>
+                  </SidebarMenuItem>
+                </Collapsible>
 
-              <div class="my-1 h-px bg-sidebar-border" />
+                <!-- Collapsed to icons: sub-menus can't open, so every page keeps its own icon -->
+                <template v-else>
+                  <SidebarMenuItem v-for="item in section.items" :key="item.title">
+                    <SidebarMenuButton as-child :tooltip="item.title" :is-active="isItemActive(item)">
+                      <AppLink :to="item.to" @click="collapseSidebar">
+                        <component :is="item.icon" />
+                        <span>{{ item.title }}</span>
+                      </AppLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </template>
+              </template>
 
-              <SidebarGroupLabel>ESMDD</SidebarGroupLabel>
-              <SidebarMenuItem v-for="item in employmentItems" :key="item.title">
-                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item.to.name)">
-                  <AppLink :to="item.to" @click="collapseSidebar">
-                    <component :is="item.icon" />
-                    <span>{{ item.title }}</span>
-                  </AppLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-
-
-              <div class="my-1 h-px bg-sidebar-border" />
-              
-              <SidebarGroupLabel>Skill Development Division</SidebarGroupLabel>
-              <SidebarMenuItem v-for="item in sddItems" :key="item.title">
-                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item.to.name)">
+              <!-- Companies, Skills Training and Wellness: their own buttons, outside the sections -->
+              <SidebarMenuItem v-for="item in standaloneItems" :key="item.title">
+                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isItemActive(item)">
                   <AppLink :to="item.to" @click="collapseSidebar">
                     <component :is="item.icon" />
                     <span>{{ item.title }}</span>
