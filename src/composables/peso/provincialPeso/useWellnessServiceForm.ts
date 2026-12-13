@@ -19,6 +19,7 @@ import {
 } from '@/types/peso/provincialPeso/wellness'
 import type { SearchSelectValue } from '@/types/common/searchSelect'
 import type { MapCoordinates } from '@/helpers/common/mapboxHelpers'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 interface PsgcPlace {
   code: string
@@ -42,6 +43,7 @@ function loadAgusanTowns(): Promise<PsgcPlace[]> {
 }
 
 function createWellnessServiceForm() {
+  const { townName, townOptions } = useTownScope()
   const store = useWellnessStore()
   const { demonstrators, isSavingService } = storeToRefs(store)
 
@@ -51,6 +53,9 @@ function createWellnessServiceForm() {
     values: emptyWellnessServiceForm(),
     errors: {} as WellnessServiceFormErrors,
   })
+
+  /** A blank form; a Municipal PESO's starts on its own town */
+  const townWellnessForm = () => ({ ...emptyWellnessServiceForm(), ...(townName.value ? { municipality: townName.value } : {}) })
 
   const title = computed(() => (form.id ? 'Edit Wellness Service' : 'Add Wellness Service'))
 
@@ -62,10 +67,10 @@ function createWellnessServiceForm() {
   /** A blank form for the Add Wellness Service page (no Sheet opens) */
   function startCreate() {
     if (demonstrators.value.length === 0) void store.loadDemonstrators()
-    Object.assign(form, { open: false, id: null, values: emptyWellnessServiceForm(), errors: {} })
+    Object.assign(form, { open: false, id: null, values: townWellnessForm(), errors: {} })
   }
 
-  const openCreate = () => open(null, emptyWellnessServiceForm())
+  const openCreate = () => open(null, townWellnessForm())
   const openEdit = (service: WellnessService) => open(service.id, toWellnessServiceForm(service))
 
   const clearError = (key: keyof WellnessServiceFormValues) => {
@@ -139,7 +144,10 @@ function createWellnessServiceForm() {
   }
 
   // ─── Location: municipality → barangay (PSGC) → purok, and a pin on the map ───
-  const municipalityOptions = LANDING_MUNICIPALITIES.map((municipality) => ({ value: municipality.name, label: municipality.name }))
+  // A Municipal PESO's services are in its own town
+  const municipalityOptions = computed(() =>
+    townOptions(LANDING_MUNICIPALITIES.map((municipality) => ({ value: municipality.name, label: municipality.name }))),
+  )
 
   /** Picking another town clears the barangay */
   const municipalityModel = computed<SearchSelectValue | null>({
