@@ -221,8 +221,7 @@ const previousAvailments = computed(() => {
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">SPES Applicants</h1>
         <p class="text-sm text-muted-foreground">
-          Review students who submitted a SPES application form, then draw beneficiaries{{ isTownOffice ? '' : ' per municipality' }} from those
-          with complete documents.
+          Review SPES forms, then draw beneficiaries{{ isTownOffice ? '' : ' per municipality' }}.
         </p>
       </div>
       <div class="flex flex-col gap-2 sm:flex-row">
@@ -281,7 +280,7 @@ const previousAvailments = computed(() => {
           <Users />
         </EmptyMedia>
         <EmptyTitle>No SPES applicants yet</EmptyTitle>
-        <EmptyDescription>Encode a student's SPES application form, or wait for students to submit theirs.</EmptyDescription>
+        <EmptyDescription>Encode a form, or wait for students to apply.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button @click="openAddApplicant">
@@ -658,7 +657,7 @@ const previousAvailments = computed(() => {
       <DialogHeader>
         <DialogTitle>SPES Randomizer Draw</DialogTitle>
         <DialogDescription>
-          Draws Pending applicants with their required documents{{ isTownOffice ? '' : ', per municipality' }}; winners are approved.
+          Draws Pending applicants with complete documents{{ isTownOffice ? '' : ', per municipality' }}.
         </DialogDescription>
       </DialogHeader>
 
@@ -683,7 +682,7 @@ const previousAvailments = computed(() => {
           </EmptyMedia>
           <EmptyTitle>No applicants to draw</EmptyTitle>
           <EmptyDescription>
-            Applicants enter once they are Pending with every required document attached.
+            Only Pending applicants with complete documents.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

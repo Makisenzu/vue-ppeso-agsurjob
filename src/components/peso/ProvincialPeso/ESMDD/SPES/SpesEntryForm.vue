@@ -50,7 +50,7 @@ const {
           {{ isEditMode ? 'Edit SPES Applicant' : 'Add SPES Applicant' }}
         </h1>
         <p class="text-sm text-muted-foreground">
-          Encode the student's Special Program for Employment of Students application form.
+          Encode a student's SPES form.
         </p>
       </div>
       <div class="flex items-center gap-2 self-start sm:self-auto">
@@ -82,8 +82,7 @@ const {
         <CardHeader>
           <CardTitle class="text-base">Jobseeker Account</CardTitle>
           <CardDescription>
-            Every SPES form belongs to a registered jobseeker. Pick the student from Entry of Applicants — their
-            details fill in the blank fields below.
+            Pick the student from Entry of Applicants to fill the form.
           </CardDescription>
         </CardHeader>
         <CardContent class="space-y-2">

@@ -291,7 +291,7 @@ const {
         <div class="space-y-1">
           <CardTitle class="text-base">SPES {{ selectedYear }} Slots</CardTitle>
           <CardDescription>
-            Your own slots plus any Provincial PESO grants. You can't appoint more beneficiaries than your slots.
+            Own slots plus PPESO grants.
           </CardDescription>
         </div>
         <Button v-if="!isEditingSlots" size="sm" variant="outline" class="cursor-pointer self-start" :disabled="isLoadingSlots" @click="startEditSlots">
@@ -435,7 +435,7 @@ const {
             :action-width="64"
           >
             <template #empty>
-              <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">No appointments match the current filters.</p>
+              <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">Try another search or filter.</p>
             </template>
           </SwipeCardList>
 
@@ -472,7 +472,7 @@ const {
 
                 <TableRow v-else>
                   <TableCell :colspan="columns.length" class="h-24 text-center text-muted-foreground">
-                    No appointments match the current filters.
+                    Try another search or filter.
                   </TableCell>
                 </TableRow>
               </TableBody>
@@ -936,7 +936,7 @@ const {
       <DialogHeader>
         <DialogTitle>SPES Randomizer Draw</DialogTitle>
         <DialogDescription>
-          Draws Pending applicants with their required documents{{ isTownOffice ? '' : ', per municipality' }}; winners are approved.
+          Draws Pending applicants with complete documents{{ isTownOffice ? '' : ', per municipality' }}.
         </DialogDescription>
       </DialogHeader>
 
