@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useGipPriorityApplicants } from '@/composables/peso/provincialPeso/useGipPriorityApplicants'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const {
   priorityApplicants,
@@ -53,13 +54,16 @@ const {
   getPriorityCard,
   getPrioritySwipeActions,
 } = useGipPriorityApplicants()
+// A Municipal PESO's GIP is one town: name it, no municipality columns or filters
+const { isTownOffice, areaLabel } = useTownScope()
+
 
 const hasActiveFilters = computed(
-  () => !!searchQuery.value || selectedMunicipality.value !== 'ALL' || selectedTier.value !== 'ALL',
+  () => !!searchQuery.value || (!isTownOffice.value && selectedMunicipality.value !== 'ALL') || selectedTier.value !== 'ALL',
 )
 
 const kpis = computed(() => [
-  { label: 'Total Ranked Applicants', value: stats.value.total, hint: 'Assessed across all municipalities' },
+  { label: 'Total Ranked Applicants', value: stats.value.total, hint: isTownOffice.value ? `Assessed in ${areaLabel.value}` : 'Assessed across all municipalities' },
   { label: 'Highest Priority Score', value: stats.value.maxScore, suffix: '/ 100', hint: 'Top composite score achieved' },
   { label: 'Average Score', value: stats.value.avgScore, suffix: 'pts', hint: 'Mean rating among applicants' },
   { label: 'High Priority Tier (≥70)', value: stats.value.highCount, hint: 'Top-recommendation applicants' },
@@ -131,11 +135,11 @@ const kpis = computed(() => [
 
         <!-- Search & Filters -->
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-          <div class="relative sm:col-span-2 lg:col-span-5">
+          <div :class="['relative sm:col-span-2', isTownOffice ? 'lg:col-span-8' : 'lg:col-span-5']">
             <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               v-model="searchQuery"
-              placeholder="Search name, course, municipality, code..."
+              :placeholder="isTownOffice ? 'Search name, course, barangay, code...' : 'Search name, course, municipality, code...'"
               class="pr-9 pl-8"
               aria-label="Search priority applicants"
             />
@@ -152,6 +156,7 @@ const kpis = computed(() => [
           </div>
 
           <SearchSelect
+            v-if="!isTownOffice"
             v-model="selectedMunicipality"
             :options="[{ value: 'ALL', label: 'All Municipalities' }, ...availableMunicipalities]"
             class="w-full lg:col-span-3"
@@ -200,7 +205,7 @@ const kpis = computed(() => [
               <TableRow class="bg-muted/40 hover:bg-muted/40">
                 <TableHead class="w-16 text-center">Rank</TableHead>
                 <TableHead class="min-w-50">Applicant</TableHead>
-                <TableHead>Municipality & LPII</TableHead>
+                <TableHead>{{ isTownOffice ? 'Barangay & LPII' : 'Municipality & LPII' }}</TableHead>
                 <TableHead>Course</TableHead>
                 <TableHead class="w-40">Priority Score</TableHead>
                 <TableHead class="text-right">Actions</TableHead>
@@ -276,7 +281,7 @@ const kpis = computed(() => [
 
                   <TableCell>
                     <div class="flex flex-col items-start gap-1">
-                      <span class="text-sm">{{ record.municipality }}</span>
+                      <span v-if="!isTownOffice" class="text-sm">{{ record.municipality }}</span>
                       <div class="flex items-center gap-1.5">
                         <Badge variant="outline" :class="LPII_CONFIG[record.lpiiTag]?.badgeClass">
                           {{ LPII_CONFIG[record.lpiiTag]?.label }}

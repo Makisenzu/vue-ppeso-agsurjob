@@ -21,6 +21,7 @@ import { AlertTriangle, ChevronRight, RefreshCw } from '@lucide/vue'
 import type { GenderDataPoint } from '@/types/peso/provincialPeso/gip'
 import { useGipDashboard } from '@/composables/peso/provincialPeso/useGipDashboard'
 import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const {
   pgasYearlyData,
@@ -51,6 +52,9 @@ const {
 // A Municipal PESO's interns are all DOLE-funded: no PGAS figures (migration 156)
 const { isDoleOnly, allowsFund } = useGipFunding()
 const fundsLabel = computed(() => (isDoleOnly.value ? 'DOLE' : 'PGAS and DOLE'))
+// A Municipal PESO's GIP is one town: name it, no municipality columns or filters
+const { isTownOffice, areaLabel } = useTownScope()
+
 
 const quickStats = computed(() => [
   ...(isDoleOnly.value ? [] : [{ label: 'GIP PGAS Total', value: totalPgasYearly.value.total }]),
@@ -106,7 +110,7 @@ const applicantsChart = computed(() => ({
       <div class="space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Government Internship Program (GIP)</h1>
         <p class="text-sm text-muted-foreground">
-          Deployed interns of {{ fundsLabel }}.
+          Deployed interns of {{ fundsLabel }}<template v-if="isTownOffice"> in {{ areaLabel }}</template>.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -403,7 +407,7 @@ const applicantsChart = computed(() => ({
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 class="text-lg font-semibold tracking-tight">GIP Applicants</h2>
-            <p class="text-sm text-muted-foreground">Yearly distribution of all GIP applicants across Agusan del Sur</p>
+            <p class="text-sm text-muted-foreground">Yearly distribution of all GIP applicants across {{ areaLabel }}</p>
           </div>
           <Button variant="outline" size="sm" class="self-start cursor-pointer sm:self-auto" @click="navigateToApplicants()">
             View Details

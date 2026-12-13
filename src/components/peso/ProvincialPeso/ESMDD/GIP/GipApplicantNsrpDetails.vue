@@ -17,6 +17,7 @@ import {
 import type { GipApplicantRecord } from '@/types/peso/provincialPeso/gip'
 import { useGipApplicantNsrpDetails } from '@/composables/peso/provincialPeso/useGipApplicantNsrpDetails'
 import { getGipStatusBadgeClass } from '@/helpers/peso/provincialPeso/gipHelper'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 interface Props {
   applicant: GipApplicantRecord
@@ -45,6 +46,9 @@ const {
   LPII_CONFIG,
   avatarUrl,
 } = useGipApplicantNsrpDetails({ props, emit })
+// A Municipal PESO's GIP is one town: name it, no municipality columns or filters
+const { officeLabel } = useTownScope()
+
 
 const isEmployed = computed(() => {
   const status = applicantRecord.value.employmentStatus.toLowerCase()
@@ -512,7 +516,7 @@ const languageSkills = ['read', 'write', 'speak', 'understand'] as const
             <dl class="grid gap-2 text-sm">
               <div class="flex items-center justify-between gap-4">
                 <dt class="text-muted-foreground">Assessed By</dt>
-                <dd class="text-right font-medium">{{ applicantRecord.assessedByName || 'Provincial PESO Officer' }}</dd>
+                <dd class="text-right font-medium">{{ applicantRecord.assessedByName || `${officeLabel} Officer` }}</dd>
               </div>
               <div class="flex items-center justify-between gap-4">
                 <dt class="text-muted-foreground">Assessment Date</dt>

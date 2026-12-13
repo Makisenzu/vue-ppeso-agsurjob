@@ -61,6 +61,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useGipAppointmentRecord } from '@/composables/peso/provincialPeso/useGipAppointmentRecord'
 import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const {
   // LPII charts (hidden): pgasLpiiData, doleLpiiData, overallLpiiData, totalOverallLpii, totalPgasLpii, totalDoleLpii
@@ -140,6 +141,9 @@ const {
 
 // A Municipal PESO has DOLE interns only, so it gets no program filter (migration 156)
 const { isDoleOnly } = useGipFunding()
+// A Municipal PESO's GIP is one town: name it, no municipality columns or filters
+const { isTownOffice, officeLabel } = useTownScope()
+
 
 const programTabs = [
   { value: 'ALL', label: 'All Programs' },
@@ -269,7 +273,7 @@ const programTabs = [
     <Alert v-if="(showPendingNotice || selectedAppointmentFilter !== 'ALL') && pendingDecisionCount > 0" class="border-warning/40 bg-warning/10 *:[svg]:text-warning">
       <AlertTriangle />
       <AlertTitle>
-        {{ pendingDecisionCount }} intern appointment{{ pendingDecisionCount > 1 ? 's' : '' }} pending Provincial PESO decision
+        {{ pendingDecisionCount }} intern appointment{{ pendingDecisionCount > 1 ? 's' : '' }} pending {{ officeLabel }} decision
       </AlertTitle>
       <AlertDescription>
         <p>
@@ -422,7 +426,7 @@ const programTabs = [
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">{{ intern.fullName }}</p>
               <p class="truncate text-xs text-muted-foreground">
-                <template v-if="!isDoleOnly">{{ intern.program }} · </template>{{ intern.municipality }} · {{ intern.status }}
+                <template v-if="!isDoleOnly">{{ intern.program }} · </template>{{ isTownOffice ? `Brgy. ${intern.barangay}` : intern.municipality }} · {{ intern.status }}
                 <span v-if="intern.status === 'Active' && intern.currentAppointment?.isExpired" class="text-destructive">· Term expired</span>
                 <span v-else-if="intern.status === 'Active' && intern.currentAppointment?.isExpiringSoon" class="text-warning">· Ends in {{ intern.daysRemaining }}d</span>
               </p>
@@ -462,7 +466,7 @@ const programTabs = [
                 </TableHead>
                 <TableHead class="min-w-50">Intern</TableHead>
                 <TableHead v-if="!isDoleOnly">Program</TableHead>
-                <TableHead>Municipality & Barangay</TableHead>
+                <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
                 <TableHead>Assigned Office</TableHead>
                 <TableHead>Appointment Period</TableHead>
                 <TableHead>Status</TableHead>
@@ -522,8 +526,8 @@ const programTabs = [
 
                   <TableCell>
                     <div class="flex flex-col">
-                      <span class="text-sm">{{ intern.municipality }}</span>
-                      <span class="text-xs text-muted-foreground">Brgy. {{ intern.barangay }}</span>
+                      <span v-if="!isTownOffice" class="text-sm">{{ intern.municipality }}</span>
+                      <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ intern.barangay }}</span>
                     </div>
                   </TableCell>
 

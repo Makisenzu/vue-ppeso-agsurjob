@@ -15,6 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Check, Loader2, Minus, Pencil, RefreshCw, Search, Trash2, UploadCloud, X } from '@lucide/vue'
 import { getGipStatusBadgeClass } from '@/helpers/peso/provincialPeso/gipHelper'
 import { useGipApplicantsPageContext } from '@/composables/peso/provincialPeso/gipApplicantsPageContext'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const {
   applicants,
@@ -75,6 +76,9 @@ const {
   resetBatchState,
   downloadTemplate,
 } = useGipApplicantsPageContext()
+// A Municipal PESO's GIP is one town: name it, no municipality columns or filters
+const { isTownOffice } = useTownScope()
+
 </script>
 
 <template>
@@ -126,7 +130,7 @@ const {
           <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             v-model="searchQuery"
-            placeholder="Search name, course, municipality..."
+            :placeholder="isTownOffice ? 'Search name, course, barangay...' : 'Search name, course, municipality...'"
             class="pr-9 pl-8"
             aria-label="Search applicants"
           />
@@ -253,7 +257,7 @@ const {
                 </Checkbox>
               </TableHead>
               <TableHead class="min-w-50">Applicant</TableHead>
-              <TableHead>Municipality & Barangay</TableHead>
+              <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
               <TableHead>LPII</TableHead>
               <TableHead>Course</TableHead>
               <TableHead>Date Applied</TableHead>
@@ -319,8 +323,8 @@ const {
 
                 <TableCell>
                   <div class="flex flex-col">
-                    <span class="text-sm">{{ applicant.municipality }}</span>
-                    <span class="text-xs text-muted-foreground">Brgy. {{ applicant.barangay }}</span>
+                    <span v-if="!isTownOffice" class="text-sm">{{ applicant.municipality }}</span>
+                    <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ applicant.barangay }}</span>
                   </div>
                 </TableCell>
 
@@ -499,8 +503,8 @@ const {
                 </TableCell>
                 <TableCell>
                   <div class="flex flex-col">
-                    <span class="text-sm">{{ candidate.municipality }}</span>
-                    <span class="text-xs text-muted-foreground">Brgy. {{ candidate.barangay }}</span>
+                    <span v-if="!isTownOffice" class="text-sm">{{ candidate.municipality }}</span>
+                    <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ candidate.barangay }}</span>
                   </div>
                 </TableCell>
                 <TableCell>

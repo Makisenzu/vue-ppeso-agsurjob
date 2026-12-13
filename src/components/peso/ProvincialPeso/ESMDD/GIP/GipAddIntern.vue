@@ -52,6 +52,7 @@ import {
 import SearchSelect from '@/components/SearchSelect.vue'
 import { cn } from '@/lib/utils'
 import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const {
   // State & Flags
@@ -119,6 +120,9 @@ const {
 
 // A Municipal PESO's interns are all DOLE-funded (migration 156)
 const { fundOptions, isDoleOnly } = useGipFunding()
+// A Municipal PESO's GIP is one town: name it, no municipality columns or filters
+const { isTownOffice } = useTownScope()
+
 
 const programOptions = fundOptions([
   { value: 'PGAS', label: 'PGAS - Agusan del Sur', description: "Provincial Gov't funded · ₱479.35/day", logo: pgasLogo },
@@ -176,7 +180,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
             <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               v-model="searchQuery"
-              placeholder="Search name, municipality, barangay, course, code..."
+              :placeholder="isTownOffice ? 'Search name, barangay, course, code...' : 'Search name, municipality, barangay, course, code...'"
               class="pr-9 pl-8"
               aria-label="Search candidates"
             />
@@ -291,7 +295,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
                   />
                 </TableHead>
                 <TableHead class="min-w-64">Candidate</TableHead>
-                <TableHead>Location & LPII</TableHead>
+                <TableHead>{{ isTownOffice ? 'Barangay & LPII' : 'Location & LPII' }}</TableHead>
                 <TableHead>Course</TableHead>
                 <TableHead>Priority Score</TableHead>
                 <TableHead>Status</TableHead>
@@ -331,7 +335,8 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
 
                   <TableCell>
                     <div class="flex flex-col items-start gap-1">
-                      <span class="text-sm">{{ applicant.municipality }} <span class="text-muted-foreground">(Brgy. {{ applicant.barangay }})</span></span>
+                      <span v-if="isTownOffice" class="text-sm">Brgy. {{ applicant.barangay }}</span>
+                      <span v-else class="text-sm">{{ applicant.municipality }} <span class="text-muted-foreground">(Brgy. {{ applicant.barangay }})</span></span>
                       <Badge variant="outline" :class="LPII_CONFIG[applicant.lpiiTag]?.badgeClass">
                         {{ LPII_CONFIG[applicant.lpiiTag]?.label }}
                       </Badge>
@@ -463,7 +468,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
             class="gap-1 py-1 pr-1 pl-2.5 text-sm font-normal"
           >
             {{ applicant.fullName }}
-            <span class="text-muted-foreground">· {{ applicant.municipality }}</span>
+            <span class="text-muted-foreground">· {{ isTownOffice ? `Brgy. ${applicant.barangay}` : applicant.municipality }}</span>
             <button
               type="button"
               class="ml-0.5 cursor-pointer rounded-full p-0.5 hover:bg-muted-foreground/20"
@@ -493,7 +498,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
                 </Badge>
               </div>
               <p class="text-sm text-muted-foreground">
-                {{ selectedApplicant.municipality }}, Brgy. {{ selectedApplicant.barangay }} · {{ selectedApplicant.course }}
+                <template v-if="!isTownOffice">{{ selectedApplicant.municipality }}, </template>Brgy. {{ selectedApplicant.barangay }} · {{ selectedApplicant.course }}
                 <template v-if="(selectedApplicant.totalPriorityScore ?? 0) > 0">
                   · Score <span :class="getScoreClass(selectedApplicant.totalPriorityScore)">{{ selectedApplicant.totalPriorityScore }} pts</span>
                 </template>

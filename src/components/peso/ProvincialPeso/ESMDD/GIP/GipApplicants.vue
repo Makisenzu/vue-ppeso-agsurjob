@@ -65,6 +65,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { DirectoryRow } from '@/types/common/directory'
 import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const page = useGipApplicantsPage()
 
@@ -93,6 +94,9 @@ const {
 
 // A Municipal PESO's interns are all DOLE-funded: no program to show or pick (migration 156)
 const { isDoleOnly } = useGipFunding()
+// A Municipal PESO's GIP is one town: name it, no municipality columns or filters
+const { isTownOffice, areaLabel } = useTownScope()
+
 // The section components (GipApplicants/*.vue) read and edit the same state
 provideGipApplicantsPage(page)
 
@@ -212,7 +216,7 @@ const {
           Back to Dashboard
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">GIP Applicant Registry</h1>
-        <p class="text-sm text-muted-foreground">GIP applicants across Agusan del Sur.</p>
+        <p class="text-sm text-muted-foreground">GIP applicants across {{ areaLabel }}.</p>
       </div>
 
       <!-- Quick Status Filter -->
@@ -341,7 +345,7 @@ const {
                 <TableHeader class="sticky top-0 z-10 bg-muted">
                   <TableRow class="hover:bg-muted">
                     <TableHead>Applicant</TableHead>
-                    <TableHead>Municipality & Barangay</TableHead>
+                    <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
                     <TableHead>LPII</TableHead>
                     <TableHead>Course</TableHead>
                     <TableHead>Source</TableHead>
@@ -368,8 +372,8 @@ const {
 
                     <TableCell>
                       <div class="flex flex-col">
-                        <span class="text-sm">{{ candidate.municipality }}</span>
-                        <span class="text-xs text-muted-foreground">Brgy. {{ candidate.barangay }}</span>
+                        <span v-if="!isTownOffice" class="text-sm">{{ candidate.municipality }}</span>
+                        <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ candidate.barangay }}</span>
                       </div>
                     </TableCell>
 
@@ -1031,7 +1035,7 @@ const {
           <div v-if="deployableApplicants.length > 0" class="max-h-36 overflow-y-auto rounded-lg border divide-y">
             <div v-for="app in deployableApplicants" :key="app.id" class="flex items-center gap-2.5 px-3 py-2 text-sm">
               <span class="min-w-0 flex-1 truncate font-medium text-foreground">{{ app.fullName }}</span>
-              <span class="hidden sm:inline truncate text-xs text-muted-foreground">{{ app.municipality }}</span>
+              <span v-if="!isTownOffice" class="hidden sm:inline truncate text-xs text-muted-foreground">{{ app.municipality }}</span>
               <Badge variant="secondary" class="shrink-0">{{ app.status }}</Badge>
             </div>
           </div>
