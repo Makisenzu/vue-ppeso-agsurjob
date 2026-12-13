@@ -23,8 +23,8 @@ import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 /** TUPAD dashboard — the list of batches (step 1 of the process) and the applicant pool summary. */
 export function useTupadBatches() {
-  // A Municipal PESO only reads its own town's batches (migration 148); Provincial PESO reads them all
-  const { pesoRoute, isMunicipal } = usePesoScope()
+  // Each office reads only its own batches: a Municipal PESO its town's (148), Provincial PESO its own (155)
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useTupadStore()
   const { batches, tupadApplicants, isLoadingBatches, isLoadingApplicants, batchesError, batchToDelete, isDeleting } =
@@ -65,13 +65,7 @@ export function useTupadBatches() {
     {
       accessorKey: 'edl_number',
       header: sortableHeader('EDL Number'),
-      cell: ({ row }) =>
-        h('div', { class: 'space-y-0.5' }, [
-          h('div', { class: 'font-medium whitespace-nowrap' }, row.original.edl_number),
-          !isMunicipal.value && row.original.municipality
-            ? h('div', { class: 'text-xs text-muted-foreground whitespace-nowrap' }, `Run by ${row.original.municipality} PESO`)
-            : null,
-        ]),
+      cell: ({ row }) => h('div', { class: 'font-medium whitespace-nowrap' }, row.original.edl_number),
     },
     {
       id: 'period',
