@@ -396,7 +396,7 @@ const {
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Endorse to Provincial PESO</DialogTitle>
-          <DialogDescription>{{ record.fullName }} will be in Provincial PESO's queue for the program you pick.</DialogDescription>
+          <DialogDescription>{{ record.fullName }} goes to PPESO for the program you pick.</DialogDescription>
         </DialogHeader>
         <div class="grid gap-4">
           <div class="grid gap-2">

@@ -34,7 +34,7 @@ const {
         <span>Step 2: DOLE Status & Beneficiary Classifications</span>
       </CardTitle>
       <CardDescription class="text-xs">
-        Current employment disposition, 4Ps beneficiary, disability status, and OFW history.
+        Employment, 4Ps, disability and OFW status.
       </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-5 text-xs">

@@ -68,7 +68,7 @@ const {
           Register New Jobseeker
         </h1>
         <p class="text-xs sm:text-sm text-muted-foreground">
-          Fill in the applicant's complete profile and DOLE National Skills Registration Program details.
+          The applicant's NSRP profile.
         </p>
       </div>
 
@@ -268,7 +268,7 @@ const {
             <DialogTitle class="text-base font-semibold">Existing Applicant Record Found</DialogTitle>
           </div>
           <DialogDescription class="text-xs">
-            An applicant matching <strong class="text-foreground">{{ firstName }} {{ surname }}</strong> already exists in the provincial database.
+            An applicant matching <strong class="text-foreground">{{ firstName }} {{ surname }}</strong> already exists.
           </DialogDescription>
         </DialogHeader>
 

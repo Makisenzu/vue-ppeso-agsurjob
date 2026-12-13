@@ -44,7 +44,7 @@ const {
         <span>Step 6: Job Preferences & PESO Assessment Evaluation</span>
       </CardTitle>
       <CardDescription class="text-xs">
-        Target job roles, location preferences, program enrollment, and assessment certification.
+        Preferred jobs, locations and programs.
       </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-6 text-xs">

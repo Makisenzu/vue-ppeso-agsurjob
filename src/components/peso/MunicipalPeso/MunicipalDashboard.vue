@@ -7,7 +7,6 @@ import MagicBento from '@/components/MagicBento.vue'
 import { useMunicipalDashboard } from '@/composables/peso/municipalPeso/useMunicipalDashboard'
 
 const {
-  municipality,
   isLoading,
   loadError,
   hasNoTown,
@@ -81,7 +80,7 @@ const {
           <div class="flex h-full min-h-0 flex-col gap-3">
             <p class="text-sm font-semibold">Most common skills</p>
             <p v-if="topSkills.length === 0" class="text-sm text-muted-foreground">
-              No skills recorded for jobseekers in {{ municipality }} yet.
+              No skills recorded yet.
             </p>
             <ul v-else class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto">
               <li v-for="skill in topSkills" :key="skill.name" class="grid gap-1">

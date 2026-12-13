@@ -29,7 +29,7 @@ const {
         <span>Step 4: Work Experience & Technical / Vocational Trainings</span>
       </CardTitle>
       <CardDescription class="text-xs">
-        Employment track record and certified skills training (TESDA/TVET).
+        Work history and trainings.
       </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-6 text-xs">

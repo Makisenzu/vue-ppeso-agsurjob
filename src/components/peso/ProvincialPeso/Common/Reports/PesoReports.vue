@@ -30,7 +30,7 @@ const { isMunicipal, municipality } = usePesoScope()
           <FileBarChart />
         </EmptyMedia>
         <EmptyTitle>No reports yet</EmptyTitle>
-        <EmptyDescription>Reports will appear here once they are set up.</EmptyDescription>
+        <EmptyDescription>No reports yet.</EmptyDescription>
       </EmptyHeader>
     </Empty>
   </div>

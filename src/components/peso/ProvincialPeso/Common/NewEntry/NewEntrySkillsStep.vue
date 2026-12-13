@@ -40,7 +40,7 @@ const {
         <span>Step 5: Eligibilities, Skills & Language Proficiencies</span>
       </CardTitle>
       <CardDescription class="text-xs">
-        Civil Service / Professional Board eligibilities, acquired skills, and dialect fluency.
+        Eligibilities, skills and languages.
       </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-6 text-xs">

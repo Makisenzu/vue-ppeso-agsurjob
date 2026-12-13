@@ -234,7 +234,7 @@ const toolbarButton = 'size-8 text-muted-foreground hover:text-foreground'
               {{ filter === 'unread' ? 'No unread notifications' : filter === 'starred' ? 'No starred notifications' : 'No notifications yet' }}
             </EmptyTitle>
             <EmptyDescription>
-              {{ filter === 'starred' ? 'Star a notification to keep it here.' : 'Updates about your account and activity will show up here.' }}
+              {{ filter === 'starred' ? 'Star a notification to keep it here.' : 'No notifications yet.' }}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

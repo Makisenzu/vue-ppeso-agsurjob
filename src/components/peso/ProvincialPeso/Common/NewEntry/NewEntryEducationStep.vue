@@ -28,7 +28,7 @@ const {
             <span>Step 3: Educational Background</span>
           </CardTitle>
           <CardDescription class="text-xs">
-            Academic records from primary, secondary, tertiary, and post-graduate levels.
+            Schools attended, by level.
           </CardDescription>
         </div>
         <Button size="sm" variant="outline" class="h-8 text-xs gap-1.5 cursor-pointer" @click="addEducationRow">

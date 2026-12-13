@@ -117,7 +117,7 @@ export function useMunicipalVacancies() {
 
   const subtitle = computed(
     () =>
-      `Company openings, job fair vacancies and recruitment activity job orders across the province, against the skills of ${municipality.value || 'your town'}'s own jobseekers.`,
+      `Province-wide openings against ${municipality.value || 'your town'}'s jobseekers.`,
   )
 
   const coverageLabel = (row: MunicipalVacancyRow) => COVERAGE_LABELS[vacancyCoverage(row)]

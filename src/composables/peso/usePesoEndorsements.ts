@@ -24,7 +24,7 @@ import type { EndorsementReview, PesoEndorsementFilters, PesoEndorsementRow } fr
 export function usePesoEndorsements() {
   const router = useRouter()
   const toastAlert = useToastAlert()
-  const { isMunicipal, municipality, pesoRoute } = usePesoScope()
+  const { isMunicipal, pesoRoute } = usePesoScope()
 
   const rows = ref<PesoEndorsementRow[]>([])
   const isLoading = ref(false)
@@ -184,8 +184,8 @@ export function usePesoEndorsements() {
 
   const subtitle = computed(() =>
     isMunicipal.value
-      ? `Jobseekers and companies ${municipality.value || 'your municipality'} PESO endorsed to Provincial PESO.`
-      : 'Jobseekers and companies endorsed by the Municipal PESOs, waiting for your review.',
+      ? 'Jobseekers and companies endorsed to PPESO.'
+      : 'Endorsements from Municipal PESOs to review.',
   )
 
   return {

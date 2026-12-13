@@ -53,7 +53,7 @@ const {
         <span>Step 1: Personal Information & Permanent Address</span>
       </CardTitle>
       <CardDescription class="text-xs">
-        Primary identification, birth records, and residential address details.
+        Name, birth and address.
       </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-5 text-xs">

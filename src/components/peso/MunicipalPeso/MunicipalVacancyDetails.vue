@@ -54,7 +54,7 @@ const {
           <Briefcase />
         </EmptyMedia>
         <EmptyTitle>Vacancy not found</EmptyTitle>
-        <EmptyDescription>It may have been removed or is no longer listed.</EmptyDescription>
+        <EmptyDescription>It may have been removed.</EmptyDescription>
       </EmptyHeader>
     </Empty>
 
@@ -114,7 +114,7 @@ const {
           <Empty v-else class="h-48 border">
             <EmptyHeader>
               <EmptyTitle>No skills to compare</EmptyTitle>
-              <EmptyDescription>This vacancy lists no required skill from the skill list.</EmptyDescription>
+              <EmptyDescription>No required skills listed.</EmptyDescription>
             </EmptyHeader>
           </Empty>
 

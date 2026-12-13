@@ -92,7 +92,7 @@ const {
               <span>Skills Inventory</span>
             </CardTitle>
             <CardDescription class="text-xs">
-              Applicants per skill. Click a row to filter the lists below.
+              Applicants per skill. Click a row to filter.
             </CardDescription>
           </div>
 
