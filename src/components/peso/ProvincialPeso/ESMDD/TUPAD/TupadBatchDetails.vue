@@ -195,7 +195,7 @@ const { pesoRoute } = usePesoScope()
             <Users />
           </EmptyMedia>
           <EmptyTitle>No beneficiaries in this batch yet</EmptyTitle>
-          <EmptyDescription>Add TUPAD applicants to this batch as beneficiaries.</EmptyDescription>
+          <EmptyDescription>Add applicants as beneficiaries.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button :disabled="!canAddApplicants" @click="openAddApplicants">
@@ -278,7 +278,7 @@ const { pesoRoute } = usePesoScope()
       <DialogHeader>
         <DialogTitle>Add Beneficiaries to EDL {{ currentBatch?.edl_number }}</DialogTitle>
         <DialogDescription>
-          Only applicants with complete income and documents are listed.
+          Only complete applicants are listed.
         </DialogDescription>
       </DialogHeader>
 

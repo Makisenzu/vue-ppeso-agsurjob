@@ -48,7 +48,7 @@ const {
       <div class="max-w-2xl space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">TUPAD</h1>
         <p class="text-sm text-muted-foreground">
-          Tulong Panghanapbuhay sa Ating Disadvantaged/Displaced Workers (Tupad) monitoring and management dashboard.
+          Batches and beneficiaries.
         </p>
       </div>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -151,7 +151,7 @@ const {
           :loading="isLoading && batches.length === 0"
         >
           <template #empty>
-            <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">No batches match the current filters.</p>
+            <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">Try another search or filter.</p>
           </template>
         </SwipeCardList>
 
@@ -188,7 +188,7 @@ const {
 
               <TableRow v-else>
                 <TableCell :colspan="columns.length" class="h-24 text-center text-muted-foreground">
-                  No batches match the current filters.
+                  Try another search or filter.
                 </TableCell>
               </TableRow>
             </TableBody>

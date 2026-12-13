@@ -87,7 +87,7 @@ const { pesoRoute, isMunicipal } = usePesoScope()
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">TUPAD Applicants</h1>
         <p class="text-sm text-muted-foreground">
-          Online and referred applicants. Review, then add to a batch.
+          Review applicants, then add them to a batch.
         </p>
       </div>
       <Button variant="outline" as-child>

@@ -26,7 +26,7 @@ const { isBatchDialogOpen, isEditMode, isSubmitting, isRemarksRequired, batchSta
         <DialogHeader>
           <DialogTitle>{{ isEditMode ? 'Edit Batch' : 'Create Batch' }}</DialogTitle>
           <DialogDescription>
-            A TUPAD batch is identified by its EDL number. Add applicants to it once it is created.
+            Identified by its EDL number.
           </DialogDescription>
         </DialogHeader>
 
