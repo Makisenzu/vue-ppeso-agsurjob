@@ -240,7 +240,7 @@ const {
       <Card v-if="isSra">
         <CardHeader>
           <CardTitle class="text-base">CONO and Recruitment Fee</CardTitle>
-          <CardDescription>The CONO number is required before the SRA can be approved.</CardDescription>
+          <CardDescription>Required to approve an SRA.</CardDescription>
         </CardHeader>
         <CardContent>
           <form class="grid gap-4 sm:grid-cols-3" @submit.prevent="saveSraDetails">
@@ -282,8 +282,7 @@ const {
         <CardHeader>
           <CardTitle class="text-base">Checklist of Requirements</CardTitle>
           <CardDescription>
-            Tick a requirement once it is submitted. Uploading a file ticks it automatically. Images or PDF, up to
-            {{ documentMaxSizeMB }}MB each.
+            Uploading a file ticks it. Images or PDF, up to {{ documentMaxSizeMB }}MB.
           </CardDescription>
         </CardHeader>
         <CardContent class="space-y-6">
@@ -399,7 +398,7 @@ const {
                 <BriefcaseBusiness />
               </EmptyMedia>
               <EmptyTitle>No vacancy yet</EmptyTitle>
-              <EmptyDescription>Add the positions the agency is recruiting for in this activity.</EmptyDescription>
+              <EmptyDescription>Add the positions being recruited.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button size="sm" @click="openCreateVacancyDialog">
@@ -485,7 +484,7 @@ const {
         <DialogHeader>
           <DialogTitle>{{ isVacancyEditMode ? 'Edit Vacancy' : 'Add Vacancy' }}</DialogTitle>
           <DialogDescription>
-            Complete every detail of the position. It is saved to the agency's vacancies as this activity's job order.
+            Saved to the agency's vacancies as a job order.
           </DialogDescription>
         </DialogHeader>
 

@@ -80,7 +80,7 @@ const {
     <div>
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Recruitment Activities</h1>
       <p class="text-sm text-muted-foreground">
-        Local (LRA) and Special (SRA, overseas) Recruitment Activities, their requirements and job orders.
+        LRA and SRA activities, requirements and job orders.
       </p>
     </div>
 
@@ -158,7 +158,7 @@ const {
         :loading="isLoading && activities.length === 0"
       >
         <template #empty>
-          <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">No recruitment activities match the current filters.</p>
+          <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">Try another search or filter.</p>
         </template>
       </SwipeCardList>
 
@@ -195,7 +195,7 @@ const {
 
             <TableRow v-else>
               <TableCell :colspan="columns.length" class="h-24 text-center text-muted-foreground">
-                No recruitment activities match the current filters.
+                Try another search or filter.
               </TableCell>
             </TableRow>
           </TableBody>
@@ -256,7 +256,7 @@ const {
           <div>
             <h3 class="text-sm font-semibold">Agency — NSRP Form 2</h3>
             <p v-if="!isEditMode" class="text-xs text-muted-foreground">
-              The establishment registration must be complete to create the activity.
+              The establishment must be fully registered first.
             </p>
           </div>
 
