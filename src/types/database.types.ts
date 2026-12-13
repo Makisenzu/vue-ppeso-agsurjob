@@ -278,6 +278,7 @@ export type Database = {
           language_proficiencies: Json | null
           middle_name: string | null
           months_looking_for_work: number | null
+          municipality_key: string | null
           ofw_country: string | null
           other_skills: string[] | null
           other_skills_specified: string | null
@@ -287,6 +288,7 @@ export type Database = {
           profile_id: string | null
           referred_programs: string[] | null
           religion: string | null
+          search_text: string | null
           self_employed_type: string | null
           sex: string | null
           suffix: string | null
@@ -301,8 +303,9 @@ export type Database = {
             skill_text: string
             source: string
           } | null
+          registry_search_text: string | null
         }
-        ComputedFields: "applicant_skill_sources"
+        ComputedFields: "applicant_skill_sources" | "registry_search_text"
         Insert: {
           address?: NonNullable<Json>
           age?: number | null
@@ -336,6 +339,7 @@ export type Database = {
           language_proficiencies?: Json | null
           middle_name?: string | null
           months_looking_for_work?: number | null
+          municipality_key?: string | null
           ofw_country?: string | null
           other_skills?: string[] | null
           other_skills_specified?: string | null
@@ -345,6 +349,7 @@ export type Database = {
           profile_id?: string | null
           referred_programs?: string[] | null
           religion?: string | null
+          search_text?: string | null
           self_employed_type?: string | null
           sex?: string | null
           suffix?: string | null
@@ -388,6 +393,7 @@ export type Database = {
           language_proficiencies?: Json | null
           middle_name?: string | null
           months_looking_for_work?: number | null
+          municipality_key?: string | null
           ofw_country?: string | null
           other_skills?: string[] | null
           other_skills_specified?: string | null
@@ -397,6 +403,7 @@ export type Database = {
           profile_id?: string | null
           referred_programs?: string[] | null
           religion?: string | null
+          search_text?: string | null
           self_employed_type?: string | null
           sex?: string | null
           suffix?: string | null
@@ -480,6 +487,7 @@ export type Database = {
           mother_maiden_name: string | null
           mother_occupation: string | null
           municipality: string | null
+          office_municipality: string | null
           orientation_at: string | null
           orientation_note: string | null
           other_dole_interventions: string | null
@@ -560,6 +568,7 @@ export type Database = {
           mother_maiden_name?: string | null
           mother_occupation?: string | null
           municipality?: string | null
+          office_municipality?: string | null
           orientation_at?: string | null
           orientation_note?: string | null
           other_dole_interventions?: string | null
@@ -639,6 +648,7 @@ export type Database = {
           mother_maiden_name?: string | null
           mother_occupation?: string | null
           municipality?: string | null
+          office_municipality?: string | null
           orientation_at?: string | null
           orientation_note?: string | null
           other_dole_interventions?: string | null
@@ -766,6 +776,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      applicant_entered_by_my_town: {
+        Args: { p_applicant_id: string }
+        Returns: boolean
+      }
+      applicant_in_my_municipality: {
+        Args: { p_applicant_id: string }
+        Returns: boolean
+      }
+      applicant_is_town_entered: {
+        Args: { p_applicant_id: string }
+        Returns: boolean
+      }
       applicant_municipality: { Args: { p_address: Json }; Returns: string }
       applicant_registry_municipalities: {
         Args: Record<PropertyKey, never>
@@ -881,6 +903,7 @@ export type Database = {
           mother_maiden_name: string | null
           mother_occupation: string | null
           municipality: string | null
+          office_municipality: string | null
           orientation_at: string | null
           orientation_note: string | null
           other_dole_interventions: string | null
@@ -922,6 +945,15 @@ export type Database = {
       rebuild_applicant_skill_index: {
         Args: { p_applicant_id: string }
         Returns: undefined
+      }
+      registry_search_text: {
+        Args: {
+          a: Omit<
+            Database["applicants"]["Tables"]["applicants"]["Row"],
+            Database["applicants"]["Tables"]["applicants"]["ComputedFields"]
+          >
+        }
+        Returns: string
       }
       search_applicant_registry: {
         Args: {
@@ -965,6 +997,7 @@ export type Database = {
           language_proficiencies: Json | null
           middle_name: string | null
           months_looking_for_work: number | null
+          municipality_key: string | null
           ofw_country: string | null
           other_skills: string[] | null
           other_skills_specified: string | null
@@ -974,6 +1007,7 @@ export type Database = {
           profile_id: string | null
           referred_programs: string[] | null
           religion: string | null
+          search_text: string | null
           self_employed_type: string | null
           sex: string | null
           suffix: string | null
@@ -1023,6 +1057,26 @@ export type Database = {
       skill_repository_summary: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      spes_form_municipalities: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      spes_forms_page: {
+        Args: {
+          p_desc?: boolean
+          p_document_keys?: string[]
+          p_limit?: number
+          p_municipality?: string
+          p_offset?: number
+          p_search?: string
+          p_sort?: string
+          p_status?: string
+        }
+        Returns: {
+          form: Json
+          total_count: number
+        }[]
       }
       sr_agusan_municipalities: {
         Args: Record<PropertyKey, never>
@@ -1664,6 +1718,53 @@ export type Database = {
         Args: { p_profile_id: string }
         Returns: undefined
       }
+      admin_directory_locations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          barangay: string
+          geographic: string
+          province: string
+          region: string
+        }[]
+      }
+      admin_directory_page: {
+        Args: {
+          p_barangay?: string
+          p_desc?: boolean
+          p_geographic?: string
+          p_has_documents?: boolean
+          p_limit?: number
+          p_offset?: number
+          p_profile_id?: string
+          p_province?: string
+          p_region?: string
+          p_search?: string
+          p_sort?: string
+          p_status?: string
+        }
+        Returns: {
+          email: string
+          profile: Json
+          total_count: number
+        }[]
+      }
+      admin_list_accounts: {
+        Args: {
+          p_desc?: boolean
+          p_limit?: number
+          p_offset?: number
+          p_role?: string
+          p_search?: string
+          p_sort?: string
+          p_status?: string
+        }
+        Returns: {
+          avatar_path: string
+          email: string
+          profile: Json
+          total_count: number
+        }[]
+      }
       admin_list_data_subject_requests: {
         Args: { p_limit?: number; p_offset?: number; p_status?: string }
         Returns: {
@@ -1679,6 +1780,17 @@ export type Database = {
           resolved_at: string
           status: string
           total_count: number
+        }[]
+      }
+      admin_profile_locations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          barangay: string
+          geographic: string
+          province: string
+          region: string
+          samples: Json
+          total: number
         }[]
       }
       admin_update_data_subject_request: {
@@ -1702,7 +1814,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      current_office_key: { Args: Record<PropertyKey, never>; Returns: string }
       data_subject_request_label: { Args: { p_type: string }; Returns: string }
+      directory_has_documents: {
+        Args: { p_profile_id: string; p_role: string }
+        Returns: boolean
+      }
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
       get_user_emails: {
         Args: Record<PropertyKey, never>
@@ -1713,6 +1830,7 @@ export type Database = {
       }
       has_role: { Args: { p_roles: string[] }; Returns: boolean }
       is_authorship_column: { Args: { p_column: string }; Returns: boolean }
+      is_my_town: { Args: { p_place: string }; Returns: boolean }
       merge_skills: {
         Args: { p_from: number; p_into: number }
         Returns: undefined
@@ -2487,6 +2605,13 @@ export type Database = {
             foreignKeyName: "gip_applicant_documents_gip_applicant_id_fkey"
             columns: ["gip_applicant_id"]
             isOneToOne: false
+            referencedRelation: "gip_applicant_list"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gip_applicant_documents_gip_applicant_id_fkey"
+            columns: ["gip_applicant_id"]
+            isOneToOne: false
             referencedRelation: "gip_applicant_priority_scores"
             referencedColumns: ["gip_applicant_id"]
           },
@@ -2556,6 +2681,7 @@ export type Database = {
           gip_ids: string[]
           id: string
           intern_count: number | null
+          office_municipality: string | null
           program: string
           signatories: NonNullable<Json>
           source_of_funds: string
@@ -2571,6 +2697,7 @@ export type Database = {
           gip_ids?: string[]
           id?: string
           intern_count?: never
+          office_municipality?: string | null
           program: string
           signatories?: NonNullable<Json>
           source_of_funds: string
@@ -2585,6 +2712,7 @@ export type Database = {
           gip_ids?: string[]
           id?: string
           intern_count?: never
+          office_municipality?: string | null
           program?: string
           signatories?: NonNullable<Json>
           source_of_funds?: string
@@ -2686,6 +2814,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "gips_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "gip_applicant_list"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "gips_application_id_fkey"
             columns: ["application_id"]
@@ -3547,6 +3682,7 @@ export type Database = {
           establishment_id: string
           fee_or_number: string | null
           id: string
+          office_municipality: string | null
           recruitment_fee: number | null
           remarks: string | null
           representatives: string[]
@@ -3572,6 +3708,7 @@ export type Database = {
           establishment_id: string
           fee_or_number?: string | null
           id?: string
+          office_municipality?: string | null
           recruitment_fee?: number | null
           remarks?: string | null
           representatives?: string[]
@@ -3596,6 +3733,7 @@ export type Database = {
           establishment_id?: string
           fee_or_number?: string | null
           id?: string
+          office_municipality?: string | null
           recruitment_fee?: number | null
           remarks?: string | null
           representatives?: string[]
@@ -3911,6 +4049,7 @@ export type Database = {
           end_date: string
           id: string
           municipality: string | null
+          office_municipality: string | null
           remarks: string | null
           start_date: string
           title: string
@@ -3925,6 +4064,7 @@ export type Database = {
           end_date: string
           id?: string
           municipality?: string | null
+          office_municipality?: string | null
           remarks?: string | null
           start_date: string
           title: string
@@ -3938,6 +4078,7 @@ export type Database = {
           end_date?: string
           id?: string
           municipality?: string | null
+          office_municipality?: string | null
           remarks?: string | null
           start_date?: string
           title?: string
@@ -4090,6 +4231,46 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      spes_town_slots: {
+        Row: {
+          created_at: string
+          grant_remarks: string | null
+          granted_at: string | null
+          granted_by: string | null
+          granted_slots: number
+          id: string
+          municipality: string
+          own_slots: number
+          spes_year: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          grant_remarks?: string | null
+          granted_at?: string | null
+          granted_by?: string | null
+          granted_slots?: number
+          id?: string
+          municipality: string
+          own_slots?: number
+          spes_year: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          grant_remarks?: string | null
+          granted_at?: string | null
+          granted_by?: string | null
+          granted_slots?: number
+          id?: string
+          municipality?: string
+          own_slots?: number
+          spes_year?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       tupad: {
         Row: {
@@ -4331,6 +4512,7 @@ export type Database = {
           full_name: string
           id: string
           is_active: boolean
+          office_municipality: string | null
           remarks: string | null
           updated_at: string
         }
@@ -4344,6 +4526,7 @@ export type Database = {
           full_name: string
           id?: string
           is_active?: boolean
+          office_municipality?: string | null
           remarks?: string | null
           updated_at?: string
         }
@@ -4356,6 +4539,7 @@ export type Database = {
           full_name?: string
           id?: string
           is_active?: boolean
+          office_municipality?: string | null
           remarks?: string | null
           updated_at?: string
         }
@@ -4496,6 +4680,7 @@ export type Database = {
           latitude: number | null
           longitude: number | null
           municipality: string | null
+          office_municipality: string | null
           purok: string | null
           remarks: string | null
           starts_at: string
@@ -4514,6 +4699,7 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           municipality?: string | null
+          office_municipality?: string | null
           purok?: string | null
           remarks?: string | null
           starts_at: string
@@ -4531,6 +4717,7 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           municipality?: string | null
+          office_municipality?: string | null
           purok?: string | null
           remarks?: string | null
           starts_at?: string
@@ -4541,6 +4728,44 @@ export type Database = {
       }
     }
     Views: {
+      gip_applicant_list: {
+        Row: {
+          academic_score: number | null
+          applicant_id: string | null
+          application_created_at: string | null
+          barangay: string | null
+          batch_year: number | null
+          cert_score: number | null
+          code: string | null
+          contact: string | null
+          course: string | null
+          created_date: string | null
+          eligibility_score: number | null
+          full_name: string | null
+          gender: string | null
+          id: string | null
+          is_appointed: boolean | null
+          is_deployed: boolean | null
+          lpii_tag: string | null
+          month_no: number | null
+          municipality: string | null
+          poverty_score: number | null
+          status: string | null
+          status_score: number | null
+          total_priority_score: number | null
+          unemployment_score: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "gip_applicants_applicant_id_fkey"
+            columns: ["applicant_id"]
+            isOneToOne: false
+            referencedRelation: "gip_applicant_priority_scores"
+            referencedColumns: ["applicant_id"]
+          },
+        ]
+      }
       gip_applicant_priority_scores: {
         Row: {
           academic_score: number | null
@@ -4807,12 +5032,61 @@ export type Database = {
         Args: { p_application_id: string }
         Returns: Json
       }
+      gip_applicants_page: {
+        Args: {
+          p_available_only?: boolean
+          p_gender?: string
+          p_ids?: string[]
+          p_limit?: number
+          p_lpii?: string
+          p_min_score?: number
+          p_month?: number
+          p_offset?: number
+          p_search?: string
+          p_sort?: string
+          p_status?: string
+          p_year?: number
+        }
+        Returns: {
+          applicant: Json
+          application: Json
+          is_deployed: boolean
+          priority: Json
+          total_count: number
+        }[]
+      }
+      gip_applicants_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      gip_priority_page: {
+        Args: {
+          p_limit?: number
+          p_municipality?: string
+          p_offset?: number
+          p_search?: string
+          p_tier?: string
+        }
+        Returns: {
+          rank: number
+          score_row: Json
+          total_count: number
+        }[]
+      }
+      gip_priority_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       gip_yearly_demographics: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
       is_job_vacancy_application_requirement: {
         Args: { p_application_id: string; p_document_name: string }
+        Returns: boolean
+      }
+      job_fair_file_in_my_town: { Args: { p_name: string }; Returns: boolean }
+      job_fair_file_is_town_run: { Args: { p_name: string }; Returns: boolean }
+      job_fair_in_my_town: { Args: { p_job_fair_id: string }; Returns: boolean }
+      job_fair_is_town_run: {
+        Args: { p_job_fair_id: string }
         Returns: boolean
       }
       job_fair_live_status: {
@@ -4940,7 +5214,95 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      municipal_vacancy_candidates: {
+        Args: { p_limit?: number; p_supply?: string; p_vacancy_id: string }
+        Returns: {
+          applicant_id: string
+          band: string
+          barangay: string
+          contact_number: string
+          date_of_birth: string
+          employment_status: string
+          fit: Json
+          full_name: string
+          met_count: number
+          required_count: number
+          score: number
+          sex: string
+          unknown_count: number
+        }[]
+      }
+      municipal_vacancy_skill_supply: {
+        Args: { p_supply?: string; p_vacancy_id: string }
+        Returns: {
+          holders: number
+          skill_name: string
+        }[]
+      }
+      municipal_vacancy_supply: {
+        Args: { p_supply?: string }
+        Returns: {
+          activity_date: string
+          activity_id: string
+          activity_town: string
+          activity_type: string
+          employer_name: string
+          is_my_town: boolean
+          is_open: boolean
+          job_fair_date: string
+          job_fair_id: string
+          job_fair_title: string
+          job_fair_town: string
+          linked_skills: number
+          partial: number
+          place: string
+          position_title: string
+          ready: number
+          required_skills: string[]
+          row_id: string
+          slots: number
+          source: string
+          vacancy_id: string
+          valid_until: string
+        }[]
+      }
       my_job_vacancy_fit: { Args: { p_job_vacancy_id: string }; Returns: Json }
+      my_office_owns: { Args: { p_office: string }; Returns: boolean }
+      my_office_owns_applicant: { Args: { p_ref: string }; Returns: boolean }
+      my_office_owns_gip: { Args: { p_gip_id: string }; Returns: boolean }
+      my_office_owns_gip_applicant: {
+        Args: { p_gip_applicant_id: string }
+        Returns: boolean
+      }
+      my_office_owns_gip_appointment: {
+        Args: { p_appointment_id: string }
+        Returns: boolean
+      }
+      my_office_owns_recruitment_activity: {
+        Args: { p_activity_id: string }
+        Returns: boolean
+      }
+      my_office_owns_skills_training: {
+        Args: { p_training_id: string }
+        Returns: boolean
+      }
+      my_office_owns_spes: { Args: { p_spes_id: string }; Returns: boolean }
+      my_office_owns_spes_appointment: {
+        Args: { p_appointment_id: string }
+        Returns: boolean
+      }
+      my_office_owns_spes_form: {
+        Args: { p_form_id: string }
+        Returns: boolean
+      }
+      my_office_owns_wellness_demonstrator: {
+        Args: { p_demonstrator_id: string }
+        Returns: boolean
+      }
+      my_office_owns_wellness_service: {
+        Args: { p_service_id: string }
+        Returns: boolean
+      }
       my_owned_establishment_id: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -4983,6 +5345,10 @@ export type Database = {
           subject_detail: string
           subject_name: string
         }[]
+      }
+      program_staff_for_applicant: {
+        Args: { p_applicant_id: string }
+        Returns: string[]
       }
       refresh_date_statuses: { Args: Record<PropertyKey, never>; Returns: Json }
       refresh_job_fair_statuses: {
@@ -5543,6 +5909,7 @@ export type Database = {
           vacancies: number
         }[]
       }
+      skills_training_visible: { Args: { p_office: string }; Returns: boolean }
       skills_trainings_search: {
         Args: {
           p_agency?: string
@@ -5571,11 +5938,74 @@ export type Database = {
           venue: string
         }[]
       }
+      spes_enrollable_forms: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["applicants"]["Tables"]["spes_form"]["Row"][]
+        SetofOptions: {
+          from: "*"
+          to: "spes_form"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      spes_town_slot_usage: {
+        Args: { p_year: number }
+        Returns: {
+          grant_remarks: string
+          granted_at: string
+          granted_slots: number
+          municipality: string
+          own_slots: number
+          slot_id: string
+          spes_year: number
+          total_slots: number
+          used_slots: number
+        }[]
+      }
+      storage_folder_id: { Args: { p_name: string }; Returns: string }
       training_duration_hours: { Args: { p_duration: string }; Returns: number }
+      tupad_applicant_in_my_town: {
+        Args: { p_tupad_applicant_id: string }
+        Returns: boolean
+      }
+      tupad_applicant_is_town_owned: {
+        Args: { p_tupad_applicant_id: string }
+        Returns: boolean
+      }
+      tupad_applicant_place_options: {
+        Args: { p_by_barangay?: boolean }
+        Returns: string[]
+      }
+      tupad_applicants_page: {
+        Args: {
+          p_by_barangay?: boolean
+          p_desc?: boolean
+          p_document_options?: string[]
+          p_for_batch_id?: string
+          p_limit?: number
+          p_offset?: number
+          p_place?: string
+          p_search?: string
+          p_sort?: string
+          p_status?: string
+        }
+        Returns: {
+          applicant: Json
+          total_count: number
+          tupad_applicant: Json
+        }[]
+      }
+      tupad_batch_in_my_town: { Args: { p_batch_id: string }; Returns: boolean }
+      tupad_batch_is_town_run: {
+        Args: { p_batch_id: string }
+        Returns: boolean
+      }
       tupad_batch_status_for: {
         Args: { p_end: string; p_start: string; p_status: string }
         Returns: string
       }
+      tupad_in_my_town: { Args: { p_tupad_id: string }; Returns: boolean }
+      tupad_is_provincial: { Args: { p_tupad_id: string }; Returns: boolean }
       vacancy_education_rank: { Args: { p_level: string }; Returns: number }
       vacancy_in_my_municipality: {
         Args: { p_establishment_id: string }
@@ -6426,6 +6856,118 @@ export type Database = {
         }
         Relationships: []
       }
+      api_key_permissions: {
+        Row: {
+          key_id: string
+          method: string
+          schema_name: string
+          table_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          key_id: string
+          method: string
+          schema_name: string
+          table_name: string
+        }
+        Update: {
+          key_id?: string
+          method?: string
+          schema_name?: string
+          table_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_permissions_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_keys: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+        }
+        Relationships: []
+      }
+      api_request_logs: {
+        Row: {
+          created_at: string
+          id: number
+          key_id: string | null
+          method: string
+          record_id: string | null
+          row_count: number | null
+          schema_name: string | null
+          status: number
+          table_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          key_id?: string | null
+          method: string
+          record_id?: string | null
+          row_count?: number | null
+          schema_name?: string | null
+          status: number
+          table_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          key_id?: string | null
+          method?: string
+          record_id?: string | null
+          row_count?: number | null
+          schema_name?: string | null
+          status?: number
+          table_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_request_logs_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       landing_municipality_logos: {
         Row: {
           image_path: string | null
@@ -6893,15 +7435,48 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      api_resource_catalog: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          column_details: Json
+          columns: string[]
+          description: string
+          has_personal_data: boolean
+          primary_key: string
+          read_only: boolean
+          schema_name: string
+          table_name: string
+        }[]
+      }
       applicant_profile_id: {
         Args: { p_applicant_id: string }
         Returns: string
+      }
+      apply_api_key_permissions: {
+        Args: { p_key_id: string; p_permissions: Json }
+        Returns: undefined
       }
       apply_retention_policies: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      authorize_api_request: {
+        Args: {
+          p_key_hash: string
+          p_method: string
+          p_schema: string
+          p_table: string
+        }
+        Returns: Json
+      }
       company_profile_id: { Args: { p_company_id: string }; Returns: string }
+      create_api_key: {
+        Args: { p_expires_at?: string; p_name: string; p_permissions?: Json }
+        Returns: {
+          api_key: string
+          id: string
+        }[]
+      }
       current_audience: {
         Args: Record<PropertyKey, never>
         Returns: Database["system"]["Enums"]["announcement_audience"]
@@ -6921,6 +7496,18 @@ export type Database = {
         Returns: boolean
       }
       job_fair_label: { Args: { p_job_fair_id: string }; Returns: string }
+      log_api_request: {
+        Args: {
+          p_key_id: string
+          p_method: string
+          p_record_id: string
+          p_row_count: number
+          p_schema: string
+          p_status: number
+          p_table: string
+        }
+        Returns: undefined
+      }
       log_personal_data_access: {
         Args: {
           p_action: string
@@ -6956,6 +7543,15 @@ export type Database = {
       program_status_message: {
         Args: { p_program: string; p_status: string }
         Returns: string
+      }
+      purge_api_request_logs: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      revoke_api_key: { Args: { p_key_id: string }; Returns: undefined }
+      set_api_key_permissions: {
+        Args: { p_key_id: string; p_permissions: Json }
+        Returns: undefined
       }
       status_remarks: {
         Args: { p_remarks: string; p_status: string }
