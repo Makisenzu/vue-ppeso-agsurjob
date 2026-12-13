@@ -104,3 +104,24 @@ export interface TupadDailyLog {
   /** Date of the most recent upload (YYYY-MM-DD), or null when nothing was uploaded yet. */
   lastUploadDate: string | null
 }
+
+/** One page of TUPAD applicants, filtered and sorted in the database (migration 163) */
+export interface TupadApplicantPageQuery {
+  /** Name, town or barangay */
+  search: string
+  status: string
+  /** Municipality, or barangay when byBarangay */
+  place: string
+  /** A Municipal PESO filters and sorts by barangay */
+  byBarangay: boolean
+  sort: 'name' | 'municipality' | 'monthly_income' | 'documents' | 'created_at'
+  desc: boolean
+  pageIndex: number
+  pageSize: number
+}
+
+export interface TupadApplicantPageDbRow {
+  tupad_applicant: TupadApplicantRow
+  applicant: TupadRegistryApplicant | null
+  total_count: number
+}

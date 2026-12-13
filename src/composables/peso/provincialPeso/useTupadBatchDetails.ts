@@ -1,5 +1,6 @@
 import { computed, h, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useDebounceFn } from '@vueuse/core'
 import { useRoute } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
@@ -16,7 +17,6 @@ import { Button } from '@/components/ui/button'
 import { useTupadStore } from '@/stores/peso/provincialPeso/tupadStore'
 import {
   buildTupadDailyLog,
-  formatTupadApplicantName,
   formatTupadContact,
   formatTupadMemberName,
   formatTupadSex,
@@ -75,6 +75,7 @@ export function useTupadBatchDetails() {
     attachmentsError,
   } = storeToRefs(store)
   const {
+    fetchEligibleApplicants,
     loadBatch,
     addMembers,
     openEditBatch,
@@ -231,12 +232,20 @@ export function useTupadBatchDetails() {
   const selectedIds = ref<string[]>([])
   const daysDuration = ref(10)
 
-  const filteredEligible = computed(() => {
-    const term = pickerSearch.value.trim().toLowerCase()
-    if (!term) return eligibleApplicants.value
-    return eligibleApplicants.value.filter((row) =>
-      `${formatTupadApplicantName(row)} ${getTupadMunicipality(row.applicant)}`.toLowerCase().includes(term)
-    )
+  // The database searches (name, town, barangay) and lists the matches
+  const filteredEligible = computed(() => eligibleApplicants.value)
+  const searchEligible = useDebounceFn((text: string) => fetchEligibleApplicants(text.trim()), 300)
+  watch(pickerSearch, (text) => {
+    if (isAddMembersOpen.value) void searchEligible(text)
+  })
+
+  // Whether anyone can be added at all, and how many are incomplete: from the list without a search
+  const hasEligibleApplicants = ref(false)
+  const notReadyCount = ref(0)
+  watch(eligibleApplicants, (rows) => {
+    if (pickerSearch.value.trim()) return
+    hasEligibleApplicants.value = rows.length > 0
+    notReadyCount.value = rows.filter((row) => !isTupadBatchReady(row)).length
   })
 
   const isDaysValid = computed(() => daysSchema.safeParse(daysDuration.value).success)
@@ -244,7 +253,6 @@ export function useTupadBatchDetails() {
 
   /** Listed applicants who have their income and all required documents — only they can be selected. */
   const readyFiltered = computed(() => filteredEligible.value.filter((row) => isTupadBatchReady(row)))
-  const notReadyCount = computed(() => eligibleApplicants.value.filter((row) => !isTupadBatchReady(row)).length)
 
   const allFilteredSelected = computed(
     () => readyFiltered.value.length > 0 && readyFiltered.value.every((row) => selectedIds.value.includes(row.id))
@@ -270,6 +278,7 @@ export function useTupadBatchDetails() {
     selectedIds.value = []
     daysDuration.value = getDefaultTupadDays(currentBatch.value)
     isAddMembersOpen.value = true
+    void fetchEligibleApplicants('')
   }
 
   const onAddApplicantsOpenChange = (open: boolean) => {
@@ -353,6 +362,7 @@ export function useTupadBatchDetails() {
     // add applicants
     isAddMembersOpen,
     eligibleApplicants,
+    hasEligibleApplicants,
     filteredEligible,
     pickerSearch,
     selectedIds,

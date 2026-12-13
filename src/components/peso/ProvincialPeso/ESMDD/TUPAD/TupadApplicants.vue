@@ -36,6 +36,8 @@ const {
   table,
   columns,
   tupadApplicants,
+  totalCount,
+  isPoolEmpty,
   isLoading,
   errorMessage,
   statusOptions,
@@ -178,7 +180,7 @@ const { pesoRoute, isMunicipal } = usePesoScope()
       </div>
     </div>
 
-    <Empty v-if="!isLoading && !errorMessage && tupadApplicants.length === 0" class="border">
+    <Empty v-if="!isLoading && !errorMessage && isPoolEmpty" class="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Users />
@@ -256,7 +258,7 @@ const { pesoRoute, isMunicipal } = usePesoScope()
 
       <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
-          {{ table.getFilteredRowModel().rows.length }} applicant(s)
+          {{ totalCount }} applicant(s)
         </p>
         <div class="flex justify-center gap-2 sm:justify-end">
           <Button variant="outline" size="sm" :disabled="!table.getCanPreviousPage()" @click="table.previousPage()">

@@ -1,10 +1,11 @@
 import { isNewPastDay, todayIso } from '@/helpers/common/dateRuleHelper'
 import { computed, h, onMounted, ref, watch } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
-import type { ColumnDef, ColumnFiltersState, RowSelectionState, SortingState } from '@tanstack/vue-table'
+import type { ColumnDef, ColumnFiltersState, PaginationState, RowSelectionState, SortingState } from '@tanstack/vue-table'
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -41,6 +42,7 @@ import {
   TUPAD_APPLICANT_STATUSES,
   TUPAD_DOCUMENT_OPTIONS,
   TUPAD_LOCKED_DOCUMENT,
+  type TupadApplicantPageQuery,
   type TupadApplicantStatus,
   type TupadApplicantWithRegistry,
 } from '@/types/peso/provincialPeso/tupad'
@@ -128,6 +130,8 @@ export function useTupadApplicants() {
   const store = useTupadStore()
   const {
     tupadApplicants,
+    applicantsTotal,
+    applicantPlaceOptions,
     isLoadingApplicants,
     applicantsError,
     reviewingApplicant,
@@ -137,7 +141,7 @@ export function useTupadApplicants() {
     isSubmitting,
     isDeleting,
   } = storeToRefs(store)
-  const { fetchTupadApplicants, openReviewApplicant, closeReviewApplicant, saveApplicantReview } = store
+  const { fetchTupadApplicants, fetchApplicantPlaceOptions, openReviewApplicant, closeReviewApplicant, saveApplicantReview } = store
 
   const {
     bulkUpdateApplicantStatus,
@@ -149,6 +153,7 @@ export function useTupadApplicants() {
   const sorting = ref<SortingState>([{ id: 'created_at', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])
   const rowSelection = ref<RowSelectionState>({})
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   const sortableHeader = (label: string) =>
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
@@ -277,6 +282,14 @@ export function useTupadApplicants() {
     // Keeps the selection on the right rows across refreshes and sorting
     getRowId: (row) => row.id,
     enableRowSelection: true,
+    // Filters, sort and paging run in the database (esmdd.tupad_applicants_page)
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return applicantsTotal.value
+    },
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -294,8 +307,61 @@ export function useTupadApplicants() {
       get rowSelection() {
         return rowSelection.value
       },
+      get pagination() {
+        return pagination.value
+      },
     },
   })
+
+  // ─── Server-side query ───
+  const SORTABLE = ['name', 'municipality', 'monthly_income', 'documents', 'created_at'] as const
+  const filterText = (columnId: string) => {
+    const value = columnFilters.value.find((filter) => filter.id === columnId)?.value
+    return typeof value === 'string' ? value.trim() : ''
+  }
+
+  const currentQuery = (): TupadApplicantPageQuery => {
+    const sort = sorting.value[0]
+    const sortId = SORTABLE.find((id) => id === sort?.id) ?? 'created_at'
+    return {
+      search: filterText('name'),
+      status: filterText('status'),
+      place: filterText('municipality'),
+      byBarangay: isTownOffice.value,
+      sort: sortId,
+      desc: sort ? sort.desc : true,
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    }
+  }
+
+  const loadPage = () => fetchTupadApplicants(currentQuery())
+  // Typing in the search waits for a pause before asking the database
+  const loadPageDebounced = useDebounceFn(loadPage, 300)
+
+  // A new filter or sort starts again from the first page
+  watch([columnFilters, sorting], ([filters], [previousFilters]) => {
+    const searchChanged =
+      filters.find((filter) => filter.id === 'name')?.value !== previousFilters?.find((filter) => filter.id === 'name')?.value
+    // Selection is per page: the bulk bar acts only on rows on screen
+    rowSelection.value = {}
+    if (pagination.value.pageIndex !== 0) {
+      pagination.value = { ...pagination.value, pageIndex: 0 }
+      return // the pagination watcher loads it
+    }
+    if (searchChanged) void loadPageDebounced()
+    else void loadPage()
+  }, { deep: true })
+
+  watch(pagination, () => {
+    rowSelection.value = {}
+    void loadPage()
+  }, { deep: true })
+
+  /** No applicant at all (not just none matching the filters) */
+  const isPoolEmpty = computed(
+    () => applicantsTotal.value === 0 && columnFilters.value.every((filter) => !filter.value)
+  )
 
   // ─── Bulk actions ───
 
@@ -351,9 +417,8 @@ export function useTupadApplicants() {
     rowSelection.value = next
   }
 
-  const municipalityOptions = computed(() =>
-    [...new Set(tupadApplicants.value.map((row) => getTupadMunicipality(row.applicant)).filter((m) => m !== '—'))].sort()
-  )
+  // Every town (barangay, for a Municipal PESO) applicants are from, not just the page on screen
+  const municipalityOptions = computed(() => applicantPlaceOptions.value)
 
   // ─── Review dialog ───
 
@@ -393,7 +458,8 @@ export function useTupadApplicants() {
   })
 
   onMounted(() => {
-    void fetchTupadApplicants()
+    void loadPage()
+    void fetchApplicantPlaceOptions(isTownOffice.value)
   })
 
   return {
@@ -404,13 +470,15 @@ export function useTupadApplicants() {
     table,
     columns,
     tupadApplicants,
+    totalCount: applicantsTotal,
+    isPoolEmpty,
     isLoading: isLoadingApplicants,
     errorMessage: applicantsError,
     statusOptions: TUPAD_APPLICANT_STATUSES,
     documentOptions: TUPAD_DOCUMENT_OPTIONS,
     lockedDocument: TUPAD_LOCKED_DOCUMENT,
     municipalityOptions,
-    refresh: fetchTupadApplicants,
+    refresh: () => fetchTupadApplicants(),
     reviewingApplicant,
     reviewDocuments,
     isLoadingReviewDocuments,

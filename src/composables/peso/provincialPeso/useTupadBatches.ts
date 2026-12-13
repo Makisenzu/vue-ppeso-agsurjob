@@ -27,9 +27,9 @@ export function useTupadBatches() {
   const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useTupadStore()
-  const { batches, tupadApplicants, isLoadingBatches, isLoadingApplicants, batchesError, batchToDelete, isDeleting } =
+  const { batches, applicantCounts, isLoadingBatches, isLoadingApplicants, batchesError, batchToDelete, isDeleting } =
     storeToRefs(store)
-  const { fetchBatches, fetchTupadApplicants, openCreateBatch, openEditBatch, requestDeleteBatch, cancelDeleteBatch, deleteBatch } = store
+  const { fetchBatches, fetchApplicantCounts, openCreateBatch, openEditBatch, requestDeleteBatch, cancelDeleteBatch, deleteBatch } = store
 
   const openBatch = (batch: TupadBatchWithCount) =>
     router.push({ name: pesoRoute('provincial-peso-tupad-batch-details'), params: { id: batch.id } })
@@ -124,8 +124,9 @@ export function useTupadBatches() {
     batches: batches.value.length,
     openBatches: batches.value.filter((b) => b.status === 'Pending' || b.status === 'Ongoing').length,
     engaged: batches.value.reduce((sum, b) => sum + b.member_count, 0),
-    applicants: tupadApplicants.value.length,
-    pendingApplicants: tupadApplicants.value.filter((a) => a.status === 'Pending').length,
+    // Counted in the database, not by downloading every applicant
+    applicants: applicantCounts.value.total,
+    pendingApplicants: applicantCounts.value.pending,
   }))
 
   const isDeleteDialogOpen = computed({
@@ -135,7 +136,7 @@ export function useTupadBatches() {
     },
   })
 
-  const refresh = () => Promise.all([fetchBatches(), fetchTupadApplicants()])
+  const refresh = () => Promise.all([fetchBatches(), fetchApplicantCounts()])
 
   onMounted(() => {
     void refresh()

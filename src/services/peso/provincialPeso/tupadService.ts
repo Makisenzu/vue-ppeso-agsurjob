@@ -18,9 +18,12 @@ import type {
   TupadInsert,
   TupadMember,
   TupadMemberFormValues,
+  TupadApplicantPageDbRow,
+  TupadApplicantPageQuery,
   TupadRegistryApplicant,
   TupadRow,
 } from '@/types/peso/provincialPeso/tupad'
+import { TUPAD_DOCUMENT_OPTIONS } from '@/types/peso/provincialPeso/tupad'
 
 const REGISTRY_COLUMNS =
   'id, profile_id, first_name, middle_name, surname, suffix, sex, date_of_birth, age, contact_numbers, address'
@@ -35,6 +38,14 @@ async function fetchRegistryApplicants(ids: string[]): Promise<Map<string, Tupad
   if (error) throw new Error(error.message || 'Failed to load applicant registry records')
 
   return new Map(data.map((row) => [row.id, row]))
+}
+
+function toApplicantPage(data: unknown): { rows: TupadApplicantWithRegistry[]; total: number } {
+  const rows = (data ?? []) as TupadApplicantPageDbRow[]
+  return {
+    rows: rows.map((row) => ({ ...row.tupad_applicant, applicant: row.applicant })),
+    total: Number(rows[0]?.total_count ?? 0),
+  }
 }
 
 async function withRegistry(rows: TupadApplicantRow[]): Promise<TupadApplicantWithRegistry[]> {
@@ -110,6 +121,65 @@ export const tupadService = {
   },
 
   // ─── TUPAD applicants ───
+
+  /** One page of TUPAD applicants with their registry records, filtered/sorted in the database (migration 163) */
+  async fetchTupadApplicantPage(query: TupadApplicantPageQuery): Promise<{ rows: TupadApplicantWithRegistry[]; total: number }> {
+    // tupad_applicants_page is not in database.types.ts until `npm run types:gen` is re-run
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.schema('esmdd') as any).rpc('tupad_applicants_page', {
+      p_search: query.search || null,
+      p_status: query.status || null,
+      p_place: query.place || null,
+      p_by_barangay: query.byBarangay,
+      p_document_options: [...TUPAD_DOCUMENT_OPTIONS],
+      p_sort: query.sort,
+      p_desc: query.desc,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
+    if (error) throw new Error(error.message || 'Failed to load TUPAD applicants')
+    return toApplicantPage(data)
+  },
+
+  /**
+   * Applicants a batch's picker lists: not Rejected, not in this batch, not Active in another; at most
+   * `limit` matching the search, the most recent first.
+   */
+  async fetchEligibleApplicants(batchId: string, search = '', limit = 200): Promise<TupadApplicantWithRegistry[]> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.schema('esmdd') as any).rpc('tupad_applicants_page', {
+      p_search: search.trim() || null,
+      p_for_batch_id: batchId,
+      p_document_options: [...TUPAD_DOCUMENT_OPTIONS],
+      p_limit: limit,
+      p_offset: 0,
+    })
+    if (error) throw new Error(error.message || 'Failed to load TUPAD applicants')
+    return toApplicantPage(data).rows
+  },
+
+  /** The towns (or barangays, for a Municipal PESO) TUPAD applicants are from, for the filter */
+  async fetchApplicantPlaceOptions(byBarangay: boolean): Promise<string[]> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.schema('esmdd') as any).rpc('tupad_applicant_place_options', {
+      p_by_barangay: byBarangay,
+    })
+    if (error) throw new Error(error.message || 'Failed to load TUPAD applicant places')
+    return ((data ?? []) as Array<string | null>).filter((place): place is string => Boolean(place) && place !== '—')
+  },
+
+  /** How many TUPAD applicants there are, and how many are Pending (the batches page summary) */
+  async fetchApplicantCounts(): Promise<{ total: number; pending: number }> {
+    const count = (status?: string) => {
+      let query = supabase.schema('esmdd').from('tupad_applicants').select('id', { count: 'exact', head: true })
+      if (status) query = query.eq('status', status)
+      return query
+    }
+    const [all, pending] = await Promise.all([count(), count('Pending')])
+    const error = all.error ?? pending.error
+    if (error) throw new Error(error.message || 'Failed to count TUPAD applicants')
+    return { total: all.count ?? 0, pending: pending.count ?? 0 }
+  },
 
   async fetchTupadApplicants(): Promise<TupadApplicantWithRegistry[]> {
     const { data, error } = await fetchAllPages(() =>

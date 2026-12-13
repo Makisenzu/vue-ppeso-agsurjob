@@ -68,7 +68,7 @@ const {
   reload,
   editCurrentBatch,
   isAddMembersOpen,
-  eligibleApplicants,
+  hasEligibleApplicants,
   filteredEligible,
   pickerSearch,
   selectedIds,
@@ -309,7 +309,7 @@ const { pesoRoute } = usePesoScope()
       </p>
 
       <div class="min-h-0 flex-1 overflow-y-auto rounded-md border">
-        <div v-if="eligibleApplicants.length === 0" class="p-6 text-center text-sm text-muted-foreground">
+        <div v-if="!hasEligibleApplicants" class="p-6 text-center text-sm text-muted-foreground">
           No TUPAD applicants are available to add. Refer applicants to TUPAD in Entry of Applicants first.
         </div>
         <Table v-else>

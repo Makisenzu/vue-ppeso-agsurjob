@@ -1,4 +1,4 @@
-import { computed, ref, shallowRef } from 'vue'
+import { ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { tupadService } from '@/services/peso/provincialPeso/tupadService'
 import { tupadDocumentService } from '@/services/common/tupadDocumentService'
@@ -7,6 +7,7 @@ import { useToastAlert } from '@/composables/common/useToastAlert'
 import { formatTupadApplicantName, formatTupadMemberName } from '@/helpers/peso/provincialPeso/tupadHelper'
 import type {
   TupadApplicantDocumentMap,
+  TupadApplicantPageQuery,
   TupadApplicantReview,
   TupadApplicantStatus,
   TupadApplicantWithRegistry,
@@ -27,12 +28,19 @@ export const useTupadStore = defineStore('pesoTupad', () => {
   // shallowRef: rows carry the registry `address` (Json), which is too deep for ref unwrapping; arrays are always reassigned
   const batches = ref<TupadBatchWithCount[]>([])
   /** TUPAD applicants — registry applicants whose referred_programs include TUPAD. */
+  // Only the page on screen; applicantsTotal (all matching the filters) comes from the database
   const tupadApplicants = shallowRef<TupadApplicantWithRegistry[]>([])
+  const applicantsTotal = ref(0)
+  /** Every TUPAD applicant / the Pending ones, for the batches page summary */
+  const applicantCounts = ref<{ total: number; pending: number }>({ total: 0, pending: 0 })
+  /** Towns (or barangays) applicants are from, for the filter */
+  const applicantPlaceOptions = ref<string[]>([])
+  /** The batch picker's list: eligible applicants matching its search (from the database) */
+  const eligibleApplicants = shallowRef<TupadApplicantWithRegistry[]>([])
+  const isLoadingEligible = ref(false)
   /** Batch opened on the batch details page, with its engagements (`esmdd.tupad`). */
   const currentBatch = ref<TupadBatchRow | null>(null)
   const members = shallowRef<TupadMember[]>([])
-  /** TUPAD applicant ids with an Active engagement in any batch. */
-  const activeTupadApplicantIds = ref<string[]>([])
 
   const isLoadingBatches = ref(false)
   const isLoadingApplicants = ref(false)
@@ -63,17 +71,6 @@ export const useTupadStore = defineStore('pesoTupad', () => {
   const isLoadingAttachments = ref(false)
   const attachmentsError = ref<string | null>(null)
 
-  /**
-   * Applicants that can still join the current batch: not Rejected, not already in it,
-   * and not Active in another batch.
-   */
-  const eligibleApplicants = computed(() => {
-    const inBatch = new Set(members.value.map((member) => member.tupad_applicant_id))
-    const active = new Set(activeTupadApplicantIds.value)
-    return tupadApplicants.value.filter(
-      (row) => row.status !== 'Rejected' && !inBatch.has(row.id) && !active.has(row.id)
-    )
-  })
 
   // ─── Batches ───
 
@@ -151,16 +148,74 @@ export const useTupadStore = defineStore('pesoTupad', () => {
 
   // ─── TUPAD applicants ───
 
-  const fetchTupadApplicants = async () => {
+  let lastApplicantQuery: TupadApplicantPageQuery = {
+    search: '',
+    status: '',
+    place: '',
+    byBarangay: false,
+    sort: 'created_at',
+    desc: true,
+    pageIndex: 0,
+    pageSize: 10,
+  }
+  // Incremented per fetch so a slow response for an old page/filter can't overwrite a newer one
+  let applicantFetchSequence = 0
+
+  /** Loads one page of TUPAD applicants (the last query again when none is given) */
+  const fetchTupadApplicants = async (query: TupadApplicantPageQuery = lastApplicantQuery) => {
+    lastApplicantQuery = { ...query }
+    const sequence = ++applicantFetchSequence
     isLoadingApplicants.value = true
     applicantsError.value = null
     try {
-      tupadApplicants.value = await tupadService.fetchTupadApplicants()
+      const page = await tupadService.fetchTupadApplicantPage(lastApplicantQuery)
+      if (sequence !== applicantFetchSequence) return
+      tupadApplicants.value = page.rows
+      applicantsTotal.value = page.total
     } catch (error: unknown) {
+      if (sequence !== applicantFetchSequence) return
       applicantsError.value = errorMessage(error, 'Failed to load TUPAD applicants')
       toastAlert.error('Unable to load applicants', applicantsError.value)
     } finally {
-      isLoadingApplicants.value = false
+      if (sequence === applicantFetchSequence) isLoadingApplicants.value = false
+    }
+  }
+
+  const fetchApplicantPlaceOptions = async (byBarangay: boolean) => {
+    try {
+      applicantPlaceOptions.value = await tupadService.fetchApplicantPlaceOptions(byBarangay)
+    } catch (error: unknown) {
+      console.warn('[tupadStore] Failed to load applicant places:', error)
+    }
+  }
+
+  const fetchApplicantCounts = async () => {
+    try {
+      applicantCounts.value = await tupadService.fetchApplicantCounts()
+    } catch (error: unknown) {
+      toastAlert.error('Unable to load applicants', errorMessage(error, 'Failed to count TUPAD applicants'))
+    }
+  }
+
+  let eligibleSearch = ''
+  let eligibleFetchSequence = 0
+
+  /** The current batch's picker list, matching the search (the last search again when none is given) */
+  const fetchEligibleApplicants = async (search: string = eligibleSearch) => {
+    const batch = currentBatch.value
+    if (!batch) return
+    eligibleSearch = search
+    const sequence = ++eligibleFetchSequence
+    isLoadingEligible.value = true
+    try {
+      const rows = await tupadService.fetchEligibleApplicants(batch.id, search)
+      if (sequence === eligibleFetchSequence) eligibleApplicants.value = rows
+    } catch (error: unknown) {
+      if (sequence === eligibleFetchSequence) {
+        toastAlert.error('Unable to load applicants', errorMessage(error, 'Failed to load TUPAD applicants'))
+      }
+    } finally {
+      if (sequence === eligibleFetchSequence) isLoadingEligible.value = false
     }
   }
 
@@ -250,6 +305,8 @@ export const useTupadStore = defineStore('pesoTupad', () => {
       const deletedIds = new Set(deleted.map((row) => row.id))
 
       tupadApplicants.value = tupadApplicants.value.filter((item) => !deletedIds.has(item.id))
+      // Pull the next rows up into the page
+      void fetchTupadApplicants()
       await tupadDocumentService.removeFiles(files.filter((f) => deletedIds.has(f.tupad_applicant_id)).map((f) => f.path))
 
       try {
@@ -286,17 +343,14 @@ export const useTupadStore = defineStore('pesoTupad', () => {
     isLoadingBatch.value = true
     batchError.value = null
     try {
-      const [batch, batchMembers, activeIds, applicants] = await Promise.all([
+      const [batch, batchMembers] = await Promise.all([
         tupadService.fetchBatchById(batchId),
         tupadService.fetchBatchMembers(batchId),
-        tupadService.fetchActiveTupadApplicantIds(),
-        tupadService.fetchTupadApplicants(),
       ])
       if (!batch) throw new Error('This TUPAD batch no longer exists.')
       currentBatch.value = batch
       members.value = batchMembers
-      activeTupadApplicantIds.value = activeIds
-      tupadApplicants.value = applicants
+      // The picker's list is read when it opens
     } catch (error: unknown) {
       currentBatch.value = null
       members.value = []
@@ -310,12 +364,9 @@ export const useTupadStore = defineStore('pesoTupad', () => {
   const refreshMembers = async () => {
     const batch = currentBatch.value
     if (!batch) return
-    const [batchMembers, activeIds] = await Promise.all([
-      tupadService.fetchBatchMembers(batch.id),
-      tupadService.fetchActiveTupadApplicantIds(),
-    ])
-    members.value = batchMembers
-    activeTupadApplicantIds.value = activeIds
+    members.value = await tupadService.fetchBatchMembers(batch.id)
+    // Added / removed / ended beneficiaries change who the picker can list
+    if (isAddMembersOpen.value || eligibleApplicants.value.length) void fetchEligibleApplicants()
   }
 
   /** Adds applicants to the current batch; returns true on success. */
@@ -419,6 +470,13 @@ export const useTupadStore = defineStore('pesoTupad', () => {
   return {
     batches,
     tupadApplicants,
+    applicantsTotal,
+    applicantCounts,
+    applicantPlaceOptions,
+    isLoadingEligible,
+    fetchApplicantPlaceOptions,
+    fetchApplicantCounts,
+    fetchEligibleApplicants,
     currentBatch,
     members,
     eligibleApplicants,
