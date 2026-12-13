@@ -185,7 +185,7 @@ const { pesoRoute, isMunicipal } = usePesoScope()
         </EmptyMedia>
         <EmptyTitle>No TUPAD applicants yet</EmptyTitle>
         <EmptyDescription>
-          Tick TUPAD under Referred Programs of an applicant in Entry of Applicants to add them here.
+          Refer an applicant to TUPAD to add them here.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
