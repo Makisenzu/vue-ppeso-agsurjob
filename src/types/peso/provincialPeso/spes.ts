@@ -153,3 +153,15 @@ export interface SpesTownSlotUsage {
   grant_remarks: string | null
   granted_at: string | null
 }
+
+/** One page of the SPES Applicants table, filtered and sorted in the database (migration 165) */
+export interface SpesFormPageQuery {
+  /** Part of "Surname, First Middle" */
+  search: string
+  status: string
+  municipality: string
+  sort: 'name' | 'municipality' | 'documents' | 'created_at'
+  desc: boolean
+  pageIndex: number
+  pageSize: number
+}

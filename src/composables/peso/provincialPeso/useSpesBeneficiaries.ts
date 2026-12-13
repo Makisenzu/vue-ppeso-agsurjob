@@ -37,7 +37,7 @@ const DISPLAY_STATUS_OPTIONS: SpesAppointmentDisplayStatus[] = [
 export function useSpesBeneficiaries() {
   const store = useSpesStore()
   const {
-    spesForms,
+    spesFormCounts,
     yearAppointments,
     selectedYear,
     availableYears,
@@ -53,7 +53,8 @@ export function useSpesBeneficiaries() {
   } = storeToRefs(store)
   const {
     fetchSpesBeneficiaries,
-    fetchSpesForms,
+    fetchSpesFormCounts,
+    fetchEnrollableApplicants,
     setSelectedYear,
     openAppointDialog,
     openEditAppointmentDialog,
@@ -287,8 +288,9 @@ export function useSpesBeneficiaries() {
   const summary = computed(() => {
     const count = (predicate: (entry: SpesAppointmentEntry) => boolean) => yearAppointments.value.filter(predicate).length
     return {
-      applicants: spesForms.value.length,
-      pendingApplicants: spesForms.value.filter((form) => (form.status ?? '').toLowerCase() === 'pending').length,
+      // Counted in the database, not by downloading every SPES form
+      applicants: spesFormCounts.value.total,
+      pendingApplicants: spesFormCounts.value.pending,
       appointed: yearAppointments.value.length,
       active: count((entry) => entry.status === 'Active'),
       completed: count((entry) => entry.status === 'Completed'),
@@ -312,8 +314,8 @@ export function useSpesBeneficiaries() {
     if (Number.isInteger(year)) setSelectedYear(year)
   }
 
-  // Applicants are needed for the appoint picker and the summary.
-  const refreshBeneficiaries = () => Promise.all([fetchSpesBeneficiaries(), fetchSpesForms()])
+  // The appoint picker needs the approved, not-yet-enrolled forms; the summary needs the form counts
+  const refreshBeneficiaries = () => Promise.all([fetchSpesBeneficiaries(), fetchSpesFormCounts(), fetchEnrollableApplicants()])
 
   onMounted(() => {
     void refreshBeneficiaries()

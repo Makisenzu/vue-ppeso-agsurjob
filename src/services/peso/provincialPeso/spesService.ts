@@ -17,12 +17,19 @@ import type {
   SpesWithApplicant,
 } from '@/types/peso/provincialPeso/spes'
 import type { SpesFormTableInsert, SpesFormTableUpdate } from '@/types/common/spesForm'
+import { SPES_DOCUMENT_REQUIREMENTS } from '@/types/common/spesForm'
+import type { SpesFormPageQuery } from '@/types/peso/provincialPeso/spes'
 import { generateSpesAppointmentCode } from '@/helpers/peso/provincialPeso/spesHelper'
 import { assertStatusRemarks } from '@/helpers/common/statusRemarksHelper'
 
 // esmdd.spes_appointments (migration 015) is not in database.types.ts until `npm run types:gen`
 // is re-run, so the typed client does not know the table yet. Rows are typed by SpesAppointmentRow.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+// Migration 165's functions; not in database.types.ts until `npm run types:gen` runs after it is applied
+const spesRpc = (schema: 'applicants' | 'esmdd', fn: string, args?: Record<string, unknown>) =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (supabase.schema(schema) as any).rpc(fn, args) as Promise<{ data: unknown; error: { message: string } | null }>
+
 const spesAppointmentsTable = () => (supabase.schema('esmdd') as any).from('spes_appointments')
 
 // PostgREST cannot embed across schemas, so the `applicants.spes_form` rows a
@@ -66,18 +73,62 @@ async function attachAppointments(rows: SpesWithApplicant[]): Promise<SpesBenefi
 export const spesService = {
   // ─── SPES Forms (applicants.spes_form) ───
 
-  async fetchSpesForms(): Promise<SpesFormRow[]> {
+  /** One page of the SPES Applicants table, filtered and sorted in the database (migration 165) */
+  async fetchSpesFormPage(query: SpesFormPageQuery): Promise<{ rows: SpesFormRow[]; total: number }> {
+    const { data, error } = await spesRpc('applicants', 'spes_forms_page', {
+      p_search: query.search || null,
+      p_status: query.status || null,
+      p_municipality: query.municipality || null,
+      p_document_keys: SPES_DOCUMENT_REQUIREMENTS.map((doc) => doc.key),
+      p_sort: query.sort,
+      p_desc: query.desc,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
+    if (error) throw new Error(error.message || 'Failed to load SPES forms.')
+    const rows = (data ?? []) as Array<{ form: SpesFormRow; total_count: number }>
+    return { rows: rows.map((row) => row.form), total: Number(rows[0]?.total_count ?? 0) }
+  },
+
+  /** The municipalities on the SPES forms, for the table filter */
+  async fetchSpesFormMunicipalities(): Promise<string[]> {
+    const { data, error } = await spesRpc('applicants', 'spes_form_municipalities')
+    if (error) throw new Error(error.message || 'Failed to load SPES municipalities.')
+    return ((data ?? []) as string[]).filter(Boolean)
+  },
+
+  /** Approved forms not enrolled yet: the choices for "Add Beneficiary" and the draw's appointment queue */
+  async fetchEnrollableForms(): Promise<SpesFormRow[]> {
+    const { data, error } = await spesRpc('esmdd', 'spes_enrollable_forms')
+    if (error) throw new Error(error.message || 'Failed to load approved SPES applicants.')
+    return (data ?? []) as SpesFormRow[]
+  },
+
+  /** Every Pending form: the randomizer's pool (a fair draw needs all of it) */
+  async fetchPendingForms(): Promise<SpesFormRow[]> {
     const { data, error } = await fetchAllPages(() =>
       supabase
         .schema('applicants')
         .from('spes_form')
         .select('*')
+        .or('status.is.null,status.ilike.pending')
         .order('created_at', { ascending: false })
         .order('id')
     )
-
-    if (error) throw new Error(error.message || 'Failed to load SPES forms.')
+    if (error) throw new Error(error.message || 'Failed to load Pending SPES forms.')
     return data
+  },
+
+  /** How many SPES forms there are, and how many are Pending (the beneficiaries page summary) */
+  async fetchSpesFormCounts(): Promise<{ total: number; pending: number }> {
+    const count = (pendingOnly: boolean) => {
+      const query = supabase.schema('applicants').from('spes_form').select('id', { count: 'exact', head: true })
+      return pendingOnly ? query.or('status.is.null,status.ilike.pending') : query
+    }
+    const [all, pending] = await Promise.all([count(false), count(true)])
+    const error = all.error ?? pending.error
+    if (error) throw new Error(error.message || 'Failed to count SPES forms.')
+    return { total: all.count ?? 0, pending: pending.count ?? 0 }
   },
 
   async fetchSpesFormById(formId: string): Promise<SpesFormRow> {
@@ -175,20 +226,37 @@ export const spesService = {
     if (error) throw new Error(error.message || 'Failed to delete the SPES form.')
   },
 
-  /** Jobseekers from Entry of Applicants that have an account a SPES form can belong to. */
-  async fetchLinkableJobseekers(): Promise<SpesLinkableJobseeker[]> {
-    const { data, error } = await fetchAllPages(() =>
-      supabase
-        .schema('applicants')
-        .from('applicants')
-        .select('id, profile_id, first_name, middle_name, surname, date_of_birth, sex, civil_status, contact_numbers, email')
-        .not('profile_id', 'is', null)
-        .order('surname', { ascending: true })
-        .order('id')
-    )
+  /**
+   * Jobseekers from Entry of Applicants that have an account a SPES form can belong to: the first `limit`
+   * matching the search (name, email, contact number…), searched in the database on its indexed
+   * search_text (migration 160) instead of downloading the whole registry.
+   */
+  async fetchLinkableJobseekers(search = '', limit = 50): Promise<SpesLinkableJobseeker[]> {
+    let query = supabase
+      .schema('applicants')
+      .from('applicants')
+      .select('id, profile_id, first_name, middle_name, surname, date_of_birth, sex, civil_status, contact_numbers, email')
+      .not('profile_id', 'is', null)
+    const term = search.trim()
+    if (term) query = query.ilike('search_text', `%${term}%`)
 
+    const { data, error } = await query.order('surname', { ascending: true }).order('id').limit(limit)
     if (error) throw new Error(error.message || 'Failed to load jobseeker accounts.')
-    return data as SpesLinkableJobseeker[]
+    return (data ?? []) as SpesLinkableJobseeker[]
+  },
+
+  /** The jobseeker account a SPES form already belongs to (editing a form) */
+  async fetchLinkableJobseekerByProfileId(profileId: string): Promise<SpesLinkableJobseeker | null> {
+    const { data, error } = await supabase
+      .schema('applicants')
+      .from('applicants')
+      .select('id, profile_id, first_name, middle_name, surname, date_of_birth, sex, civil_status, contact_numbers, email')
+      .eq('profile_id', profileId)
+      .order('id')
+      .limit(1)
+      .maybeSingle()
+    if (error) throw new Error(error.message || 'Failed to load the jobseeker account.')
+    return (data ?? null) as SpesLinkableJobseeker | null
   },
 
   /**

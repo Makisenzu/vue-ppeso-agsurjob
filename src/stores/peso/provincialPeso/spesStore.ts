@@ -21,6 +21,7 @@ import type {
   SpesBeneficiary,
   SpesConcludeStatus,
   SpesFormInsert,
+  SpesFormPageQuery,
   SpesFormReview,
   SpesFormRow,
   SpesFormUpdate,
@@ -40,8 +41,18 @@ export const useSpesStore = defineStore('pesoSpes', () => {
   const authStore = useAuthStore()
 
   // ─── State ───
-  /** SPES applicants — every submitted SPES form (`applicants.spes_form`). */
+  /** SPES applicants (`applicants.spes_form`): the page of the Applicants table on screen (migration 165) */
   const spesForms = ref<SpesFormRow[]>([])
+  /** Forms matching the Applicants table's filters */
+  const spesFormsTotal = ref(0)
+  /** Every SPES form / the Pending ones, for the beneficiaries page summary */
+  const spesFormCounts = ref<{ total: number; pending: number }>({ total: 0, pending: 0 })
+  /** Municipalities on the forms, for the Applicants table filter */
+  const spesFormMunicipalities = ref<string[]>([])
+  /** Approved applicants not yet enrolled — the choices for "Add Beneficiary" (read from the database) */
+  const enrollableApplicants = ref<SpesFormRow[]>([])
+  /** Every Pending form: the randomizer's pool */
+  const pendingForms = ref<SpesFormRow[]>([])
   /** Beneficiaries (`esmdd.spes`) with all of their yearly appointments. */
   const spesBeneficiaries = ref<SpesBeneficiary[]>([])
   /** SPES year shown on the dashboard — each year is its own batch of appointments. */
@@ -90,12 +101,6 @@ export const useSpesStore = defineStore('pesoSpes', () => {
   const drawAppointTotal = ref(0)
 
   // ─── Getters ───
-  /** Approved applicants not yet enrolled — the choices for "Add Beneficiary". */
-  const enrollableApplicants = computed(() => {
-    const enrolled = new Set(spesBeneficiaries.value.map((spes) => spes.application_id))
-    return spesForms.value.filter((form) => form.status?.toLowerCase() === 'approved' && !enrolled.has(form.id))
-  })
-
   /** Years that have appointments, plus the current and selected year, newest first. */
   const availableYears = computed(() => {
     const years = new Set([new Date().getFullYear(), selectedYear.value])
@@ -121,7 +126,7 @@ export const useSpesStore = defineStore('pesoSpes', () => {
   )
 
   /** Pending applicants with their required documents attached (by student category), grouped by municipality. */
-  const drawPool = computed(() => groupSpesDrawPool(spesForms.value, attachedDocKeysByForm.value))
+  const drawPool = computed(() => groupSpesDrawPool(pendingForms.value, attachedDocKeysByForm.value))
 
   /** Appointment whose completion reports dialog is open. */
   const reportsAppointment = computed(
@@ -142,22 +147,66 @@ export const useSpesStore = defineStore('pesoSpes', () => {
   /** Replaces a form everywhere it is shown (applicant list and joined beneficiary rows). */
   function syncForm(updated: SpesFormRow) {
     spesForms.value = spesForms.value.map((form) => (form.id === updated.id ? updated : form))
+    pendingForms.value = pendingForms.value.map((form) => (form.id === updated.id ? updated : form))
     spesBeneficiaries.value = spesBeneficiaries.value.map((spes) =>
       spes.application_id === updated.id ? { ...spes, spes_form: updated } : spes
     )
   }
 
   // ─── Actions: Fetch ───
-  async function fetchSpesForms(): Promise<void> {
+  let lastFormQuery: SpesFormPageQuery = {
+    search: '',
+    status: '',
+    municipality: '',
+    sort: 'created_at',
+    desc: true,
+    pageIndex: 0,
+    pageSize: 10,
+  }
+  // Incremented per fetch so a slow response for an old page/filter can't overwrite a newer one
+  let formFetchSequence = 0
+
+  /** One page of the Applicants table (the last query again when none is given) */
+  async function fetchSpesForms(query: SpesFormPageQuery = lastFormQuery): Promise<void> {
+    lastFormQuery = { ...query }
+    const sequence = ++formFetchSequence
     isLoadingForms.value = true
     formsError.value = null
     try {
-      spesForms.value = await spesService.fetchSpesForms()
+      const page = await spesService.fetchSpesFormPage(lastFormQuery)
+      if (sequence !== formFetchSequence) return
+      spesForms.value = page.rows
+      spesFormsTotal.value = page.total
     } catch (error: any) {
+      if (sequence !== formFetchSequence) return
       formsError.value = error.message
       toastAlert.error('Error', error.message)
     } finally {
-      isLoadingForms.value = false
+      if (sequence === formFetchSequence) isLoadingForms.value = false
+    }
+  }
+
+  async function fetchSpesFormMunicipalities(): Promise<void> {
+    try {
+      spesFormMunicipalities.value = await spesService.fetchSpesFormMunicipalities()
+    } catch (error: any) {
+      console.warn('[spesStore] Failed to load SPES municipalities:', error)
+    }
+  }
+
+  async function fetchSpesFormCounts(): Promise<void> {
+    try {
+      spesFormCounts.value = await spesService.fetchSpesFormCounts()
+    } catch (error: any) {
+      toastAlert.error('Error', error.message)
+    }
+  }
+
+  async function fetchEnrollableApplicants(): Promise<void> {
+    try {
+      enrollableApplicants.value = await spesService.fetchEnrollableForms()
+    } catch (error: any) {
+      toastAlert.error('Error', error.message)
     }
   }
 
@@ -174,14 +223,32 @@ export const useSpesStore = defineStore('pesoSpes', () => {
     }
   }
 
-  async function fetchJobseekers(): Promise<void> {
-    isLoadingJobseekers.value = true
+  // Incremented per search so a slow answer for older text can't replace a newer one
+  let jobseekerSearchSequence = 0
+
+  /** The jobseeker accounts matching the search box (the first ones when empty), read from the database */
+  async function fetchJobseekers(search = ''): Promise<void> {
+    const sequence = ++jobseekerSearchSequence
+    // Only the first load blocks the picker; searches update the list in place
+    if (!search) isLoadingJobseekers.value = true
     try {
-      jobseekers.value = await spesService.fetchLinkableJobseekers()
+      const rows = await spesService.fetchLinkableJobseekers(search)
+      if (sequence === jobseekerSearchSequence) jobseekers.value = rows
     } catch (error: any) {
       toastAlert.error('Error', error.message)
     } finally {
-      isLoadingJobseekers.value = false
+      if (!search) isLoadingJobseekers.value = false
+    }
+  }
+
+  /** The jobseeker account a form belongs to; null when it has none or could not be read */
+  async function fetchJobseekerByProfileId(profileId: string | null): Promise<SpesLinkableJobseeker | null> {
+    if (!profileId) return null
+    try {
+      return await spesService.fetchLinkableJobseekerByProfileId(profileId)
+    } catch (error: any) {
+      toastAlert.error('Error', error.message)
+      return null
     }
   }
 
@@ -240,10 +307,8 @@ export const useSpesStore = defineStore('pesoSpes', () => {
   async function fetchDrawPool(): Promise<void> {
     isLoadingDrawPool.value = true
     try {
-      spesForms.value = await spesService.fetchSpesForms()
-      const pendingIds = spesForms.value
-        .filter((form) => (form.status ?? 'Pending').toLowerCase() === 'pending')
-        .map((form) => form.id)
+      pendingForms.value = await spesService.fetchPendingForms()
+      const pendingIds = pendingForms.value.map((form) => form.id)
       attachedDocKeysByForm.value = await spesAttachmentService.fetchAttachedKeysByForm(pendingIds)
     } catch (error: any) {
       toastAlert.error('Error', error.message)
@@ -269,6 +334,8 @@ export const useSpesStore = defineStore('pesoSpes', () => {
           (skipped ? ` ${skipped} were already reviewed and were left unchanged.` : '')
       )
       const approvedIds = new Set(approved.map((form) => form.id))
+      // The appointment queue appoints from the approved, not-yet-enrolled forms
+      await fetchEnrollableApplicants()
       startDrawAppointments(formIds.filter((id) => approvedIds.has(id)))
       return true
     } catch (error: any) {
@@ -384,6 +451,8 @@ export const useSpesStore = defineStore('pesoSpes', () => {
     try {
       const updated = await spesService.reviewSpesForm(target.id, review)
       syncForm(updated)
+      // Approving (or un-approving) changes who "Add Beneficiary" lists
+      void fetchEnrollableApplicants()
       reviewingForm.value = null
       toastAlert.success('Applicant updated', `${formatSpesFormName(updated)} is now ${updated.status}.`)
       return true
@@ -407,6 +476,8 @@ export const useSpesStore = defineStore('pesoSpes', () => {
       await spesAttachmentService.removeFiles(filePaths)
       // The beneficiary record is cascade-deleted with the form
       spesForms.value = spesForms.value.filter((form) => form.id !== target.id)
+      // Pull the next form up into the page
+      void fetchSpesForms()
       spesBeneficiaries.value = spesBeneficiaries.value.filter((spes) => spes.application_id !== target.id)
       spesFormToDelete.value = null
       toastAlert.success('Applicant deleted', `${formatSpesFormName(target)}'s SPES application has been deleted.`)
@@ -431,13 +502,19 @@ export const useSpesStore = defineStore('pesoSpes', () => {
       const decidedBy = authStore.user?.id ?? null
       let updated: SpesBeneficiary
       if (appointee.kind === 'applicant') {
-        const form = spesForms.value.find((f) => f.id === appointee.formId) ?? null
+        const form =
+          enrollableApplicants.value.find((f) => f.id === appointee.formId) ??
+          (await spesService.fetchSpesFormById(appointee.formId))
         updated = await spesService.enrollBeneficiary(appointee.formId, getSpesBeneficiaryType(form), details, decidedBy)
       } else {
         await spesService.createAppointment(appointee.spesId, details, decidedBy)
         updated = await spesService.fetchBeneficiaryById(appointee.spesId)
       }
       replaceBeneficiary(updated)
+      // Enrolled: no longer a choice for "Add Beneficiary"
+      if (appointee.kind === 'applicant') {
+        enrollableApplicants.value = enrollableApplicants.value.filter((f) => f.id !== appointee.formId)
+      }
       toastAlert.success(
         'SPES appointment saved',
         `${formatSpesFormName(updated.spes_form)} has been appointed for SPES ${details.spes_year}.`
@@ -521,6 +598,8 @@ export const useSpesStore = defineStore('pesoSpes', () => {
       if (target.beneficiary.appointments.length <= 1) {
         await spesService.deleteSpes(target.spes_id)
         spesBeneficiaries.value = spesBeneficiaries.value.filter((spes) => spes.id !== target.spes_id)
+        // Their approved form can be enrolled again
+        void fetchEnrollableApplicants()
       } else {
         replaceBeneficiary(await spesService.fetchBeneficiaryById(target.spes_id))
       }
@@ -662,8 +741,15 @@ export const useSpesStore = defineStore('pesoSpes', () => {
 
   return {
     spesForms,
+    spesFormsTotal,
+    spesFormCounts,
+    spesFormMunicipalities,
+    fetchSpesFormMunicipalities,
+    fetchSpesFormCounts,
+    fetchEnrollableApplicants,
     spesBeneficiaries,
     jobseekers,
+    fetchJobseekerByProfileId,
     isLoadingForms,
     isLoadingBeneficiaries,
     isLoadingJobseekers,

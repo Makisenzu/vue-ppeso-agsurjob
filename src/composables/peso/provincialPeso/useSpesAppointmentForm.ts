@@ -114,7 +114,6 @@ export function useSpesAppointmentForm() {
     selectedYear,
     enrollableApplicants,
     reappointableBeneficiaries,
-    spesForms,
     spesBeneficiaries,
     drawAppointQueue,
     drawAppointTotal,
@@ -264,7 +263,7 @@ export function useSpesAppointmentForm() {
   const findAppointeeForm = (value: string) => {
     const appointee = parseAppointee(value)
     if (!appointee) return null
-    if (appointee.kind === 'applicant') return spesForms.value.find((form) => form.id === appointee.formId) ?? null
+    if (appointee.kind === 'applicant') return enrollableApplicants.value.find((form) => form.id === appointee.formId) ?? null
     return spesBeneficiaries.value.find((spes) => spes.id === appointee.spesId)?.spes_form ?? null
   }
 

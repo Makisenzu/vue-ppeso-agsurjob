@@ -1,4 +1,5 @@
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useSpesStore } from '@/stores/peso/provincialPeso/spesStore'
@@ -21,7 +22,7 @@ export function useSpesEntryForm() {
   const router = useRouter()
   const store = useSpesStore()
   const { jobseekers, isLoadingJobseekers, isLoadingForms, isSubmitting, formAttachments } = storeToRefs(store)
-  const { fetchJobseekers, fetchSpesFormById, fetchFormAttachments, createSpesForm, updateSpesForm } = store
+  const { fetchJobseekers, fetchJobseekerByProfileId, fetchSpesFormById, fetchFormAttachments, createSpesForm, updateSpesForm } = store
 
   // Attachments are optional for PESO staff encoding a form
   const form = useSpesFormSteps()
@@ -39,15 +40,12 @@ export function useSpesEntryForm() {
   const jobseekerSearch = ref('')
   const jobseekerError = ref<string | null>(null)
 
-  const filteredJobseekers = computed(() => {
-    const query = jobseekerSearch.value.trim().toLowerCase()
-    const matches = query
-      ? jobseekers.value.filter((j) =>
-          [formatJobseekerName(j), j.email ?? '', ...(j.contact_numbers ?? [])].some((v) => v.toLowerCase().includes(query))
-        )
-      : jobseekers.value
-    // Keep the dropdown light; staff narrow it down by typing
-    return matches.slice(0, 50)
+  // The database returns the matches (at most 50; staff narrow it down by typing)
+  const filteredJobseekers = computed(() => jobseekers.value)
+
+  const searchJobseekers = useDebounceFn((text: string) => fetchJobseekers(text.trim()), 300)
+  watch(jobseekerSearch, (text) => {
+    void searchJobseekers(text)
   })
 
   /** Fills personal fields that are still blank from the selected jobseeker's record. */
@@ -102,7 +100,8 @@ export function useSpesEntryForm() {
     editingForm.value = row
     form.loadValues(toSpesFormValues(row))
     form.loadAttachments(formAttachments.value)
-    selectedJobseeker.value = jobseekers.value.find((j) => j.profile_id === row.profile_id) ?? null
+    selectedJobseeker.value =
+      jobseekers.value.find((j) => j.profile_id === row.profile_id) ?? (await fetchJobseekerByProfileId(row.profile_id))
   }
 
   onMounted(() => {

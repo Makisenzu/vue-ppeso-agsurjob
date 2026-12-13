@@ -1,7 +1,8 @@
-import { computed, h, onMounted, ref } from 'vue'
+import { computed, h, onMounted, ref, watch } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import type { ColumnDef, ColumnFiltersState, SortingState } from '@tanstack/vue-table'
+import type { ColumnDef, ColumnFiltersState, PaginationState, SortingState } from '@tanstack/vue-table'
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -25,7 +26,7 @@ import {
 } from '@/helpers/peso/provincialPeso/spesHelper'
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
-import { SPES_APPLICANT_STATUSES, type SpesFormRow } from '@/types/peso/provincialPeso/spes'
+import { SPES_APPLICANT_STATUSES, type SpesFormPageQuery, type SpesFormRow } from '@/types/peso/provincialPeso/spes'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useTownScope } from '@/composables/peso/useTownScope'
 
@@ -35,9 +36,11 @@ export function useSpesApplicants() {
   const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useSpesStore()
-  const { spesForms, isLoadingForms, formsError, isDeleting, spesFormToDelete, viewingForm } = storeToRefs(store)
+  const { spesForms, spesFormsTotal, spesFormMunicipalities, isLoadingForms, formsError, isDeleting, spesFormToDelete, viewingForm } =
+    storeToRefs(store)
   const {
     fetchSpesForms,
+    fetchSpesFormMunicipalities,
     openReviewDialog,
     requestDeleteSpesForm,
     cancelDeleteSpesForm,
@@ -51,6 +54,7 @@ export function useSpesApplicants() {
 
   const sorting = ref<SortingState>([{ id: 'created_at', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   const sortableHeader = (label: string) =>
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
@@ -153,6 +157,14 @@ export function useSpesApplicants() {
       return spesForms.value
     },
     columns,
+    // Filters, sort and paging run in the database (applicants.spes_forms_page, migration 165)
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return spesFormsTotal.value
+    },
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -166,8 +178,54 @@ export function useSpesApplicants() {
       get columnFilters() {
         return columnFilters.value
       },
+      get pagination() {
+        return pagination.value
+      },
     },
   })
+
+  // ─── Server-side query ───
+  const SORTABLE = ['name', 'municipality', 'documents', 'created_at'] as const
+  const filterText = (columnId: string) => {
+    const value = columnFilters.value.find((filter) => filter.id === columnId)?.value
+    return typeof value === 'string' ? value.trim() : ''
+  }
+
+  const currentQuery = (): SpesFormPageQuery => {
+    const sort = sorting.value[0]
+    return {
+      search: filterText('name'),
+      status: filterText('status'),
+      municipality: filterText('municipality'),
+      sort: SORTABLE.find((id) => id === sort?.id) ?? 'created_at',
+      desc: sort ? sort.desc : true,
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    }
+  }
+
+  const loadPage = () => fetchSpesForms(currentQuery())
+  // Typing in the name filter waits for a pause before asking the database
+  const loadPageDebounced = useDebounceFn(loadPage, 300)
+
+  // A new filter or sort starts again from the first page
+  watch([columnFilters, sorting], ([filters], [previousFilters]) => {
+    const searchChanged =
+      filters.find((filter) => filter.id === 'name')?.value !== previousFilters?.find((filter) => filter.id === 'name')?.value
+    if (pagination.value.pageIndex !== 0) {
+      pagination.value = { ...pagination.value, pageIndex: 0 }
+      return // the pagination watcher loads it
+    }
+    if (searchChanged) void loadPageDebounced()
+    else void loadPage()
+  }, { deep: true })
+
+  watch(pagination, () => void loadPage(), { deep: true })
+
+  /** No SPES form at all (not just none matching the filters) */
+  const isPoolEmpty = computed(
+    () => spesFormsTotal.value === 0 && columnFilters.value.every((filter) => !filter.value)
+  )
 
   const isDeleteDialogOpen = computed({
     get: () => spesFormToDelete.value !== null,
@@ -183,12 +241,10 @@ export function useSpesApplicants() {
     },
   })
 
-  /** Municipalities that appear on the forms, for the table filter. */
-  const municipalityOptions = computed(() =>
-    [...new Set(spesForms.value.map((form) => form.municipality?.trim()).filter((m): m is string => !!m))].sort()
-  )
+  /** Municipalities that appear on the forms (all of them, not just this page), for the table filter. */
+  const municipalityOptions = computed(() => spesFormMunicipalities.value)
 
-  const refreshApplicants = () => fetchSpesForms()
+  const refreshApplicants = () => Promise.all([loadPage(), fetchSpesFormMunicipalities()])
 
   onMounted(() => {
     void refreshApplicants()
@@ -200,6 +256,8 @@ export function useSpesApplicants() {
     table,
     columns,
     spesForms,
+    totalCount: spesFormsTotal,
+    isPoolEmpty,
     isLoading: isLoadingForms,
     errorMessage: formsError,
     isDeleting,
