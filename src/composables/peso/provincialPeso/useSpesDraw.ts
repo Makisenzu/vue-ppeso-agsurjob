@@ -7,6 +7,7 @@ import {
   SPES_UNSPECIFIED_MUNICIPALITY,
 } from '@/helpers/peso/provincialPeso/spesHelper'
 import type { SpesDrawCandidate } from '@/types/peso/provincialPeso/spes'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const SPIN_DURATION_MS = 4200
 const REDUCED_MOTION_SPIN_DURATION_MS = 300
@@ -41,6 +42,7 @@ function polar(radius: number, degrees: number) {
  * the appointment form opens for each of them, the others stay Pending.
  */
 export function useSpesDraw() {
+  const { townName } = useTownScope()
   const store = useSpesStore()
   const { drawPool, isLoadingDrawPool, isDrawOpen, isSubmitting } = storeToRefs(store)
   const { approveDrawWinners, closeDrawDialog, fetchDrawPool } = store
@@ -141,7 +143,9 @@ export function useSpesDraw() {
     drawPool,
     (groups) => {
       if (!groups.some((group) => group.municipality === selectedMunicipality.value)) {
-        selectedMunicipality.value = groups[0]?.municipality ?? null
+        // A Municipal PESO starts on its own town
+        const own = groups.find((group) => townName.value && group.municipality === townName.value)
+        selectedMunicipality.value = (own ?? groups[0])?.municipality ?? null
       }
     },
     { immediate: true }

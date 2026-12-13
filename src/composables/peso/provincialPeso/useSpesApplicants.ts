@@ -27,9 +27,11 @@ import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/help
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { SPES_APPLICANT_STATUSES, type SpesFormRow } from '@/types/peso/provincialPeso/spes'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 /** SPES applicants are the submitted SPES forms (`applicants.spes_form`). */
 export function useSpesApplicants() {
+  const { isTownOffice } = useTownScope()
   const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useSpesStore()
@@ -73,7 +75,7 @@ export function useSpesApplicants() {
     subtitle: [row.municipality, row.student_category, row.status || 'Pending'].filter(Boolean).join(' · '),
   })
 
-  const columns: ColumnDef<SpesFormRow>[] = [
+  const allColumns: ColumnDef<SpesFormRow>[] = [
     {
       id: 'name',
       accessorFn: (row) => formatSpesFormName(row),
@@ -143,6 +145,8 @@ export function useSpesApplicants() {
         renderRowActions(getRowActionHandlers(row.original)),
     },
   ]
+  // A Municipal PESO works on one town: no Municipality column
+  const columns = allColumns.filter((c) => !(isTownOffice.value && c.id === 'municipality'))
 
   const table = useVueTable({
     get data() {

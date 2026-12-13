@@ -80,6 +80,7 @@ import {
   getSpesBeneficiaryType,
 } from '@/helpers/peso/provincialPeso/spesHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const { pesoRoute } = usePesoScope()
 
@@ -103,6 +104,10 @@ const {
   getRowSwipeActions,
   getRowCard,
 } = useSpesApplicants()
+
+// A Municipal PESO works on one town: no municipality column or filter
+const { isTownOffice } = useTownScope()
+
 const {
   isReviewDialogOpen,
   formAttachments,
@@ -216,7 +221,7 @@ const previousAvailments = computed(() => {
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">SPES Applicants</h1>
         <p class="text-sm text-muted-foreground">
-          Review students who submitted a SPES application form, then draw beneficiaries per municipality from those
+          Review students who submitted a SPES application form, then draw beneficiaries{{ isTownOffice ? '' : ' per municipality' }} from those
           with complete documents.
         </p>
       </div>
@@ -246,6 +251,7 @@ const previousAvailments = computed(() => {
           class="w-full sm:w-40"
         />
         <SearchSelect
+          v-if="!isTownOffice"
           :model-value="(table.getColumn('municipality')?.getFilterValue() as string) ?? 'all'"
           @update:model-value="(val) => table.getColumn('municipality')?.setFilterValue(val === 'all' ? undefined : val)"
           :options="[{ value: 'all', label: 'All Municipalities' }, ...municipalityOptions]"
@@ -652,7 +658,7 @@ const previousAvailments = computed(() => {
       <DialogHeader>
         <DialogTitle>SPES Randomizer Draw</DialogTitle>
         <DialogDescription>
-          Draws Pending applicants with their required documents, per municipality; winners are approved.
+          Draws Pending applicants with their required documents{{ isTownOffice ? '' : ', per municipality' }}; winners are approved.
         </DialogDescription>
       </DialogHeader>
 

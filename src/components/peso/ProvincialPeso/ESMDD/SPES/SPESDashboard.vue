@@ -78,6 +78,7 @@ import {
 import { formatSpesAssignment } from '@/helpers/common/spesFormHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useSpesTownSlots } from '@/composables/peso/provincialPeso/useSpesTownSlots'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const { pesoRoute, isProvincial } = usePesoScope()
 
@@ -158,6 +159,9 @@ const {
   refreshPool: refreshDrawPool,
   onOpenChange: onDrawOpenChange,
 } = useSpesDraw()
+
+const { isTownOffice } = useTownScope()
+
 // Mounted wherever the randomizer is, so drawn applicants go straight to their appointment after approval
 const {
   isAppointmentFormOpen,
@@ -932,7 +936,7 @@ const {
       <DialogHeader>
         <DialogTitle>SPES Randomizer Draw</DialogTitle>
         <DialogDescription>
-          Draws Pending applicants with their required documents, per municipality; winners are approved.
+          Draws Pending applicants with their required documents{{ isTownOffice ? '' : ', per municipality' }}; winners are approved.
         </DialogDescription>
       </DialogHeader>
 
