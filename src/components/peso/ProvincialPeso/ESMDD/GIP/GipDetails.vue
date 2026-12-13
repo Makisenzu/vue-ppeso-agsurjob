@@ -60,6 +60,7 @@ import { Label } from '@/components/ui/label'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useGipAppointmentRecord } from '@/composables/peso/provincialPeso/useGipAppointmentRecord'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const {
   // LPII charts (hidden): pgasLpiiData, doleLpiiData, overallLpiiData, totalOverallLpii, totalPgasLpii, totalDoleLpii
@@ -137,6 +138,9 @@ const {
   print: printRecord,
 } = useGipAppointmentRecord()
 
+// A Municipal PESO has DOLE interns only, so it gets no program filter (migration 156)
+const { isDoleOnly } = useGipFunding()
+
 const programTabs = [
   { value: 'ALL', label: 'All Programs' },
   { value: 'PGAS', label: 'PGAS' },
@@ -200,7 +204,7 @@ const programTabs = [
       </div>
 
       <!-- Program Filter -->
-      <div class="flex items-center gap-1 self-start rounded-lg bg-muted p-1 sm:self-auto">
+      <div v-if="!isDoleOnly" class="flex items-center gap-1 self-start rounded-lg bg-muted p-1 sm:self-auto">
         <Button
           v-for="tab in programTabs"
           :key="tab.value"

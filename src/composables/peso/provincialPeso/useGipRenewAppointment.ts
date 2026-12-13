@@ -14,6 +14,8 @@ import {
 } from '@/composables/peso/provincialPeso/useGipBulkDeploy'
 import type { GipInternRecord } from '@/types/peso/provincialPeso/gip'
 import type { DirectoryRow } from '@/types/common/directory'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 export const GIP_CONCLUDE_OPTIONS = [
   { value: 'Completed', label: 'Completed', description: 'Finished term' },
@@ -85,6 +87,9 @@ export function addDurationMonths(start: DateValue, months: number): DateValue {
 }
 
 export function useGipRenewAppointment() {
+  const { pesoRoute } = usePesoScope()
+  // A Municipal PESO's interns are all DOLE-funded (migration 156)
+  const { defaultFund, fundOptions } = useGipFunding()
   const route = useRoute()
   const router = useRouter()
   const gipStore = useGipStore()
@@ -160,7 +165,9 @@ export function useGipRenewAppointment() {
       await fetchOffices()
       if (intern.value?.id !== current.id) return
 
-      const program: GipProgram = current.program || 'PGAS'
+      const program: GipProgram = fundOptions(GIP_PROGRAM_OPTIONS).some((o) => o.value === current.program)
+        ? current.program
+        : defaultFund.value
       minStartDate.value = renewalMinStart(current)
       const startDate = resolveRenewalStart(current)
       const office = findOffice(current.assignedOffice)
@@ -180,7 +187,7 @@ export function useGipRenewAppointment() {
   // Back to where the user came from (the registry or the intern's page, filters intact); opened directly, the intern's page
   function leave() {
     if (window.history.state?.back) router.back()
-    else router.push({ name: 'provincial-peso-gip-intern', params: { id: internId.value }, query: route.query })
+    else router.push({ name: pesoRoute('provincial-peso-gip-intern'), params: { id: internId.value }, query: route.query })
   }
 
   function goBack() {
@@ -241,7 +248,7 @@ export function useGipRenewAppointment() {
     actionMode,
     currentTermNumber,
     nextTermNumber,
-    programOptions: GIP_PROGRAM_OPTIONS,
+    programOptions: fundOptions(GIP_PROGRAM_OPTIONS),
     concludeOptions: GIP_CONCLUDE_OPTIONS,
     durationPresets: GIP_DURATION_PRESETS,
     officeSearchQuery,

@@ -13,6 +13,8 @@ import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date'
 import { formatDeploymentPeriod } from '@/composables/peso/provincialPeso/useGipBulkDeploy'
 import pgasLogo from '@/assets/images/agsur.png'
 import doleLogo from '@/assets/images/dole.png'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 export const GIP_OFFICE_PRESETS = [
   'Provincial PESO / PGAS Office',
@@ -26,6 +28,9 @@ export const GIP_OFFICE_PRESETS = [
 ]
 
 export function useGipAddIntern() {
+  const { pesoRoute } = usePesoScope()
+  // A Municipal PESO's interns are all DOLE-funded (migration 156)
+  const { defaultFund, isDoleOnly } = useGipFunding()
   const router = useRouter()
   const route = useRoute()
   const gipStore = useGipStore()
@@ -103,10 +108,10 @@ export function useGipAddIntern() {
   const selectedCount = computed(() => selectedApplicants.value.length)
 
   // Deployment form fields (PGAS ₱479.35/day, DOLE ₱475.00/day)
-  const program = ref<'PGAS' | 'DOLE'>('PGAS')
+  const program = ref<'PGAS' | 'DOLE'>(defaultFund.value)
   const assignedOffice = ref<string>('')
   const supervisor = ref<string>('')
-  const stipend = ref<string>('₱479.35 / day')
+  const stipend = ref<string>(defaultFund.value === 'DOLE' ? '₱475.00 / day' : '₱479.35 / day')
   const period = ref<string>('')
   const status = ref<string>('Active')
   const deploymentNotes = ref<string>('')
@@ -264,7 +269,8 @@ export function useGipAddIntern() {
     assignedOffice.value = ''
     supervisor.value = ''
 
-    const allDole = selectedApplicants.value.every((a) => (a.remarks || []).join(' ').toUpperCase().includes('DOLE'))
+    const allDole =
+      isDoleOnly.value || selectedApplicants.value.every((a) => (a.remarks || []).join(' ').toUpperCase().includes('DOLE'))
     program.value = allDole ? 'DOLE' : 'PGAS'
     stipend.value = allDole ? '₱475.00 / day' : '₱479.35 / day'
 
@@ -322,7 +328,7 @@ export function useGipAddIntern() {
     isPriorityFilter.value = false
     currentPage.value = 1
     selectedApplicants.value = []
-    program.value = 'PGAS'
+    program.value = defaultFund.value
     selectedOffice.value = null
     officeSearchQuery.value = ''
     assignedOffice.value = ''
@@ -373,7 +379,7 @@ export function useGipAddIntern() {
   }
 
   function goBack() {
-    router.push({ name: 'provincial-peso-gip-details' })
+    router.push({ name: pesoRoute('provincial-peso-gip-details') })
   }
 
   function handleClose() {
@@ -420,7 +426,7 @@ export function useGipAddIntern() {
         }
       }
       // The interns page opens the Appointment Record for everyone just deployed
-      router.push({ name: 'provincial-peso-gip-details' })
+      router.push({ name: pesoRoute('provincial-peso-gip-details') })
     } catch (err: any) {
       validationError.value = err.message || 'Failed to deploy intern.'
     }

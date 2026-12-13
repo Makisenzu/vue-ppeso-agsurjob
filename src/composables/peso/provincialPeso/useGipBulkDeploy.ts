@@ -9,6 +9,7 @@ import { directoryService } from '@/services/common/directoryService'
 import type { GipApplicantRecord } from '@/types/peso/provincialPeso/gip'
 import type { DirectoryRow } from '@/types/common/directory'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 import pgasLogo from '@/assets/images/agsur.png'
 import doleLogo from '@/assets/images/dole.png'
 
@@ -64,14 +65,14 @@ export function stipendForProgram(program: GipProgram, currentStipend?: string):
   return GIP_PROGRAM_OPTIONS.find((p) => p.value === program)!.stipend
 }
 
-function createInitialValues() {
+function createInitialValues(program: GipProgram = 'PGAS') {
   const td = today(getLocalTimeZone())
   const start = new CalendarDate(td.year, td.month, 1)
   return {
-    program: 'PGAS' as GipProgram,
+    program,
     office: undefined,
     supervisor: '',
-    stipend: GIP_PROGRAM_OPTIONS[0].stipend,
+    stipend: GIP_PROGRAM_OPTIONS.find((p) => p.value === program)!.stipend,
     startDate: start,
     endDate: start.add({ months: 1 }).subtract({ days: 1 }),
     status: 'Active' as const,
@@ -97,7 +98,9 @@ export function useGipBulkDeploy(
 
   // ─── Form Setup (scoped via <Form>, which remounts with the dialog content) ───
   const bulkDeploySchema = toTypedSchema(bulkDeployZodSchema)
-  const bulkDeployInitialValues = ref(createInitialValues())
+  // A Municipal PESO's interns are all DOLE-funded (migration 156)
+  const { defaultFund, fundOptions } = useGipFunding()
+  const bulkDeployInitialValues = ref(createInitialValues(defaultFund.value))
 
   // ─── Office Directory State ───
   const offices = ref<DirectoryRow[]>([])
@@ -129,7 +132,7 @@ export function useGipBulkDeploy(
 
   watch(isOpen, (open) => {
     if (!open) return
-    bulkDeployInitialValues.value = createInitialValues()
+    bulkDeployInitialValues.value = createInitialValues(defaultFund.value)
     officeSearchQuery.value = ''
     fetchOffices()
   })
@@ -171,7 +174,7 @@ export function useGipBulkDeploy(
     skippedApplicants,
     bulkDeploySchema,
     bulkDeployInitialValues,
-    programOptions: GIP_PROGRAM_OPTIONS,
+    programOptions: fundOptions(GIP_PROGRAM_OPTIONS),
     deploymentStatusOptions: GIP_DEPLOYMENT_STATUS_OPTIONS,
     officeSearchQuery,
     filteredOffices,

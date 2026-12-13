@@ -20,6 +20,7 @@ import doleLogo from '@/assets/images/dole.png'
 import { AlertTriangle, ChevronRight, RefreshCw } from '@lucide/vue'
 import type { GenderDataPoint } from '@/types/peso/provincialPeso/gip'
 import { useGipDashboard } from '@/composables/peso/provincialPeso/useGipDashboard'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const {
   pgasYearlyData,
@@ -46,8 +47,12 @@ const {
   refreshDashboardData,
 } = useGipDashboard()
 
+// A Municipal PESO's interns are all DOLE-funded: no PGAS figures (migration 156)
+const { isDoleOnly, allowsFund } = useGipFunding()
+const fundsLabel = computed(() => (isDoleOnly.value ? 'DOLE' : 'PGAS and DOLE'))
+
 const quickStats = computed(() => [
-  { label: 'GIP PGAS Total', value: totalPgasYearly.value.total },
+  ...(isDoleOnly.value ? [] : [{ label: 'GIP PGAS Total', value: totalPgasYearly.value.total }]),
   { label: 'GIP DOLE Total', value: totalDoleYearly.value.total },
   { label: 'Overall Male Interns', value: overallMaleInterns.value },
   { label: 'Overall Female Interns', value: overallFemaleInterns.value },
@@ -55,6 +60,7 @@ const quickStats = computed(() => [
 
 const programCharts = computed(() => [
   {
+    fund: 'PGAS',
     key: 'pgas',
     title: 'GIP - PGAS',
     description: "Provincial Gov't of Agusan del Sur",
@@ -66,6 +72,7 @@ const programCharts = computed(() => [
     emptyLabel: 'No PGAS demographic records found',
   },
   {
+    fund: 'DOLE',
     key: 'dole',
     title: 'GIP - DOLE',
     description: 'Department of Labor and Employment',
@@ -76,7 +83,7 @@ const programCharts = computed(() => [
     totals: totalDoleYearly.value,
     emptyLabel: 'No DOLE demographic records found',
   },
-])
+].filter((chart) => allowsFund(chart.fund)))
 
 const applicantsChart = computed(() => ({
   key: 'applicants',
@@ -98,7 +105,7 @@ const applicantsChart = computed(() => ({
       <div class="space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Government Internship Program (GIP)</h1>
         <p class="text-sm text-muted-foreground">
-          Deployed interns of PGAS and DOLE.
+          Deployed interns of {{ fundsLabel }}.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -159,7 +166,7 @@ const applicantsChart = computed(() => ({
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 class="text-lg font-semibold tracking-tight">Intern Demographics</h2>
-          <p class="text-sm text-muted-foreground">Yearly distribution by gender for PGAS and DOLE</p>
+          <p class="text-sm text-muted-foreground">Yearly distribution by gender for {{ fundsLabel }}</p>
         </div>
         <Button variant="outline" size="sm" class="self-start cursor-pointer sm:self-auto" @click="navigateToDetails()">
           View Details

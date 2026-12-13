@@ -47,6 +47,7 @@ import { getGipStatusBadgeClass } from '@/helpers/peso/provincialPeso/gipHelper'
 import { useTemplateRef } from 'vue'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useGipIdCard } from '@/composables/peso/provincialPeso/useGipIdCard'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const {
   intern,
@@ -104,10 +105,13 @@ const {
 
 const idPhotoInput = useTemplateRef<HTMLInputElement>('idPhotoInput')
 
-const programOptions = [
+// A Municipal PESO's interns are all DOLE-funded (migration 156)
+const { fundOptions } = useGipFunding()
+
+const programOptions = fundOptions([
   { value: 'PGAS', label: 'PGAS', logo: pgasLogo, description: 'Provincial · ₱479.35/day' },
   { value: 'DOLE', label: 'DOLE', logo: doleLogo, description: 'National · ₱475/day' },
-] as const
+] as const)
 
 const statusOptions = [
   { value: 'Active', label: 'Active (Ongoing Deployment)' },

@@ -51,6 +51,7 @@ import {
 } from '@/components/ui/popover'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { cn } from '@/lib/utils'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const {
   // State & Flags
@@ -116,10 +117,13 @@ const {
   getCandidateSwipeActions,
 } = useGipAddIntern()
 
-const programOptions = [
+// A Municipal PESO's interns are all DOLE-funded (migration 156)
+const { fundOptions } = useGipFunding()
+
+const programOptions = fundOptions([
   { value: 'PGAS', label: 'PGAS - Agusan del Sur', description: "Provincial Gov't funded · ₱479.35/day", logo: pgasLogo },
   { value: 'DOLE', label: 'DOLE - Field Office', description: 'National DOLE program · ₱475/day', logo: doleLogo },
-] as const
+] as const)
 
 function getScoreClass(score?: number | null) {
   const val = score ?? 0
