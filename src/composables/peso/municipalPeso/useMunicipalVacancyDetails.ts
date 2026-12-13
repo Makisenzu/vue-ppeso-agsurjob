@@ -82,8 +82,15 @@ export function useMunicipalVacancyDetails() {
     if (r.source === 'job_fair') {
       items.push(
         { label: 'Job Fair', value: r.job_fair_title ?? '—' },
-        { label: 'Held by', value: r.job_fair_town ?? 'Provincial PESO' },
+        { label: 'Held by', value: r.job_fair_town ?? 'PPESO' },
         { label: 'Job Fair Date', value: formatDisplayDateInWords(r.job_fair_date, '—') },
+      )
+    }
+    if (r.source === 'recruitment_activity') {
+      items.push(
+        { label: 'Activity', value: r.activity_type ?? '—' },
+        { label: 'Held by', value: r.activity_town ?? 'PPESO' },
+        { label: 'Activity Date', value: formatDisplayDateInWords(r.activity_date, '—') },
       )
     }
     return items

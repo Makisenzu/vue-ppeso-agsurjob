@@ -1,7 +1,7 @@
 import type { FitBand, JobVacancyFit } from '@/types/common/jobVacancyFit'
 
-/** Where a Municipal PESO vacancy row comes from (esmdd.municipal_vacancy_supply, migration 153) */
-export type MunicipalVacancySource = 'company' | 'job_fair'
+/** Where a Municipal PESO vacancy row comes from (esmdd.municipal_vacancy_supply, migrations 153, 156) */
+export type MunicipalVacancySource = 'company' | 'job_fair' | 'recruitment_activity'
 
 export type MunicipalVacancySupplyFilter = 'UNEMPLOYED' | 'ALL'
 
@@ -15,14 +15,19 @@ export interface MunicipalVacancyRow {
   job_fair_date: string | null
   /** The job fair's town; null for a company opening or a Provincial PESO job fair */
   job_fair_town: string | null
+  /** Recruitment activity job order: the activity, LRA / SRA, its first day and the town running it (null: PPESO) */
+  activity_id: string | null
+  activity_type: string | null
+  activity_date: string | null
+  activity_town: string | null
   position_title: string
   employer_name: string
   place: string
   slots: number
-  /** Company opening: valid until; job fair vacancy: the job fair's last day */
+  /** Company opening: valid until; job fair vacancy / job order: the event's last day */
   valid_until: string | null
   is_open: boolean
-  /** In the signed-in Municipal PESO's town (company: the employer's town; job fair: the fair's town) */
+  /** In the signed-in Municipal PESO's town (company: the employer's town; job fair / activity: the town running it) */
   is_my_town: boolean
   /** Every required skill by name */
   required_skills: string[]

@@ -22,7 +22,7 @@ const DEFAULT_FILTERS = DEFAULT_VACANCY_FILTERS
 const PAGE_SIZE = 10
 
 /**
- * Municipal PESO → Vacancies (view only): company openings and job fair vacancies across the province, each
+ * Municipal PESO → Vacancies (view only): company openings, job fair vacancies and recruitment activity job orders across the province, each
  * against how many of the town's own jobseekers have its required skills, so the office sees which demand,
  * at home or in other towns, it can supply.
  */
@@ -117,19 +117,24 @@ export function useMunicipalVacancies() {
 
   const subtitle = computed(
     () =>
-      `Company openings and job fair vacancies across the province, against the skills of ${municipality.value || 'your town'}'s own jobseekers.`,
+      `Company openings, job fair vacancies and recruitment activity job orders across the province, against the skills of ${municipality.value || 'your town'}'s own jobseekers.`,
   )
 
   const coverageLabel = (row: MunicipalVacancyRow) => COVERAGE_LABELS[vacancyCoverage(row)]
   const coverageClass = (row: MunicipalVacancyRow) => COVERAGE_BADGE_CLASSES[vacancyCoverage(row)]
   const sourceLabel = (row: MunicipalVacancyRow) => VACANCY_SOURCE_LABELS[row.source]
 
-  /** Company opening: its validity; job fair vacancy: the fair's name and date */
+  /** Company opening: its validity; job fair vacancy: the fair's name and date; job order: the activity's */
   function sourceDetail(row: MunicipalVacancyRow): string {
+    if (row.source === 'recruitment_activity') {
+      return [row.activity_type, row.activity_town ?? 'PPESO', row.activity_date ? formatDisplayDateInWords(row.activity_date) : '']
+        .filter(Boolean)
+        .join(' · ')
+    }
     if (row.source === 'job_fair') {
       return [
         row.job_fair_title,
-        row.job_fair_town ?? 'Provincial PESO',
+        row.job_fair_town ?? 'PPESO',
         row.job_fair_date ? formatDisplayDateInWords(row.job_fair_date) : '',
       ]
         .filter(Boolean)

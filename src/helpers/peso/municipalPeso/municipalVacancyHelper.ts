@@ -9,12 +9,14 @@ import type {
 export const VACANCY_SOURCE_LABELS: Record<MunicipalVacancySource, string> = {
   company: 'Company Opening',
   job_fair: 'Job Fair',
+  recruitment_activity: 'Recruitment Activity',
 }
 
 export const VACANCY_SOURCE_OPTIONS = [
   { value: 'ALL', label: 'All Sources' },
   { value: 'company', label: 'Company Openings' },
   { value: 'job_fair', label: 'Job Fair Vacancies' },
+  { value: 'recruitment_activity', label: 'Recruitment Activity Job Orders' },
 ]
 
 export const VACANCY_STATUS_OPTIONS = [
