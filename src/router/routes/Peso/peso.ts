@@ -1,12 +1,12 @@
 import type { RouteRecordRaw } from 'vue-router'
-import ProvincialPesoLayout from '@/layouts/ProvincialPesoLayout.vue'
-import MunicipalPesoLayout from '@/layouts/MunicipalPesoLayout.vue'
-import PPESODashboard from '@/components/peso/ProvincialPeso/PpesoHome.vue'
-import GipDashboard from '@/components/peso/ProvincialPeso/ESMDD/GIP/GipDashboard.vue'
-import SPESDashboard from '@/components/peso/ProvincialPeso/ESMDD/SPES/SPESDashboard.vue'
-import TupadDashboard from '@/components/peso/ProvincialPeso/ESMDD/TUPAD/TupadDashboard.vue'
-import FnplpDashboard from '@/components/peso/ProvincialPeso/ESMDD/FNPLP/FnplpDashboard.vue'
-import RecruitmentActivity from '@/components/peso/ProvincialPeso/ESMDD/RecruitmentActivity/RecruitmentActivity.vue'
+const ProvincialPesoLayout = () => import('@/layouts/ProvincialPesoLayout.vue')
+const MunicipalPesoLayout = () => import('@/layouts/MunicipalPesoLayout.vue')
+const PPESODashboard = () => import('@/components/peso/ProvincialPeso/PpesoHome.vue')
+const GipDashboard = () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipDashboard.vue')
+const SPESDashboard = () => import('@/components/peso/ProvincialPeso/ESMDD/SPES/SPESDashboard.vue')
+const TupadDashboard = () => import('@/components/peso/ProvincialPeso/ESMDD/TUPAD/TupadDashboard.vue')
+const FnplpDashboard = () => import('@/components/peso/ProvincialPeso/ESMDD/FNPLP/FnplpDashboard.vue')
+const RecruitmentActivity = () => import('@/components/peso/ProvincialPeso/ESMDD/RecruitmentActivity/RecruitmentActivity.vue')
 
 type PesoPrefix = 'provincial-peso' | 'municipal-peso'
 type PesoRole = 'provincial_peso' | 'municipal_peso'

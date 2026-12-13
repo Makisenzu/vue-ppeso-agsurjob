@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
-import ApplicantLayout from '@/layouts/ApplicantLayout.vue'
+const ApplicantLayout = () => import('@/layouts/ApplicantLayout.vue')
 export const applicantRoutes : RouteRecordRaw[] = [
   {
     path: '/app',

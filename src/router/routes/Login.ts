@@ -1,9 +1,9 @@
 import type { RouteRecordRaw } from 'vue-router'
-import AuthLayout from '@/layouts/auth/AuthLayout.vue'
-import LoginView from '@/views/auth/Login.vue'
-import SignupView from '@/views/auth/Signup.vue'
+const AuthLayout = () => import('@/layouts/auth/AuthLayout.vue')
+const LoginView = () => import('@/views/auth/Login.vue')
+const SignupView = () => import('@/views/auth/Signup.vue')
 import LandingView from '@/views/landing/Landing.vue'
-import WhatIsPesoView from '@/views/landing/WhatIsPeso.vue'
+const WhatIsPesoView = () => import('@/views/landing/WhatIsPeso.vue')
 import { useAuthStore } from '@/stores/common/auth'
 
 export const loginRoutes: RouteRecordRaw[] = [

@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
-import EmployerLayout from '@/layouts/EmployerLayout.vue'
+const EmployerLayout = () => import('@/layouts/EmployerLayout.vue')
 
 export const employerRoutes: RouteRecordRaw[] = [
   {

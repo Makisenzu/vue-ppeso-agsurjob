@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
-import AdminLayout from '@/layouts/AdminLayout.vue'
+const AdminLayout = () => import('@/layouts/AdminLayout.vue')
 
 export const adminRoutes: RouteRecordRaw[] = [
   {
