@@ -1,10 +1,12 @@
-import { ref, onMounted, h, type Component } from 'vue'
+import { computed, ref, onMounted, h, watch, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
+import { useDebounceFn } from '@vueuse/core'
 import type {
   ColumnDef,
   ColumnFiltersState,
   ExpandedState,
+  PaginationState,
   SortingState,
   VisibilityState,
 } from '@tanstack/vue-table'
@@ -20,7 +22,7 @@ import { ArrowUpDown, FileCheck, FileX } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { useSystemDirectoryStore } from '@/stores/admin/systemDirectoryStore'
-import type { DirectoryProfileRow } from '@/types/admin/systemDirectory'
+import type { DirectoryLocation, DirectoryPageQuery, DirectoryProfileRow } from '@/types/admin/systemDirectory'
 import {
   formatDate,
   getRoleBadgeVariant,
@@ -38,6 +40,8 @@ export function useSystemDirectory(actionTemplateRef?: Component) {
   const store = useSystemDirectoryStore()
   const {
     records,
+    totalCount,
+    locations,
     isLoading,
     isSubmitting,
     errorMessage,
@@ -49,6 +53,7 @@ export function useSystemDirectory(actionTemplateRef?: Component) {
   } = storeToRefs(store)
   const {
     fetchRecords,
+    fetchLocations,
     refreshRecords,
     openRecordDetails,
     closeRecordDetails,
@@ -70,6 +75,7 @@ export function useSystemDirectory(actionTemplateRef?: Component) {
   })
   const rowSelection = ref({})
   const expanded = ref<ExpandedState>({})
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   const columns: ColumnDef<DirectoryProfileRow>[] = [
     {
@@ -252,6 +258,14 @@ export function useSystemDirectory(actionTemplateRef?: Component) {
     get data() {
       return records.value
     },
+    // Filters, sort and paging run in the database (core.admin_directory_page)
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return totalCount.value
+    },
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -279,12 +293,122 @@ export function useSystemDirectory(actionTemplateRef?: Component) {
       get expanded() {
         return expanded.value
       },
+      get pagination() {
+        return pagination.value
+      },
     },
   })
 
+  // ─── Server-side query ───
+  const filterValue = (columnId: string): unknown => columnFilters.value.find((filter) => filter.id === columnId)?.value
+
+  const currentQuery = (): DirectoryPageQuery => {
+    const text = (columnId: string) => {
+      const value = filterValue(columnId)
+      return typeof value === 'string' ? value.trim() : ''
+    }
+    const hasDocuments = filterValue('hasDocuments')
+    const sort = sorting.value[0]
+    return {
+      search: text('firstname'),
+      region: text('region'),
+      province: text('province'),
+      geographic: text('geographic'),
+      barangay: text('barangay'),
+      status: text('status'),
+      hasDocuments: typeof hasDocuments === 'boolean' ? hasDocuments : null,
+      sort: sort?.id === 'firstname' ? 'firstname' : 'created_at',
+      desc: sort ? sort.desc : true,
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    }
+  }
+
+  const loadPage = () => fetchRecords(currentQuery())
+  // Typing in the name filter waits for a pause before asking the database
+  const loadPageDebounced = useDebounceFn(loadPage, 300)
+
+  // A new filter or sort starts again from the first page
+  watch([columnFilters, sorting], ([filters], [previousFilters]) => {
+    const searchChanged =
+      filters.find((filter) => filter.id === 'firstname')?.value !==
+      previousFilters?.find((filter) => filter.id === 'firstname')?.value
+    rowSelection.value = {}
+    if (pagination.value.pageIndex !== 0) {
+      pagination.value = { ...pagination.value, pageIndex: 0 }
+      return // the pagination watcher loads it
+    }
+    if (searchChanged) void loadPageDebounced()
+    else void loadPage()
+  }, { deep: true })
+
+  watch(pagination, () => {
+    rowSelection.value = {}
+    void loadPage()
+  }, { deep: true })
+
   onMounted(() => {
-    fetchRecords()
+    void loadPage()
+    void fetchLocations()
   })
+
+  // ─── Location filters (region → province → city → barangay) ───
+  const getColumnFilterValue = (columnId: string) => {
+    const value = table.getColumn(columnId)?.getFilterValue()
+    return typeof value === 'string' ? value : 'all'
+  }
+
+  const setColumnFilter = (columnId: string, value: unknown) => {
+    const normalizedValue = value === 'all' || value == null ? undefined : typeof value === 'string' ? value : String(value)
+    table.getColumn(columnId)?.setFilterValue(normalizedValue)
+  }
+
+  const setHierarchyFilter = (columnId: string, value: unknown, childColumnIds: string[]) => {
+    setColumnFilter(columnId, value)
+    childColumnIds.forEach((childColumnId) => setColumnFilter(childColumnId, 'all'))
+  }
+
+  // Options come from every place directory accounts are in (not just the page on screen)
+  const createLocationOptions = (
+    valueGetter: (location: DirectoryLocation) => string | null | undefined,
+    parentFilters: Array<{ columnId: string; getter: (location: DirectoryLocation) => string | null | undefined }> = []
+  ) =>
+    computed(() => {
+      const matching = locations.value.filter((location) =>
+        parentFilters.every(({ columnId, getter }) => {
+          const selectedValue = getColumnFilterValue(columnId)
+          return selectedValue === 'all' || getter(location) === selectedValue
+        })
+      )
+      return Array.from(
+        new Set(
+          matching
+            .map((location) => valueGetter(location)?.trim())
+            .filter((value): value is string => Boolean(value))
+        )
+      ).sort((first, second) => first.localeCompare(second))
+    })
+
+  const regionOptions = createLocationOptions((location) => location.region)
+  const provinceOptions = createLocationOptions(
+    (location) => location.province,
+    [{ columnId: 'region', getter: (location) => location.region }]
+  )
+  const cityOptions = createLocationOptions(
+    (location) => location.geographic,
+    [
+      { columnId: 'region', getter: (location) => location.region },
+      { columnId: 'province', getter: (location) => location.province },
+    ]
+  )
+  const barangayOptions = createLocationOptions(
+    (location) => location.barangay,
+    [
+      { columnId: 'region', getter: (location) => location.region },
+      { columnId: 'province', getter: (location) => location.province },
+      { columnId: 'geographic', getter: (location) => location.geographic },
+    ]
+  )
 
   const handleOpenRecordDetails = (record: DirectoryProfileRow) => {
     openRecordDetails(record)
@@ -295,6 +419,13 @@ export function useSystemDirectory(actionTemplateRef?: Component) {
     table,
     columns,
     records,
+    totalCount,
+    setColumnFilter,
+    setHierarchyFilter,
+    regionOptions,
+    provinceOptions,
+    cityOptions,
+    barangayOptions,
     isLoading,
     isSubmitting,
     errorMessage,

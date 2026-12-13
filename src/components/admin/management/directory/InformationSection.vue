@@ -66,7 +66,7 @@ const {
 } = storeToRefs(store)
 
 const {
-  fetchRecords,
+  loadRecordById,
   openEditDocumentStatusModal,
   closeEditDocumentStatusModal,
   updateDocumentStatus,
@@ -77,10 +77,8 @@ const {
 const profileId = computed(() => route.params.id as string)
 
 onMounted(async () => {
-  if (records.value.length === 0) {
-    await fetchRecords()
-  }
-  const found = records.value.find((r) => r.id === profileId.value)
+  // From the directory page on screen, or read on its own when opened by URL
+  const found = profileId.value ? await loadRecordById(profileId.value) : null
   if (found) {
     selectedRecord.value = found
   }

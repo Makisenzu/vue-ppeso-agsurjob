@@ -1,16 +1,31 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
-import type { DirectoryProfileRow, SubmittedDocument } from '@/types/admin/systemDirectory'
+import type { DirectoryLocation, DirectoryPageQuery, DirectoryProfileRow, SubmittedDocument } from '@/types/admin/systemDirectory'
 import { systemDirectoryService } from '@/services/admin/systemDirectoryService'
-import { getPersistentCacheValue } from '@/helpers/common/persistentCache'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 
-const SYSTEM_DIRECTORY_CACHE_KEY = 'admin:system-directory:records'
+const DEFAULT_DIRECTORY_QUERY: DirectoryPageQuery = {
+  search: '',
+  region: '',
+  province: '',
+  geographic: '',
+  barangay: '',
+  status: '',
+  hasDocuments: null,
+  sort: 'created_at',
+  desc: true,
+  pageIndex: 0,
+  pageSize: 10,
+}
 
 export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
   const toastAlert = useToastAlert()
 
+  // Only the page on screen; totalCount (all accounts matching the filters) comes from the database
   const records = shallowRef<DirectoryProfileRow[]>([])
+  const totalCount = ref<number>(0)
+  // Places the directory's accounts are in, for the location filters
+  const locations = shallowRef<DirectoryLocation[]>([])
   const isLoading = ref<boolean>(false)
   const isSubmitting = ref<boolean>(false)
   const errorMessage = ref<string | null>(null)
@@ -21,40 +36,55 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
   const isEditDocStatusOpen = ref<boolean>(false)
   const selectedDocument = ref<SubmittedDocument | null>(null)
 
-  const fetchRecords = async () => {
+  let lastQuery: DirectoryPageQuery = { ...DEFAULT_DIRECTORY_QUERY }
+  // Incremented per fetch so a slow response for an old page/filter can't overwrite a newer one
+  let fetchSequence = 0
+
+  /** Loads one page of the directory (the last query again when none is given). silent: no loading row. */
+  const fetchRecords = async (query: DirectoryPageQuery = lastQuery, silent = false) => {
+    lastQuery = { ...query }
+    const sequence = ++fetchSequence
     errorMessage.value = null
-
-    const cachedRecords = getPersistentCacheValue<DirectoryProfileRow[]>(SYSTEM_DIRECTORY_CACHE_KEY)
-    if (cachedRecords !== null) {
-      records.value = cachedRecords
-    }
-
-    isLoading.value = cachedRecords === null
+    if (!silent) isLoading.value = true
 
     try {
-      const fetched = await systemDirectoryService.fetchAllDirectoryRecords(false)
-      records.value = [...fetched]
+      const page = await systemDirectoryService.fetchDirectoryPage(lastQuery)
+      if (sequence !== fetchSequence) return
+      records.value = page.rows
+      totalCount.value = page.total
     } catch (err: any) {
+      if (sequence !== fetchSequence) return
       const msg = err.message || 'Failed to load system directory records.'
       errorMessage.value = msg
       toastAlert.error('Error Loading Directory', msg)
     } finally {
-      isLoading.value = false
+      if (sequence === fetchSequence) isLoading.value = false
+    }
+  }
+
+  const fetchLocations = async () => {
+    try {
+      locations.value = await systemDirectoryService.fetchDirectoryLocations()
+    } catch (err: any) {
+      console.warn('[systemDirectoryStore] Failed to load directory locations:', err)
     }
   }
 
   const refreshRecords = async () => {
-    errorMessage.value = null
-    isLoading.value = true
+    await fetchRecords(lastQuery)
+    if (!errorMessage.value) toastAlert.success('Data Refreshed', 'Directory records have been refreshed.')
+  }
 
+  /** One account by id: from the page on screen, else read on its own (details page opened by URL) */
+  const loadRecordById = async (profileId: string): Promise<DirectoryProfileRow | null> => {
+    const onPage = records.value.find((record) => record.id === profileId)
+    if (onPage) return onPage
+    isLoading.value = true
     try {
-      const fetched = await systemDirectoryService.fetchAllDirectoryRecords(true)
-      records.value = [...fetched]
-      toastAlert.success('Data Refreshed', 'Directory records have been refreshed.')
+      return await systemDirectoryService.fetchDirectoryRecordById(profileId)
     } catch (err: any) {
-      const msg = err.message || 'Failed to refresh system directory records.'
-      errorMessage.value = msg
-      toastAlert.error('Refresh Failed', msg)
+      toastAlert.error('Error Loading Directory', err.message || 'Failed to load the directory record.')
+      return null
     } finally {
       isLoading.value = false
     }
@@ -178,8 +208,8 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
         }
       }
 
-      // 4. Refetch records in background to ensure all calculated statuses (e.g. account profile status or company verification status) are synced with DB
-      fetchRecords()
+      // 4. Refetch the page in background to ensure all calculated statuses (e.g. account profile status or company verification status) are synced with DB
+      void fetchRecords(lastQuery, true)
 
       closeEditDocumentStatusModal()
       toastAlert.success('Document Status Updated', `File status changed to ${newStatus}.`)
@@ -203,6 +233,10 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
 
   return {
     records,
+    totalCount,
+    locations,
+    fetchLocations,
+    loadRecordById,
     isLoading,
     isSubmitting,
     errorMessage,

@@ -38,3 +38,34 @@ export interface SystemDirectoryState {
   isDetailsOpen: boolean
   isEditStatusOpen: boolean
 }
+
+/** What System Directory asks the database for (core.admin_directory_page, migration 162) */
+export interface DirectoryPageQuery {
+  search: string
+  region: string
+  province: string
+  geographic: string
+  barangay: string
+  status: string
+  /** null = either */
+  hasDocuments: boolean | null
+  sort: 'firstname' | 'created_at'
+  desc: boolean
+  pageIndex: number
+  pageSize: number
+}
+
+/** A row of core.admin_directory_page */
+export interface DirectoryPageDbRow {
+  profile: Database['core']['Tables']['profiles']['Row']
+  email: string | null
+  total_count: number | string
+}
+
+/** A place directory accounts are in (core.admin_directory_locations) */
+export interface DirectoryLocation {
+  region: string | null
+  province: string | null
+  geographic: string | null
+  barangay: string | null
+}

@@ -76,6 +76,12 @@ const {
   closeEditDocumentStatusModal,
   updateDocumentStatus,
   copyId,
+  setColumnFilter,
+  setHierarchyFilter,
+  regionOptions,
+  provinceOptions,
+  cityOptions,
+  barangayOptions,
 } = useSystemDirectory(ReuseTemplate)
 
 const showLoadingRow = computed(() => isLoading.value && records.value.length === 0)
@@ -98,62 +104,6 @@ watch(selectedRecord, (newVal) => {
   }
 })
 
-const getColumnFilterValue = (columnId: string) => {
-  const value = table.getColumn(columnId)?.getFilterValue()
-  return typeof value === 'string' ? value : 'all'
-}
-
-const setColumnFilter = (columnId: string, value: unknown) => {
-  const normalizedValue = value === 'all' || value == null ? undefined : typeof value === 'string' ? value : String(value)
-  table.getColumn(columnId)?.setFilterValue(normalizedValue)
-}
-
-const setHierarchyFilter = (columnId: string, value: unknown, childColumnIds: string[]) => {
-  setColumnFilter(columnId, value)
-  childColumnIds.forEach((childColumnId) => setColumnFilter(childColumnId, 'all'))
-}
-
-const createLocationOptions = (
-  valueGetter: (record: DirectoryProfileRow) => string | null | undefined,
-  parentFilters: Array<{ columnId: string; getter: (record: DirectoryProfileRow) => string | null | undefined }> = []
-) =>
-  computed(() => {
-    const filteredRecords = records.value.filter((record) => {
-      return parentFilters.every(({ columnId, getter }) => {
-        const selectedValue = getColumnFilterValue(columnId)
-        return selectedValue === 'all' || getter(record) === selectedValue
-      })
-    })
-
-    return Array.from(
-      new Set(
-        filteredRecords
-          .map((record) => valueGetter(record)?.trim())
-          .filter((value): value is string => Boolean(value))
-      )
-    ).sort((first, second) => first.localeCompare(second))
-  })
-
-const regionOptions = createLocationOptions((record) => record.region)
-const provinceOptions = createLocationOptions(
-  (record) => record.province,
-  [{ columnId: 'region', getter: (record) => record.region }]
-)
-const cityOptions = createLocationOptions(
-  (record) => record.geographic,
-  [
-    { columnId: 'region', getter: (record) => record.region },
-    { columnId: 'province', getter: (record) => record.province },
-  ]
-)
-const barangayOptions = createLocationOptions(
-  (record) => record.barangay,
-  [
-    { columnId: 'region', getter: (record) => record.region },
-    { columnId: 'province', getter: (record) => record.province },
-    { columnId: 'geographic', getter: (record) => record.geographic },
-  ]
-)
 
 // Edit document status state
 const selectedDocStatus = ref<string>('submitted')
