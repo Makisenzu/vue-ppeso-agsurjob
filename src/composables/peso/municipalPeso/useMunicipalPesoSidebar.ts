@@ -66,6 +66,11 @@ const programItems: MunicipalPesoSidebarItem[] = [
     icon: MapPinned,
     activePrefix: 'municipal-peso-recruitment-activity',
   },
+]
+
+// Own buttons beside the sections, so Programs stays short
+const standaloneItems: MunicipalPesoSidebarItem[] = [
+  { title: 'Vacancies', to: { name: 'municipal-peso-vacancies' }, icon: BriefcaseBusiness, activeFor: ['municipal-peso-vacancy'] },
   {
     title: 'Skills Training',
     to: { name: 'municipal-peso-skills-training' },
@@ -78,7 +83,6 @@ const programItems: MunicipalPesoSidebarItem[] = [
     icon: Leaf,
     activePrefix: 'municipal-peso-wellness',
   },
-  { title: 'Vacancies', to: { name: 'municipal-peso-vacancies' }, icon: BriefcaseBusiness, activeFor: ['municipal-peso-vacancy'] },
 ]
 
 /** A collapsible sidebar button holding a group of pages */
@@ -141,6 +145,7 @@ export function useMunicipalPesoSidebar() {
     registryItems,
     programItems,
     sections,
+    standaloneItems,
     coordinationItems,
     townLogoUrl,
     collapsedLogo,

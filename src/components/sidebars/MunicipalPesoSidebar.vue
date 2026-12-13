@@ -33,6 +33,7 @@ import { useMunicipalPesoSidebar } from '@/composables/peso/municipalPeso/useMun
 const {
   generalItems,
   sections,
+  standaloneItems,
   coordinationItems,
   townLabel,
   townLogoUrl,
@@ -188,6 +189,16 @@ const {
                   </SidebarMenuItem>
                 </template>
               </template>
+
+              <!-- Vacancies, Skills Training and Wellness: their own buttons, outside Programs -->
+              <SidebarMenuItem v-for="item in standaloneItems" :key="item.title">
+                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
+                  <AppLink :to="item.to" @click="collapseSidebar">
+                    <component :is="item.icon" />
+                    <span>{{ item.title }}</span>
+                  </AppLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
 
