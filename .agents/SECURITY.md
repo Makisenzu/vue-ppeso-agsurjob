@@ -233,7 +233,7 @@ renders as view-only for the reader:
 | "Add the employers joining this job fair…" | "San Francisco PESO hasn't added any employers to this job fair yet." |
 | Upload tile, "Images or PDF, up to 20MB each", "0 / 10" | the files, or "No attachments." |
 | Edit → Save / Cancel | nothing (no `v-else` fallthrough) |
-| — | "Run by San Francisco PESO · view only" |
+| — | "San Francisco" (the municipality only: no "Run by", never "view only", AGENTS.md rule 24) |
 
 #### Rules
 
@@ -246,6 +246,8 @@ renders as view-only for the reader:
 > 3. A read-only route (route meta `readOnly`, e.g. a jobseeker opened from a vacancy) hides every section's
 >    Edit and its Save / Cancel group, and goes back to the page it came from (route meta `backTo`).
 > 4. The UI is never the only guard: RLS still refuses the write.
+> 5. Never label a screen "view only" / "read only". Name the owner: the municipality only (no "Run by") on a detail page, a
+>    Municipality column (PPESO for Provincial PESO's own rows) in a list (AGENTS.md rule 24).
 
 ---
 

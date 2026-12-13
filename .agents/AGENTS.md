@@ -247,7 +247,12 @@ Component (.vue) ──► Composable (useXxx) ──► Store (xxxStore) ──
 >     owns (Provincial PESO on a Municipal PESO's job fair, a Municipal PESO on another town's or Provincial PESO's),
 >     hide every owner-facing thing, not just the buttons: "Add…" empty states, upload hints and limits ("up to
 >     20MB", "0 / 10"), Edit / Save / Cancel groups, row actions. Show neutral text naming the owner instead
->     ("San Francisco PESO hasn't added any employers yet") and a "Run by … · view only" line. The UI check must
+>     ("San Francisco PESO hasn't added any employers yet") and the owning municipality's name (rule 24). The UI check must
 >     match the RLS rule exactly (e.g. `useJobFairAccess`: own town only, never "any Municipal PESO"). Watch
 >     `v-if` / `v-else` pairs: hiding an Edit button must not reveal its `v-else`. See
 >     [`SECURITY.md`](.agents/SECURITY.md) §4.4.
+> 24. **DO NOT label a screen or record "view only" (or "read only").** A view-only reader just doesn't get the owner's
+>     controls (rule 23); they don't need a label telling them so. Name the owner instead: on a detail page,
+>     just the municipality ("San Francisco": no "Run by", no "PESO", nothing after it); in a list Provincial PESO
+>     sees, put the owner in its own centered **Municipality** column instead of a line under the title. Provincial
+>     PESO's own records (municipality `NULL`) show **PPESO** in both places, never "Provincial PESO". See [`SECURITY.md`](.agents/SECURITY.md) §4.4.
