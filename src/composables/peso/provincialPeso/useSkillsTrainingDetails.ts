@@ -35,6 +35,7 @@ import type {
   SkillsTrainingParticipant,
 } from '@/types/peso/provincialPeso/skillsTraining'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const todayIso = () => format(new Date(), 'yyyy-MM-dd')
 
@@ -43,6 +44,7 @@ const todayIso = () => format(new Date(), 'yyyy-MM-dd')
  * PESO adds participants from the applicant registry and keeps each one's current status up to date.
  */
 export function useSkillsTrainingDetails() {
+  const { townName } = useTownScope()
   const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
@@ -253,6 +255,8 @@ export function useSkillsTrainingDetails() {
 
   function openAddDialog() {
     store.resetCandidates()
+    // A Municipal PESO adds its own town's jobseekers
+    if (townName.value) candidateFilters.value.municipality = townName.value
     pickedCandidates.value = new Map()
     isAddDialogOpen.value = true
     void store.loadCandidates()

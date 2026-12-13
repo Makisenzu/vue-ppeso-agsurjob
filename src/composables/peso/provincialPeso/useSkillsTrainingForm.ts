@@ -20,6 +20,7 @@ import {
   SKILLS_TRAINING_ATTACHMENT_MAX_SIZE_MB,
 } from '@/types/peso/provincialPeso/skillsTraining'
 import type { SkillsTraining, SkillsTrainingFormValues } from '@/types/peso/provincialPeso/skillsTraining'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const NO_MUNICIPALITY = 'NONE'
 
@@ -36,6 +37,7 @@ const OTHER_AGENCY = '__other__'
 
 /** The Add / Edit Training sheet of the two training pages. `onSaved` gets the training's id and whether it is new. */
 export function useSkillsTrainingForm(onSaved?: (id: string, created: boolean) => void) {
+  const { townName, townOptions } = useTownScope()
   const store = useSkillsTrainingStore()
   const skillStore = useSkillListStore()
   const { isSavingTraining, filterOptions } = storeToRefs(store)
@@ -123,7 +125,8 @@ export function useSkillsTrainingForm(onSaved?: (id: string, created: boolean) =
     Object.assign(form, { open: true, id, values, errors: {}, otherAgency: !!agency && !knownAgencies.value.includes(agency) })
   }
 
-  const openCreate = (prefill: Partial<SkillsTrainingFormValues> = {}) => open(null, { ...emptyTrainingForm(), ...prefill })
+  const openCreate = (prefill: Partial<SkillsTrainingFormValues> = {}) =>
+    open(null, { ...emptyTrainingForm(), ...(townName.value ? { municipality: townName.value } : {}), ...prefill })
   const openEdit = (training: SkillsTraining) => open(training.id, toTrainingForm(training))
 
   // ─── Skills: one or more, added one at a time from the Skill List ───
@@ -173,10 +176,13 @@ export function useSkillsTrainingForm(onSaved?: (id: string, created: boolean) =
     },
   })
 
-  const municipalityOptions = [
-    { value: NO_MUNICIPALITY, label: 'Not specified' },
-    ...LANDING_MUNICIPALITIES.map((municipality) => ({ value: municipality.name, label: municipality.name })),
-  ]
+  // A Municipal PESO's trainings are in its own town
+  const municipalityOptions = computed(() =>
+    townOptions([
+      { value: NO_MUNICIPALITY, label: 'Not specified' },
+      ...LANDING_MUNICIPALITIES.map((municipality) => ({ value: municipality.name, label: municipality.name })),
+    ]),
+  )
 
   const municipalityModel = computed<SearchSelectValue>({
     get: () => form.values.municipality || NO_MUNICIPALITY,

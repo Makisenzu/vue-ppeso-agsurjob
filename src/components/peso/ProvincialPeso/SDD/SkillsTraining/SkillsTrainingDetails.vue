@@ -27,6 +27,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { useSkillsTrainingDetails } from '@/composables/peso/provincialPeso/useSkillsTrainingDetails'
 import SkillsTrainingFormAttachments from './SkillsTrainingFormAttachments.vue'
 import SkillsTrainingAttachmentGallery from './SkillsTrainingAttachmentGallery.vue'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const {
   training,
@@ -102,6 +103,9 @@ const {
   confirmDeleteTraining,
   goBack,
 } = useSkillsTrainingDetails()
+
+// A Municipal PESO adds its own town's jobseekers: no municipality filter
+const { isTownOffice } = useTownScope()
 </script>
 
 <template>
@@ -474,11 +478,12 @@ const {
         </DialogHeader>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div class="relative sm:col-span-2">
+          <div :class="['relative', isTownOffice ? 'sm:col-span-3' : 'sm:col-span-2']">
             <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input v-model="candidateFilters.search" placeholder="Search name or municipality..." class="pl-8" aria-label="Search applicants" />
+            <Input v-model="candidateFilters.search" :placeholder="isTownOffice ? 'Search name...' : 'Search name or municipality...'" class="pl-8" aria-label="Search applicants" />
           </div>
           <SearchSelect
+            v-if="!isTownOffice"
             v-model="candidateFilters.municipality"
             :options="candidateMunicipalityOptions"
             class="w-full"
