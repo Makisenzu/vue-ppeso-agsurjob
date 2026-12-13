@@ -69,12 +69,19 @@ export function useJobFairs() {
           row.original.description
             ? h('div', { class: 'line-clamp-1 text-xs text-muted-foreground' }, row.original.description)
             : null,
-          // Provincial PESO sees every town's job fairs: name the town that runs this one
-          !isMunicipal.value && row.original.municipality
-            ? h('div', { class: 'text-xs text-muted-foreground' }, `Run by ${row.original.municipality} PESO`)
-            : null,
         ]),
     },
+    // Provincial PESO sees every town's job fairs: name the town that runs each one
+    ...(isMunicipal.value
+      ? []
+      : [
+          {
+            id: 'municipality',
+            accessorFn: (row) => row.municipality ?? 'PPESO',
+            header: centeredHeader('Municipality'),
+            cell: ({ getValue }) => h('div', { class: 'whitespace-nowrap text-center text-sm' }, String(getValue())),
+          } satisfies ColumnDef<JobFairWithCounts>,
+        ]),
     {
       accessorKey: 'start_date',
       header: centeredHeader('Schedule'),
