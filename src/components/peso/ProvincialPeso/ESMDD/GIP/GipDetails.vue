@@ -422,7 +422,7 @@ const programTabs = [
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">{{ intern.fullName }}</p>
               <p class="truncate text-xs text-muted-foreground">
-                {{ intern.program }} · {{ intern.municipality }} · {{ intern.status }}
+                <template v-if="!isDoleOnly">{{ intern.program }} · </template>{{ intern.municipality }} · {{ intern.status }}
                 <span v-if="intern.status === 'Active' && intern.currentAppointment?.isExpired" class="text-destructive">· Term expired</span>
                 <span v-else-if="intern.status === 'Active' && intern.currentAppointment?.isExpiringSoon" class="text-warning">· Ends in {{ intern.daysRemaining }}d</span>
               </p>
@@ -461,7 +461,7 @@ const programTabs = [
                   </Checkbox>
                 </TableHead>
                 <TableHead class="min-w-50">Intern</TableHead>
-                <TableHead>Program</TableHead>
+                <TableHead v-if="!isDoleOnly">Program</TableHead>
                 <TableHead>Municipality & Barangay</TableHead>
                 <TableHead>Assigned Office</TableHead>
                 <TableHead>Appointment Period</TableHead>
@@ -483,7 +483,7 @@ const programTabs = [
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell v-for="c in 6" :key="c"><Skeleton class="h-4 w-20" /></TableCell>
+                  <TableCell v-for="c in isDoleOnly ? 4 : 5" :key="c"><Skeleton class="h-4 w-20" /></TableCell>
                   <TableCell><Skeleton class="ml-auto h-8 w-28" /></TableCell>
                 </TableRow>
               </template>
@@ -518,7 +518,7 @@ const programTabs = [
                     </div>
                   </TableCell>
 
-                  <TableCell class="text-sm font-medium">{{ intern.program }}</TableCell>
+                  <TableCell v-if="!isDoleOnly" class="text-sm font-medium">{{ intern.program }}</TableCell>
 
                   <TableCell>
                     <div class="flex flex-col">
@@ -608,12 +608,12 @@ const programTabs = [
 
               <!-- Empty State -->
               <TableRow v-else class="hover:bg-transparent">
-                <TableCell colspan="8" class="p-0 whitespace-normal">
+                <TableCell :colspan="isDoleOnly ? 7 : 8" class="p-0 whitespace-normal">
                   <Empty class="py-10">
                     <EmptyHeader>
                       <EmptyTitle>No matching interns</EmptyTitle>
                       <EmptyDescription>
-                        Try adjusting the search keyword, LPII zone, or program filters.
+                        Try adjusting the search keyword, LPII zone{{ isDoleOnly ? '' : ', or program' }} filters.
                       </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>

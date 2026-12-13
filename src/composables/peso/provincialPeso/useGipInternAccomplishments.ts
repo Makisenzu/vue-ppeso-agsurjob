@@ -19,6 +19,7 @@ import { ALL_MONTHS, formatPeriodRange, monthFilterOptions, periodInMonth } from
 import { downloadGipAccomplishmentPdf, printGipAccomplishment } from '@/helpers/common/gipAccomplishmentReportHelper'
 import type { GipAppointmentRecord, GipInternRecord } from '@/types/peso/provincialPeso/gip'
 import { GIP_ACCOMPLISHMENT_BADGE_CLASS, type GipAccomplishmentRow } from '@/types/common/gipAccomplishment'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const errorMessageOf = (error: unknown, fallback: string) => (error instanceof Error && error.message) || fallback
 const AUDIT_TABLE = 'esmdd.gip_accomplishments'
@@ -41,6 +42,7 @@ export interface GipInternTermRow {
  * Report contents and files are personal data: opening or saving one is logged (PRIVACY.md rule 5).
  */
 export function useGipInternAccomplishments(intern: Ref<GipInternRecord | null>) {
+  const { isDoleOnly } = useGipFunding()
   const toastAlert = useToastAlert()
   const { openDocument, downloadDocument } = usePrivateDocuments()
 
@@ -138,7 +140,7 @@ export function useGipInternAccomplishments(intern: Ref<GipInternRecord | null>)
 
   // Read-only: terms are managed on the intern page (Renew / Conclude), so this table has no select column or
   // bulk delete (DESIGN.md §13.1 rule 8)
-  const termColumns: ColumnDef<GipInternTermRow>[] = [
+  const allTermColumns: ColumnDef<GipInternTermRow>[] = [
     {
       id: 'term',
       accessorFn: (row) => row.term.termNumber,
@@ -192,6 +194,8 @@ export function useGipInternAccomplishments(intern: Ref<GipInternRecord | null>)
         ]),
     },
   ]
+  // A Municipal PESO's interns are all DOLE-funded: no Program column (migration 156)
+  const termColumns = allTermColumns.filter((c) => !(isDoleOnly.value && c.id === 'program'))
 
   const termSorting = ref<SortingState>([{ id: 'term', desc: true }])
   const termTable = useVueTable({

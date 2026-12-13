@@ -118,7 +118,7 @@ const {
 } = useGipAddIntern()
 
 // A Municipal PESO's interns are all DOLE-funded (migration 156)
-const { fundOptions } = useGipFunding()
+const { fundOptions, isDoleOnly } = useGipFunding()
 
 const programOptions = fundOptions([
   { value: 'PGAS', label: 'PGAS - Agusan del Sur', description: "Provincial Gov't funded · ₱479.35/day", logo: pgasLogo },
@@ -516,8 +516,8 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
           </CardDescription>
         </CardHeader>
         <CardContent class="grid gap-6">
-          <!-- Program -->
-          <div class="grid gap-2">
+          <!-- Program (Provincial PESO only: a Municipal PESO's interns are DOLE) -->
+          <div v-if="!isDoleOnly" class="grid gap-2">
             <Label>GIP Program Affiliation</Label>
             <div role="radiogroup" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button

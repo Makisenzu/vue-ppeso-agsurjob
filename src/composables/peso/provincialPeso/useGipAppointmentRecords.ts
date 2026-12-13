@@ -24,6 +24,7 @@ import {
 } from '@/helpers/peso/provincialPeso/gipAppointmentRecordHelper'
 import type { SavedGipAppointmentRecord } from '@/types/peso/provincialPeso/gipAppointmentRecord'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const AUDIT_TABLE = 'esmdd.gip_appointment_records'
 const PAGE_SIZE = 10
@@ -82,6 +83,7 @@ export function recordPeriod(record: SavedGipAppointmentRecord): string {
  * Records list interns' names and addresses, so viewing or exporting one is logged (PRIVACY.md rule 5).
  */
 export function useGipAppointmentRecords() {
+  const { isDoleOnly } = useGipFunding()
   const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const toastAlert = useToastAlert()
@@ -294,7 +296,7 @@ export function useGipAppointmentRecords() {
       () => h(icon, { class: 'size-4' }),
     )
 
-  const columns: ColumnDef<SavedGipAppointmentRecord>[] = [
+  const allColumns: ColumnDef<SavedGipAppointmentRecord>[] = [
     {
       id: 'select',
       enableSorting: false,
@@ -361,6 +363,8 @@ export function useGipAppointmentRecords() {
       },
     },
   ]
+  // A Municipal PESO's interns are all DOLE-funded: no Program column (migration 156)
+  const columns = allColumns.filter((c) => !(isDoleOnly.value && c.id === 'program'))
 
   // Unsorted, the list keeps the service's order: newest saved first
   const sorting = ref<SortingState>([])

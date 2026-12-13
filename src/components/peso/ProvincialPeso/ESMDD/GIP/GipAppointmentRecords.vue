@@ -21,6 +21,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGipAppointmentRecords } from '@/composables/peso/provincialPeso/useGipAppointmentRecords'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const {
   records,
@@ -59,6 +60,9 @@ const {
   programBadgeClass,
   goBack,
 } = useGipAppointmentRecords()
+
+// A Municipal PESO's interns are all DOLE-funded: no program to show or pick (migration 156)
+const { isDoleOnly } = useGipFunding()
 </script>
 
 <template>
@@ -107,6 +111,7 @@ const {
             </Button>
           </div>
           <SearchSelect
+            v-if="!isDoleOnly"
             v-model="programFilter"
             :options="programFilterOptions"
             class="w-full"

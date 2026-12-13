@@ -106,7 +106,7 @@ const {
 const idPhotoInput = useTemplateRef<HTMLInputElement>('idPhotoInput')
 
 // A Municipal PESO's interns are all DOLE-funded (migration 156)
-const { fundOptions } = useGipFunding()
+const { fundOptions, isDoleOnly } = useGipFunding()
 
 const programOptions = fundOptions([
   { value: 'PGAS', label: 'PGAS', logo: pgasLogo, description: 'Provincial · ₱479.35/day' },
@@ -282,8 +282,8 @@ const statusOptions = [
           <CardDescription>Update the intern's program, station, supervisor, stipend, period and status.</CardDescription>
         </CardHeader>
         <CardContent class="grid gap-4">
-          <!-- Funding Program -->
-          <div class="grid gap-2">
+          <!-- Funding Program (Provincial PESO only: a Municipal PESO's interns are DOLE) -->
+          <div v-if="!isDoleOnly" class="grid gap-2">
             <Label>Funding Program</Label>
             <div role="radiogroup" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button

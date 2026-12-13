@@ -36,6 +36,7 @@ import SearchSelect from '@/components/SearchSelect.vue'
 import type { DirectoryRow } from '@/types/common/directory'
 import { useGipRenewAppointment } from '@/composables/peso/provincialPeso/useGipRenewAppointment'
 import { getGipStatusBadgeClass } from '@/helpers/peso/provincialPeso/gipHelper'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const {
   intern,
@@ -64,6 +65,9 @@ const {
   submitRenewal,
   submitConclusion,
 } = useGipRenewAppointment()
+
+// A Municipal PESO's interns are all DOLE-funded: no program to show or pick (migration 156)
+const { isDoleOnly } = useGipFunding()
 </script>
 
 <template>
@@ -244,7 +248,7 @@ const {
             >
               <!-- Funding program -->
               <FormField v-slot="{ value, handleChange }" name="program">
-                <FormItem>
+                <FormItem v-show="!isDoleOnly">
                   <FormLabel>Funding Program</FormLabel>
                   <FormControl>
                     <div role="radiogroup" class="grid grid-cols-1 gap-3 sm:grid-cols-2">

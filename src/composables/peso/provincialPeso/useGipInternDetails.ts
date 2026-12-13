@@ -15,12 +15,14 @@ import type { GipApplicantDocumentRow } from '@/types/common/gipProgram'
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date'
 import { formatDeploymentPeriod } from '@/composables/peso/provincialPeso/useGipBulkDeploy'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 /**
  * One GIP intern's page (/gip/details/:id): deployment details, documents, and inline edit.
  * The intern comes from the route, so the page survives a reload or a shared link; `?edit=1` opens it in edit mode.
  */
 export function useGipInternDetails() {
+  const { isDoleOnly } = useGipFunding()
   const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
@@ -183,7 +185,8 @@ export function useGipInternDetails() {
   function startEdit() {
     if (intern.value) {
       editForm.value = {
-        program: intern.value.program,
+        // A Municipal PESO's interns are all DOLE-funded (migration 156)
+        program: isDoleOnly.value ? 'DOLE' : intern.value.program,
         assignedOffice: intern.value.assignedOffice,
         supervisor: intern.value.supervisor,
         stipend: intern.value.stipend,

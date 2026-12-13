@@ -64,6 +64,7 @@ import { Calendar } from '@/components/ui/calendar'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { DirectoryRow } from '@/types/common/directory'
+import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const page = useGipApplicantsPage()
 
@@ -89,6 +90,9 @@ const {
   download: downloadRecord,
   print: printRecord,
 } = useGipAppointmentRecord()
+
+// A Municipal PESO's interns are all DOLE-funded: no program to show or pick (migration 156)
+const { isDoleOnly } = useGipFunding()
 // The section components (GipApplicants/*.vue) read and edit the same state
 provideGipApplicantsPage(page)
 
@@ -1054,7 +1058,7 @@ const {
 
         <!-- Program affiliation -->
         <FormField v-slot="{ value, handleChange }" name="program">
-          <FormItem>
+          <FormItem v-show="!isDoleOnly">
             <FormLabel>GIP Program Affiliation</FormLabel>
             <FormControl>
               <div role="radiogroup" class="grid gap-3 sm:grid-cols-2">
