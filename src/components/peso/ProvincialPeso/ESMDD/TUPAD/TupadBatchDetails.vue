@@ -52,6 +52,7 @@ import {
   getTupadStatusBadgeClass,
 } from '@/helpers/peso/provincialPeso/tupadHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const {
   table,
@@ -103,6 +104,9 @@ const {
   getRowSwipeActions,
   getRowCard,
 } = useTupadBatchDetails()
+
+// A Municipal PESO works on one town: barangays instead of municipalities
+const { isTownOffice } = useTownScope()
 
 // Links stay inside the signed-in PESO's own section (provincial / municipal)
 const { pesoRoute } = usePesoScope()
@@ -281,7 +285,7 @@ const { pesoRoute } = usePesoScope()
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div class="flex-1 space-y-1.5">
           <Label for="tupad-picker-search">Search</Label>
-          <Input id="tupad-picker-search" v-model="pickerSearch" placeholder="Name or municipality..." />
+          <Input id="tupad-picker-search" v-model="pickerSearch" :placeholder="isTownOffice ? 'Name or barangay...' : 'Name or municipality...'" />
         </div>
         <div class="space-y-1.5 sm:w-40">
           <Label for="tupad-days">Days of work</Label>
@@ -320,7 +324,7 @@ const { pesoRoute } = usePesoScope()
                 />
               </TableHead>
               <TableHead>Applicant</TableHead>
-              <TableHead>Municipality</TableHead>
+              <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality' }}</TableHead>
               <TableHead>Income</TableHead>
               <TableHead>Requirements</TableHead>
             </TableRow>
@@ -340,7 +344,7 @@ const { pesoRoute } = usePesoScope()
                 />
               </TableCell>
               <TableCell class="font-medium">{{ formatTupadApplicantName(row) }}</TableCell>
-              <TableCell class="whitespace-nowrap text-sm">{{ getTupadMunicipality(row.applicant) }}</TableCell>
+              <TableCell class="whitespace-nowrap text-sm">{{ isTownOffice ? getTupadBarangay(row.applicant) : getTupadMunicipality(row.applicant) }}</TableCell>
               <TableCell class="whitespace-nowrap text-sm tabular-nums">{{ formatTupadIncome(row.monthly_income) }}</TableCell>
               <TableCell>
                 <Badge

@@ -27,6 +27,7 @@ import {
   formatTupadDate,
   formatTupadIncome,
   getTupadMunicipality,
+  getTupadBarangay,
   getTupadStatusBadgeClass,
 } from '@/helpers/peso/provincialPeso/tupadHelper'
 import {
@@ -45,6 +46,7 @@ import {
 } from '@/types/peso/provincialPeso/tupad'
 import { normalizeStatusRemarks, refineStatusRemarks, requiresStatusRemarks } from '@/helpers/common/statusRemarksHelper'
 import { useStatusRemarks } from '@/composables/common/useStatusRemarks'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const reviewSchema = toTypedSchema(
   z
@@ -121,6 +123,8 @@ function toFormValues(row: TupadApplicantWithRegistry): typeof INITIAL_VALUES {
  * review sheet.
  */
 export function useTupadApplicants() {
+  // A Municipal PESO works on one town: barangays instead of municipalities
+  const { isTownOffice } = useTownScope()
   const store = useTupadStore()
   const {
     tupadApplicants,
@@ -157,7 +161,7 @@ export function useTupadApplicants() {
   // Mobile card + swipe actions (DESIGN.md 13.2): the same handlers as the desktop buttons, Delete first (outer edge)
   const getRowCard = (row: TupadApplicantWithRegistry): SwipeCard => ({
     title: formatTupadApplicantName(row),
-    subtitle: [getTupadMunicipality(row.applicant), row.status].filter(Boolean).join(' · '),
+    subtitle: [isTownOffice.value ? getTupadBarangay(row.applicant) : getTupadMunicipality(row.applicant), row.status].filter(Boolean).join(' · '),
   })
   const getRowSwipeActions = (row: TupadApplicantWithRegistry): SwipeAction[] => [
     { id: 'delete', label: 'Delete', icon: Trash2, dismiss: false, onSelect: () => requestDeleteApplicants([row]) },
@@ -195,8 +199,8 @@ export function useTupadApplicants() {
     },
     {
       id: 'municipality',
-      accessorFn: (row) => getTupadMunicipality(row.applicant),
-      header: sortableHeader('Municipality'),
+      accessorFn: (row) => (isTownOffice.value ? getTupadBarangay(row.applicant) : getTupadMunicipality(row.applicant)),
+      header: sortableHeader(isTownOffice.value ? 'Barangay' : 'Municipality'),
       filterFn: 'equalsString',
       cell: ({ getValue }) => h('div', { class: 'whitespace-nowrap text-sm' }, getValue() as string),
     },

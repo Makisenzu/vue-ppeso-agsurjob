@@ -30,6 +30,7 @@ import {
   isTupadBatchReady,
 } from '@/helpers/peso/provincialPeso/tupadHelper'
 import { TUPAD_STATUSES, type TupadMember, type TupadStatus } from '@/types/peso/provincialPeso/tupad'
+import { useTownScope } from '@/composables/peso/useTownScope'
 
 const daysSchema = z.coerce
   .number({ invalid_type_error: 'Enter the number of days.' })
@@ -53,6 +54,8 @@ const MEMBER_INITIAL_VALUES = {
 
 /** Batch details — the beneficiaries of one TUPAD batch, adding more from the TUPAD applicant pool, and their daily attachments. */
 export function useTupadBatchDetails() {
+  // A Municipal PESO works on one town: barangays instead of municipalities
+  const { isTownOffice } = useTownScope()
   const route = useRoute()
   const store = useTupadStore()
   const {
@@ -122,7 +125,7 @@ export function useTupadBatchDetails() {
     { id: 'edit', label: 'Edit', icon: Pencil, dismiss: false, onSelect: () => openEditMember(row) },
   ]
 
-  const columns: ColumnDef<TupadMember>[] = [
+  const allColumns: ColumnDef<TupadMember>[] = [
     {
       id: 'name',
       accessorFn: (row) => formatTupadMemberName(row),
@@ -196,6 +199,8 @@ export function useTupadBatchDetails() {
         ]),
     },
   ]
+  // A Municipal PESO works on one town: no Municipality column
+  const columns = allColumns.filter((c) => !(isTownOffice.value && c.id === 'municipality'))
 
   const table = useVueTable({
     get data() {
