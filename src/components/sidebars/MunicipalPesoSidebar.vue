@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Home, ChevronUp, UserRound } from '@lucide/vue'
+import { Home, ChevronRight, ChevronUp, UserRound } from '@lucide/vue'
 
 import {
   Sidebar,
@@ -10,6 +10,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarHeader,
   SidebarFooter,
 } from '@/components/ui/sidebar'
@@ -22,14 +25,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMunicipalPesoSidebar } from '@/composables/peso/municipalPeso/useMunicipalPesoSidebar'
 
 const {
   generalItems,
-  registryItems,
-  programItems,
+  sections,
   coordinationItems,
   townLabel,
   townLogoUrl,
@@ -43,6 +46,7 @@ const {
   isVerified,
   isLoading,
   isActive,
+  isSectionActive,
   collapseSidebar,
   handleSignOut,
 } = useMunicipalPesoSidebar()
@@ -139,32 +143,51 @@ const {
           </SidebarGroupContent>
 
           <div class="my-1 h-px bg-sidebar-border" />
-          <SidebarGroupLabel>Registry</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem v-for="item in registryItems" :key="item.title">
-                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
-                  <AppLink :to="item.to" @click="collapseSidebar">
-                    <component :is="item.icon" />
-                    <span>{{ item.title }}</span>
-                  </AppLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
+              <template v-for="section in sections" :key="section.title">
+                <!-- Expanded (and the mobile sheet): one collapsible button per section -->
+                <Collapsible
+                  v-if="state === 'expanded' || isMobile"
+                  as-child
+                  :default-open="isSectionActive(section)"
+                  class="group/collapsible"
+                >
+                  <SidebarMenuItem>
+                    <CollapsibleTrigger as-child>
+                      <SidebarMenuButton :tooltip="section.title" :is-active="isSectionActive(section)">
+                        <component :is="section.icon" />
+                        <span>{{ section.title }}</span>
+                        <ChevronRight class="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                      </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <SidebarMenuSub>
+                        <SidebarMenuSubItem v-for="item in section.items" :key="item.title">
+                          <SidebarMenuSubButton as-child :is-active="isActive(item)">
+                            <AppLink :to="item.to" @click="collapseSidebar">
+                              <component :is="item.icon" />
+                              <span>{{ item.title }}</span>
+                            </AppLink>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      </SidebarMenuSub>
+                    </CollapsibleContent>
+                  </SidebarMenuItem>
+                </Collapsible>
 
-          <div class="my-1 h-px bg-sidebar-border" />
-          <SidebarGroupLabel>Programs</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem v-for="item in programItems" :key="item.title">
-                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
-                  <AppLink :to="item.to" @click="collapseSidebar">
-                    <component :is="item.icon" />
-                    <span>{{ item.title }}</span>
-                  </AppLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+                <!-- Collapsed to icons: sub-menus can't open, so every page keeps its own icon -->
+                <template v-else>
+                  <SidebarMenuItem v-for="item in section.items" :key="item.title">
+                    <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
+                      <AppLink :to="item.to" @click="collapseSidebar">
+                        <component :is="item.icon" />
+                        <span>{{ item.title }}</span>
+                      </AppLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </template>
+              </template>
             </SidebarMenu>
           </SidebarGroupContent>
 

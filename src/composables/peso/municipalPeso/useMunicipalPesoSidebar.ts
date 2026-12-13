@@ -10,6 +10,7 @@ import {
   Hammer,
   IdCardLanyard,
   LayoutDashboard,
+  LayoutGrid,
   Leaf,
   MapPinned,
   Send,
@@ -80,6 +81,19 @@ const programItems: MunicipalPesoSidebarItem[] = [
   { title: 'Vacancies', to: { name: 'municipal-peso-vacancies' }, icon: BriefcaseBusiness, activeFor: ['municipal-peso-vacancy'] },
 ]
 
+/** A collapsible sidebar button holding a group of pages */
+export interface MunicipalPesoSidebarSection {
+  title: string
+  icon: Component
+  items: MunicipalPesoSidebarItem[]
+}
+
+// Collapsible so the sidebar stays short; the section of the open page starts expanded
+const sections: MunicipalPesoSidebarSection[] = [
+  { title: 'Registry', icon: UsersRound, items: registryItems },
+  { title: 'Programs', icon: LayoutGrid, items: programItems },
+]
+
 const coordinationItems: MunicipalPesoSidebarItem[] = [
   { title: 'Endorsements', to: { name: 'municipal-peso-endorsements' }, icon: Send },
 ]
@@ -114,6 +128,9 @@ export function useMunicipalPesoSidebar() {
     )
   }
 
+  /** True when the open page is one of the section's */
+  const isSectionActive = (section: MunicipalPesoSidebarSection) => section.items.some(isActive)
+
   /** Closes the mobile sheet after a link is picked; the desktop sidebar stays as it is */
   function collapseSidebar() {
     if (isMobile.value) setOpenMobile(false)
@@ -123,6 +140,7 @@ export function useMunicipalPesoSidebar() {
     generalItems,
     registryItems,
     programItems,
+    sections,
     coordinationItems,
     townLogoUrl,
     collapsedLogo,
@@ -136,6 +154,7 @@ export function useMunicipalPesoSidebar() {
     isVerified,
     isLoading,
     isActive,
+    isSectionActive,
     collapseSidebar,
     handleSignOut,
   }
