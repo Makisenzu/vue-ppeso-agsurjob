@@ -203,7 +203,7 @@ const programTabs = [
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">GIP Tracker</h1>
         <p class="text-sm text-muted-foreground">
-          Interns deployments and appointments.
+          Interns and their appointments.
         </p>
       </div>
 
@@ -436,7 +436,7 @@ const programTabs = [
             <Empty class="py-10">
               <EmptyHeader>
                 <EmptyTitle>No matching interns</EmptyTitle>
-                <EmptyDescription>Try adjusting the search or filters.</EmptyDescription>
+                <EmptyDescription>Try another search or filter.</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
                 <Button size="sm" variant="outline" class="cursor-pointer" @click="resetFilters">
@@ -617,7 +617,7 @@ const programTabs = [
                     <EmptyHeader>
                       <EmptyTitle>No matching interns</EmptyTitle>
                       <EmptyDescription>
-                        Try adjusting the search keyword, LPII zone{{ isDoleOnly ? '' : ', or program' }} filters.
+                        Try another search or filter.
                       </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>

@@ -99,8 +99,8 @@ const { isDoleOnly } = useGipFunding()
             <EmptyTitle>{{ intern ? 'No active appointment' : 'Intern not found' }}</EmptyTitle>
             <EmptyDescription>
               {{ intern
-                ? `${intern.fullName}'s internship is ${intern.status.toLowerCase()}; there is no appointment to renew or conclude.`
-                : 'This GIP intern record may have been removed.' }}
+                ? `${intern.fullName}'s internship is ${intern.status.toLowerCase()}; nothing to renew.`
+                : 'It may have been removed.' }}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -196,7 +196,7 @@ const { isDoleOnly } = useGipFunding()
       <Card class="min-w-0 lg:col-span-3">
         <CardHeader>
           <CardTitle class="text-base">Decision</CardTitle>
-          <CardDescription>Renew the appointment for another term, or conclude the internship.</CardDescription>
+          <CardDescription>Renew for another term, or conclude.</CardDescription>
         </CardHeader>
         <CardContent class="grid min-w-0 grid-cols-1 gap-6">
           <div class="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist">

@@ -313,8 +313,7 @@ const {
       <DialogHeader>
         <DialogTitle>Return report</DialogTitle>
         <DialogDescription>
-          {{ reportToReturn ? formatPeriod(reportToReturn.period_start, reportToReturn.period_end) : '' }} ·
-          the intern sees your remarks, updates the report and submits it again.
+          {{ reportToReturn ? formatPeriod(reportToReturn.period_start, reportToReturn.period_end) : '' }} · the intern revises and resubmits.
         </DialogDescription>
       </DialogHeader>
       <div class="grid gap-2">

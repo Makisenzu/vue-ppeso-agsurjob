@@ -228,7 +228,7 @@ const { isTownOffice } = useTownScope()
           <Empty class="py-10">
             <EmptyHeader>
               <EmptyTitle>No matching applicants</EmptyTitle>
-              <EmptyDescription>Try adjusting the search or filters.</EmptyDescription>
+              <EmptyDescription>Try another search or filter.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button size="sm" variant="outline" class="cursor-pointer" @click="resetFilters">
@@ -570,7 +570,7 @@ const { isTownOffice } = useTownScope()
                   <EmptyHeader>
                     <EmptyTitle>No matching applicants</EmptyTitle>
                     <EmptyDescription>
-                      Try adjusting the search keyword, LPII zone, or status filters.
+                      Try another search or filter.
                     </EmptyDescription>
                   </EmptyHeader>
                   <EmptyContent>

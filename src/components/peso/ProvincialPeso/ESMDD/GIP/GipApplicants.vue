@@ -246,7 +246,7 @@ const {
           <div class="space-y-1.5">
             <DialogTitle>Batch Import GIP Applicants</DialogTitle>
             <DialogDescription>
-              Upload an Excel spreadsheet (.xlsx, .csv) or scanned DOLE NSRP Form 1 PDFs (2 pages per applicant).
+              Excel or CSV, or scanned NSRP Form 1 PDFs (2 pages each).
             </DialogDescription>
           </div>
           <Button variant="outline" size="sm" class="shrink-0 cursor-pointer" @click="downloadTemplate">
@@ -480,7 +480,7 @@ const {
         <DialogTitle>Existing applicant record found</DialogTitle>
         <DialogDescription>
           <strong class="font-medium text-foreground">{{ duplicateCandidate ? `${duplicateCandidate.firstName} ${duplicateCandidate.surname}` : '' }}</strong>
-          matches an existing profile in the provincial database.
+          matches an existing profile.
         </DialogDescription>
       </DialogHeader>
 
@@ -744,7 +744,7 @@ const {
       <DialogHeader class="border-b p-6 pr-14">
         <DialogTitle>Edit Scanned Applicant</DialogTitle>
         <DialogDescription>
-          Review and correct the extracted OCR fields before adding them to the GIP registry.
+          Check the scanned fields before adding.
           <template v-if="editingCandidate?.pageRange"> Source: <span class="font-mono">{{ editingCandidate.pageRange }}</span>.</template>
         </DialogDescription>
         <div class="pt-1">
@@ -1023,7 +1023,7 @@ const {
           <SheetTitle>Bulk GIP Deployment</SheetTitle>
           <SheetDescription>
             Deploy {{ deployableApplicants.length }} selected applicant{{ deployableApplicants.length === 1 ? '' : 's' }}
-            with the same program, station, stipend, and period.
+            with the same details.
           </SheetDescription>
         </SheetHeader>
 
@@ -1046,7 +1046,7 @@ const {
               </EmptyMedia>
               <EmptyTitle>No eligible applicants</EmptyTitle>
               <EmptyDescription>
-                Every selected applicant is already Hired or Rejected.
+                All are already Hired or Rejected.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

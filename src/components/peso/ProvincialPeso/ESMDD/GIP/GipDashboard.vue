@@ -74,7 +74,7 @@ const programCharts = computed(() => [
     data: pgasYearlyData.value,
     config: pgasConfig,
     totals: totalPgasYearly.value,
-    emptyLabel: 'No PGAS demographic records found',
+    emptyLabel: 'No PGAS interns yet',
   },
   {
     fund: 'DOLE',
@@ -86,20 +86,20 @@ const programCharts = computed(() => [
     data: doleYearlyData.value,
     config: doleConfig,
     totals: totalDoleYearly.value,
-    emptyLabel: 'No DOLE demographic records found',
+    emptyLabel: 'No DOLE interns yet',
   },
 ].filter((chart) => allowsFund(chart.fund)))
 
 const applicantsChart = computed(() => ({
   key: 'applicants',
   title: 'GIP - All Applicants',
-  description: 'Overall applicant pool by gender',
+  description: 'Applicants by gender',
   logo: gipLogo,
   fallback: 'GIP',
   data: applicantsYearlyData.value,
   config: applicantsConfig,
   totals: totalApplicantsYearly.value,
-  emptyLabel: 'No applicant demographic records found',
+  emptyLabel: 'No applicants yet',
 }))
 </script>
 
@@ -324,7 +324,7 @@ const applicantsChart = computed(() => ({
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 class="text-lg font-semibold tracking-tight">Intern Demographics</h2>
-            <p class="text-sm text-muted-foreground">Yearly distribution by gender for {{ fundsLabel }}</p>
+            <p class="text-sm text-muted-foreground">{{ fundsLabel }} interns per year, by gender</p>
           </div>
           <Button variant="outline" size="sm" class="self-start cursor-pointer sm:self-auto" @click="navigateToDetails()">
             View Details
@@ -407,7 +407,7 @@ const applicantsChart = computed(() => ({
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 class="text-lg font-semibold tracking-tight">GIP Applicants</h2>
-            <p class="text-sm text-muted-foreground">Yearly distribution of all GIP applicants across {{ areaLabel }}</p>
+            <p class="text-sm text-muted-foreground">Applicants per year, by gender</p>
           </div>
           <Button variant="outline" size="sm" class="self-start cursor-pointer sm:self-auto" @click="navigateToApplicants()">
             View Details

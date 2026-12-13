@@ -81,7 +81,7 @@ const kpis = computed(() => [
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">GIP Applicants Priority Ranking</h1>
         <p class="text-sm text-muted-foreground">
-          Auto-calculated priority rankings based on applicants' submitted documents.
+          Applicants ranked by their documents.
         </p>
       </div>
 
@@ -193,7 +193,7 @@ const kpis = computed(() => [
         >
           <template #empty>
             <p class="py-8 text-center text-sm text-muted-foreground">
-              {{ hasActiveFilters ? 'No applicants match the current search or filters.' : 'No priority applicants yet.' }}
+              {{ hasActiveFilters ? 'Try another search or filter.' : 'No priority applicants yet.' }}
             </p>
           </template>
         </SwipeCardList>
@@ -239,7 +239,7 @@ const kpis = computed(() => [
                     <EmptyHeader>
                       <EmptyTitle>No priority applicants found</EmptyTitle>
                       <EmptyDescription>
-                        {{ hasActiveFilters ? 'No applicants match the current search or filters.' : 'Priority scores appear once applicants are registered.' }}
+                        {{ hasActiveFilters ? 'Try another search or filter.' : 'No applicants scored yet.' }}
                       </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent v-if="hasActiveFilters">

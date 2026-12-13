@@ -151,8 +151,8 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Deploy GIP Intern</h1>
       <p class="text-sm text-muted-foreground">
         {{ activeStep === 'select-applicant'
-          ? 'Step 1 of 2 · Select one or more applicants from the registry.'
-          : `Step 2 of 2 · Assign the ${selectedCount === 1 ? 'applicant' : `${selectedCount} applicants`} to a government station or office.` }}
+          ? 'Step 1 of 2 · Pick applicants.'
+          : 'Step 2 of 2 · Assign a station.' }}
       </p>
     </div>
 
@@ -387,7 +387,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
                     <EmptyHeader>
                       <EmptyTitle>No candidates match your criteria</EmptyTitle>
                       <EmptyDescription>
-                        Try adjusting the search, unchecking "Hide already deployed", or turning off the priority filter.
+                        Try another search or filter.
                       </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
@@ -454,7 +454,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
         <CardHeader class="flex flex-row items-start justify-between gap-3">
           <div class="space-y-1">
             <CardTitle class="text-base">{{ selectedCount }} applicants selected</CardTitle>
-            <CardDescription>They will all be deployed with the parameters below.</CardDescription>
+            <CardDescription>All get the details below.</CardDescription>
           </div>
           <Button variant="outline" size="sm" class="shrink-0 cursor-pointer" @click="activeStep = 'select-applicant'">
             Change Selection
@@ -517,7 +517,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
         <CardHeader>
           <CardTitle class="text-base">Deployment Parameters</CardTitle>
           <CardDescription>
-            Configure the host agency, station assignment, daily stipend, and duration period.
+            Station, stipend and period.
           </CardDescription>
         </CardHeader>
         <CardContent class="grid gap-6">

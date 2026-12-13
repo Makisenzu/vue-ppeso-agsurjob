@@ -171,7 +171,7 @@ const statusOptions = [
         <Empty class="py-10">
           <EmptyHeader>
             <EmptyTitle>Intern not found</EmptyTitle>
-            <EmptyDescription>This GIP intern record may have been removed.</EmptyDescription>
+            <EmptyDescription>It may have been removed.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button size="sm" variant="outline" class="cursor-pointer" @click="goBack">Back to Interns</Button>
@@ -216,7 +216,7 @@ const statusOptions = [
         <Card class="min-w-0">
           <CardHeader>
             <CardTitle class="text-base">Documents Submitted</CardTitle>
-            <CardDescription>Open or download the soft copies the applicant uploaded.</CardDescription>
+            <CardDescription>Files the applicant uploaded.</CardDescription>
           </CardHeader>
           <CardContent class="grid gap-3">
             <div v-if="isLoadingDocuments" class="grid gap-2">
@@ -279,7 +279,7 @@ const statusOptions = [
       <Card v-else class="min-w-0">
         <CardHeader>
           <CardTitle class="text-base">Edit Deployment</CardTitle>
-          <CardDescription>Update the intern's program, station, supervisor, stipend, period and status.</CardDescription>
+          <CardDescription>Station, supervisor, stipend, period and status.</CardDescription>
         </CardHeader>
         <CardContent class="grid gap-4">
           <!-- Funding Program (Provincial PESO only: a Municipal PESO's interns are DOLE) -->
