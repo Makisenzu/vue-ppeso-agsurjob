@@ -76,25 +76,26 @@ export const notificationService = {
   },
 
   /**
-   * Live INSERT / UPDATE events for the user's notifications (system.notifications is published by
-   * migration 054; RLS still limits events to the recipient). Returns the unsubscribe function.
+   * Live INSERT / UPDATE events for the user's notifications: a private Broadcast topic per recipient
+   * (migration 158 sends each written row once; only the recipient may join). Returns the unsubscribe function.
    */
   subscribe(
     userId: string,
     handlers: { onInsert: (row: NotificationRow) => void; onUpdate: (row: NotificationRow) => void },
   ): () => void {
-    const filter = `recipient_id=eq.${userId}`
     const channel = supabase
-      .channel(`notifications:${userId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'system', table: 'notifications', filter }, (payload) =>
-        handlers.onInsert(payload.new as NotificationRow),
-      )
-      .on('postgres_changes', { event: 'UPDATE', schema: 'system', table: 'notifications', filter }, (payload) =>
-        handlers.onUpdate(payload.new as NotificationRow),
-      )
-      .subscribe()
+      .channel(`notifications:${userId}`, { config: { private: true } })
+      .on('broadcast', { event: 'INSERT' }, ({ payload }) => handlers.onInsert(payload as NotificationRow))
+      .on('broadcast', { event: 'UPDATE' }, ({ payload }) => handlers.onUpdate(payload as NotificationRow))
+
+    // Private topics are authorized with the user's JWT (realtime.messages policy, 158)
+    let closed = false
+    void supabase.realtime.setAuth().then(() => {
+      if (!closed) channel.subscribe()
+    })
 
     return () => {
+      closed = true
       void supabase.removeChannel(channel)
     }
   },
