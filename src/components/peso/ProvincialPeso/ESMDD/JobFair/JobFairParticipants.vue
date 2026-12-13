@@ -85,7 +85,7 @@ const { pesoRoute } = usePesoScope()
               <Badge variant="outline" :class="jobFairStatusClass">{{ jobFair.status }}</Badge>
             </div>
             <!-- Only the office that runs a job fair changes it (migrations 148, 149); others view it -->
-            <p v-if="!canManageJobFair" class="text-sm text-muted-foreground">Run by {{ jobFairOwner }} · view only</p>
+            <p v-if="!canManageJobFair" class="text-sm text-muted-foreground">{{ jobFair.municipality ?? 'PPESO' }}</p>
             <p class="text-base font-medium text-muted-foreground">{{ jobFairSchedule }}</p>
             <p v-if="jobFair.description" class="max-w-3xl text-sm text-muted-foreground">{{ jobFair.description }}</p>
             <AppLink
