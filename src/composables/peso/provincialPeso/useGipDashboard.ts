@@ -1,4 +1,4 @@
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useGipStore } from '@/stores/peso/provincialPeso/gipStore'
@@ -65,6 +65,15 @@ export function useGipDashboard() {
     fetchDetailsData()
   })
 
+  // ─── Municipal PESO: the page as a bento of plain cards (DOLE interns only, migration 156) ───
+  /** The four totals around the two charts: first two above, last two below */
+  const townStats = computed(() => [
+    { id: 'interns', label: 'DOLE Interns', value: totalDoleYearly.value.total, hint: 'Deployed by your office', onClick: () => navigateToDetails() },
+    { id: 'applicants', label: 'Applicants', value: totalApplicantsYearly.value.total, hint: 'Every GIP application', onClick: () => navigateToApplicants() },
+    { id: 'male', label: 'Male Interns', value: overallMaleInterns.value, hint: 'All years', onClick: undefined },
+    { id: 'female', label: 'Female Interns', value: overallFemaleInterns.value, hint: 'All years', onClick: undefined },
+  ])
+
   return {
     // Data & State
     pgasYearlyData,
@@ -87,6 +96,7 @@ export function useGipDashboard() {
     applicantsConfig: applicantsChartConfig,
     formatTickYear,
     formatTooltipLabel,
+    townStats,
 
     // Navigation & Actions
     navigateToDetails,
