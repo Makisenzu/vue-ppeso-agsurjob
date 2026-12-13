@@ -12,6 +12,7 @@ import {
   type SpesFormRow,
 } from '@/types/peso/provincialPeso/spes'
 import { normalizeStatusRemarks, refineStatusRemarks, requiresStatusRemarks } from '@/helpers/common/statusRemarksHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const spesReviewSchema = toTypedSchema(
   z
@@ -80,6 +81,7 @@ function toFormValues(row: SpesFormRow): typeof INITIAL_VALUES {
  * editor for the applicant's details.
  */
 export function useSpesApplicantForm() {
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useSpesStore()
   const { reviewingForm, isSubmitting, formAttachments, isLoadingAttachments } = storeToRefs(store)
@@ -107,7 +109,7 @@ export function useSpesApplicantForm() {
     const formId = reviewingForm.value?.id
     if (!formId || isSubmitting.value) return
     closeReviewDialog()
-    void router.push({ name: 'provincial-peso-spes-applicants-details', params: { id: formId } })
+    void router.push({ name: pesoRoute('provincial-peso-spes-applicants-details'), params: { id: formId } })
   }
 
   const submitReview = handleSubmit(async (formValues) => {

@@ -42,7 +42,7 @@ export const RECOMMENDATION_ACTION: Record<TrainingRecommendationAction, { label
  */
 export function useTrainingRecommendations() {
   const router = useRouter()
-  const { isMunicipal, isProvincial, municipality } = usePesoScope()
+  const { isMunicipal, isProvincial, municipality, pesoRoute } = usePesoScope()
   const store = useTrainingRecommendationsStore()
   const { rows, filters, batchSize, isLoading, loadError } = storeToRefs(store)
 
@@ -113,14 +113,19 @@ export function useTrainingRecommendations() {
   const viewSkill = (row: TrainingRecommendation) =>
     void router.push({ name: 'provincial-peso-skills-demand-skill', params: { skillId: String(row.skill_id) } })
 
-  /** Opens Add Training with the skill, the town with the biggest gap and a title filled in (Provincial PESO) */
+  /** Opens Add Training with the skill, the town (a Municipal PESO's own, else the biggest gap) and a title filled in */
   const planTraining = (row: TrainingRecommendation) =>
     void router.push({
-      name: 'provincial-peso-skills-training',
-      query: { skill: String(row.skill_id), municipality: row.places[0]?.place ?? undefined, title: `${row.skill_name} Training` },
+      name: pesoRoute('provincial-peso-skills-training'),
+      query: {
+        skill: String(row.skill_id),
+        municipality: (isMunicipal.value ? municipality.value : row.places[0]?.place) || undefined,
+        title: `${row.skill_name} Training`,
+      },
     })
 
-  const canPlan = (row: TrainingRecommendation) => isProvincial.value && row.action === 'TRAIN'
+  // Both offices run their own trainings (migration 156)
+  const canPlan = (row: TrainingRecommendation) => row.action === 'TRAIN'
 
   // ─── Table ───
   const placesText = (row: TrainingRecommendation) => row.places.map((p) => `${p.place} (${p.gap.toLocaleString()})`).join(', ')
@@ -244,7 +249,7 @@ export function useTrainingRecommendations() {
     return actions
   }
 
-  const goToTrainings = () => router.push({ name: 'provincial-peso-skills-training' })
+  const goToTrainings = () => router.push({ name: pesoRoute('provincial-peso-skills-training') })
 
   return {
     rows,

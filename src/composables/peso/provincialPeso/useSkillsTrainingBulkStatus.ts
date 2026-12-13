@@ -14,6 +14,7 @@ import {
   validateBulkStatusForm,
   type BulkStatusFormErrors,
 } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const todayIso = () => format(new Date(), 'yyyy-MM-dd')
 
@@ -23,6 +24,7 @@ const todayIso = () => format(new Date(), 'yyyy-MM-dd')
  * employer and date hired. One participant is updated in a Sheet on the training's page instead.
  */
 export function useSkillsTrainingBulkStatus() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useSkillsTrainingStore()
@@ -36,7 +38,7 @@ export function useSkillsTrainingBulkStatus() {
       .filter(Boolean),
   )
 
-  const backTo = computed(() => ({ name: 'provincial-peso-skills-training-details', params: { id: trainingId.value } }))
+  const backTo = computed(() => ({ name: pesoRoute('provincial-peso-skills-training-details'), params: { id: trainingId.value } }))
 
   const form = reactive({
     values: toBulkStatusForm([]),

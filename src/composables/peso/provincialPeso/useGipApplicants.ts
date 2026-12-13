@@ -15,8 +15,10 @@ import {
 } from '@/helpers/peso/provincialPeso/gipHelper'
 import type { GipApplicantRecord } from '@/types/peso/provincialPeso/gip'
 import { useProfileAvatars } from '@/composables/common/useProfileAvatar'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useGipApplicants() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useGipStore()
@@ -104,7 +106,7 @@ export function useGipApplicants() {
     const query = { ...route.query }
     delete query.applicantId
     if (route.params.id) {
-      router.push({ name: 'provincial-peso-gip-applicants', query })
+      router.push({ name: pesoRoute('provincial-peso-gip-applicants'), query })
     } else {
       router.push({ query })
     }
@@ -162,11 +164,11 @@ export function useGipApplicants() {
   )
 
   function goBack() {
-    router.push({ name: 'provincial-peso-gip' })
+    router.push({ name: pesoRoute('provincial-peso-gip') })
   }
 
   function navigateToPriority() {
-    router.push({ name: 'provincial-peso-gip-priority' })
+    router.push({ name: pesoRoute('provincial-peso-gip-priority') })
   }
 
   // ─── Status Tab Toggle Helper ───

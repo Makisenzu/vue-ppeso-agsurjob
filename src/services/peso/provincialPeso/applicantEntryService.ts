@@ -301,11 +301,12 @@ export const applicantEntryService = {
       return results
     }
 
+    // GIP, SPES and TUPAD belong to whoever entered the jobseeker (migrations 152, 155, 156): a town's own
+    // jobseekers join the town's programs, everyone else's join Provincial PESO's. A Municipal PESO's referral of
+    // someone it did not enter is endorsed to Provincial PESO by the database instead.
     const isMunicipal = await isMunicipalPesoSession()
-    if (isMunicipal) {
-      if (applicant.entered_by === 'municipal_peso' && hasTupadReferral(programs)) {
-        results.push(await this.referToTupadSummary(applicant))
-      }
+    const isTownEntered = applicant.entered_by === 'municipal_peso'
+    if (isMunicipal !== isTownEntered) {
       return results
     }
 

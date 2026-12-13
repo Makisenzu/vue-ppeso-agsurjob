@@ -134,6 +134,237 @@ const tupadRoutes = (P: PesoPrefix, R: PesoRole): RouteRecordRaw => ({
   ],
 })
 
+/** Skills Training pages (Trainings Conducted; each office sees only its own trainings, migration 156), shared by both offices like Job Fair.
+ * Breadcrumbs: Skills Training > Training Details */
+const skillsTrainingRoutes = (P: PesoPrefix, R: PesoRole): RouteRecordRaw => ({
+  path: 'skills-training',
+  meta: { breadcrumb: 'Skills Training', breadcrumbTo: { name: `${P}-skills-training` } },
+  children: [
+    // Trainings Conducted: the module's main page
+    {
+      path: '',
+      name: `${P}-skills-training`,
+      component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainings.vue'),
+      meta: { breadcrumb: false, requiresAuth: true, role: R },
+    },
+    // Declared before ':id' so "recommendations" is not read as a training id
+    {
+      path: 'recommendations',
+      name: `${P}-training-recommendations`,
+      component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/TrainingRecommendations.vue'),
+      meta: { breadcrumb: 'Recommended Trainings', requiresAuth: true, role: R },
+    },
+    // A training's page, with the bulk Update Status page under it: Training Details > Update Status
+    {
+      path: ':id',
+      meta: { breadcrumb: 'Training Details', breadcrumbTo: { name: `${P}-skills-training-details` } },
+      children: [
+        {
+          path: '',
+          name: `${P}-skills-training-details`,
+          component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainingDetails.vue'),
+          meta: { breadcrumb: false, requiresAuth: true, role: R },
+        },
+        // The selected participants at once (?ids=a,b,c); one participant is a Sheet on the training's page
+        {
+          path: 'update-status',
+          name: `${P}-skills-training-bulk-status`,
+          component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainingBulkStatus.vue'),
+          meta: { requiresAuth: true, role: R, breadcrumb: 'Update Status' },
+        },
+      ],
+    },
+  ],
+})
+
+/** Free Wellness Services pages (each office sees only its own services, migration 156), shared by both offices like Job Fair.
+ * Breadcrumbs: Free Wellness Services > Demonstrators | Service Details */
+const wellnessRoutes = (P: PesoPrefix, R: PesoRole): RouteRecordRaw => ({
+  path: 'wellness-services',
+  meta: { breadcrumb: 'Free Wellness Services', breadcrumbTo: { name: `${P}-wellness-services` } },
+  children: [
+    {
+      path: '',
+      name: `${P}-wellness-services`,
+      component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessServices.vue'),
+      meta: { breadcrumb: false, requiresAuth: true, role: R },
+    },
+    // Declared before ':id' so "new" and "demonstrators" are not read as a service id
+    {
+      path: 'new',
+      name: `${P}-wellness-service-new`,
+      component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessServiceCreate.vue'),
+      meta: { breadcrumb: 'Add Wellness Service', requiresAuth: true, role: R },
+    },
+    {
+      path: 'demonstrators',
+      name: `${P}-wellness-demonstrators`,
+      component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessDemonstrators.vue'),
+      meta: { breadcrumb: 'Demonstrators', requiresAuth: true, role: R },
+    },
+    {
+      path: ':id',
+      name: `${P}-wellness-service-details`,
+      component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessServiceDetails.vue'),
+      meta: { breadcrumb: 'Service Details', requiresAuth: true, role: R },
+    },
+  ],
+})
+
+/** GIP pages (each office sees only its own applicants and interns, migration 156), shared by both offices like Job Fair.
+ * Breadcrumbs: GIP > Details > Deploy Intern | Appointments | Intern Details > Renew Appointment / GIP > Applicants > Applicant Details / Priority Ranking */
+const gipRoutes = (P: PesoPrefix, R: PesoRole): RouteRecordRaw => ({
+  path: 'gip',
+  meta: { breadcrumb: 'GIP', breadcrumbTo: { name: `${P}-gip` } },
+  children: [
+    {
+      path: '',
+      name: `${P}-gip`,
+      component: GipDashboard,
+      meta: { breadcrumb: false, requiresAuth: true, role: R },
+    },
+    {
+      path: 'details',
+      meta: { breadcrumb: 'Details', breadcrumbTo: { name: `${P}-gip-details` } },
+      children: [
+        {
+          path: '',
+          name: `${P}-gip-details`,
+          component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipDetails.vue'),
+          meta: { breadcrumb: false, requiresAuth: true, role: R },
+        },
+        {
+          path: 'deploy',
+          name: `${P}-gip-add`,
+          component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipAddIntern.vue'),
+          meta: { requiresAuth: true, role: R, breadcrumb: 'Deploy Intern' },
+        },
+        // Saved Appointment Records (View Appointments): Details > Appointments
+        {
+          path: 'appointments',
+          name: `${P}-gip-appointments`,
+          component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipAppointmentRecords.vue'),
+          meta: { requiresAuth: true, role: R, breadcrumb: 'Appointments' },
+        },
+        // An intern's own page (view + edit), with renewal under it: Details > Intern Details > Renew Appointment
+        {
+          path: ':id',
+          meta: { breadcrumb: 'Intern Details', breadcrumbTo: { name: `${P}-gip-intern` } },
+          children: [
+            {
+              path: '',
+              name: `${P}-gip-intern`,
+              component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipInternDetails.vue'),
+              meta: { breadcrumb: false, requiresAuth: true, role: R },
+            },
+            {
+              path: 'renew',
+              name: `${P}-gip-renew`,
+              component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipRenewAppointment.vue'),
+              meta: { requiresAuth: true, role: R, breadcrumb: 'Renew Appointment' },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      path: 'applicants',
+      meta: { breadcrumb: 'Applicants', breadcrumbTo: { name: `${P}-gip-applicants` } },
+      children: [
+        {
+          path: '',
+          name: `${P}-gip-applicants`,
+          component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipApplicants.vue'),
+          meta: { breadcrumb: false, requiresAuth: true, role: R },
+        },
+        {
+          path: 'priority',
+          name: `${P}-gip-priority`,
+          component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipPriorityApplicants.vue'),
+          meta: { requiresAuth: true, role: R, breadcrumb: 'Priority Ranking' },
+        },
+        {
+          path: ':id',
+          name: `${P}-gip-applicant-details`,
+          component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipApplicants.vue'),
+          meta: { requiresAuth: true, role: R, breadcrumb: 'Applicant Details' },
+        },
+      ],
+    },
+  ],
+})
+
+/** SPES pages (each office sees only its own applicants; a town works within its slots, migration 156), shared by both offices like Job Fair.
+ * Breadcrumbs: SPES > Applicants > New Applicant / Details; Provincial PESO also has SPES > Town Slots */
+const spesRoutes = (P: PesoPrefix, R: PesoRole): RouteRecordRaw => ({
+  path: 'spes',
+  meta: { breadcrumb: 'SPES', breadcrumbTo: { name: `${P}-spes` } },
+  children: [
+    {
+      path: '',
+      name: `${P}-spes`,
+      component: SPESDashboard,
+      meta: { breadcrumb: false, requiresAuth: true, role: R },
+    },
+    {
+      path: 'applicants',
+      meta: { breadcrumb: 'Applicants', breadcrumbTo: { name: `${P}-spes-applicants` } },
+      children: [
+        {
+          path: '',
+          name: `${P}-spes-applicants`,
+          component: () => import('@/components/peso/ProvincialPeso/ESMDD/SPES/SpesApplicants.vue'),
+          meta: { breadcrumb: false, requiresAuth: true, role: R },
+        },
+        {
+          path: 'new',
+          name: `${P}-spes-applicants-new`,
+          component: () => import('@/components/peso/ProvincialPeso/ESMDD/SPES/SpesEntryForm.vue'),
+          meta: { requiresAuth: true, role: R, breadcrumb: 'New Applicant' },
+        },
+        {
+          path: ':id',
+          name: `${P}-spes-applicants-details`,
+          component: () => import('@/components/peso/ProvincialPeso/ESMDD/SPES/SpesEntryForm.vue'),
+          meta: { requiresAuth: true, role: R, breadcrumb: 'Details' },
+        },
+      ],
+    },
+    // Provincial PESO grants towns SPES slots (counts only); a town sets its own on its SPES page
+    ...(P === 'provincial-peso'
+      ? [
+          {
+            path: 'town-slots',
+            name: `${P}-spes-town-slots`,
+            component: () => import('@/components/peso/ProvincialPeso/ESMDD/SPES/SpesTownSlots.vue'),
+            meta: { requiresAuth: true, role: R, breadcrumb: 'Town Slots' },
+          },
+        ]
+      : []),
+  ],
+})
+
+/** Recruitment Activity pages, LRA / SRA (each office sees only its own activities, migration 156), shared by both offices like Job Fair.
+ * Breadcrumbs: Recruitment Activity > Details */
+const recruitmentActivityRoutes = (P: PesoPrefix, R: PesoRole): RouteRecordRaw => ({
+  path: 'recruitment-activity',
+  meta: { breadcrumb: 'Recruitment Activity', breadcrumbTo: { name: `${P}-recruitment-activity` } },
+  children: [
+    {
+      path: '',
+      name: `${P}-recruitment-activity`,
+      component: RecruitmentActivity,
+      meta: { breadcrumb: false, requiresAuth: true, role: R },
+    },
+    {
+      path: ':activityId',
+      name: `${P}-recruitment-activity-details`,
+      component: () => import('@/components/peso/ProvincialPeso/ESMDD/RecruitmentActivity/RecruitmentActivityDetails.vue'),
+      meta: { requiresAuth: true, role: R, breadcrumb: 'Details' },
+    },
+  ],
+})
+
 export const pesoRoutes: RouteRecordRaw[] = [
   {
     path: '/provincial-peso',
@@ -203,199 +434,13 @@ export const pesoRoutes: RouteRecordRaw[] = [
           },
         ],
       },
-      // ─── Skills Training (breadcrumb hierarchy: Skills Training > Training Details) ───
-      {
-        path: 'skills-training',
-        meta: { breadcrumb: 'Skills Training', breadcrumbTo: { name: 'provincial-peso-skills-training' } },
-        children: [
-          // Trainings Conducted: the module's main page
-          {
-            path: '',
-            name: 'provincial-peso-skills-training',
-            component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainings.vue'),
-            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-          },
-          // Declared before ':id' so "recommendations" is not read as a training id
-          {
-            path: 'recommendations',
-            name: 'provincial-peso-training-recommendations',
-            component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/TrainingRecommendations.vue'),
-            meta: { breadcrumb: 'Recommended Trainings', requiresAuth: true, role: 'provincial_peso' },
-          },
-          // A training's page, with the bulk Update Status page under it: Training Details > Update Status
-          {
-            path: ':id',
-            meta: { breadcrumb: 'Training Details', breadcrumbTo: { name: 'provincial-peso-skills-training-details' } },
-            children: [
-              {
-                path: '',
-                name: 'provincial-peso-skills-training-details',
-                component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainingDetails.vue'),
-                meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-              },
-              // The selected participants at once (?ids=a,b,c); one participant is a Sheet on the training's page
-              {
-                path: 'update-status',
-                name: 'provincial-peso-skills-training-bulk-status',
-                component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/SkillsTrainingBulkStatus.vue'),
-                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Update Status' },
-              },
-            ],
-          },
-        ],
-      },
-      // ─── Free Wellness Services (breadcrumb hierarchy: Free Wellness Services > Demonstrators | Service Details) ───
-      {
-        path: 'wellness-services',
-        meta: { breadcrumb: 'Free Wellness Services', breadcrumbTo: { name: 'provincial-peso-wellness-services' } },
-        children: [
-          {
-            path: '',
-            name: 'provincial-peso-wellness-services',
-            component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessServices.vue'),
-            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-          },
-          // Declared before ':id' so "new" and "demonstrators" are not read as a service id
-          {
-            path: 'new',
-            name: 'provincial-peso-wellness-service-new',
-            component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessServiceCreate.vue'),
-            meta: { breadcrumb: 'Add Wellness Service', requiresAuth: true, role: 'provincial_peso' },
-          },
-          {
-            path: 'demonstrators',
-            name: 'provincial-peso-wellness-demonstrators',
-            component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessDemonstrators.vue'),
-            meta: { breadcrumb: 'Demonstrators', requiresAuth: true, role: 'provincial_peso' },
-          },
-          {
-            path: ':id',
-            name: 'provincial-peso-wellness-service-details',
-            component: () => import('@/components/peso/ProvincialPeso/SDD/Wellness/WellnessServiceDetails.vue'),
-            meta: { breadcrumb: 'Service Details', requiresAuth: true, role: 'provincial_peso' },
-          },
-        ],
-      },
-      // ─── GIP (breadcrumb hierarchy: GIP > Details > Deploy Intern | Appointments | Intern Details > Renew Appointment / GIP > Applicants > Applicant Details / Priority Ranking) ───
-      {
-        path: 'gip',
-        meta: { breadcrumb: 'GIP', breadcrumbTo: { name: 'provincial-peso-gip' } },
-        children: [
-          {
-            path: '',
-            name: 'provincial-peso-gip',
-            component: GipDashboard,
-            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-          },
-          {
-            path: 'details',
-            meta: { breadcrumb: 'Details', breadcrumbTo: { name: 'provincial-peso-gip-details' } },
-            children: [
-              {
-                path: '',
-                name: 'provincial-peso-gip-details',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipDetails.vue'),
-                meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-              },
-              {
-                path: 'deploy',
-                name: 'provincial-peso-gip-add',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipAddIntern.vue'),
-                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Deploy Intern' },
-              },
-              // Saved Appointment Records (View Appointments): Details > Appointments
-              {
-                path: 'appointments',
-                name: 'provincial-peso-gip-appointments',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipAppointmentRecords.vue'),
-                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Appointments' },
-              },
-              // An intern's own page (view + edit), with renewal under it: Details > Intern Details > Renew Appointment
-              {
-                path: ':id',
-                meta: { breadcrumb: 'Intern Details', breadcrumbTo: { name: 'provincial-peso-gip-intern' } },
-                children: [
-                  {
-                    path: '',
-                    name: 'provincial-peso-gip-intern',
-                    component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipInternDetails.vue'),
-                    meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-                  },
-                  {
-                    path: 'renew',
-                    name: 'provincial-peso-gip-renew',
-                    component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipRenewAppointment.vue'),
-                    meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Renew Appointment' },
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            path: 'applicants',
-            meta: { breadcrumb: 'Applicants', breadcrumbTo: { name: 'provincial-peso-gip-applicants' } },
-            children: [
-              {
-                path: '',
-                name: 'provincial-peso-gip-applicants',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipApplicants.vue'),
-                meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-              },
-              {
-                path: 'priority',
-                name: 'provincial-peso-gip-priority',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipPriorityApplicants.vue'),
-                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Priority Ranking' },
-              },
-              {
-                path: ':id',
-                name: 'provincial-peso-gip-applicant-details',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/GIP/GipApplicants.vue'),
-                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Applicant Details' },
-              },
-            ],
-          },
-        ],
-      },
-      // ─── SPES (breadcrumb hierarchy: SPES > Applicants > New Applicant / Details) ───
-      {
-        path: 'spes',
-        meta: { breadcrumb: 'SPES', breadcrumbTo: { name: 'provincial-peso-spes' } },
-        children: [
-          {
-            path: '',
-            name: 'provincial-peso-spes',
-            component: SPESDashboard,
-            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-          },
-          {
-            path: 'applicants',
-            meta: { breadcrumb: 'Applicants', breadcrumbTo: { name: 'provincial-peso-spes-applicants' } },
-            children: [
-              {
-                path: '',
-                name: 'provincial-peso-spes-applicants',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/SPES/SpesApplicants.vue'),
-                meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-              },
-              {
-                path: 'new',
-                name: 'provincial-peso-spes-applicants-new',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/SPES/SpesEntryForm.vue'),
-                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'New Applicant' },
-              },
-              {
-                path: ':id',
-                name: 'provincial-peso-spes-applicants-details',
-                component: () => import('@/components/peso/ProvincialPeso/ESMDD/SPES/SpesEntryForm.vue'),
-                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Details' },
-              },
-            ],
-          },
-        ],
-      },
       jobFairRoutes('provincial-peso', 'provincial_peso'),
       tupadRoutes('provincial-peso', 'provincial_peso'),
+      skillsTrainingRoutes('provincial-peso', 'provincial_peso'),
+      wellnessRoutes('provincial-peso', 'provincial_peso'),
+      gipRoutes('provincial-peso', 'provincial_peso'),
+      spesRoutes('provincial-peso', 'provincial_peso'),
+      recruitmentActivityRoutes('provincial-peso', 'provincial_peso'),
       {
         path: 'fnplp',
         name: 'provincial-peso-fnplp',
@@ -460,25 +505,6 @@ export const pesoRoutes: RouteRecordRaw[] = [
         name: 'provincial-peso-registered-companies',
         component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanies.vue'),
         meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Registered Companies' },
-      },
-      // ─── Recruitment Activity: LRA / SRA (breadcrumb hierarchy: Recruitment Activity > Details) ───
-      {
-        path: 'recruitment-activity',
-        meta: { breadcrumb: 'Recruitment Activity', breadcrumbTo: { name: 'provincial-peso-recruitment-activity' } },
-        children: [
-          {
-            path: '',
-            name: 'provincial-peso-recruitment-activity',
-            component: RecruitmentActivity,
-            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-          },
-          {
-            path: ':activityId',
-            name: 'provincial-peso-recruitment-activity-details',
-            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RecruitmentActivity/RecruitmentActivityDetails.vue'),
-            meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Details' },
-          },
-        ],
       },
       // ─── Applicant Entry (nested group for breadcrumb hierarchy: Entry of Applicants > Details / New) ───
       {
@@ -570,13 +596,6 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Common/SkillRepository/MunicipalitySkillData.vue'),
         meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Skill Tagging' },
       },
-      // Recommended Trainings for the town (esmdd.skills_training_recommendations scopes it by role)
-      {
-        path: 'training-recommendations',
-        name: 'municipal-peso-training-recommendations',
-        component: () => import('@/components/peso/ProvincialPeso/SDD/SkillsTraining/TrainingRecommendations.vue'),
-        meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Recommended Trainings' },
-      },
       // The town's company openings and job fair vacancies against its jobseekers' skills (view only, 153)
       {
         path: 'vacancies',
@@ -589,15 +608,15 @@ export const pesoRoutes: RouteRecordRaw[] = [
             meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: false },
           },
           {
-            // One vacancy (DESIGN.md 5.1: a page, not a modal); source is company or job_fair
-            path: ':source(company|job_fair)/:id',
+            // One vacancy (DESIGN.md 5.1: a page, not a modal); source is company, job_fair or recruitment_activity
+            path: ':source(company|job_fair|recruitment_activity)/:id',
             name: 'municipal-peso-vacancy',
             component: () => import('@/components/peso/MunicipalPeso/MunicipalVacancyDetails.vue'),
             meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Vacancy' },
           },
           {
             // A matching jobseeker's NSRP record, view only (no section can be edited from a vacancy)
-            path: ':source(company|job_fair)/:id/jobseeker/:applicantId',
+            path: ':source(company|job_fair|recruitment_activity)/:id/jobseeker/:applicantId',
             name: 'municipal-peso-vacancy-jobseeker',
             component: () => import('@/components/peso/ProvincialPeso/Common/ApplicantNsrpDetails.vue'),
             meta: {
@@ -622,9 +641,14 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Common/Reports/PesoReports.vue'),
         meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Reports' },
       },
-      // Its own town's Job Fairs and TUPAD batches (migration 148 scopes the rows)
+      // Its own town's programs (148 scopes Job Fairs / TUPAD, 156 the rest; Recommended Trainings under Skills Training)
       jobFairRoutes('municipal-peso', 'municipal_peso'),
       tupadRoutes('municipal-peso', 'municipal_peso'),
+      skillsTrainingRoutes('municipal-peso', 'municipal_peso'),
+      wellnessRoutes('municipal-peso', 'municipal_peso'),
+      gipRoutes('municipal-peso', 'municipal_peso'),
+      spesRoutes('municipal-peso', 'municipal_peso'),
+      recruitmentActivityRoutes('municipal-peso', 'municipal_peso'),
     ]
   },
 ]

@@ -9,8 +9,10 @@ import {
   formatTickYear,
   formatTooltipLabel,
 } from '@/helpers/peso/provincialPeso/gipHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useGipDashboard() {
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useGipStore()
 
@@ -34,27 +36,27 @@ export function useGipDashboard() {
 
   function navigateToDetails(program?: 'pgas' | 'dole') {
     router.push({
-      name: 'provincial-peso-gip-details',
+      name: pesoRoute('provincial-peso-gip-details'),
       query: program ? { program } : undefined,
     })
   }
 
   function navigateToPendingAppointments() {
     router.push({
-      name: 'provincial-peso-gip-details',
+      name: pesoRoute('provincial-peso-gip-details'),
     })
   }
 
   function navigateToApplicants(status?: string) {
     router.push({
-      name: 'provincial-peso-gip-applicants',
+      name: pesoRoute('provincial-peso-gip-applicants'),
       query: status ? { status } : undefined,
     })
   }
 
   function navigateToPriority() {
     router.push({
-      name: 'provincial-peso-gip-priority',
+      name: pesoRoute('provincial-peso-gip-priority'),
     })
   }
 

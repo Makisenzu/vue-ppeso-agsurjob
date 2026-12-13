@@ -17,7 +17,6 @@ const {
   isLoading,
   loadError,
   reload,
-  isProvincial,
   scopeLabel,
   periodOptions,
   supplyOptions,
@@ -45,7 +44,7 @@ const {
     <!-- ─── Header ─── -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="space-y-1">
-        <Button v-if="isProvincial" variant="ghost" size="sm" class="-ml-2 cursor-pointer" @click="goToTrainings">
+        <Button variant="ghost" size="sm" class="-ml-2 cursor-pointer" @click="goToTrainings">
           <ArrowLeft class="size-4 shrink-0" />
           Trainings Conducted
         </Button>

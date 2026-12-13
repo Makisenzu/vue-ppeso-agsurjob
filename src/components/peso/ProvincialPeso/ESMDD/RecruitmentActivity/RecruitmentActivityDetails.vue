@@ -50,6 +50,9 @@ import SearchSelect from '@/components/SearchSelect.vue'
 import { useRecruitmentActivityDetails } from '@/composables/peso/provincialPeso/useRecruitmentActivityDetails'
 import { useRecruitmentActivityVacancyForm } from '@/composables/peso/provincialPeso/useRecruitmentActivityVacancyForm'
 import type { RecruitmentActivityStatus } from '@/types/peso/provincialPeso/recruitmentActivity'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
+
+const { pesoRoute } = usePesoScope()
 
 const {
   activity,
@@ -119,7 +122,7 @@ const {
   <div class="w-full min-w-0 space-y-4">
     <div class="flex items-center justify-between gap-2">
       <Button variant="ghost" size="sm" class="-ml-2" as-child>
-        <AppLink :to="{ name: 'provincial-peso-recruitment-activity' }">
+        <AppLink :to="{ name: pesoRoute('provincial-peso-recruitment-activity') }">
           <ArrowLeft class="size-4" />
           Back to Recruitment Activities
         </AppLink>

@@ -26,9 +26,11 @@ import {
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { SPES_APPLICANT_STATUSES, type SpesFormRow } from '@/types/peso/provincialPeso/spes'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 /** SPES applicants are the submitted SPES forms (`applicants.spes_form`). */
 export function useSpesApplicants() {
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useSpesStore()
   const { spesForms, isLoadingForms, formsError, isDeleting, spesFormToDelete, viewingForm } = storeToRefs(store)
@@ -43,7 +45,7 @@ export function useSpesApplicants() {
     openDrawDialog,
   } = store
 
-  const openAddApplicant = () => router.push({ name: 'provincial-peso-spes-applicants-new' })
+  const openAddApplicant = () => router.push({ name: pesoRoute('provincial-peso-spes-applicants-new') })
 
   const sorting = ref<SortingState>([{ id: 'created_at', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])

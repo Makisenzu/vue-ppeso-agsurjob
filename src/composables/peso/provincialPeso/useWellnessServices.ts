@@ -18,9 +18,11 @@ import {
   type WellnessService,
   type WellnessServiceFilters,
 } from '@/types/peso/provincialPeso/wellness'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 /** Free Wellness Services: every service held, searched and filtered in the browser, with Add and Delete */
 export function useWellnessServices() {
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useWellnessStore()
   const { services, isLoadingServices, servicesError, isDeletingServices } = storeToRefs(store)
@@ -72,9 +74,9 @@ export function useWellnessServices() {
   const categoryClass = (category: WellnessCategory) => WELLNESS_CATEGORY_BADGE[category]
 
   const openService = (service: WellnessService) =>
-    router.push({ name: 'provincial-peso-wellness-service-details', params: { id: service.id } })
-  const goToDemonstrators = () => router.push({ name: 'provincial-peso-wellness-demonstrators' })
-  const openCreate = () => router.push({ name: 'provincial-peso-wellness-service-new' })
+    router.push({ name: pesoRoute('provincial-peso-wellness-service-details'), params: { id: service.id } })
+  const goToDemonstrators = () => router.push({ name: pesoRoute('provincial-peso-wellness-demonstrators') })
+  const openCreate = () => router.push({ name: pesoRoute('provincial-peso-wellness-service-new') })
 
   // ─── Delete (one, from the row) ───
   const pendingDelete = ref<WellnessService | null>(null)

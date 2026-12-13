@@ -7,8 +7,10 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import { useGipStore } from '@/stores/peso/provincialPeso/gipStore'
 import { LPII_CONFIG, getInitials } from '@/helpers/peso/provincialPeso/gipHelper'
 import type { GipPriorityApplicantRecord } from '@/types/peso/provincialPeso/gip'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useGipPriorityApplicants() {
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useGipStore()
 
@@ -111,19 +113,19 @@ export function useGipPriorityApplicants() {
   }
 
   const goBack = () => {
-    router.push({ name: 'provincial-peso-gip-applicants' })
+    router.push({ name: pesoRoute('provincial-peso-gip-applicants') })
   }
 
   const navigateToProfile = (record: GipPriorityApplicantRecord) => {
     router.push({
-      name: 'provincial-peso-gip-applicant-details',
+      name: pesoRoute('provincial-peso-gip-applicant-details'),
       params: { id: record.applicantId },
     })
   }
 
   const navigateToDeploy = (record: GipPriorityApplicantRecord) => {
     router.push({
-      name: 'provincial-peso-gip-add',
+      name: pesoRoute('provincial-peso-gip-add'),
       query: { applicantId: record.applicantId || record.gipApplicantId },
     })
   }

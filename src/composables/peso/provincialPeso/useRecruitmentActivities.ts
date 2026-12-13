@@ -29,15 +29,17 @@ import {
   RECRUITMENT_ACTIVITY_TYPES,
   type RecruitmentActivityListItem,
 } from '@/types/peso/provincialPeso/recruitmentActivity'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useRecruitmentActivities() {
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useRecruitmentActivityStore()
   const { activities, isLoading, errorMessage, isDeleting, activityToDelete } = storeToRefs(store)
   const { fetchActivities, openAddDialog, openEditDialog, requestDelete, cancelDelete, deleteActivity } = store
 
   const viewActivity = (row: RecruitmentActivityListItem) =>
-    router.push({ name: 'provincial-peso-recruitment-activity-details', params: { activityId: row.id } })
+    router.push({ name: pesoRoute('provincial-peso-recruitment-activity-details'), params: { activityId: row.id } })
 
   const sorting = ref<SortingState>([{ id: 'start_date', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])

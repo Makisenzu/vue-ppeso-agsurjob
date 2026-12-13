@@ -14,12 +14,14 @@ import { usePrivateDocuments } from '@/composables/common/usePrivateDocuments'
 import type { GipApplicantDocumentRow } from '@/types/common/gipProgram'
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date'
 import { formatDeploymentPeriod } from '@/composables/peso/provincialPeso/useGipBulkDeploy'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 /**
  * One GIP intern's page (/gip/details/:id): deployment details, documents, and inline edit.
  * The intern comes from the route, so the page survives a reload or a shared link; `?edit=1` opens it in edit mode.
  */
 export function useGipInternDetails() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useGipStore()
@@ -36,12 +38,12 @@ export function useGipInternDetails() {
   // Back to where the user came from (the registry, filters intact); opened directly, the registry
   function goBack() {
     if (window.history.state?.back) router.back()
-    else router.push({ name: 'provincial-peso-gip-details', query: registryQuery.value })
+    else router.push({ name: pesoRoute('provincial-peso-gip-details'), query: registryQuery.value })
   }
 
   function openRenewalPage() {
     if (!intern.value) return
-    router.push({ name: 'provincial-peso-gip-renew', params: { id: intern.value.id }, query: registryQuery.value })
+    router.push({ name: pesoRoute('provincial-peso-gip-renew'), params: { id: intern.value.id }, query: registryQuery.value })
   }
 
   // ─── Office Directory State ───

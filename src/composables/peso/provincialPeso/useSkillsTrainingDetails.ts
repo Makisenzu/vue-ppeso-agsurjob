@@ -34,6 +34,7 @@ import type {
   SkillsTrainingCandidate,
   SkillsTrainingParticipant,
 } from '@/types/peso/provincialPeso/skillsTraining'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const todayIso = () => format(new Date(), 'yyyy-MM-dd')
 
@@ -42,6 +43,7 @@ const todayIso = () => format(new Date(), 'yyyy-MM-dd')
  * PESO adds participants from the applicant registry and keeps each one's current status up to date.
  */
 export function useSkillsTrainingDetails() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useSkillsTrainingStore()
@@ -141,7 +143,7 @@ export function useSkillsTrainingDetails() {
     if (list.length === 0) return
     if (list.length === 1) return openStatusDialog(list[0]!)
     void router.push({
-      name: 'provincial-peso-skills-training-bulk-status',
+      name: pesoRoute('provincial-peso-skills-training-bulk-status'),
       params: { id: trainingId.value },
       query: { ids: list.map((participant) => participant.id).join(',') },
     })
@@ -292,7 +294,7 @@ export function useSkillsTrainingDetails() {
 
   /** "Back to Trainings" always opens the list: history back could land on a page opened from here (Update Status) */
   function goBack() {
-    void router.push({ name: 'provincial-peso-skills-training' })
+    void router.push({ name: pesoRoute('provincial-peso-skills-training') })
   }
 
   async function confirmDeleteTraining() {
@@ -300,7 +302,7 @@ export function useSkillsTrainingDetails() {
     const removed = await store.deleteTrainings([training.value.id])
     if (removed.length === 0) return
     isDeleteTrainingOpen.value = false
-    void router.replace({ name: 'provincial-peso-skills-training' })
+    void router.replace({ name: pesoRoute('provincial-peso-skills-training') })
   }
 
   return {

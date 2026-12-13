@@ -13,6 +13,7 @@ import {
 } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 import type { SkillsDemandPlace } from '@/types/peso/provincialPeso/skillsTraining'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const SUPPLY_OPTIONS = [
   { value: 'UNEMPLOYED', label: 'Unemployed Jobseekers' },
@@ -26,6 +27,7 @@ const SUPPLY_OPTIONS = [
  * "Who counts" is the Skills Demand page's filter, so the totals match the row that was opened.
  */
 export function useSkillsDemandSkill() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useSkillsDemandStore()
@@ -128,10 +130,10 @@ export function useSkillsDemandSkill() {
 
   /** Trainings Conducted opens its Add Training form with the skill filled in */
   function addTraining() {
-    if (skillId.value) void router.push({ name: 'provincial-peso-skills-training', query: { skill: String(skillId.value) } })
+    if (skillId.value) void router.push({ name: pesoRoute('provincial-peso-skills-training'), query: { skill: String(skillId.value) } })
   }
 
-  const openTraining = (id: string) => router.push({ name: 'provincial-peso-skills-training-details', params: { id } })
+  const openTraining = (id: string) => router.push({ name: pesoRoute('provincial-peso-skills-training-details'), params: { id } })
 
   return {
     filters,

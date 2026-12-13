@@ -2,7 +2,22 @@ import type { Component } from 'vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
-import { BriefcaseBusiness, FileBarChart, GraduationCap, Hammer, IdCardLanyard, LayoutDashboard, Send, Tags, UsersRound } from '@lucide/vue'
+import {
+  BookMarked,
+  BriefcaseBusiness,
+  FileBarChart,
+  GraduationCap,
+  Hammer,
+  IdCardLanyard,
+  LayoutDashboard,
+  Leaf,
+  MapPinned,
+  Send,
+  SportShoe,
+  SquareUser,
+  Tags,
+  UsersRound,
+} from '@lucide/vue'
 import { useSidebar } from '@/components/ui/sidebar'
 import { useAuth } from '@/composables/common/useAuth'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
@@ -38,10 +53,30 @@ const registryItems: MunicipalPesoSidebarItem[] = [
   { title: 'Recommended Trainings', to: { name: 'municipal-peso-training-recommendations' }, icon: GraduationCap },
 ]
 
-// The town's own Job Fairs and TUPAD batches (migration 148)
+// The town's own programs (migrations 148, 156): Provincial PESO never sees these records
 const programItems: MunicipalPesoSidebarItem[] = [
   { title: 'Job Fair', to: { name: 'municipal-peso-job-fair' }, icon: IdCardLanyard, activePrefix: 'municipal-peso-job-fair' },
+  { title: 'GIP', to: { name: 'municipal-peso-gip' }, icon: SquareUser, activePrefix: 'municipal-peso-gip' },
   { title: 'TUPAD', to: { name: 'municipal-peso-tupad' }, icon: Hammer, activePrefix: 'municipal-peso-tupad' },
+  { title: 'SPES', to: { name: 'municipal-peso-spes' }, icon: BookMarked, activePrefix: 'municipal-peso-spes' },
+  {
+    title: 'Recruitment Activity',
+    to: { name: 'municipal-peso-recruitment-activity' },
+    icon: MapPinned,
+    activePrefix: 'municipal-peso-recruitment-activity',
+  },
+  {
+    title: 'Skills Training',
+    to: { name: 'municipal-peso-skills-training' },
+    icon: SportShoe,
+    activePrefix: 'municipal-peso-skills-training',
+  },
+  {
+    title: 'Free Wellness Services',
+    to: { name: 'municipal-peso-wellness-services' },
+    icon: Leaf,
+    activePrefix: 'municipal-peso-wellness',
+  },
   { title: 'Vacancies', to: { name: 'municipal-peso-vacancies' }, icon: BriefcaseBusiness, activeFor: ['municipal-peso-vacancy'] },
 ]
 

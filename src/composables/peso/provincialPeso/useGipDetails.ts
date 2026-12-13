@@ -13,8 +13,10 @@ import {
   getInitials,
   formatAppointmentPeriodLabel,
 } from '@/helpers/peso/provincialPeso/gipHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export function useGipDetails() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useGipStore()
@@ -116,22 +118,22 @@ export function useGipDetails() {
   )
 
   function goBack() {
-    router.push({ name: 'provincial-peso-gip' })
+    router.push({ name: pesoRoute('provincial-peso-gip') })
   }
 
   function navigateToAddIntern() {
-    router.push({ name: 'provincial-peso-gip-add' })
+    router.push({ name: pesoRoute('provincial-peso-gip-add') })
   }
 
   // Saved Appointment Records
   function navigateToAppointments() {
-    router.push({ name: 'provincial-peso-gip-appointments' })
+    router.push({ name: pesoRoute('provincial-peso-gip-appointments') })
   }
 
   // Viewing (and editing) an intern is its own page, not a dialog; `edit` opens it straight in edit mode
   function openInternPage(intern: GipInternRecord, edit = false) {
     router.push({
-      name: 'provincial-peso-gip-intern',
+      name: pesoRoute('provincial-peso-gip-intern'),
       params: { id: intern.id },
       query: edit ? { ...route.query, edit: '1' } : route.query,
     })
@@ -139,7 +141,7 @@ export function useGipDetails() {
 
   // Renewing or concluding an appointment is a long form, so it has its own page (not a sheet)
   function openRenewalPage(intern: GipInternRecord) {
-    router.push({ name: 'provincial-peso-gip-renew', params: { id: intern.id }, query: route.query })
+    router.push({ name: pesoRoute('provincial-peso-gip-renew'), params: { id: intern.id }, query: route.query })
   }
 
   // ─── Multi-Select State ───

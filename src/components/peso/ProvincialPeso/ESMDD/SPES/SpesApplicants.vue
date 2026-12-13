@@ -79,6 +79,9 @@ import {
   getSpesApplicantStatusBadgeClass,
   getSpesBeneficiaryType,
 } from '@/helpers/peso/provincialPeso/spesHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
+
+const { pesoRoute } = usePesoScope()
 
 const {
   table,
@@ -206,7 +209,7 @@ const previousAvailments = computed(() => {
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <Button variant="ghost" size="sm" class="-ml-2 mb-1 text-muted-foreground" as-child>
-          <AppLink :to="{ name: 'provincial-peso-spes' }">
+          <AppLink :to="{ name: pesoRoute('provincial-peso-spes') }">
             <ChevronLeft class="size-4 shrink-0" />
             SPES Dashboard
           </AppLink>

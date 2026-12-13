@@ -10,11 +10,13 @@ import {
 } from '@/helpers/common/spesFormHelper'
 import { SPES_CIVIL_STATUS_OPTIONS, SPES_SEX_OPTIONS } from '@/types/common/spesForm'
 import type { SpesFormRow, SpesLinkableJobseeker } from '@/types/peso/provincialPeso/spes'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const formatJobseekerName = (jobseeker: SpesLinkableJobseeker) =>
   [jobseeker.surname, [jobseeker.first_name, jobseeker.middle_name].filter(Boolean).join(' ')].filter(Boolean).join(', ')
 
 export function useSpesEntryForm() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useSpesStore()
@@ -108,7 +110,7 @@ export function useSpesEntryForm() {
   })
 
   // ─── Submit ───
-  const backToList = () => router.push({ name: 'provincial-peso-spes-applicants' })
+  const backToList = () => router.push({ name: pesoRoute('provincial-peso-spes-applicants') })
 
   const submitEntry = form.createSubmitHandler(async (formValues) => {
     const payload = buildSpesFormPayload(formValues)

@@ -23,6 +23,7 @@ import {
   type GipAppointmentRecordSettings,
 } from '@/helpers/peso/provincialPeso/gipAppointmentRecordHelper'
 import type { SavedGipAppointmentRecord } from '@/types/peso/provincialPeso/gipAppointmentRecord'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const AUDIT_TABLE = 'esmdd.gip_appointment_records'
 const PAGE_SIZE = 10
@@ -81,6 +82,7 @@ export function recordPeriod(record: SavedGipAppointmentRecord): string {
  * Records list interns' names and addresses, so viewing or exporting one is logged (PRIVACY.md rule 5).
  */
 export function useGipAppointmentRecords() {
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const toastAlert = useToastAlert()
 
@@ -418,7 +420,7 @@ export function useGipAppointmentRecords() {
 
   function goBack() {
     if (window.history.state?.back) router.back()
-    else router.push({ name: 'provincial-peso-gip-details' })
+    else router.push({ name: pesoRoute('provincial-peso-gip-details') })
   }
 
   return {

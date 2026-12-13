@@ -23,6 +23,7 @@ import {
   type RecruitmentActivityFormPayload,
   type RecruitmentActivityListItem,
 } from '@/types/peso/provincialPeso/recruitmentActivity'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const optionalText = z.string().trim().optional()
 const ESTABLISHMENT_SEARCH_MIN_LENGTH = 2
@@ -100,6 +101,7 @@ function blankForm2(type: ActivityFormValues['type']): EstablishmentFormValues {
 const orNull = (value?: string | null) => (value && value.trim() ? value.trim() : null)
 
 export function useRecruitmentActivityForm() {
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const toastAlert = useToastAlert()
   const store = useRecruitmentActivityStore()
@@ -226,7 +228,7 @@ export function useRecruitmentActivityForm() {
       establishment: toEstablishmentFormFields(formValues),
     })
     if (createdId) {
-      void router.push({ name: 'provincial-peso-recruitment-activity-details', params: { activityId: createdId } })
+      void router.push({ name: pesoRoute('provincial-peso-recruitment-activity-details'), params: { activityId: createdId } })
     }
   })
 

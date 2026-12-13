@@ -22,6 +22,7 @@ import {
   type WellnessDemonstratorFormValues,
 } from '@/types/peso/provincialPeso/wellness'
 import type { SearchSelectValue } from '@/types/common/searchSelect'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const APPLICANT_SEARCH_MIN_LENGTH = 2
 
@@ -30,6 +31,7 @@ const APPLICANT_SEARCH_MIN_LENGTH = 2
  * an applicant in the Entry of Applicants (they submit an NSRP), picked here and given a category.
  */
 export function useWellnessDemonstrators() {
+  const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useWellnessStore()
   const { demonstrators, isLoadingDemonstrators, demonstratorsError, isSavingDemonstrator, isDeletingDemonstrator } = storeToRefs(store)
@@ -184,7 +186,7 @@ export function useWellnessDemonstrators() {
 
   function goBack() {
     if (window.history.state?.back) router.back()
-    else void router.push({ name: 'provincial-peso-wellness-services' })
+    else void router.push({ name: pesoRoute('provincial-peso-wellness-services') })
   }
 
   return {

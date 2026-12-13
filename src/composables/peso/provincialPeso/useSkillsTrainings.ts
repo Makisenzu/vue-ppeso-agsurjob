@@ -14,12 +14,14 @@ import { formatPlacementRate, formatTrainingDates, formatTrainingPlace, formatTr
 import type { SkillsTraining } from '@/types/peso/provincialPeso/skillsTraining'
 import { LANDING_MUNICIPALITIES } from '@/types/common/siteContent'
 import { matchesGeographicLabel } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 /**
  * Skills Training → Trainings Conducted: the data table of trainings (DESIGN.md §13.1: select column, bulk
  * delete; one server page at a time). A row opens the training with its participants.
  */
 export function useSkillsTrainings() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useSkillsTrainingStore()
@@ -30,7 +32,7 @@ export function useSkillsTrainings() {
 
   /** A new training opens straight away so its participants can be added */
   function onTrainingSaved(id: string, created: boolean) {
-    if (created) void router.push({ name: 'provincial-peso-skills-training-details', params: { id } })
+    if (created) void router.push({ name: pesoRoute('provincial-peso-skills-training-details'), params: { id } })
   }
 
   // The Add / Edit Training sheet
@@ -105,7 +107,7 @@ export function useSkillsTrainings() {
 
   // ─── Row actions ───
   function openTraining(training: SkillsTraining) {
-    void router.push({ name: 'provincial-peso-skills-training-details', params: { id: training.id } })
+    void router.push({ name: pesoRoute('provincial-peso-skills-training-details'), params: { id: training.id } })
   }
 
   const pendingDelete = ref<SkillsTraining[]>([])

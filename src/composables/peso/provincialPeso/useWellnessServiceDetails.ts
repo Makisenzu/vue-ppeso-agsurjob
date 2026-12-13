@@ -13,6 +13,7 @@ import {
   wellnessServiceStatus,
 } from '@/helpers/peso/provincialPeso/wellnessHelper'
 import { WELLNESS_SEXES, type WellnessCategory } from '@/types/peso/provincialPeso/wellness'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 export interface AvailedBar {
   title: string
@@ -23,6 +24,7 @@ export interface AvailedBar {
 
 /** One wellness service (its own page): details, map, demonstrators; Edit and Delete */
 export function useWellnessServiceDetails() {
+  const { pesoRoute } = usePesoScope()
   const route = useRoute()
   const router = useRouter()
   const store = useWellnessStore()
@@ -58,12 +60,12 @@ export function useWellnessServiceDetails() {
     if (!service.value) return
     const removed = await store.deleteServices([service.value.id])
     isDeleteOpen.value = false
-    if (removed.length) void router.push({ name: 'provincial-peso-wellness-services' })
+    if (removed.length) void router.push({ name: pesoRoute('provincial-peso-wellness-services') })
   }
 
   function goBack() {
     if (window.history.state?.back) router.back()
-    else void router.push({ name: 'provincial-peso-wellness-services' })
+    else void router.push({ name: pesoRoute('provincial-peso-wellness-services') })
   }
 
   // ─── Availed: the total, and per category (a person can avail several) ───

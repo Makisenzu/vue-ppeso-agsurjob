@@ -20,6 +20,7 @@ import {
   type GipAppointmentSignatory,
   type GipProgramCode,
 } from '@/helpers/peso/provincialPeso/gipAppointmentRecordHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
 
 const SIGNATORIES_KEY = 'gip-appointment-record-signatories'
 const AUDIT_TABLE = 'esmdd.gips'
@@ -57,6 +58,7 @@ function saveSignatories(signatories: GipAppointmentSignatory[]) {
  * Opens on its own for the interns just deployed (gipStore.pendingAppointmentRecordIds), or with open(ids).
  */
 export function useGipAppointmentRecord() {
+  const { pesoRoute } = usePesoScope()
   const gipStore = useGipStore()
   const { interns, pendingAppointmentRecordIds } = storeToRefs(gipStore)
   const toastAlert = useToastAlert()
@@ -169,7 +171,7 @@ export function useGipAppointmentRecord() {
 
   function goToAppointments() {
     isOpen.value = false
-    router.push({ name: 'provincial-peso-gip-appointments' })
+    router.push({ name: pesoRoute('provincial-peso-gip-appointments') })
   }
 
   async function generate(kind: 'download' | 'print') {
