@@ -4,12 +4,15 @@
 //              browser freezing, memory spikes, and lag during document OCR.
 // ==============================================================================
 
-import * as pdfjsLib from 'pdfjs-dist'
-import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-
-// Configure PDF.js worker to match the installed pdfjs-dist version
-if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker
+// PDF.js (~1 MB with its worker) loads the first time a PDF is read, not with the page
+async function loadPdfJs() {
+  const [pdfjsLib, { default: pdfWorker }] = await Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+  ])
+  // Worker matches the installed pdfjs-dist version
+  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker
+  return pdfjsLib
 }
 
 /**
@@ -123,6 +126,7 @@ export async function convertPdfPageToOptimizedImage(
   quality = 0.85
 ): Promise<File> {
   const arrayBuffer = await file.arrayBuffer()
+  const pdfjsLib = await loadPdfJs()
   const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer })
   let pdfDoc: any = null
 

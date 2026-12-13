@@ -1,14 +1,17 @@
-import * as pdfjsLib from 'pdfjs-dist'
 import type { LpiiCategory } from '@/types/peso/provincialPeso/gip'
 import type { NsrpParsedApplicant, OcrProgressState } from '@/types/peso/provincialPeso/nsrpOcr'
 import { mapGeminiOcrToNsrpApplicant } from '@/helpers/peso/provincialPeso/nsrpOcrHelper'
 import { ocrVisionService } from '@/services/common/ocrVisionService'
 
-import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-
-// Configure PDF.js worker to always match the installed pdfjs-dist version
-if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker
+// PDF.js (~1 MB with its worker) loads the first time a PDF is read, not with the page
+async function loadPdfJs() {
+  const [pdfjsLib, { default: pdfWorker }] = await Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+  ])
+  // Worker matches the installed pdfjs-dist version
+  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker
+  return pdfjsLib
 }
 
 export type OcrProgressCallback = (progress: OcrProgressState) => void
@@ -98,7 +101,7 @@ export const ocrService = {
     })
     await yieldToMainThread(10)
 
-    const fileBuffer = await file.arrayBuffer()
+    const [fileBuffer, pdfjsLib] = await Promise.all([file.arrayBuffer(), loadPdfJs()])
     const loadingTask = pdfjsLib.getDocument({
       data: fileBuffer,
       disableFontFace: true,

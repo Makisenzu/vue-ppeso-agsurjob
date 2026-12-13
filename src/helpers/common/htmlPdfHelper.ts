@@ -1,5 +1,8 @@
-import { jsPDF } from 'jspdf'
-import html2canvas from 'html2canvas-pro'
+import type { jsPDF } from 'jspdf'
+
+// jsPDF and html2canvas (~600 KB) load the first time a PDF is made, not with the page that offers it
+const loadJsPdf = async () => (await import('jspdf')).jsPDF
+const loadHtml2Canvas = async () => (await import('html2canvas-pro')).default
 
 /**
  * Renders the pages of a printable form (a full HTML document), one element per page, to canvases in an
@@ -74,7 +77,7 @@ async function renderHtmlPageCanvases(htmlContent: string, pageIds: readonly str
     const canvases: HTMLCanvasElement[] = []
     for (const page of pages) {
       canvases.push(
-        await html2canvas(page!, {
+        await (await loadHtml2Canvas())(page!, {
           scale: 2,
           useCORS: true,
           allowTaint: true,
@@ -97,8 +100,8 @@ async function renderHtmlPageCanvases(htmlContent: string, pageIds: readonly str
  * per page. Shared by the NSRP Form 1 and TUPAD profiling form templates.
  */
 export async function renderHtmlPagesToPdf(htmlContent: string, pageIds: readonly string[]): Promise<jsPDF> {
-  const canvases = await renderHtmlPageCanvases(htmlContent, pageIds)
-  const pdf = new jsPDF({
+  const [canvases, JsPdf] = await Promise.all([renderHtmlPageCanvases(htmlContent, pageIds), loadJsPdf()])
+  const pdf = new JsPdf({
     orientation: 'portrait',
     unit: 'mm',
     format: 'a4',
@@ -173,8 +176,8 @@ const PAGE_HEIGHT_PX = 1123
 export async function renderPaginatedPdf(doc: PaginatedDocument): Promise<jsPDF> {
   const landscape = doc.orientation === 'landscape'
   const orientation = landscape ? 'landscape' : 'portrait'
-  const canvases = await renderPaginatedCanvases(doc)
-  const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4', compress: true })
+  const [canvases, JsPdf] = await Promise.all([renderPaginatedCanvases(doc), loadJsPdf()])
+  const pdf = new JsPdf({ orientation, unit: 'mm', format: 'a4', compress: true })
   for (const [index, canvas] of canvases.entries()) {
     if (index > 0) pdf.addPage('a4', orientation)
     pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, landscape ? 297 : 210, landscape ? 210 : 297, undefined, 'FAST')
@@ -300,7 +303,7 @@ async function renderPaginatedCanvases(doc: PaginatedDocument): Promise<HTMLCanv
     const canvases: HTMLCanvasElement[] = []
     for (const page of pages) {
       canvases.push(
-        await html2canvas(page, {
+        await (await loadHtml2Canvas())(page, {
           scale: 2,
           useCORS: true,
           allowTaint: true,

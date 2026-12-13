@@ -1,4 +1,5 @@
-import * as XLSX from 'xlsx'
+// SheetJS (~900 KB) loads only when a file is imported or the template downloaded; the constants below don't need it
+const loadXlsx = () => import('xlsx')
 import type { LpiiCategory } from '@/types/peso/provincialPeso/gip'
 import type { NsrpParsedApplicant } from '@/types/peso/provincialPeso/nsrpOcr'
 
@@ -147,7 +148,7 @@ export async function parseApplicantsExcelFile(
   file: File,
   barangayTagMap?: Map<string, LpiiCategory>
 ): Promise<NsrpParsedApplicant[]> {
-  const data = await file.arrayBuffer()
+  const [data, XLSX] = await Promise.all([file.arrayBuffer(), loadXlsx()])
   const workbook = XLSX.read(data, { type: 'array', cellDates: true })
 
   const firstSheetName = workbook.SheetNames[0]
@@ -261,7 +262,8 @@ export async function parseApplicantsExcelFile(
 /**
  * Generates and downloads a standard Excel template for GIP applicant batch registration.
  */
-export function downloadGipApplicantsExcelTemplate(): void {
+export async function downloadGipApplicantsExcelTemplate(): Promise<void> {
+  const XLSX = await loadXlsx()
   const headers = [
     'Surname',
     'First Name',

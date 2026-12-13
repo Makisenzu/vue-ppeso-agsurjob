@@ -362,9 +362,9 @@ export function useGipBatchUpload() {
     }
   }
 
-  const downloadTemplate = () => {
+  const downloadTemplate = async () => {
     try {
-      downloadGipApplicantsExcelTemplate()
+      await downloadGipApplicantsExcelTemplate()
       toastAlert.success('Template Downloaded', 'GIP Applicants Batch Template has been saved.')
     } catch {
       toastAlert.error('Download Failed', 'Could not generate Excel template.')
