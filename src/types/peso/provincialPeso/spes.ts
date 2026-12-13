@@ -136,3 +136,20 @@ export interface SpesDrawMunicipality {
   municipality: string
   candidates: SpesDrawCandidate[]
 }
+
+/** One town's SPES slots for a year and how many are used (esmdd.spes_town_slot_usage, migration 156) */
+export interface SpesTownSlotUsage {
+  /** null until the town or Provincial PESO saves a number for that year */
+  slot_id: string | null
+  municipality: string
+  spes_year: number
+  /** Set by the town's Municipal PESO */
+  own_slots: number
+  /** Given by Provincial PESO */
+  granted_slots: number
+  total_slots: number
+  /** Active and Completed appointments of the town that year */
+  used_slots: number
+  grant_remarks: string | null
+  granted_at: string | null
+}

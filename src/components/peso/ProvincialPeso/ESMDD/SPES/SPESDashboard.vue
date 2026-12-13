@@ -76,6 +76,10 @@ import {
   getSpesStatusBadgeClass,
 } from '@/helpers/peso/provincialPeso/spesHelper'
 import { formatSpesAssignment } from '@/helpers/common/spesFormHelper'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useSpesTownSlots } from '@/composables/peso/provincialPeso/useSpesTownSlots'
+
+const { pesoRoute, isProvincial } = usePesoScope()
 
 const {
   table,
@@ -187,6 +191,22 @@ const {
   onAppointmentOpenChange,
   submitAppointment,
 } = useSpesAppointmentForm()
+
+// Municipal PESO: the town's slots for the year; an appointment uses one (migration 156)
+const {
+  showSlots,
+  usage: slotUsage,
+  isLoading: isLoadingSlots,
+  isEditing: isEditingSlots,
+  isSaving: isSavingSlots,
+  ownSlotsInput,
+  remaining: remainingSlots,
+  usedPercent: slotsUsedPercent,
+  isFull: isSlotsFull,
+  startEdit: startEditSlots,
+  cancelEdit: cancelEditSlots,
+  saveOwnSlots,
+} = useSpesTownSlots(selectedYear, () => summary.value.appointed)
 </script>
 
 <template>
@@ -209,7 +229,10 @@ const {
           aria-label="SPES year"
         />
         <Button variant="outline" as-child>
-          <AppLink :to="{ name: 'provincial-peso-spes-applicants' }">View Applicants</AppLink>
+          <AppLink :to="{ name: pesoRoute('provincial-peso-spes-applicants') }">View Applicants</AppLink>
+        </Button>
+        <Button v-if="isProvincial" variant="outline" as-child>
+          <AppLink :to="{ name: 'provincial-peso-spes-town-slots' }">Town Slots</AppLink>
         </Button>
         <Button variant="outline" @click="openDrawDialog">Draw Applicants</Button>
         <Button @click="openAppointDialog">
@@ -258,6 +281,60 @@ const {
       </Card>
     </div>
 
+    <!-- The town's SPES slots (Municipal PESO) -->
+    <Card v-if="showSlots">
+      <CardHeader class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="space-y-1">
+          <CardTitle class="text-base">SPES {{ selectedYear }} Slots</CardTitle>
+          <CardDescription>
+            Your own slots plus any Provincial PESO grants. You can't appoint more beneficiaries than your slots.
+          </CardDescription>
+        </div>
+        <Button v-if="!isEditingSlots" size="sm" variant="outline" class="cursor-pointer self-start" :disabled="isLoadingSlots" @click="startEditSlots">
+          Set Own Slots
+        </Button>
+      </CardHeader>
+      <CardContent class="space-y-4">
+        <Skeleton v-if="isLoadingSlots && !slotUsage" class="h-16 w-full" />
+        <template v-else>
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div>
+              <p class="text-xs text-muted-foreground">Own</p>
+              <p class="text-2xl font-semibold tabular-nums">{{ slotUsage?.own_slots ?? 0 }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-muted-foreground">Granted by PPESO</p>
+              <p class="text-2xl font-semibold tabular-nums">{{ slotUsage?.granted_slots ?? 0 }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-muted-foreground">Used</p>
+              <p class="text-2xl font-semibold tabular-nums">{{ slotUsage?.used_slots ?? 0 }} / {{ slotUsage?.total_slots ?? 0 }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-muted-foreground">Remaining</p>
+              <p :class="['text-2xl font-semibold tabular-nums', isSlotsFull && 'text-destructive']">{{ remainingSlots }}</p>
+            </div>
+          </div>
+          <Progress :model-value="slotsUsedPercent" class="h-1.5" aria-label="SPES slots used" />
+          <p v-if="slotUsage?.grant_remarks" class="text-xs text-muted-foreground">PPESO: {{ slotUsage.grant_remarks }}</p>
+        </template>
+
+        <form v-if="isEditingSlots" class="flex flex-col gap-2 sm:flex-row sm:items-end" @submit.prevent="saveOwnSlots">
+          <div class="grid gap-2">
+            <Label for="spes-own-slots">Own slots for SPES {{ selectedYear }}</Label>
+            <Input id="spes-own-slots" v-model.number="ownSlotsInput" type="number" min="0" step="1" inputmode="numeric" class="sm:w-40" />
+          </div>
+          <div class="flex gap-2">
+            <Button type="button" variant="outline" class="cursor-pointer" :disabled="isSavingSlots" @click="cancelEditSlots">Cancel</Button>
+            <Button type="submit" class="cursor-pointer" :disabled="isSavingSlots">
+              <Loader2 v-if="isSavingSlots" class="size-4 shrink-0 animate-spin" />
+              Save
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+
     <!-- Appointments needing a decision -->
     <Alert
       v-if="summary.expired + summary.expiringSoon > 0"
@@ -268,7 +345,7 @@ const {
         {{ summary.expired + summary.expiringSoon }} SPES {{ selectedYear }} appointment{{
           summary.expired + summary.expiringSoon > 1 ? 's' : ''
         }}
-        pending Provincial PESO decision
+        pending a decision
       </AlertTitle>
       <AlertDescription>
         <p>
