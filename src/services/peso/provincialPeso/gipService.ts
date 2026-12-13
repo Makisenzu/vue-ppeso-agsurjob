@@ -24,6 +24,10 @@ import type {
   GipAppointmentRecord,
   GipRenewAppointmentPayload,
   GipConcludeAppointmentPayload,
+  GipApplicantPageQuery,
+  GipApplicantSummary,
+  GipPriorityPageQuery,
+  GipPrioritySummary,
 } from '@/types/peso/provincialPeso/gip'
 import type {
   ExistingApplicantMatch,
@@ -34,7 +38,8 @@ import {
   mapToGipApplicantRecord,
   mapToGipPriorityApplicantRecord,
   computeLpiiBreakdown,
-  computeApplicantLpiiBreakdown,
+  applicantLpiiBreakdownFromCounts,
+  applicantStatusBreakdownFromCounts,
   parsePeriodDates,
   generateAppointmentCode,
   calculateAppointmentStatus,
@@ -70,6 +75,60 @@ function fetchBarangayRows() {
   return fetchAllPages<BarangayRow>(() =>
     supabase.schema('public').from('barangays').select('name, lpii_tag').order('id')
   )
+}
+
+// Migration 164's functions; not in database.types.ts until `npm run types:gen` runs after it is applied
+const gipRpc = (fn: string, args?: Record<string, unknown>) =>
+  (supabase as unknown as SupabaseClient).schema('esmdd').rpc(fn, args)
+
+const BARANGAY_TAG_CACHE_KEY = 'reference:gip-barangay-lpii-map'
+
+/** Barangay name (lower-case) → LPII tag, as every GIP mapper looks it up; cached, the list rarely changes */
+async function fetchBarangayTagMap(): Promise<Map<string, LpiiCategory>> {
+  const entries = await getOrSetPersistentCache(BARANGAY_TAG_CACHE_KEY, GIP_CACHE_TTL_MS, async () => {
+    const { data, error } = await fetchBarangayRows()
+    if (error) throw new Error(error.message || 'Failed to load barangays.')
+    const map = new Map<string, LpiiCategory>()
+    for (const b of (data ?? []) as BarangayRow[]) {
+      if (b.name && b.lpii_tag) map.set(b.name.trim().toLowerCase(), b.lpii_tag as LpiiCategory)
+    }
+    return [...map.entries()]
+  })
+  return new Map(entries)
+}
+
+/** A row of esmdd.gip_applicants_page */
+type GipApplicantPageDbRow = {
+  application: GipApplicantRow
+  applicant: ApplicantRow | null
+  priority: {
+    total: number
+    rank: number | null
+    status: number
+    academic: number
+    eligibility: number
+    cert: number
+    poverty: number
+    unemployment: number
+  } | null
+  is_deployed: boolean
+  total_count: number
+}
+
+function toGipApplicantRecord(row: GipApplicantPageDbRow, barangayTagMap: Map<string, LpiiCategory>): GipApplicantRecord {
+  const record = mapToGipApplicantRecord(row.application, row.applicant, barangayTagMap)
+  const s = row.priority
+  if (s) {
+    record.totalPriorityScore = Number(s.total) || 0
+    record.priorityRank = s.rank == null ? null : Number(s.rank)
+    record.statusScore = Number(s.status) || 0
+    record.academicScore = Number(s.academic) || 0
+    record.eligibilityScore = Number(s.eligibility) || 0
+    record.certScore = Number(s.cert) || 0
+    record.povertyScore = Number(s.poverty) || 0
+    record.unemploymentScore = Number(s.unemployment) || 0
+  }
+  return record
 }
 
 /** Registry records by id, chunked so large lists don't overflow the request URL. */
@@ -128,17 +187,13 @@ async function fetchGipAppointmentsQuery(): Promise<GipAppointmentRecord[]> {
 }
 
 /**
- * Resilient query helper for esmdd.gip_applicants.
+ * Resilient query helper for esmdd.gip_applicants: only the applications the given interns point to.
  */
-async function fetchGipApplicantsQuery(): Promise<GipApplicantRow[]> {
+async function fetchGipApplicantsQuery(ids: string[]): Promise<GipApplicantRow[]> {
+  if (ids.length === 0) return []
   try {
-    const { data, error } = await fetchAllPages(() =>
-      supabase
-        .schema('esmdd')
-        .from('gip_applicants')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .order('id')
+    const { data, error } = await fetchAllInChunks(ids, (chunk) =>
+      supabase.schema('esmdd').from('gip_applicants').select('*').in('id', chunk).order('id')
     )
 
     if (error) {
@@ -188,13 +243,15 @@ export const gipService = {
     }
 
     return getOrSetPersistentCache(GIP_INTERNS_CACHE_KEY, GIP_CACHE_TTL_MS, async () => {
-      // 1. Fetch GIPs, GIP applicants, barangays, and appointments
-      const [gips, gipApps, barangaysRes, appointments] = await Promise.all([
+      // 1. Fetch GIPs, barangays, and appointments, then only the applications those interns point to
+      const [gips, barangaysRes, appointments] = await Promise.all([
         fetchGipsQuery(),
-        fetchGipApplicantsQuery(),
         fetchBarangayRows(),
         fetchGipAppointmentsQuery(),
       ])
+      const gipApps = await fetchGipApplicantsQuery(
+        [...new Set(gips.map((gip) => gip.application_id).filter((id): id is string => Boolean(id)))]
+      )
 
       const barangays = (barangaysRes.data ?? []) as BarangayRow[]
 
@@ -267,244 +324,96 @@ export const gipService = {
   },
 
   /**
-   * Fetches all GIP applicant records from esmdd.gip_applicants and applicants.applicants.
+   * One page of GIP applicants, filtered and ordered in the database (esmdd.gip_applicants_page, migration 164).
+   * The rows come back whole (application + registry record) for that page only, and are mapped exactly as before.
    */
-  async fetchApplicants(forceRefresh = false): Promise<GipApplicantRecord[]> {
-    if (forceRefresh) {
-      removePersistentCacheValue(GIP_APPLICANTS_CACHE_KEY)
-    }
-
-    return getOrSetPersistentCache(GIP_APPLICANTS_CACHE_KEY, GIP_CACHE_TTL_MS, async () => {
-      const [gipApps, barangaysRes] = await Promise.all([
-        fetchGipApplicantsQuery(),
-        fetchBarangayRows(),
-      ])
-
-      const barangays = (barangaysRes.data ?? []) as BarangayRow[]
-
-      const barangayTagMap = new Map<string, LpiiCategory>()
-      for (const b of barangays) {
-        if (b.name && b.lpii_tag) {
-          barangayTagMap.set(b.name.trim().toLowerCase(), b.lpii_tag as LpiiCategory)
-        }
-      }
-
-      const applicantIds = new Set<string>()
-      for (const app of gipApps) {
-        if (app.applicant_id) applicantIds.add(app.applicant_id)
-      }
-
-      let applicantsList: ApplicantRow[] = []
-      if (applicantIds.size > 0) {
-        const { data: applicantsData, error: applicantsError } = await fetchApplicantsByIds(Array.from(applicantIds))
-
-        if (!applicantsError && applicantsData) {
-          applicantsList = applicantsData as ApplicantRow[]
-        }
-      }
-
-      const applicantMap = new Map<string, ApplicantRow>()
-      for (const applicant of applicantsList) {
-        applicantMap.set(applicant.id, applicant)
-        if (applicant.profile_id) {
-          applicantMap.set(applicant.profile_id, applicant)
-        }
-      }
-
-      // Query priority scores to attach to applicants if available
-      const scoreMap = new Map<string, { total: number; rank: number; status: number; academic: number; eligibility: number; cert: number; poverty: number; unemployment: number }>()
-      try {
-        const { data: scoreData } = await fetchAllPages(() =>
-          supabase
-            .schema('esmdd')
-            .from('gip_applicant_priority_scores')
-            .select('applicant_id, total_priority_score, status_score, academic_score, eligibility_score, cert_score, poverty_score, unemployment_score')
-            .order('total_priority_score', { ascending: false })
-            .order('gip_applicant_id')
-        )
-
-        if (scoreData) {
-          scoreData.forEach((row: any, idx) => {
-            if (row.applicant_id) {
-              scoreMap.set(row.applicant_id, {
-                total: Number(row.total_priority_score) || 0,
-                rank: idx + 1,
-                status: Number(row.status_score) || 0,
-                academic: Number(row.academic_score) || 0,
-                eligibility: Number(row.eligibility_score) || 0,
-                cert: Number(row.cert_score) || 0,
-                poverty: Number(row.poverty_score) || 0,
-                unemployment: Number(row.unemployment_score) || 0,
-              })
-            }
-          })
-        }
-      } catch {
-        // Non-blocking fallback
-      }
-
-      return gipApps.map((app) => {
-        const applicant = app.applicant_id ? applicantMap.get(app.applicant_id) || null : null
-        const rec = mapToGipApplicantRecord(app, applicant, barangayTagMap)
-        if (app.applicant_id && scoreMap.has(app.applicant_id)) {
-          const s = scoreMap.get(app.applicant_id)!
-          rec.totalPriorityScore = s.total
-          rec.priorityRank = s.rank
-          rec.statusScore = s.status
-          rec.academicScore = s.academic
-          rec.eligibilityScore = s.eligibility
-          rec.certScore = s.cert
-          rec.povertyScore = s.poverty
-          rec.unemploymentScore = s.unemployment
-        }
-        return rec
-      })
-    })
+  async fetchApplicantPage(query: GipApplicantPageQuery): Promise<{ rows: GipApplicantRecord[]; total: number }> {
+    const [{ data, error }, barangayTagMap] = await Promise.all([
+      gipRpc('gip_applicants_page', {
+        p_search: query.search?.trim() || undefined,
+        p_status: query.status || undefined,
+        p_lpii: query.lpii || undefined,
+        p_month: query.month ?? undefined,
+        p_year: query.year ?? undefined,
+        p_gender: query.gender || undefined,
+        p_available_only: query.availableOnly ?? false,
+        p_min_score: query.minScore ?? undefined,
+        p_sort: query.sort ?? 'created_at',
+        p_limit: query.pageSize,
+        p_offset: query.pageIndex * query.pageSize,
+      }),
+      fetchBarangayTagMap(),
+    ])
+    if (error) throw new Error(error.message || 'Failed to load GIP applicants.')
+    const rows = (data ?? []) as GipApplicantPageDbRow[]
+    return { rows: rows.map((row) => toGipApplicantRecord(row, barangayTagMap)), total: Number(rows[0]?.total_count ?? 0) }
   },
 
-  /**
-   * Incremental sync: Only fetches GIP applicant records created AFTER the provided timestamp.
-   * Avoids reloading the entire historical dataset when only newly registered applicants are needed.
-   */
-  async fetchNewGipApplicantsSince(latestCreatedAt: string): Promise<GipApplicantRecord[]> {
-    if (!latestCreatedAt) return []
+  /** GIP applicants by application id (or registry applicant id), e.g. a details page opened by URL */
+  async fetchApplicantsByIds(ids: string[]): Promise<GipApplicantRecord[]> {
+    if (ids.length === 0) return []
+    const [{ data, error }, barangayTagMap] = await Promise.all([
+      gipRpc('gip_applicants_page', {
+        p_ids: ids,
+        p_limit: Math.max(ids.length * 2, 1),
+        p_offset: 0,
+      }),
+      fetchBarangayTagMap(),
+    ])
+    if (error) throw new Error(error.message || 'Failed to load GIP applicants.')
+    return ((data ?? []) as GipApplicantPageDbRow[]).map((row) => toGipApplicantRecord(row, barangayTagMap))
+  },
 
-    try {
-      const { data: newGipApps, error: gipErr } = await fetchAllPages(() =>
-        supabase
-          .schema('esmdd')
-          .from('gip_applicants')
-          .select('*')
-          .gt('created_at', latestCreatedAt)
-          .order('created_at', { ascending: false })
-          .order('id')
-      )
-
-      if (gipErr || !newGipApps || newGipApps.length === 0) {
-        return []
-      }
-
-      // Fetch barangays for LPII tagging
-      const { data: barangaysData } = await fetchBarangayRows()
-
-      const barangayTagMap = new Map<string, LpiiCategory>()
-      for (const b of (barangaysData ?? []) as BarangayRow[]) {
-        if (b.name && b.lpii_tag) {
-          barangayTagMap.set(b.name.trim().toLowerCase(), b.lpii_tag as LpiiCategory)
-        }
-      }
-
-      // Fetch corresponding applicant profiles
-      const applicantIds = Array.from(
-        new Set(newGipApps.map((a) => a.applicant_id).filter((id): id is string => Boolean(id)))
-      )
-      let applicantsList: ApplicantRow[] = []
-      if (applicantIds.length > 0) {
-        const { data: profs, error: profErr } = await fetchApplicantsByIds(applicantIds)
-
-        if (!profErr && profs) {
-          applicantsList = profs as ApplicantRow[]
-        }
-      }
-
-      const applicantMap = new Map<string, ApplicantRow>()
-      for (const p of applicantsList) {
-        applicantMap.set(p.id, p)
-      }
-
-      return (newGipApps as GipApplicantRow[]).map((app) => {
-        const applicant = app.applicant_id ? applicantMap.get(app.applicant_id) || null : null
-        return mapToGipApplicantRecord(app, applicant, barangayTagMap)
-      })
-    } catch (err) {
-      console.warn('[gipService] Error fetching incremental GIP applicants:', err)
-      return []
+  /** The applicants page's status and LPII donuts, batch years and total, counted in the database */
+  async fetchApplicantSummary(): Promise<GipApplicantSummary> {
+    const { data, error } = await gipRpc('gip_applicants_summary')
+    if (error) throw new Error(error.message || 'Failed to load the GIP applicant summary.')
+    const summary = (data ?? {}) as {
+      total?: number
+      status?: Record<string, number>
+      lpii?: Parameters<typeof applicantLpiiBreakdownFromCounts>[0]
+      years?: number[]
+    }
+    return {
+      total: Number(summary.total ?? 0),
+      statusData: applicantStatusBreakdownFromCounts(summary.status ?? {}),
+      lpii: applicantLpiiBreakdownFromCounts(summary.lpii ?? {}),
+      years: (summary.years ?? []).map(Number).filter((year) => Number.isFinite(year)),
     }
   },
 
-  /**
-   * Converts a newly created GIP application + Applicant profile into a GipApplicantRecord
-   * and prepends it to the persistent cache so subsequent reads immediately include the new jobseeker.
-   */
-  async formatAndCacheReferredGipApplicant(
-    gipRow: GipApplicantRow,
-    applicant: ApplicantRow,
-  ): Promise<GipApplicantRecord> {
-    let barangayTagMap: Map<string, LpiiCategory> | undefined
-    try {
-      const { data } = await fetchBarangayRows()
-
-      if (data) {
-        barangayTagMap = new Map<string, LpiiCategory>()
-        for (const b of data as BarangayRow[]) {
-          if (b.name && b.lpii_tag) {
-            barangayTagMap.set(b.name.trim().toLowerCase(), b.lpii_tag as LpiiCategory)
-          }
-        }
-      }
-    } catch {
-      // Non-blocking fallback
+  /** One page of the priority ranking (applicants without an appointment), ranked in the database */
+  async fetchPriorityPage(query: GipPriorityPageQuery): Promise<{ rows: GipPriorityApplicantRecord[]; total: number }> {
+    const [{ data, error }, barangayTagMap] = await Promise.all([
+      gipRpc('gip_priority_page', {
+        p_search: query.search?.trim() || undefined,
+        p_municipality: query.municipality || undefined,
+        p_tier: query.tier || undefined,
+        p_limit: query.pageSize,
+        p_offset: query.pageIndex * query.pageSize,
+      }),
+      fetchBarangayTagMap(),
+    ])
+    if (error) throw new Error(error.message || 'Failed to load the priority ranking.')
+    const rows = (data ?? []) as Array<{ score_row: GipPriorityScoreRow; rank: number; total_count: number }>
+    return {
+      rows: rows.map((row) => mapToGipPriorityApplicantRecord(row.score_row, Number(row.rank), barangayTagMap)),
+      total: Number(rows[0]?.total_count ?? 0),
     }
-
-    const record = mapToGipApplicantRecord(gipRow, applicant, barangayTagMap)
-    prependGipApplicantToPersistentCache(record)
-    return record
   },
 
-  /**
-   * Fetches all GIP priority applicants ranked by total priority score.
-   */
-  async fetchPriorityApplicants(forceRefresh = false): Promise<GipPriorityApplicantRecord[]> {
-    if (forceRefresh) {
-      removePersistentCacheValue(GIP_PRIORITY_APPLICANTS_CACHE_KEY)
+  /** The ranking's totals and municipalities */
+  async fetchPrioritySummary(): Promise<GipPrioritySummary> {
+    const { data, error } = await gipRpc('gip_priority_summary')
+    if (error) throw new Error(error.message || 'Failed to load the priority ranking summary.')
+    const summary = (data ?? {}) as Partial<GipPrioritySummary>
+    return {
+      total: Number(summary.total ?? 0),
+      maxScore: Number(summary.maxScore ?? 0),
+      avgScore: Number(summary.avgScore ?? 0),
+      highCount: Number(summary.highCount ?? 0),
+      municipalities: summary.municipalities ?? [],
     }
-
-    return getOrSetPersistentCache(GIP_PRIORITY_APPLICANTS_CACHE_KEY, GIP_CACHE_TTL_MS, async () => {
-      const [priorityScoresRes, barangaysRes, appointedRes] = await Promise.all([
-        fetchAllPages(() =>
-          supabase
-            .schema('esmdd')
-            .from('gip_applicant_priority_scores')
-            .select('*')
-            .order('total_priority_score', { ascending: false })
-            .order('gip_applicant_id')
-        ),
-        fetchBarangayRows(),
-        // GIP records that already hold an appointment (any term, any status)
-        fetchAllPages<{ application_id: string | null }>(() =>
-          (supabase.schema('esmdd').from('gips') as any)
-            .select('application_id, gip_appointments!inner(id)')
-            .not('application_id', 'is', null)
-            .order('id')
-        ),
-      ])
-
-      if (priorityScoresRes.error) {
-        console.error('[gipService] Error fetching priority applicants:', priorityScoresRes.error)
-        return []
-      }
-      if (appointedRes.error) {
-        throw new Error(appointedRes.error.message || 'Could not check which applicants already have an appointment.')
-      }
-
-      const appointedApplicationIds = new Set(
-        (appointedRes.data ?? []).map((g) => g.application_id).filter((id): id is string => !!id),
-      )
-
-      const barangays = (barangaysRes.data ?? []) as BarangayRow[]
-      const barangayTagMap = new Map<string, LpiiCategory>()
-      for (const b of barangays) {
-        if (b.name && b.lpii_tag) {
-          barangayTagMap.set(b.name.trim().toLowerCase(), b.lpii_tag as LpiiCategory)
-        }
-      }
-
-      // Applicants already appointed are out of the ranking; ranks are renumbered without them
-      const rows = ((priorityScoresRes.data ?? []) as GipPriorityScoreRow[]).filter(
-        (row) => !row.gip_applicant_id || !appointedApplicationIds.has(row.gip_applicant_id),
-      )
-      return rows.map((row, index) => mapToGipPriorityApplicantRecord(row, index + 1, barangayTagMap))
-    })
   },
 
   /**
@@ -543,24 +452,6 @@ export const gipService = {
     return getOrSetPersistentCache(GIP_LPII_INTERNS_CACHE_KEY, GIP_CACHE_TTL_MS, async () => {
       const records = await this.fetchInterns(forceRefresh)
       return computeLpiiBreakdown(records)
-    })
-  },
-
-  /**
-   * Computes LPII ecosystem distribution from live database applicant records.
-   */
-  async fetchApplicantLpiiData(forceRefresh = false): Promise<{
-    overall: LpiiDataPoint[]
-    male: LpiiDataPoint[]
-    female: LpiiDataPoint[]
-  }> {
-    if (forceRefresh) {
-      removePersistentCacheValue(GIP_LPII_APPLICANTS_CACHE_KEY)
-    }
-
-    return getOrSetPersistentCache(GIP_LPII_APPLICANTS_CACHE_KEY, GIP_CACHE_TTL_MS, async () => {
-      const records = await this.fetchApplicants(forceRefresh)
-      return computeApplicantLpiiBreakdown(records)
     })
   },
 

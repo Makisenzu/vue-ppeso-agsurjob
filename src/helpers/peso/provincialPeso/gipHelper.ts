@@ -718,6 +718,26 @@ export function computeApplicantLpiiBreakdown(records: GipApplicantRecord[]): {
 } {
   const countCat = (cat: LpiiCategory, genderFilter?: 'Male' | 'Female') =>
     records.filter((r) => r.lpiiTag === cat && (!genderFilter || r.gender === genderFilter)).length
+  return buildApplicantLpiiBreakdown(countCat)
+}
+
+/** The applicants' LPII donuts from counts the database already made (esmdd.gip_applicants_summary, migration 164) */
+export function applicantLpiiBreakdownFromCounts(counts: {
+  overall?: Partial<Record<LpiiCategory, number>>
+  male?: Partial<Record<LpiiCategory, number>>
+  female?: Partial<Record<LpiiCategory, number>>
+}): { overall: LpiiDataPoint[]; male: LpiiDataPoint[]; female: LpiiDataPoint[] } {
+  return buildApplicantLpiiBreakdown((cat, genderFilter) => {
+    const group = genderFilter === 'Male' ? counts.male : genderFilter === 'Female' ? counts.female : counts.overall
+    return Number(group?.[cat] ?? 0)
+  })
+}
+
+function buildApplicantLpiiBreakdown(countCat: (cat: LpiiCategory, genderFilter?: 'Male' | 'Female') => number): {
+  overall: LpiiDataPoint[]
+  male: LpiiDataPoint[]
+  female: LpiiDataPoint[]
+} {
 
   const buildLpiiData = (genderFilter?: 'Male' | 'Female'): LpiiDataPoint[] => [
     {
@@ -897,6 +917,15 @@ export function computeApplicantStatusBreakdown(
       return s === target
     }).length
   }
+  return buildApplicantStatusBreakdown(countStatus)
+}
+
+/** The status donut from counts the database already made (esmdd.gip_applicants_summary, migration 164) */
+export function applicantStatusBreakdownFromCounts(counts: Partial<Record<string, number>>): ApplicantStatusDataPoint[] {
+  return buildApplicantStatusBreakdown((statusName) => Number(counts[statusName.toLowerCase()] ?? 0))
+}
+
+function buildApplicantStatusBreakdown(countStatus: (statusName: string) => number): ApplicantStatusDataPoint[] {
 
   return [
     {

@@ -1,12 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
 import type {
   ApplicantStatusDataPoint,
   GenderDataPoint,
   GipApplicantInsert,
   GipApplicantRecord,
-  GipApplicantRow,
-  ApplicantRow,
   GipPriorityApplicantRecord,
   GipInsert,
   GipInternRecord,
@@ -15,33 +14,31 @@ import type {
   GipRenewAppointmentPayload,
   GipConcludeAppointmentPayload,
   GipApplicantReviewPayload,
+  GipApplicantPageQuery,
+  GipPriorityPageQuery,
+  GipPrioritySummary,
 } from '@/types/peso/provincialPeso/gip'
 import type { GipApplicantDocumentMap } from '@/types/common/gipProgram'
 import { gipDocumentService } from '@/services/common/gipDocumentService'
 import {
   gipService,
   GIP_INTERNS_CACHE_KEY,
-  GIP_APPLICANTS_CACHE_KEY,
-  GIP_PRIORITY_APPLICANTS_CACHE_KEY,
   GIP_YEARLY_DEMOGRAPHICS_CACHE_KEY,
   GIP_LPII_INTERNS_CACHE_KEY,
-  GIP_LPII_APPLICANTS_CACHE_KEY,
 } from '@/services/peso/provincialPeso/gipService'
 import { getPersistentCacheValue } from '@/helpers/common/persistentCache'
 import {
   LPII_CONFIG,
   computeApplicantStatusBreakdown,
-  computeApplicantLpiiBreakdown,
   exportGipApplicantsCsv,
   exportGipInternsCsv,
   exportPriorityApplicantsCsv,
-  extractApplicantAvailableYears,
   extractAvailableYears,
 } from '@/helpers/peso/provincialPeso/gipHelper'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 
 // In-memory only: cleared on every page load (Ctrl+R / F5), so each dataset revalidates against the database once per load
-const revalidatedThisPageLoad = new Set<'dashboard' | 'details' | 'applicants'>()
+const revalidatedThisPageLoad = new Set<'dashboard' | 'details'>()
 
 export const useGipStore = defineStore('gipStore', () => {
   const toastAlert = useToastAlert()
@@ -556,10 +553,17 @@ export const useGipStore = defineStore('gipStore', () => {
   }
 
   // ─── Applicant Records State (Applicants Table & Donut Charts) ───
+  // Only the page on screen; the filters, order, paging and counts run in the database (migration 164)
   const applicants = ref<GipApplicantRecord[]>([])
+  /** Applicants matching the filters */
+  const applicantTotal = ref<number>(0)
+  /** Every GIP applicant (the registry is empty when 0) */
+  const applicantPoolTotal = ref<number>(0)
+  const applicantStatusData = ref<ApplicantStatusDataPoint[]>(computeApplicantStatusBreakdown([]))
   const applicantOverallLpiiData = ref<LpiiDataPoint[]>([])
   const applicantMaleLpiiData = ref<LpiiDataPoint[]>([])
   const applicantFemaleLpiiData = ref<LpiiDataPoint[]>([])
+  const applicantSummaryYears = ref<number[]>([])
   const selectedApplicant = ref<GipApplicantRecord | null>(null)
   const isApplicantDetailsModalOpen = ref<boolean>(false)
   const isAddApplicantModalOpen = ref<boolean>(false)
@@ -573,8 +577,10 @@ export const useGipStore = defineStore('gipStore', () => {
   const applicantToEditDocuments = ref<GipApplicantDocumentMap>({})
   const isLoadingApplicantDocuments = ref<boolean>(false)
 
-  // ─── Priority Applicants Ranking State ───
+  // ─── Priority Applicants Ranking State (one page; ranked in the database) ───
   const priorityApplicants = ref<GipPriorityApplicantRecord[]>([])
+  const priorityTotal = ref<number>(0)
+  const prioritySummary = ref<GipPrioritySummary>({ total: 0, maxScore: 0, avgScore: 0, highCount: 0, municipalities: [] })
   const isPriorityModalOpen = ref<boolean>(false)
   const isPriorityLoading = ref<boolean>(false)
 
@@ -606,13 +612,10 @@ export const useGipStore = defineStore('gipStore', () => {
   )
 
   // ─── Computed: Applicant Totals & LPII ───
-  const applicantAvailableYears = computed<number[]>(() =>
-    extractApplicantAvailableYears(applicants.value)
-  )
-
-  const applicantStatusData = computed<ApplicantStatusDataPoint[]>(() =>
-    computeApplicantStatusBreakdown(applicants.value)
-  )
+  const applicantAvailableYears = computed<number[]>(() => {
+    const years = new Set<number>([new Date().getFullYear(), ...applicantSummaryYears.value])
+    return Array.from(years).sort((a, b) => b - a)
+  })
 
   const totalApplicantStatus = computed<number>(() =>
     applicantStatusData.value.reduce((sum, item) => sum + item.count, 0)
@@ -630,131 +633,71 @@ export const useGipStore = defineStore('gipStore', () => {
     applicantFemaleLpiiData.value.reduce((sum, item) => sum + item.count, 0)
   )
 
-  const filteredApplicants = computed<GipApplicantRecord[]>(() => {
-    return applicants.value.filter((app) => {
-      // Status Tab filter
-      if (
-        applicantStatusTab.value !== 'ALL' &&
-        app.status.trim().toUpperCase() !== applicantStatusTab.value.trim().toUpperCase()
-      ) {
-        return false
-      }
-      // LPII filter
-      if (
-        applicantLpiiFilter.value !== 'ALL' &&
-        app.lpiiTag.trim().toUpperCase() !== applicantLpiiFilter.value.trim().toUpperCase()
-      ) {
-        return false
-      }
-      // Month filter
-      if (applicantMonthFilter.value !== 'ALL') {
-        const targetDate = app.assessmentDate || app.rawApplicant?.assessment_date || app.createdAt
-        if (!targetDate) return false
-        const d = new Date(targetDate)
-        if (isNaN(d.getTime())) return false
-        const month = (d.getMonth() + 1).toString()
-        if (month !== applicantMonthFilter.value.trim()) {
-          return false
-        }
-      }
-      // Year filter
-      if (
-        applicantYearFilter.value !== 'ALL' &&
-        app.batchYear.toString() !== applicantYearFilter.value.trim()
-      ) {
-        return false
-      }
-      // Gender filter
-      if (
-        applicantGenderFilter.value !== 'ALL' &&
-        app.gender.trim().toUpperCase() !== applicantGenderFilter.value.trim().toUpperCase()
-      ) {
-        return false
-      }
-      // Status filter dropdown
-      if (
-        applicantStatusFilter.value !== 'ALL' &&
-        app.status.trim().toUpperCase() !== applicantStatusFilter.value.trim().toUpperCase()
-      ) {
-        return false
-      }
-      // Search query
-      if (applicantSearchQuery.value.trim()) {
-        const q = applicantSearchQuery.value.toLowerCase().trim()
-        const matchName = app.fullName.toLowerCase().includes(q)
-        const matchCode = app.code.toLowerCase().includes(q)
-        const matchMuni = app.municipality.toLowerCase().includes(q)
-        const matchBrgy = app.barangay.toLowerCase().includes(q)
-        const matchCourse = app.course.toLowerCase().includes(q)
-        const matchContact = app.contact.toLowerCase().includes(q)
-        return (
-          matchName ||
-          matchCode ||
-          matchMuni ||
-          matchBrgy ||
-          matchCourse ||
-          matchContact
-        )
-      }
-      return true
-    })
-  })
+  /** The page on screen (kept under both names the pages use) */
+  const filteredApplicants = computed<GipApplicantRecord[]>(() => applicants.value)
+  const paginatedApplicants = computed<GipApplicantRecord[]>(() => applicants.value)
 
   const totalApplicantPages = computed<number>(
-    () => Math.ceil(filteredApplicants.value.length / applicantPageSize.value) || 1
+    () => Math.ceil(applicantTotal.value / applicantPageSize.value) || 1
   )
 
-  const paginatedApplicants = computed<GipApplicantRecord[]>(() => {
-    const start = (applicantCurrentPage.value - 1) * applicantPageSize.value
-    return filteredApplicants.value.slice(start, start + applicantPageSize.value)
-  })
+  const optionValue = (value: string) => (value && value !== 'ALL' ? value : '')
 
+  /**
+   * The registry filters as a database query; null when the status tab and the status dropdown ask for
+   * two different statuses (nothing can match both).
+   */
+  const currentApplicantQuery = (page = applicantCurrentPage.value, pageSize = applicantPageSize.value): GipApplicantPageQuery | null => {
+    const tab = optionValue(applicantStatusTab.value).trim()
+    const dropdown = optionValue(applicantStatusFilter.value).trim()
+    if (tab && dropdown && tab.toUpperCase() !== dropdown.toUpperCase()) return null
+    const month = Number(optionValue(applicantMonthFilter.value))
+    const year = Number(optionValue(applicantYearFilter.value))
+    return {
+      search: applicantSearchQuery.value.trim(),
+      status: tab || dropdown,
+      lpii: optionValue(applicantLpiiFilter.value),
+      month: month || null,
+      year: year || null,
+      gender: optionValue(applicantGenderFilter.value),
+      pageIndex: Math.max(page - 1, 0),
+      pageSize,
+    }
+  }
+
+  // Incremented per page fetch so a slow answer for older filters can't replace a newer one
+  let applicantPageSequence = 0
+
+  const loadApplicantPage = async () => {
+    const sequence = ++applicantPageSequence
+    const query = currentApplicantQuery()
+    if (!query) {
+      applicants.value = []
+      applicantTotal.value = 0
+      return
+    }
+    const page = await gipService.fetchApplicantPage(query)
+    if (sequence !== applicantPageSequence) return
+    applicants.value = page.rows
+    applicantTotal.value = page.total
+  }
+
+  const loadApplicantSummary = async () => {
+    const summary = await gipService.fetchApplicantSummary()
+    applicantPoolTotal.value = summary.total
+    applicantStatusData.value = summary.statusData
+    applicantOverallLpiiData.value = summary.lpii.overall
+    applicantMaleLpiiData.value = summary.lpii.male
+    applicantFemaleLpiiData.value = summary.lpii.female
+    applicantSummaryYears.value = summary.years
+  }
+
+  /** The registry page on screen and the donuts; forceRefresh shows the "refreshed" toast, silent hides the loading state */
   const fetchApplicantsData = async (forceRefresh = false, silent = false) => {
     errorMessage.value = null
-
-    // 1. Instant Cache Hydration (stale-while-revalidate)
-    if (!forceRefresh) {
-      const cachedApplicants = getPersistentCacheValue<GipApplicantRecord[]>(GIP_APPLICANTS_CACHE_KEY)
-      const cachedPriority = getPersistentCacheValue<GipPriorityApplicantRecord[]>(GIP_PRIORITY_APPLICANTS_CACHE_KEY)
-      const cachedLpii = getPersistentCacheValue<{
-        overall: LpiiDataPoint[]
-        male: LpiiDataPoint[]
-        female: LpiiDataPoint[]
-      }>(GIP_LPII_APPLICANTS_CACHE_KEY)
-
-      if (cachedApplicants !== null && cachedApplicants.length > 0) {
-        applicants.value = cachedApplicants.map((a) => ({
-          ...a,
-          assessmentDate: a.assessmentDate || a.rawApplicant?.assessment_date || a.createdAt,
-        }))
-      }
-      if (cachedPriority !== null) {
-        priorityApplicants.value = cachedPriority
-      }
-      if (cachedLpii !== null) {
-        applicantOverallLpiiData.value = cachedLpii.overall
-        applicantMaleLpiiData.value = cachedLpii.male
-        applicantFemaleLpiiData.value = cachedLpii.female
-      }
-      if (!silent) isLoading.value = cachedApplicants === null || cachedLpii === null
-    } else if (!silent) {
-      isLoading.value = true
-    }
-
-    const bypassCache = forceRefresh || !revalidatedThisPageLoad.has('applicants')
-
+    if (!silent) isLoading.value = true
     try {
-      const [lpiiBreakdown, list, priorityList] = await Promise.all([
-        gipService.fetchApplicantLpiiData(bypassCache),
-        gipService.fetchApplicants(bypassCache),
-        gipService.fetchPriorityApplicants(bypassCache),
-      ])
-      applicantOverallLpiiData.value = [...lpiiBreakdown.overall]
-      applicantMaleLpiiData.value = [...lpiiBreakdown.male]
-      applicantFemaleLpiiData.value = [...lpiiBreakdown.female]
-      applicants.value = [...list]
-      priorityApplicants.value = [...priorityList]
-      revalidatedThisPageLoad.add('applicants')
+      await Promise.all([loadApplicantPage(), loadApplicantSummary()])
       if (forceRefresh && !silent) {
         toastAlert.success('Data Refreshed', 'GIP applicants registry refreshed.')
       }
@@ -771,16 +714,71 @@ export const useGipStore = defineStore('gipStore', () => {
     }
   }
 
-  const fetchPriorityApplicants = async (forceRefresh = false) => {
+  // Filters and paging read the matching page from the database; typing waits for a pause
+  const reloadApplicantPage = async () => {
+    try {
+      await loadApplicantPage()
+    } catch (err: any) {
+      toastAlert.error('Error Loading Applicants', err.message || 'Failed to load GIP applicants.')
+    }
+  }
+  const reloadApplicantPageDebounced = useDebounceFn(reloadApplicantPage, 300)
+  watch(applicantSearchQuery, () => {
+    void reloadApplicantPageDebounced()
+  })
+  watch(
+    [
+      applicantStatusTab,
+      applicantLpiiFilter,
+      applicantMonthFilter,
+      applicantYearFilter,
+      applicantGenderFilter,
+      applicantStatusFilter,
+      applicantCurrentPage,
+      applicantPageSize,
+    ],
+    () => {
+      void reloadApplicantPage()
+    }
+  )
+
+  /** GIP applicants by application or registry id (details opened by URL, a selection across pages) */
+  const loadApplicantsByIds = async (ids: string[]): Promise<GipApplicantRecord[]> => {
+    try {
+      return await gipService.fetchApplicantsByIds(ids)
+    } catch (err: any) {
+      toastAlert.error('Error Loading Applicants', err.message || 'Failed to load GIP applicants.')
+      return []
+    }
+  }
+
+  /** A page of applicants for a picker (Deploy Intern), without touching the registry page */
+  const fetchApplicantPickerPage = (query: GipApplicantPageQuery) => gipService.fetchApplicantPage(query)
+
+  // ─── Priority ranking ───
+  let priorityQuery: GipPriorityPageQuery = { pageIndex: 0, pageSize: 10 }
+  let priorityPageSequence = 0
+
+  /** One page of the ranking (the last one again when no query is given) and its totals */
+  const fetchPriorityApplicants = async (forceRefresh = false, query: GipPriorityPageQuery = priorityQuery) => {
+    priorityQuery = { ...query }
+    const sequence = ++priorityPageSequence
     isPriorityLoading.value = true
     try {
-      const list = await gipService.fetchPriorityApplicants(forceRefresh)
-      priorityApplicants.value = [...list]
+      const [page, summary] = await Promise.all([
+        gipService.fetchPriorityPage(priorityQuery),
+        gipService.fetchPrioritySummary(),
+      ])
+      if (sequence !== priorityPageSequence) return
+      priorityApplicants.value = page.rows
+      priorityTotal.value = page.total
+      prioritySummary.value = summary
+      if (forceRefresh) toastAlert.success('Data Refreshed', 'GIP priority ranking refreshed.')
     } catch (err: any) {
       console.error('[gipStore] Failed to load priority applicants:', err)
       toastAlert.error('Error Loading Priority Applicants', err.message || 'Could not load priority applicants.')
     } finally {
-      isPriorityLoading.value = false
+      if (sequence === priorityPageSequence) isPriorityLoading.value = false
     }
   }
 
@@ -795,9 +793,11 @@ export const useGipStore = defineStore('gipStore', () => {
     isPriorityModalOpen.value = false
   }
 
-  const exportPriorityCsv = () => {
+  /** Every applicant in the ranking that matches the current filters, as CSV */
+  const exportPriorityCsv = async () => {
     try {
-      exportPriorityApplicantsCsv(priorityApplicants.value)
+      const all = await gipService.fetchPriorityPage({ ...priorityQuery, pageIndex: 0, pageSize: 5000 })
+      exportPriorityApplicantsCsv(all.rows)
       toastAlert.success('Export Successful', 'GIP Priority Applicants Ranking exported as CSV.')
     } catch {
       toastAlert.error('Export Failed', 'Failed to export GIP Priority Applicants Ranking.')
@@ -930,35 +930,6 @@ export const useGipStore = defineStore('gipStore', () => {
     }
   }
 
-  /**
-   * Directly adds a newly referred GIP applicant to the store state and persistent cache.
-   * Avoids requiring a manual refresh to see the newly registered applicant.
-   */
-  const addReferredApplicant = async (
-    applicant: ApplicantRow,
-    gipApplication: GipApplicantRow,
-  ): Promise<GipApplicantRecord> => {
-    const newRecord = await gipService.formatAndCacheReferredGipApplicant(gipApplication, applicant)
-
-    // Prepend to reactive state if not already present
-    const existingIndex = applicants.value.findIndex(
-      (a) => a.id === newRecord.id || (newRecord.applicantId && a.applicantId === newRecord.applicantId),
-    )
-    if (existingIndex >= 0) {
-      applicants.value[existingIndex] = newRecord
-    } else {
-      applicants.value = [newRecord, ...applicants.value]
-    }
-
-    // Immediately recalculate LPII breakdown metrics
-    const lpii = computeApplicantLpiiBreakdown(applicants.value)
-    applicantOverallLpiiData.value = [...lpii.overall]
-    applicantMaleLpiiData.value = [...lpii.male]
-    applicantFemaleLpiiData.value = [...lpii.female]
-
-    return newRecord
-  }
-
   const batchImportApplicants = async (applicantsList: any[]) => {
     isSubmitting.value = true
     try {
@@ -986,9 +957,12 @@ export const useGipStore = defineStore('gipStore', () => {
     }
   }
 
-  const exportApplicantsCsv = () => {
+  /** Every applicant matching the registry filters (not just this page), as CSV */
+  const exportApplicantsCsv = async () => {
     try {
-      exportGipApplicantsCsv(filteredApplicants.value, applicantStatusTab.value)
+      const query = currentApplicantQuery(1, 5000)
+      const all = query ? (await gipService.fetchApplicantPage(query)).rows : []
+      exportGipApplicantsCsv(all, applicantStatusTab.value)
       toastAlert.success('Export Successful', 'GIP Applicants list exported as CSV.')
     } catch {
       toastAlert.error('Export Failed', 'Failed to export GIP Applicants list.')
@@ -1115,6 +1089,12 @@ export const useGipStore = defineStore('gipStore', () => {
     doleLpiiData,
     interns,
     applicants,
+    applicantTotal,
+    applicantPoolTotal,
+    priorityTotal,
+    prioritySummary,
+    loadApplicantsByIds,
+    fetchApplicantPickerPage,
     applicantStatusData,
     applicantOverallLpiiData,
     applicantMaleLpiiData,
@@ -1222,7 +1202,6 @@ export const useGipStore = defineStore('gipStore', () => {
     exportPriorityCsv,
     renewInternAppointment,
     concludeInternAppointment,
-    addReferredApplicant,
     openEditApplicantDialog,
     closeEditApplicantDialog,
     updateApplicantReview,

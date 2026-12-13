@@ -12,6 +12,8 @@ import { useGipBulkDeploy } from '@/composables/peso/provincialPeso/useGipBulkDe
 export function useGipApplicantsPage() {
   const {
     applicants,
+    applicantTotal,
+    applicantPoolTotal,
     applicantStatusData,
     applicantMaleLpiiData,
     applicantFemaleLpiiData,
@@ -195,6 +197,8 @@ export function useGipApplicantsPage() {
 
   return {
     applicants,
+    applicantTotal,
+    applicantPoolTotal,
     applicantStatusData,
     applicantMaleLpiiData,
     applicantFemaleLpiiData,

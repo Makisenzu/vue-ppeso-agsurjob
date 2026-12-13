@@ -99,7 +99,7 @@ const {
   LPII_CONFIG,
 
   // Computed & Helpers
-  filteredApplicants,
+  candidateTotal,
   isApplicantDeployed,
   getInitials,
 
@@ -233,7 +233,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
 
           <div class="flex items-center gap-2 text-sm text-muted-foreground">
             <span>
-              {{ filteredApplicants.length }} candidate{{ filteredApplicants.length === 1 ? '' : 's' }}
+              {{ candidateTotal }} candidate{{ candidateTotal === 1 ? '' : 's' }}
               <template v-if="isPriorityFilter"> · priority score ≥ 70</template>
             </span>
             <Button
@@ -404,13 +404,13 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
 
         <!-- Pagination -->
         <div
-          v-if="filteredApplicants.length > 0"
+          v-if="candidateTotal > 0"
           class="flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground sm:flex-row"
         >
           <p>
             Showing
-            <span class="font-medium text-foreground">{{ (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, filteredApplicants.length) }}</span>
-            of <span class="font-medium text-foreground">{{ filteredApplicants.length }}</span> candidates
+            <span class="font-medium text-foreground">{{ (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, candidateTotal) }}</span>
+            of <span class="font-medium text-foreground">{{ candidateTotal }}</span> candidates
           </p>
           <div class="flex flex-wrap items-center justify-center gap-1">
             <Button

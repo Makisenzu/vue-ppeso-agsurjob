@@ -28,9 +28,8 @@ import { useGipPriorityApplicants } from '@/composables/peso/provincialPeso/useG
 import { useTownScope } from '@/composables/peso/useTownScope'
 
 const {
-  priorityApplicants,
+  priorityTotal,
   isPriorityLoading,
-  filteredPriorityList,
   paginatedPriorityList,
   availableMunicipalities,
   stats,
@@ -90,7 +89,7 @@ const kpis = computed(() => [
           variant="outline"
           size="sm"
           class="cursor-pointer"
-          :disabled="priorityApplicants.length === 0"
+          :disabled="stats.total === 0"
           @click="exportPriorityCsv"
         >
           Export CSV
@@ -129,7 +128,7 @@ const kpis = computed(() => [
         <div class="space-y-1">
           <CardTitle class="text-base">Ranked Applicant Registry</CardTitle>
           <CardDescription>
-            Showing {{ filteredPriorityList.length }} of {{ priorityApplicants.length }} applicants
+            Showing {{ priorityTotal }} of {{ stats.total }} applicants
           </CardDescription>
         </div>
 
@@ -233,7 +232,7 @@ const kpis = computed(() => [
               </template>
 
               <!-- Empty -->
-              <TableRow v-else-if="filteredPriorityList.length === 0" class="hover:bg-transparent">
+              <TableRow v-else-if="priorityTotal === 0" class="hover:bg-transparent">
                 <TableCell colspan="6" class="p-0 whitespace-normal">
                   <Empty class="py-10">
                     <EmptyHeader>
@@ -359,13 +358,13 @@ const kpis = computed(() => [
 
         <!-- Pagination -->
         <div
-          v-if="!isPriorityLoading && filteredPriorityList.length > 0"
+          v-if="!isPriorityLoading && priorityTotal > 0"
           class="flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground sm:flex-row"
         >
           <p>
             Showing
-            <span class="font-medium text-foreground">{{ (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, filteredPriorityList.length) }}</span>
-            of <span class="font-medium text-foreground">{{ filteredPriorityList.length }}</span> applicants
+            <span class="font-medium text-foreground">{{ (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, priorityTotal) }}</span>
+            of <span class="font-medium text-foreground">{{ priorityTotal }}</span> applicants
           </p>
           <div class="flex flex-wrap items-center justify-center gap-1">
             <Button

@@ -1,12 +1,13 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
+import { useDebounceFn } from '@vueuse/core'
 import { UserCheck, X } from '@lucide/vue'
 import type { SwipeAction } from '@/components/SwipeRow.vue'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { useGipStore } from '@/stores/peso/provincialPeso/gipStore'
 import { directoryService } from '@/services/common/directoryService'
-import type { GipApplicantRecord } from '@/types/peso/provincialPeso/gip'
+import type { GipApplicantPageQuery, GipApplicantRecord } from '@/types/peso/provincialPeso/gip'
 import type { DirectoryRow } from '@/types/common/directory'
 import { LPII_CONFIG, getInitials } from '@/helpers/peso/provincialPeso/gipHelper'
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date'
@@ -34,7 +35,7 @@ export function useGipAddIntern() {
   const router = useRouter()
   const route = useRoute()
   const gipStore = useGipStore()
-  const { isAddInternModalOpen, applicants, interns, isSubmitting } = storeToRefs(gipStore)
+  const { isAddInternModalOpen, interns, isSubmitting } = storeToRefs(gipStore)
 
   const currentYear = new Date().getFullYear()
   const periodPresets = [
@@ -144,81 +145,71 @@ export function useGipAddIntern() {
     })
   }
 
-  // Count available high-priority applicants
-  const priorityApplicantsCount = computed(() => {
-    return applicants.value.filter(
-      (app) => (app.totalPriorityScore ?? 0) >= 70 && (!onlyAvailable.value || !isApplicantDeployed(app)),
-    ).length
+  // ─── Candidates: one page at a time from the database (migration 164) ───
+  const candidateRows = ref<GipApplicantRecord[]>([])
+  /** Candidates matching the filters */
+  const candidateTotal = ref<number>(0)
+  // Available high-priority applicants (score 70+)
+  const priorityApplicantsCount = ref<number>(0)
+  const isLoadingCandidates = ref<boolean>(false)
+  let candidateSequence = 0
+
+  const candidateQuery = (): GipApplicantPageQuery => ({
+    search: searchQuery.value.trim(),
+    lpii: selectedLpiiFilter.value !== 'ALL' ? selectedLpiiFilter.value : '',
+    status: selectedStatusFilter.value !== 'ALL' ? selectedStatusFilter.value : '',
+    availableOnly: onlyAvailable.value,
+    // Priority filter: score 70+, highest first
+    minScore: isPriorityFilter.value ? 70 : null,
+    sort: isPriorityFilter.value ? 'priority' : 'created_at',
+    pageIndex: currentPage.value - 1,
+    pageSize: pageSize.value,
   })
 
-  // Filtered applicants list
-  const filteredApplicants = computed(() => {
-    const list = applicants.value.filter((app) => {
-      // Only available toggle
-      if (onlyAvailable.value && isApplicantDeployed(app)) {
-        return false
-      }
-
-      // Priority filter toggle (Score >= 70 or has priority score)
-      if (isPriorityFilter.value) {
-        const score = app.totalPriorityScore ?? 0
-        if (score < 70) {
-          return false
-        }
-      }
-
-      // LPII Filter
-      if (selectedLpiiFilter.value !== 'ALL' && app.lpiiTag !== selectedLpiiFilter.value) {
-        return false
-      }
-
-      // Status Filter
-      if (selectedStatusFilter.value !== 'ALL' && app.status !== selectedStatusFilter.value) {
-        return false
-      }
-
-      // Search query
-      if (searchQuery.value.trim()) {
-        const q = searchQuery.value.toLowerCase().trim()
-        const matchName = app.fullName.toLowerCase().includes(q)
-        const matchCode = app.code.toLowerCase().includes(q)
-        const matchMuni = app.municipality.toLowerCase().includes(q)
-        const matchBrgy = app.barangay.toLowerCase().includes(q)
-        const matchCourse = app.course.toLowerCase().includes(q)
-        return matchName || matchCode || matchMuni || matchBrgy || matchCourse
-      }
-
-      return true
-    })
-
-    // When priority filter is active, sort by priority score descending
-    if (isPriorityFilter.value) {
-      return [...list].sort(
-        (a, b) => (b.totalPriorityScore ?? 0) - (a.totalPriorityScore ?? 0),
-      )
+  async function loadCandidates() {
+    const sequence = ++candidateSequence
+    isLoadingCandidates.value = true
+    try {
+      const [page, highPriority] = await Promise.all([
+        gipStore.fetchApplicantPickerPage(candidateQuery()),
+        gipStore.fetchApplicantPickerPage({ availableOnly: onlyAvailable.value, minScore: 70, pageIndex: 0, pageSize: 1 }),
+      ])
+      if (sequence !== candidateSequence) return
+      candidateRows.value = page.rows
+      candidateTotal.value = page.total
+      priorityApplicantsCount.value = highPriority.total
+    } catch (err) {
+      console.error('[useGipAddIntern] Failed to load candidates:', err)
+    } finally {
+      if (sequence === candidateSequence) isLoadingCandidates.value = false
     }
+  }
+  const loadCandidatesDebounced = useDebounceFn(loadCandidates, 300)
 
-    return list
-  })
+  /** The page of candidates on screen (both names the page uses) */
+  const filteredApplicants = computed(() => candidateRows.value)
+  const paginatedApplicants = computed(() => candidateRows.value)
 
   // Total pages
   const totalPages = computed(() => {
-    return Math.ceil(filteredApplicants.value.length / pageSize.value) || 1
+    return Math.ceil(candidateTotal.value / pageSize.value) || 1
   })
 
-  // Paginated records
-  const paginatedApplicants = computed(() => {
-    const start = (currentPage.value - 1) * pageSize.value
-    return filteredApplicants.value.slice(start, start + pageSize.value)
-  })
-
-  // Reset page when any filter changes
+  // A new filter starts again from the first page; typing waits for a pause
   watch(
     [searchQuery, selectedLpiiFilter, selectedStatusFilter, onlyAvailable, isPriorityFilter],
-    () => {
-      currentPage.value = 1
+    ([search], [previousSearch]) => {
+      if (currentPage.value !== 1) {
+        currentPage.value = 1
+        return // the page watcher loads it
+      }
+      if (search !== previousSearch) void loadCandidatesDebounced()
+      else void loadCandidates()
     },
   )
+  watch(currentPage, () => {
+    void loadCandidates()
+  })
 
   function togglePriorityFilter() {
     isPriorityFilter.value = !isPriorityFilter.value
@@ -347,7 +338,7 @@ export function useGipAddIntern() {
   // Watch modal opening to load applicants data and offices (legacy modal support)
   watch(isAddInternModalOpen, (isOpen) => {
     if (isOpen) {
-      gipStore.fetchApplicantsData()
+      void loadCandidates()
       fetchOffices()
       resetForm()
     }
@@ -355,17 +346,14 @@ export function useGipAddIntern() {
 
   // Page lifecycle initialization
   onMounted(async () => {
-    if (applicants.value.length === 0) {
-      await gipStore.fetchApplicantsData()
-    }
-    await fetchOffices()
+    await Promise.all([loadCandidates(), fetchOffices()])
 
-    // Support deep-linking with ?applicantId=...
+    // Support deep-linking with ?applicantId=... (read on its own when not on the first page)
     const targetApplicantId = route.query.applicantId as string | undefined
     if (targetApplicantId) {
-      const found = applicants.value.find(
-        (a) => a.id === targetApplicantId || a.applicantId === targetApplicantId,
-      )
+      const found =
+        candidateRows.value.find((a) => a.id === targetApplicantId || a.applicantId === targetApplicantId) ??
+        (await gipStore.loadApplicantsByIds([targetApplicantId]))[0]
       if (found) {
         selectApplicant(found)
       }
@@ -476,6 +464,8 @@ export function useGipAddIntern() {
     pageSize,
     totalPages,
     paginatedApplicants,
+    candidateTotal,
+    isLoadingCandidates,
     selectedApplicant,
     selectedApplicants,
     selectedCount,

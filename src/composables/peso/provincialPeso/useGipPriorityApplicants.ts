@@ -1,4 +1,5 @@
 import { computed, onMounted, ref, watch } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { Eye, UserPlus } from '@lucide/vue'
@@ -14,7 +15,8 @@ export function useGipPriorityApplicants() {
   const router = useRouter()
   const store = useGipStore()
 
-  const { priorityApplicants, isPriorityLoading } = storeToRefs(store)
+  // One page of the ranking at a time; the ranking, filters and totals run in the database (migration 164)
+  const { priorityApplicants, priorityTotal, prioritySummary, isPriorityLoading } = storeToRefs(store)
   const { fetchPriorityApplicants, exportPriorityCsv } = store
 
   // ─── Filter & Pagination State ───
@@ -24,85 +26,50 @@ export function useGipPriorityApplicants() {
   const currentPage = ref(1)
   const pageSize = ref(10)
 
-  // Municipalities present in priority records
-  const availableMunicipalities = computed(() => {
-    const set = new Set<string>()
-    for (const item of priorityApplicants.value) {
-      if (item.municipality && item.municipality !== 'N/A') {
-        set.add(item.municipality)
-      }
-    }
-    return Array.from(set).sort()
-  })
+  // Municipalities in the ranking (all of it, not just this page)
+  const availableMunicipalities = computed(() => prioritySummary.value.municipalities)
 
-  // Summary Statistics
+  // Summary statistics, counted in the database
   const stats = computed(() => {
-    const total = priorityApplicants.value.length
-    if (total === 0) return { total: 0, maxScore: 0, avgScore: 0, highCount: 0 }
-
-    const scores = priorityApplicants.value.map((r) => r.totalPriorityScore)
-    const maxScore = Math.max(...scores)
-    const sum = scores.reduce((a, b) => a + b, 0)
-    const avgScore = Math.round(sum / total)
-    const highCount = priorityApplicants.value.filter((r) => r.totalPriorityScore >= 70).length
-
+    const { total, maxScore, avgScore, highCount } = prioritySummary.value
     return { total, maxScore, avgScore, highCount }
   })
 
-  // Filtered priority applicants
-  const filteredPriorityList = computed(() => {
-    return priorityApplicants.value.filter((app) => {
-      // Search query
-      if (searchQuery.value.trim()) {
-        const q = searchQuery.value.toLowerCase().trim()
-        const matchName = app.fullName.toLowerCase().includes(q)
-        const matchCode = app.code.toLowerCase().includes(q)
-        const matchCourse = app.course.toLowerCase().includes(q)
-        const matchMuni = app.municipality.toLowerCase().includes(q)
-        const matchBrgy = app.barangay.toLowerCase().includes(q)
-        if (!matchName && !matchCode && !matchCourse && !matchMuni && !matchBrgy) {
-          return false
-        }
-      }
+  /** The page on screen (both names the page uses) */
+  const filteredPriorityList = computed(() => priorityApplicants.value)
+  const paginatedPriorityList = computed(() => priorityApplicants.value)
 
-      // Municipality filter
-      if (selectedMunicipality.value !== 'ALL') {
-        if (app.municipality.toLowerCase() !== selectedMunicipality.value.toLowerCase()) {
-          return false
-        }
-      }
-
-      // Score tier filter
-      if (selectedTier.value === 'HIGH') {
-        if (app.totalPriorityScore < 70) return false
-      } else if (selectedTier.value === 'MODERATE') {
-        if (app.totalPriorityScore < 40 || app.totalPriorityScore >= 70) return false
-      } else if (selectedTier.value === 'BASELINE') {
-        if (app.totalPriorityScore >= 40) return false
-      }
-
-      return true
-    })
-  })
-
-  // Paginated records
   const totalPages = computed(() => {
-    return Math.ceil(filteredPriorityList.value.length / pageSize.value) || 1
+    return Math.ceil(priorityTotal.value / pageSize.value) || 1
   })
 
-  const paginatedPriorityList = computed(() => {
-    const start = (currentPage.value - 1) * pageSize.value
-    return filteredPriorityList.value.slice(start, start + pageSize.value)
+  const currentQuery = () => ({
+    search: searchQuery.value.trim(),
+    municipality: selectedMunicipality.value !== 'ALL' ? selectedMunicipality.value : '',
+    tier: selectedTier.value !== 'ALL' ? selectedTier.value : '',
+    pageIndex: currentPage.value - 1,
+    pageSize: pageSize.value,
   })
 
-  // Reset page whenever filters change
-  watch([searchQuery, selectedMunicipality, selectedTier], () => {
-    currentPage.value = 1
+  const loadPage = (forceRefresh = false) => fetchPriorityApplicants(forceRefresh, currentQuery())
+  const loadPageDebounced = useDebounceFn(() => loadPage(), 300)
+
+  // A new filter starts again from the first page; typing waits for a pause
+  watch([searchQuery, selectedMunicipality, selectedTier], ([search], [previousSearch]) => {
+    if (currentPage.value !== 1) {
+      currentPage.value = 1
+      return // the page watcher loads it
+    }
+    if (search !== previousSearch) void loadPageDebounced()
+    else void loadPage()
+  })
+  watch([currentPage, pageSize], () => {
+    void loadPage()
   })
 
   // ─── Actions & Navigation ───
   const handleRefresh = async () => {
-    await fetchPriorityApplicants(true)
+    await loadPage(true)
   }
 
   const resetFilters = () => {
@@ -154,9 +121,7 @@ export function useGipPriorityApplicants() {
   ]
 
   onMounted(async () => {
-    if (priorityApplicants.value.length === 0) {
-      await fetchPriorityApplicants()
-    }
+    await loadPage()
   })
 
   // ─── Mobile Card View (DESIGN.md 13.2) ───
@@ -175,6 +140,7 @@ export function useGipPriorityApplicants() {
     getPrioritySwipeActions,
     // State & Data
     priorityApplicants,
+    priorityTotal,
     isPriorityLoading,
     filteredPriorityList,
     paginatedPriorityList,

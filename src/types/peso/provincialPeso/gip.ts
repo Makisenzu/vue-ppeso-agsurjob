@@ -233,3 +233,47 @@ export interface GipFilterState {
   selectedAppointmentFilter?: string
 }
 
+
+/** One page of GIP applicants, filtered and ordered in the database (esmdd.gip_applicants_page, migration 164) */
+export interface GipApplicantPageQuery {
+  search?: string
+  /** Exact status (case-insensitive), e.g. the status tab or dropdown */
+  status?: string
+  lpii?: string
+  month?: number | null
+  year?: number | null
+  gender?: string
+  /** Leave out applicants already deployed as interns */
+  availableOnly?: boolean
+  /** Only applicants scoring at least this much */
+  minScore?: number | null
+  /** 'priority': highest score first; otherwise the newest application first */
+  sort?: 'created_at' | 'priority'
+  pageIndex: number
+  pageSize: number
+}
+
+/** The GIP Applicants page's donuts and years, counted in the database */
+export interface GipApplicantSummary {
+  total: number
+  statusData: ApplicantStatusDataPoint[]
+  lpii: { overall: LpiiDataPoint[]; male: LpiiDataPoint[]; female: LpiiDataPoint[] }
+  years: number[]
+}
+
+/** One page of the priority ranking (esmdd.gip_priority_page) */
+export interface GipPriorityPageQuery {
+  search?: string
+  municipality?: string
+  tier?: string
+  pageIndex: number
+  pageSize: number
+}
+
+export interface GipPrioritySummary {
+  total: number
+  maxScore: number
+  avgScore: number
+  highCount: number
+  municipalities: string[]
+}

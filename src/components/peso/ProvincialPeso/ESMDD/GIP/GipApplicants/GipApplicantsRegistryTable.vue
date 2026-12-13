@@ -18,8 +18,8 @@ import { useGipApplicantsPageContext } from '@/composables/peso/provincialPeso/g
 import { useTownScope } from '@/composables/peso/useTownScope'
 
 const {
-  applicants,
-  filteredApplicants,
+  applicantTotal,
+  applicantPoolTotal,
   paginatedApplicants,
   totalApplicantPages,
   availableMonths,
@@ -89,7 +89,7 @@ const { isTownOffice } = useTownScope()
           <CardTitle class="text-base">Applicant Master Registry</CardTitle>
           <CardDescription>
             {{ statusTab === 'ALL' ? 'All applicants' : `Status: ${statusTab}` }}
-            · Showing {{ filteredApplicants.length }} of {{ applicants.length }} records
+            · Showing {{ applicantTotal }} of {{ applicantPoolTotal }} records
           </CardDescription>
         </div>
 
@@ -398,7 +398,7 @@ const { isTownOffice } = useTownScope()
 
             <!-- No applicants yet: inline drop zone -->
             <TableRow
-              v-else-if="applicants.length === 0 && !hasParsedData && !ocrProgress.isProcessing && !isParsing"
+              v-else-if="applicantPoolTotal === 0 && !hasParsedData && !ocrProgress.isProcessing && !isParsing"
               class="hover:bg-transparent"
             >
               <TableCell colspan="9" class="p-4 sm:p-6">
@@ -436,7 +436,7 @@ const { isTownOffice } = useTownScope()
 
             <!-- OCR / parsing in progress -->
             <TableRow
-              v-else-if="applicants.length === 0 && (ocrProgress.isProcessing || isParsing) && !hasParsedData"
+              v-else-if="applicantPoolTotal === 0 && (ocrProgress.isProcessing || isParsing) && !hasParsedData"
               class="hover:bg-transparent"
             >
               <TableCell colspan="9" class="p-4 sm:p-6">
@@ -460,7 +460,7 @@ const { isTownOffice } = useTownScope()
             </TableRow>
 
             <!-- Parsed data review (inline) -->
-            <template v-else-if="applicants.length === 0 && hasParsedData">
+            <template v-else-if="applicantPoolTotal === 0 && hasParsedData">
               <TableRow class="bg-muted/40 hover:bg-muted/40">
                 <TableCell colspan="9" class="px-4 py-3">
                   <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -589,8 +589,8 @@ const { isTownOffice } = useTownScope()
       <div class="flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground sm:flex-row">
         <p>
           Showing
-          <span class="font-medium text-foreground">{{ filteredApplicants.length === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, filteredApplicants.length) }}</span>
-          of <span class="font-medium text-foreground">{{ filteredApplicants.length }}</span> applicants
+          <span class="font-medium text-foreground">{{ applicantTotal === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, applicantTotal) }}</span>
+          of <span class="font-medium text-foreground">{{ applicantTotal }}</span> applicants
         </p>
         <div class="flex flex-wrap items-center justify-center gap-1">
           <Button

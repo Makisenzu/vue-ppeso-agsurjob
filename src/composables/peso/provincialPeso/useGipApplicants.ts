@@ -25,6 +25,8 @@ export function useGipApplicants() {
 
   const {
     applicants,
+    applicantTotal,
+    applicantPoolTotal,
     applicantStatusData,
     applicantOverallLpiiData,
     applicantMaleLpiiData,
@@ -60,6 +62,7 @@ export function useGipApplicants() {
 
   const {
     fetchApplicantsData,
+    loadApplicantsByIds,
     refreshApplicantsData,
     openAddApplicantModal,
     closeAddApplicantModal,
@@ -112,19 +115,25 @@ export function useGipApplicants() {
     }
   }
 
-  // Synchronize route query/params on load or URL navigation
+  // Synchronize route query/params on load or URL navigation; an applicant not on the page on screen
+  // (a link, or another page of the registry) is read on its own
   watch(
     [() => route.query.applicantId, () => route.params.id, applicants],
-    ([queryId, paramId, list]) => {
+    async ([queryId, paramId, list]) => {
       const targetId = (paramId as string) || (queryId as string)
-      if (targetId && list.length > 0) {
-        const found = list.find((a) => a.id === targetId || a.applicantId === targetId)
-        if (found) {
-          selectedApplicant.value = found
-        }
-      } else if (!targetId) {
+      if (!targetId) {
         selectedApplicant.value = null
+        return
       }
+      const found = list.find((a) => a.id === targetId || a.applicantId === targetId)
+      if (found) {
+        selectedApplicant.value = found
+        return
+      }
+      if (selectedApplicant.value && (selectedApplicant.value.id === targetId || selectedApplicant.value.applicantId === targetId)) return
+      const [loaded] = await loadApplicantsByIds([targetId])
+      const currentId = (route.params.id as string) || (route.query.applicantId as string)
+      if (loaded && currentId === targetId) selectedApplicant.value = loaded
     },
     { immediate: true }
   )
@@ -192,7 +201,7 @@ export function useGipApplicants() {
   }
 
   const handleUploadBatchClick = () => {
-    if (applicants.value.length > 0) {
+    if (applicantPoolTotal.value > 0) {
       openBatchUploadModal()
     } else {
       triggerFileInput()
@@ -218,7 +227,9 @@ export function useGipApplicants() {
     if (!applicantToRemove.value) return
     isRemoving.value = true
     try {
-      await removeGipApplicant(applicantToRemove.value.id)
+      const removedId = applicantToRemove.value.id
+      await removeGipApplicant(removedId)
+      forgetSelected([removedId])
       isRemoveDialogOpen.value = false
       applicantToRemove.value = null
     } finally {
@@ -257,7 +268,16 @@ export function useGipApplicants() {
   const getApplicantAvatar = (applicant: GipApplicantRecord) => avatarUrlFor(profileIdOf(applicant))
 
   // ─── Multi-Select State ───
+  // Selection survives paging: the records picked on other pages are kept for bulk deploy
   const selectedApplicantIds = ref<string[]>([])
+  const selectedRecords = new Map<string, GipApplicantRecord>()
+  const rememberPage = () => {
+    for (const a of paginatedApplicants.value) if (selectedApplicantIds.value.includes(a.id)) selectedRecords.set(a.id, a)
+  }
+  const forgetSelected = (ids: string[]) => {
+    for (const id of ids) selectedRecords.delete(id)
+    selectedApplicantIds.value = selectedApplicantIds.value.filter((id) => !ids.includes(id))
+  }
 
   const isAllSelected = computed(() => {
     if (paginatedApplicants.value.length === 0) return false
@@ -277,7 +297,9 @@ export function useGipApplicants() {
     if (shouldSelect) {
       const set = new Set([...selectedApplicantIds.value, ...pageIds])
       selectedApplicantIds.value = Array.from(set)
+      rememberPage()
     } else {
+      for (const id of pageIds) selectedRecords.delete(id)
       selectedApplicantIds.value = selectedApplicantIds.value.filter((id) => !pageIds.includes(id))
     }
   }
@@ -288,13 +310,15 @@ export function useGipApplicants() {
       if (!selectedApplicantIds.value.includes(id)) {
         selectedApplicantIds.value.push(id)
       }
+      rememberPage()
     } else {
-      selectedApplicantIds.value = selectedApplicantIds.value.filter((i) => i !== id)
+      forgetSelected([id])
     }
   }
 
   const clearSelection = () => {
     selectedApplicantIds.value = []
+    selectedRecords.clear()
   }
 
   const bulkDeleteSelectedApplicants = async () => {
@@ -311,8 +335,11 @@ export function useGipApplicants() {
   const isBulkDeployDialogOpen = ref(false)
 
   const selectedApplicants = computed<GipApplicantRecord[]>(() => {
-    const ids = new Set(selectedApplicantIds.value)
-    return applicants.value.filter((a) => ids.has(a.id))
+    // The page on screen has the freshest copy; picks from other pages come from when they were ticked
+    const onPage = new Map(applicants.value.map((a) => [a.id, a]))
+    return selectedApplicantIds.value
+      .map((id) => onPage.get(id) ?? selectedRecords.get(id))
+      .filter((a): a is GipApplicantRecord => Boolean(a))
   })
 
   // ─── Mobile Card View (DESIGN.md 13.2) ───
@@ -323,7 +350,7 @@ export function useGipApplicants() {
 
   // Cards replace the table below md once the registry has applicants. Before that, the table body holds
   // the import flow (drop zone, OCR progress, parsed review), which stays a table on every screen.
-  const showApplicantCards = computed(() => isLoading.value || applicants.value.length > 0)
+  const showApplicantCards = computed(() => isLoading.value || applicantPoolTotal.value > 0)
 
   /** Delete first (primary edge). None collapses the card: delete is confirmed by the AlertDialog, the rest are not destructive. */
   const getApplicantSwipeActions = (applicant: GipApplicantRecord): SwipeAction[] => [
@@ -331,11 +358,6 @@ export function useGipApplicants() {
     { id: 'view', label: 'View', icon: Eye, dismiss: false, onSelect: () => openApplicantDetails(applicant) },
     { id: 'edit', label: 'Edit', icon: Pencil, dismiss: false, onSelect: () => openEditApplicantDialog(applicant) },
   ]
-
-  watch(applicants, (newList) => {
-    const validIds = new Set(newList.map((a) => a.id))
-    selectedApplicantIds.value = selectedApplicantIds.value.filter((id) => validIds.has(id))
-  })
 
   onMounted(() => {
     fetchApplicantsData()
@@ -345,6 +367,9 @@ export function useGipApplicants() {
     getApplicantCard,
     // Data & Computed
     applicants,
+    /** Applicants matching the filters / every applicant (counted in the database) */
+    applicantTotal,
+    applicantPoolTotal,
     applicantStatusData,
     applicantOverallLpiiData,
     applicantMaleLpiiData,
