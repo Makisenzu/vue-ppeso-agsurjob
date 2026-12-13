@@ -8,3 +8,20 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## Province-wide scale and fast runtime
+
+The system serves all of Agusan del Sur (thousands of users). Every new function, page or feature must stay fast at that scale; never a design that only works while tables are small.
+
+Rules:
+- Lists come from the database a page at a time: search, filter, sort, count and paginate in SQL (an RPC returning rows plus `count(*) over()` as the total, or PostgREST `.range()` with `count: 'exact'`). Never `fetchAllPages` / `fetchAllInChunks` a table that grows with users or applicants. Follow `search_applicant_registry`, `esmdd.tupad_applicants_page`, `esmdd.gip_applicants_page`, `applicants.spes_forms_page` and `core.admin_directory_page`.
+- Stats, charts, counts and filter options are computed in SQL (summary RPCs, `head: true` counts, `DISTINCT` option lists), not by loading rows into the browser.
+- Pickers and comboboxes search the server (debounced ~300 ms, limit 50–200). A record not on the current page (details opened by URL, a selection from another page) is loaded by id.
+- Load a whole table only when it is inherently bounded or must be complete (the barangays reference list, a random draw's pool, slot-capped beneficiaries), and say why in a comment.
+- Index every foreign key and every filtered or sorted column. Use a pg_trgm GIN index for `ILIKE '%…%'` search, and keep derived search/filter columns up to date with triggers instead of computing them per row at query time.
+- RLS: call auth and helper functions as `( SELECT fn() )` so they run once per query, and avoid per-row joins in policies. Page RPCs are SECURITY INVOKER so RLS still applies.
+- Frontend: lazy-load route components, `import()` heavy libraries (xlsx, jsPDF, html2canvas, pdf.js) where they are used, and keep heavy WebGL off public pages.
+- Realtime uses private Broadcast channels (`realtime.send` plus a `realtime.messages` policy), not Postgres Changes.
+- Paged fetches use a sequence counter so an older response can't overwrite a newer one.
+- When moving a client-side calculation into SQL, check its results field by field against the existing JS on live data (read-only) before shipping.
+- Logic stays in composables, stores and services (`.vue` files render only), and performance work never changes how anything looks.
