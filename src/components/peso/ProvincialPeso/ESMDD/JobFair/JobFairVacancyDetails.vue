@@ -48,7 +48,7 @@ const { pesoRoute } = usePesoScope()
           <Briefcase />
         </EmptyMedia>
         <EmptyTitle>Vacancy not found</EmptyTitle>
-        <EmptyDescription>It may have been removed from this job fair.</EmptyDescription>
+        <EmptyDescription>It may have been removed.</EmptyDescription>
       </EmptyHeader>
     </Empty>
 

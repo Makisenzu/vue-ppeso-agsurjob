@@ -45,7 +45,7 @@ const {
     <header class="space-y-1">
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ isEditMode ? 'Edit Employer' : 'Add Employer' }}</h1>
       <p class="text-sm text-muted-foreground">
-        {{ isEditMode ? 'Changes update this establishment in every activity it joins.' : 'Pick an establishment on file or register a new one.' }}
+        {{ isEditMode ? 'Changes apply wherever it is listed.' : 'Pick or register an establishment.' }}
       </p>
     </header>
 
@@ -59,7 +59,7 @@ const {
           <Building2 />
         </EmptyMedia>
         <EmptyTitle>Employer not found</EmptyTitle>
-        <EmptyDescription>It may have been removed from this job fair.</EmptyDescription>
+        <EmptyDescription>It may have been removed.</EmptyDescription>
       </EmptyHeader>
     </Empty>
 

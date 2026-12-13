@@ -61,10 +61,10 @@ const {
           <UserCheck />
         </EmptyMedia>
         <EmptyTitle>No hires recorded yet</EmptyTitle>
-        <EmptyDescription v-if="!canManageJobFair">{{ jobFairOwner }} hasn't recorded any hires yet.</EmptyDescription>
+        <EmptyDescription v-if="!canManageJobFair">{{ jobFairOwner }} has no hires yet.</EmptyDescription>
         <EmptyDescription v-else>
-          <template v-if="hasVacancies">Record applicants hired on the spot by participating employers.</template>
-          <template v-else>Add participants and their vacancies first — every hire fills a vacancy.</template>
+          <template v-if="hasVacancies">Record on-the-spot hires.</template>
+          <template v-else>Add employers and vacancies first.</template>
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>

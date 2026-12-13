@@ -169,8 +169,8 @@ const { pesoRoute } = usePesoScope()
               <Building2 />
             </EmptyMedia>
             <EmptyTitle>No employers yet</EmptyTitle>
-            <EmptyDescription v-if="canManageJobFair">Add the employers joining this job fair to track their vacancies.</EmptyDescription>
-            <EmptyDescription v-else>{{ jobFairOwner }} hasn't added any employers to this job fair yet.</EmptyDescription>
+            <EmptyDescription v-if="canManageJobFair">Add the employers joining.</EmptyDescription>
+            <EmptyDescription v-else>{{ jobFairOwner }} has no employers yet.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button v-if="canManageJobFair" @click="openAddEmployer">

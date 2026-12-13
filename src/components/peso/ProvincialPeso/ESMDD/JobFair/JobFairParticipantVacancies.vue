@@ -158,7 +158,7 @@ const { pesoRoute } = usePesoScope()
             <Briefcase />
           </EmptyMedia>
           <EmptyTitle>No vacancies yet</EmptyTitle>
-          <EmptyDescription>This participant has not posted any vacancies for this job fair.</EmptyDescription>
+          <EmptyDescription>No vacancies yet.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button v-if="canManageJobFair" @click="openAddVacancy">

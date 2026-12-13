@@ -99,7 +99,7 @@ function onAttachmentDrop(event: DragEvent) {
     <div>
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Job Fairs</h1>
       <p class="text-sm text-muted-foreground">
-        Manage and track all job fair events.
+        Job fair events.
       </p>
     </div>
 
@@ -148,7 +148,7 @@ function onAttachmentDrop(event: DragEvent) {
           <CalendarDays />
         </EmptyMedia>
         <EmptyTitle>No job fairs yet</EmptyTitle>
-        <EmptyDescription>Create your first job fair event to start tracking it here.</EmptyDescription>
+        <EmptyDescription>Create a job fair to start.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button @click="openAddDialog">
@@ -237,7 +237,7 @@ function onAttachmentDrop(event: DragEvent) {
       <SheetHeader class="shrink-0 px-6 pt-6 pb-2">
         <SheetTitle>{{ isEditMode ? 'Edit Job Fair' : 'Add Job Fair' }}</SheetTitle>
         <SheetDescription>
-          {{ isEditMode ? 'Update the details of this job fair event.' : 'Create a new job fair event.' }}
+          {{ isEditMode ? 'Edit the job fair.' : 'New job fair.' }}
         </SheetDescription>
       </SheetHeader>
 

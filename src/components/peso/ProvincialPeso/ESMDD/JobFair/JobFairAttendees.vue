@@ -61,9 +61,9 @@ const {
         </EmptyMedia>
         <EmptyTitle>No attendees yet</EmptyTitle>
         <EmptyDescription v-if="canManageJobFair">
-          Add registry applicants who attended. On-the-spot hires are added automatically.
+          Add applicants who attended. Hires are added automatically.
         </EmptyDescription>
-        <EmptyDescription v-else>{{ jobFairOwner }} hasn't recorded any attendees yet.</EmptyDescription>
+        <EmptyDescription v-else>{{ jobFairOwner }} has no attendees yet.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button v-if="canManageJobFair" @click="openAddAttendee">

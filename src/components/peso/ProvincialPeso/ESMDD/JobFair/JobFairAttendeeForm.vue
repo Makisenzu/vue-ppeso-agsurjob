@@ -54,7 +54,7 @@ const {
     <header class="space-y-1">
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ isEditMode ? 'Edit Attendee' : 'Add Attendee' }}</h1>
       <p class="text-sm text-muted-foreground">
-        {{ isEditMode ? 'Update this applicant’s attendance.' : 'Pick a registry applicant who took part in this job fair.' }}
+        {{ isEditMode ? 'Update this applicant’s attendance.' : 'Pick an applicant who attended.' }}
       </p>
     </header>
 
@@ -68,7 +68,7 @@ const {
           <Users />
         </EmptyMedia>
         <EmptyTitle>Attendee not found</EmptyTitle>
-        <EmptyDescription>They may have been removed from this job fair.</EmptyDescription>
+        <EmptyDescription>They may have been removed.</EmptyDescription>
       </EmptyHeader>
     </Empty>
 
