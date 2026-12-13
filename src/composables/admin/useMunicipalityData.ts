@@ -156,7 +156,8 @@ export function useMunicipalityData(initialMunicipality?: string) {
 
     isLoading.value = true
     try {
-      const profiles = await userAccountService.fetchAllProfiles()
+      // Accounts counted per barangay in the database (migration 161), not every account
+      const locations = await userAccountService.fetchProfileLocations()
 
       let psgcBarangayNames: string[] = []
       let municipalityRecord: MunicipalityRow | null = null
@@ -194,19 +195,11 @@ export function useMunicipalityData(initialMunicipality?: string) {
       const counts = new Map<string, number>()
       const barangayTags = new Map<string, Database['public']['Enums']['lpii_type'] | null>()
 
-      if (psgcBarangayNames.length > 0) {
-        for (const n of psgcBarangayNames) counts.set(n, 0)
-        for (const p of profiles) {
-          if (normalizeText(p.geographic) !== normalizeText(municipalityName)) continue
-          const b = p.barangay?.trim() || 'Unknown'
-          counts.set(b, (counts.get(b) ?? 0) + 1)
-        }
-      } else {
-        for (const p of profiles) {
-          if (normalizeText(p.geographic) !== normalizeText(municipalityName)) continue
-          const b = p.barangay?.trim() || 'Unknown'
-          counts.set(b, (counts.get(b) ?? 0) + 1)
-        }
+      for (const n of psgcBarangayNames) counts.set(n, 0)
+      for (const location of locations) {
+        if (normalizeText(location.geographic) !== normalizeText(municipalityName)) continue
+        const b = location.barangay?.trim() || 'Unknown'
+        counts.set(b, (counts.get(b) ?? 0) + location.total)
       }
 
       if (municipalityRecord?.id) {

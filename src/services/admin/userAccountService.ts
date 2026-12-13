@@ -5,12 +5,21 @@ import type { Database } from '@/types/database.types'
 import { mediaService } from '@/services/common/mediaService'
 import { fileHelpers } from '@/helpers/common/fileHelpers'
 import { fetchAllPages } from '@/helpers/common/supabasePaging'
-import type { ProfileRow, CreateAccountPayload } from '@/types/admin/userAccounts'
+import type {
+  AccountPageQuery,
+  AccountPageRow,
+  CreateAccountPayload,
+  ProfileLocationDbRow,
+  ProfileLocationRow,
+  ProfileRow,
+} from '@/types/admin/userAccounts'
 import { assertStatusRemarks, normalizeStatusRemarks } from '@/helpers/common/statusRemarksHelper'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
-const USER_ACCOUNTS_CACHE_KEY = 'admin:user-accounts:profiles'
+// Account counts per place (Geographic map / Municipality page); every account write below clears it
+const USER_ACCOUNTS_CACHE_KEY = 'admin:user-accounts:locations'
+const BARANGAY_LPII_CACHE_KEY = 'reference:barangay-lpii-tags'
 const USER_ACCOUNTS_CACHE_TTL_MS = 1000 * 60 * 15
 
 type ProfileInsert = Database['core']['Tables']['profiles']['Insert']
@@ -35,6 +44,19 @@ async function listFolderFiles(bucket: string, folder: string): Promise<string[]
     }
     if (!data || data.length < STORAGE_LIST_PAGE) return paths
   }
+}
+
+type BarangayLpiiRecord = { name?: string | null; lpii_tag?: Database['public']['Enums']['lpii_type'] | null }
+
+/** Every barangay's LPII tag (reference data, read once per session). */
+function fetchBarangayLpiiRecords(): Promise<BarangayLpiiRecord[]> {
+  return getOrSetPersistentCache(BARANGAY_LPII_CACHE_KEY, USER_ACCOUNTS_CACHE_TTL_MS, async () => {
+    const { data, error } = await fetchAllPages<BarangayLpiiRecord>(() =>
+      supabase.schema('public').from('barangays').select('name, lpii_tag').order('id')
+    )
+    if (error) console.error('Error fetching barangays:', error)
+    return data ?? []
+  })
 }
 
 function normalizeBarangayName(value?: string | null): string {
@@ -101,117 +123,73 @@ function findBarangayTagByName(
 }
 
 export const userAccountService = {
-  async fetchAllProfiles(forceRefresh = false): Promise<ProfileRow[]> {
+  /**
+   * One page of accounts for Admin › Accounts: search, filters, sort and paging run in the database
+   * (core.admin_list_accounts, migration 161), so a visit reads one page instead of every account.
+   */
+  async fetchAccountPage(query: AccountPageQuery): Promise<{ rows: ProfileRow[]; total: number }> {
+    const [{ data, error }, barangayRecords] = await Promise.all([
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (supabase.schema('core') as any).rpc('admin_list_accounts', {
+        p_search: query.search || null,
+        p_role: query.role || null,
+        p_status: query.status || null,
+        p_sort: query.sort,
+        p_desc: query.desc,
+        p_limit: query.pageSize,
+        p_offset: query.pageIndex * query.pageSize,
+      }),
+      fetchBarangayLpiiRecords(),
+    ])
+    if (error) throw new Error(error.message || 'Failed to fetch accounts')
+
+    const rows = (data ?? []) as AccountPageRow[]
+    return {
+      rows: rows.map((row) => ({
+        ...row.profile,
+        email: row.email ?? null,
+        avatarUrl: row.avatar_path ? mediaService.getPublicUrl(row.avatar_path) : null,
+        barangayLpiiTag: findBarangayTagByName(row.profile.barangay ?? '', barangayRecords),
+      })),
+      total: Number(rows[0]?.total_count ?? 0),
+    }
+  },
+
+  /**
+   * Accounts counted per region / province / town / barangay, with up to 4 recent accounts each for the
+   * map's avatar markers (core.admin_profile_locations, migration 161). A few hundred rows however many
+   * accounts there are.
+   */
+  async fetchProfileLocations(forceRefresh = false): Promise<ProfileLocationRow[]> {
     if (forceRefresh) {
       removePersistentCacheValue(USER_ACCOUNTS_CACHE_KEY)
     }
-    
+
     return getOrSetPersistentCache(USER_ACCOUNTS_CACHE_KEY, USER_ACCOUNTS_CACHE_TTL_MS, async () => {
-      // First, fetch barangay terrain information from public schema
-      let barangayRecords: Array<{ name?: string | null; lpii_tag?: Database['public']['Enums']['lpii_type'] | null }> = []
-      try {
-        const { data: barangayData, error: barangayError } = await fetchAllPages(() =>
-          supabase
-            .schema('public')
-            .from('barangays')
-            .select('name, lpii_tag')
-            .order('id')
-        )
-
-        if (barangayError) {
-          console.error('Error fetching barangays:', barangayError)
-        }
-
-        if (barangayData && Array.isArray(barangayData)) {
-          barangayRecords = barangayData
-        }
-      } catch (error) {
-        console.error('Error fetching barangay terrain data:', error)
-      }
-
-      // Paged — PostgREST caps each response at 1,000 rows
-      const { data: profiles, error } = await fetchAllPages(() =>
-        supabase
-          .schema('core')
-          .from('profiles')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .order('id', { ascending: true })
-      )
-
-      if (error) {
-        throw new Error(error.message || 'Failed to fetch profiles')
-      }
-
-      if (profiles.length === 0) {
-        return []
-      }
-
-      // Every profile is listed, so read profile_media whole instead of an `.in()` over
-      // all profile ids (a list that long overflows the request URL).
-      const { data: mediaRows, error: mediaError } = await fetchAllPages(() =>
-        supabase
-          .schema('core')
-          .from('profile_media')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .order('id', { ascending: true })
-      )
-      if (mediaError) {
-        console.warn('Failed to fetch profile media:', mediaError)
-      }
-
-      const avatarMap = new Map<string, string>()
-      if (mediaRows && Array.isArray(mediaRows)) {
-        for (const media of mediaRows) {
-          if (!media?.profile_id || avatarMap.has(media.profile_id)) continue
-          const avatarSource = media as typeof media & { public_url?: string | null }
-          const avatarUrl = avatarSource.public_url || (media.path ? mediaService.getPublicUrl(media.path) : null)
-          if (avatarUrl) {
-            avatarMap.set(media.profile_id, avatarUrl)
-          }
-        }
-      }
-
-      // Fetch all user emails via a SECURITY DEFINER database function
-      // that reads from auth.users (not accessible directly from the client).
-      try {
+      const [{ data, error }, barangayRecords] = await Promise.all([
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data: emailRows } = await fetchAllPages<{ id: string; email: string }>(() => (supabase.schema('core') as any).rpc('get_user_emails').order('id'))
-        if (emailRows && Array.isArray(emailRows)) {
-          const emailMap = new Map<string, string>(
-            emailRows.map((row: { id: string; email: string }) => [row.id, row.email]),
-          )
-          const result = profiles.map((p) => {
-            const lpiiTag = findBarangayTagByName(p.barangay ?? '', barangayRecords)
-            
-            return {
-              ...p,
-              email: emailMap.get(p.id) ?? null,
-              avatarUrl: avatarMap.get(p.id) ?? null,
-              barangayLpiiTag: lpiiTag,
-            }
-          })
+        (supabase.schema('core') as any).rpc('admin_profile_locations'),
+        fetchBarangayLpiiRecords(),
+      ])
+      if (error) throw new Error(error.message || 'Failed to load account locations')
 
-          return result as ProfileRow[]
-        }
-      } catch (error) {
-        // RPC not available – fall through gracefully
-        console.error('RPC error:', error)
-      }
-
-      const result = profiles.map((p) => {
-        const lpiiTag = findBarangayTagByName(p.barangay ?? '', barangayRecords)
-        
-        return {
-          ...p,
-          email: null as string | null,
-          avatarUrl: avatarMap.get(p.id) ?? null,
-          barangayLpiiTag: lpiiTag,
-        }
-      })
-
-      return result as ProfileRow[]
+      return ((data ?? []) as ProfileLocationDbRow[]).map((row) => ({
+        region: row.region,
+        province: row.province,
+        geographic: row.geographic,
+        barangay: row.barangay,
+        total: Number(row.total) || 0,
+        barangayLpiiTag: findBarangayTagByName(row.barangay ?? '', barangayRecords),
+        samples: (row.samples ?? []).map((sample) => ({
+          id: sample.id,
+          firstname: sample.firstname,
+          middlename: sample.middlename,
+          lastname: sample.lastname,
+          username: sample.username,
+          role: sample.role,
+          avatarUrl: sample.avatar_path ? mediaService.getPublicUrl(sample.avatar_path) : null,
+        })),
+      }))
     })
   },
 

@@ -14,12 +14,13 @@ import {
 	AGUSAN_DEL_SUR_MUNICIPALITIES,
 	type MapCoordinates,
 } from '@/helpers/common/mapboxHelpers'
-import type { ProfileRow } from '@/types/admin/userAccounts'
+import type { ProfileLocationRow, ProfileLocationSample } from '@/types/admin/userAccounts'
 import { toCountedFilterOptions } from '@/helpers/common/searchSelectHelper'
 
 export { AGUSAN_DEL_SUR_MUNICIPALITIES }
 
-const GEOGRAPHIC_PROFILES_CACHE_KEY = 'geographic-map:profiles'
+// Accounts counted per barangay (core.admin_profile_locations, migration 161), not every account
+const GEOGRAPHIC_PROFILES_CACHE_KEY = 'geographic-map:locations'
 const GEOGRAPHIC_PSGC_CACHE_KEY = 'geographic-map:agusan-del-sur-municipality-barangay-counts'
 const GEOGRAPHIC_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 30
 
@@ -72,8 +73,13 @@ interface DirectoryMarkerEntry {
 interface MunicipalityMarkerGroup {
 	key: string
 	label: string
-	records: ProfileRow[]
+	/** Accounts in the town (all its barangays) */
+	total: number
+	/** Up to 4 accounts per barangay, for the marker's avatars */
+	samples: ProfileLocationSample[]
 }
+
+type LocationKeyFields = Pick<ProfileLocationRow, 'geographic' | 'province' | 'region'>
 
 interface MunicipalitySummaryRow {
 	name: string
@@ -89,6 +95,11 @@ interface MunicipalityBarangayCount {
 	barangays: number
 }
 
+/** Accounts across location rows */
+function sumTotals(rows: ProfileLocationRow[]) {
+	return rows.reduce((sum, row) => sum + row.total, 0)
+}
+
 function normalizeText(value?: string | null) {
 	return value?.trim().toLowerCase() ?? ''
 }
@@ -101,7 +112,7 @@ function findAgusanDelSurMunicipalityLocation(municipality?: string | null) {
 	return AGUSAN_DEL_SUR_MUNICIPALITY_INDEX.get(normalizeText(municipality)) ?? null
 }
 
-function getDisplayName(record: ProfileRow) {
+function getDisplayName(record: ProfileLocationSample) {
 	return [record.firstname, record.middlename, record.lastname].filter(Boolean).join(' ').trim() || record.username || 'User'
 }
 
@@ -143,8 +154,8 @@ function hashText(value: string) {
 	return Math.abs(hash)
 }
 
-function createFallbackCoordinates(record: ProfileRow, index: number): MapCoordinates {
-	const hash = hashText(`${record.id}:${record.firstname ?? ''}:${record.lastname ?? ''}:${index}`)
+function createFallbackCoordinates(seed: string, index: number): MapCoordinates {
+	const hash = hashText(`${seed}:${index}`)
 	const angle = (hash % 360) * (Math.PI / 180)
 	const distance = 0.18 + ((hash % 700) / 700) * 0.22
 
@@ -166,32 +177,34 @@ function offsetDuplicateCoordinates(coordinates: MapCoordinates, occurrence: num
 	}
 }
 
-function getMunicipalityKey(record: ProfileRow) {
+function getMunicipalityKey(record: LocationKeyFields) {
 	return [normalizeText(record.geographic), normalizeText(record.province), normalizeText(record.region)]
 		.filter(Boolean)
 		.join(':')
 }
 
-function getMunicipalityLabel(record: ProfileRow) {
+function getMunicipalityLabel(record: LocationKeyFields) {
 	return record.geographic?.trim() || 'Unknown municipality'
 }
 
-function groupRecordsByMunicipality(records: ProfileRow[]) {
+function groupRecordsByMunicipality(records: ProfileLocationRow[]) {
 	const groups = new Map<string, MunicipalityMarkerGroup>()
 
-	for (const record of records) {
+	for (const [index, record] of records.entries()) {
 		const municipalityKey = getMunicipalityKey(record)
-		const groupKey = municipalityKey || `record:${record.id}`
+		const groupKey = municipalityKey || `record:${record.samples[0]?.id ?? index}`
 		const existing = groups.get(groupKey)
 		if (existing) {
-			existing.records.push(record)
+			existing.total += record.total
+			existing.samples.push(...record.samples)
 			continue
 		}
 
 		groups.set(groupKey, {
 			key: groupKey,
 			label: getMunicipalityLabel(record),
-			records: [record],
+			total: record.total,
+			samples: [...record.samples],
 		})
 	}
 
@@ -203,7 +216,7 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 	const mapContainer = options.mapContainer ?? internalMapContainer
 	const map = ref<mapboxgl.Map | null>(null)
 	const markerEntries = ref<DirectoryMarkerEntry[]>([])
-	const records = ref<ProfileRow[]>([])
+	const records = ref<ProfileLocationRow[]>([])
 	const isRecordsLoading = ref(false)
 	const mapboxToken = resolveMapboxToken()
 	const mapStyle = computed(() => resolveMapboxStyle(unref(options.style) ?? DEFAULT_MAPBOX_STYLE))
@@ -220,7 +233,7 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 	const geoError = ref<string | null>(null)
 	const psgcMunicipalityEntries = ref<{ name: string; code: string }[]>([])
 	const psgcMunicipalityBarangayCounts = ref<MunicipalityBarangayCount[]>([])
-	const cachedProfiles = getPersistentCacheValue<ProfileRow[]>(GEOGRAPHIC_PROFILES_CACHE_KEY)
+	const cachedProfiles = getPersistentCacheValue<ProfileLocationRow[]>(GEOGRAPHIC_PROFILES_CACHE_KEY)
 	const cachedMunicipalityCounts = getPersistentCacheValue<MunicipalityBarangayCount[]>(GEOGRAPHIC_PSGC_CACHE_KEY)
 	if (cachedProfiles !== null) {
 		records.value = cachedProfiles
@@ -240,7 +253,7 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 			if (!name) continue
 			const key = normalizeText(name)
 			const entry = seen.get(key)
-			seen.set(key, entry ? { ...entry, count: entry.count + 1 } : { name, count: 1 })
+			seen.set(key, entry ? { ...entry, count: entry.count + record.total } : { name, count: record.total })
 		}
 		return [...seen.values()].sort((left, right) => left.name.localeCompare(right.name))
 	})
@@ -252,7 +265,7 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 			if (!name) continue
 			const key = normalizeText(name)
 			const entry = seen.get(key)
-			seen.set(key, entry ? { ...entry, count: entry.count + 1 } : { name, count: 1 })
+			seen.set(key, entry ? { ...entry, count: entry.count + record.total } : { name, count: record.total })
 		}
 		return [...seen.values()].sort((left, right) => left.name.localeCompare(right.name))
 	})
@@ -284,13 +297,14 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 			.sort((left, right) => left.localeCompare(right))
 			.map((name) => {
 				const municipalityRecords = records.value.filter((record) => normalizeText(record.geographic) === normalizeText(name))
-				const lowlandUsers = municipalityRecords.filter((record) => record.barangayLpiiTag === 'LOWLAND').length
-				const uplandUsers = municipalityRecords.filter((record) => record.barangayLpiiTag === 'UPLAND').length
-				const wetlandUsers = municipalityRecords.filter((record) => record.barangayLpiiTag === 'WETLAND').length
+				const usersTagged = (tag: string) => sumTotals(municipalityRecords.filter((record) => record.barangayLpiiTag === tag))
+				const lowlandUsers = usersTagged('LOWLAND')
+				const uplandUsers = usersTagged('UPLAND')
+				const wetlandUsers = usersTagged('WETLAND')
 
 				return {
 					name,
-					users: municipalityRecords.length,
+					users: sumTotals(municipalityRecords),
 					barangays: barangayCountLookup.get(normalizeText(name)) ?? 0,
 					lowlandUsers,
 					uplandUsers,
@@ -311,7 +325,7 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 			if (!name) continue
 			const key = normalizeText(name)
 			const entry = seen.get(key)
-			seen.set(key, entry ? { ...entry, count: entry.count + 1 } : { name, count: 1 })
+			seen.set(key, entry ? { ...entry, count: entry.count + record.total } : { name, count: record.total })
 		}
 		return [...seen.values()].sort((left, right) => left.name.localeCompare(right.name))
 	})
@@ -333,7 +347,7 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 		})
 	})
 
-	const totalUsers = computed(() => filteredRecords.value.length)
+	const totalUsers = computed(() => sumTotals(filteredRecords.value))
 	const selectedLocationLabel = computed(() => {
 		if (selectedBarangay.value) return selectedBarangay.value
 		if (selectedMunicipality.value) return selectedMunicipality.value
@@ -431,8 +445,8 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 
 		const app = createApp({
 			render() {
-				const visibleRecords = group.records.slice(0, 4)
-				const hiddenCount = Math.max(group.records.length - visibleRecords.length, 0)
+				const visibleRecords = group.samples.slice(0, 4)
+				const hiddenCount = Math.max(group.total - visibleRecords.length, 0)
 				return h(
 					'div',
 					{ class: 'flex flex-col items-center gap-1' },
@@ -472,7 +486,7 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 						h(
 							'p',
 							{ class: 'max-w-28 truncate text-[10px] font-medium text-muted-foreground' },
-							`Total User: ${group.records.length}`
+							`Total User: ${group.total}`
 						),
 					]
 				)
@@ -558,7 +572,7 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 			const markerCoordinates: MapCoordinates[] = []
 			const coordinateUsage = new Map<string, number>()
 			for (const entry of resolvedEntries) {
-				const baseCoordinates = entry.coordinates ?? createFallbackCoordinates(entry.group.records[0], markerCoordinates.length)
+				const baseCoordinates = entry.coordinates ?? createFallbackCoordinates(entry.group.key, markerCoordinates.length)
 				const coordinateKey = `${baseCoordinates.latitude.toFixed(5)}:${baseCoordinates.longitude.toFixed(5)}`
 				const occurrence = coordinateUsage.get(coordinateKey) ?? 0
 				coordinateUsage.set(coordinateKey, occurrence + 1)
@@ -594,10 +608,11 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 	}
 
 	async function resolveSelectionCoordinatesForGroup(group: MunicipalityMarkerGroup) {
-		const firstRecord = group.records[0]
+		const firstRecord = records.value.find((record) => (getMunicipalityKey(record) || '') === group.key)
+			?? records.value.find((record) => matchesText(getMunicipalityLabel(record), group.label))
 		if (!firstRecord) return null
 
-		const cacheKey = `municipality:${getMunicipalityKey(firstRecord) || firstRecord.id}`
+		const cacheKey = `municipality:${getMunicipalityKey(firstRecord) || group.key}`
 		if (coordinateCache.has(cacheKey)) {
 			return coordinateCache.get(cacheKey) ?? null
 		}
@@ -659,7 +674,7 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 				removePersistentCacheValue(GEOGRAPHIC_PROFILES_CACHE_KEY)
 			}
 			const profiles = await getOrSetPersistentCache(GEOGRAPHIC_PROFILES_CACHE_KEY, GEOGRAPHIC_CACHE_TTL_MS, async () => {
-				return userAccountService.fetchAllProfiles(forceRefresh)
+				return userAccountService.fetchProfileLocations(forceRefresh)
 			})
 			records.value = profiles
 		} catch (error) {

@@ -1,16 +1,25 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import type { ProfileRow, CreateAccountPayload } from '@/types/admin/userAccounts'
+import type { AccountPageQuery, ProfileRow, CreateAccountPayload } from '@/types/admin/userAccounts'
 import { userAccountService } from '@/services/admin/userAccountService'
-import { getPersistentCacheValue } from '@/helpers/common/persistentCache'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 
-const USER_ACCOUNTS_CACHE_KEY = 'admin:user-accounts:profiles'
+const DEFAULT_ACCOUNT_QUERY: AccountPageQuery = {
+  search: '',
+  role: '',
+  status: '',
+  sort: 'created_at',
+  desc: true,
+  pageIndex: 0,
+  pageSize: 10,
+}
 
 export const useUserAccountsStore = defineStore('userAccounts', () => {
   const toastAlert = useToastAlert()
 
+  // Only the page on screen; totalCount (all accounts matching the filters) comes from the database
   const profiles = ref<ProfileRow[]>([])
+  const totalCount = ref<number>(0)
   const isLoading = ref<boolean>(false)
   const isSubmitting = ref<boolean>(false)
   const errorMessage = ref<string | null>(null)
@@ -21,45 +30,40 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
   const isEditStatusOpen = ref<boolean>(false)
   const isSavingPhoto = ref<boolean>(false)
 
-  const fetchProfiles = async () => {
+  let lastQuery: AccountPageQuery = { ...DEFAULT_ACCOUNT_QUERY }
+  // Incremented per fetch so a slow response for an old page/filter can't overwrite a newer one
+  let fetchSequence = 0
+
+  /** Loads one page of accounts (the last query again when none is given). silent: no loading row. */
+  const fetchProfiles = async (query: AccountPageQuery = lastQuery, silent = false) => {
+    lastQuery = { ...query }
+    const sequence = ++fetchSequence
     errorMessage.value = null
-
-    const cachedProfiles = getPersistentCacheValue<ProfileRow[]>(USER_ACCOUNTS_CACHE_KEY)
-    if (cachedProfiles !== null) {
-      profiles.value = cachedProfiles
-    }
-
-    isLoading.value = cachedProfiles === null
+    if (!silent) isLoading.value = true
 
     try {
-      const fetched = await userAccountService.fetchAllProfiles(false)
-      // Re-assign with a new array reference so Vue/Tanstack Table reactivity updates instantly
-      profiles.value = [...fetched]
+      const page = await userAccountService.fetchAccountPage(lastQuery)
+      if (sequence !== fetchSequence) return
+      profiles.value = page.rows
+      totalCount.value = page.total
     } catch (err: any) {
+      if (sequence !== fetchSequence) return
       const msg = err.message || 'Failed to load user account profiles.'
       errorMessage.value = msg
       toastAlert.error('Error Loading Profiles', msg)
     } finally {
-      isLoading.value = false
+      if (sequence === fetchSequence) isLoading.value = false
     }
   }
 
   const refreshProfiles = async () => {
-    errorMessage.value = null
-    isLoading.value = true
+    await fetchProfiles(lastQuery)
+    if (!errorMessage.value) toastAlert.success('Data Refreshed', 'User accounts data has been refreshed.')
+  }
 
-    try {
-      const fetched = await userAccountService.fetchAllProfiles(true)
-      // Re-assign with a new array reference so Vue/Tanstack Table reactivity updates instantly
-      profiles.value = [...fetched]
-      toastAlert.success('Data Refreshed', 'User accounts data has been refreshed.')
-    } catch (err: any) {
-      const msg = err.message || 'Failed to refresh user account profiles.'
-      errorMessage.value = msg
-      toastAlert.error('Refresh Failed', msg)
-    } finally {
-      isLoading.value = false
-    }
+  /** Re-reads the page on screen after an account is added or removed (totals and page contents shift) */
+  const resyncPage = () => {
+    void fetchProfiles(lastQuery, true)
   }
 
   const openProfileDetails = (profile: ProfileRow) => {
@@ -160,6 +164,8 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
       closeAddAccountSheet()
       // Prepend newly created profile directly into the local state array
       profiles.value = [newProfile, ...profiles.value]
+      totalCount.value += 1
+      resyncPage()
       toastAlert.success('Account Created', `Account for ${payload.firstname} ${payload.lastname} created successfully.`)
     } catch (err: any) {
       const msg = err.message || 'Failed to create user account.'
@@ -196,6 +202,8 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
     try {
       const { filesLeft } = await userAccountService.deleteAccount(target.id)
       profiles.value = profiles.value.filter((p) => p.id !== target.id)
+      totalCount.value = Math.max(totalCount.value - 1, 0)
+      resyncPage()
       if (selectedProfile.value?.id === target.id) {
         selectedProfile.value = null
         isDetailsOpen.value = false
@@ -221,6 +229,7 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
 
   return {
     profiles,
+    totalCount,
     isLoading,
     isSubmitting,
     errorMessage,

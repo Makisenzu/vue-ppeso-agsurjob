@@ -1,9 +1,11 @@
-import { computed, ref, onMounted, h, type Component } from 'vue'
+import { computed, ref, onMounted, h, watch, type Component } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useDebounceFn } from '@vueuse/core'
 import type {
   ColumnDef,
   ColumnFiltersState,
   ExpandedState,
+  PaginationState,
   SortingState,
   VisibilityState,
 } from '@tanstack/vue-table'
@@ -20,7 +22,7 @@ import { ArrowUpDown } from '@lucide/vue'
 import { valueUpdater } from '@/components/ui/table/utils'
 import { useUserAccountsStore } from '@/stores/admin/userAccountsStore'
 import { useAuthStore } from '@/stores/common/auth'
-import type { ProfileRow } from '@/types/admin/userAccounts'
+import type { AccountPageQuery, ProfileRow } from '@/types/admin/userAccounts'
 import {
   formatDate,
   getRoleBadgeVariant,
@@ -37,6 +39,7 @@ export function useUserAccounts(actionTemplateRef?: Component) {
   const store = useUserAccountsStore()
   const {
     profiles,
+    totalCount,
     isLoading,
     isSubmitting,
     errorMessage,
@@ -81,6 +84,51 @@ export function useUserAccounts(actionTemplateRef?: Component) {
   const columnVisibility = ref<VisibilityState>({})
   const rowSelection = ref({})
   const expanded = ref<ExpandedState>({})
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
+
+  // ─── Server-side table: filters, sort and page go to the database (core.admin_list_accounts) ───
+  const SORTABLE = new Set<AccountPageQuery['sort']>(['firstname', 'email', 'username', 'created_at'])
+
+  const currentQuery = (): AccountPageQuery => {
+    const filterValue = (id: string) => {
+      const value = columnFilters.value.find((filter) => filter.id === id)?.value
+      return typeof value === 'string' ? value.trim() : ''
+    }
+    const sort = sorting.value[0]
+    const sortId = sort?.id as AccountPageQuery['sort'] | undefined
+    return {
+      search: filterValue('firstname'),
+      role: filterValue('role'),
+      status: filterValue('status'),
+      sort: sortId && SORTABLE.has(sortId) ? sortId : 'created_at',
+      desc: sort ? sort.desc : true,
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    }
+  }
+
+  const loadPage = () => fetchProfiles(currentQuery())
+  // Typing in the name filter waits for a pause before asking the database
+  const loadPageDebounced = useDebounceFn(loadPage, 300)
+
+  // A new filter or sort starts again from the first page
+  watch([columnFilters, sorting], ([filters], [previousFilters]) => {
+    const searchChanged =
+      filters.find((filter) => filter.id === 'firstname')?.value !==
+      previousFilters?.find((filter) => filter.id === 'firstname')?.value
+    rowSelection.value = {}
+    if (pagination.value.pageIndex !== 0) {
+      pagination.value = { ...pagination.value, pageIndex: 0 }
+      return // the pagination watcher loads it
+    }
+    if (searchChanged) void loadPageDebounced()
+    else void loadPage()
+  }, { deep: true })
+
+  watch(pagination, () => {
+    rowSelection.value = {}
+    void loadPage()
+  }, { deep: true })
 
   const columns: ColumnDef<ProfileRow>[] = [
     {
@@ -227,6 +275,13 @@ export function useUserAccounts(actionTemplateRef?: Component) {
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return totalCount.value
+    },
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
     onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
     onColumnVisibilityChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnVisibility),
@@ -248,17 +303,21 @@ export function useUserAccounts(actionTemplateRef?: Component) {
       get expanded() {
         return expanded.value
       },
+      get pagination() {
+        return pagination.value
+      },
     },
   })
 
   onMounted(() => {
-    fetchProfiles()
+    void loadPage()
   })
 
   return {
     table,
     columns,
     profiles,
+    totalCount,
     isLoading,
     isSubmitting,
     errorMessage,
