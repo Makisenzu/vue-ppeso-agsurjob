@@ -214,7 +214,7 @@ const {
       <DialogContent class="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{{ formTitle }}</DialogTitle>
-          <DialogDescription>Pick them from the Entry of Applicants (they must have an NSRP), then give their category.</DialogDescription>
+          <DialogDescription>Pick from Entry of Applicants, then set the category.</DialogDescription>
         </DialogHeader>
         <form class="space-y-4" novalidate @submit.prevent="submit">
           <!-- Applicant: from the Entry of Applicants; fixed once linked -->
@@ -299,7 +299,7 @@ const {
               :disabled="form.lockCategory"
               :aria-invalid="!!form.errors.category"
             />
-            <p v-if="form.lockCategory" class="text-xs text-muted-foreground">Listed on a wellness service, so the category can't change.</p>
+            <p v-if="form.lockCategory" class="text-xs text-muted-foreground">Category locked: listed on a service.</p>
             <p v-if="form.errors.category" class="text-sm text-destructive">{{ form.errors.category }}</p>
           </div>
           <div class="space-y-2">
@@ -310,7 +310,7 @@ const {
           <div class="flex items-center justify-between gap-3 rounded-md border p-3">
             <div>
               <Label for="demonstrator-active">Active</Label>
-              <p class="text-xs text-muted-foreground">Inactive demonstrators are not offered when adding a service.</p>
+              <p class="text-xs text-muted-foreground">Inactive ones aren't offered for new services.</p>
             </div>
             <Switch id="demonstrator-active" v-model="form.values.isActive" />
           </div>

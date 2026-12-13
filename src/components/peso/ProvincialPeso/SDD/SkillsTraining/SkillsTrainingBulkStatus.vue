@@ -95,7 +95,7 @@ const {
       <Card v-if="isHired">
         <CardHeader>
           <CardTitle class="text-base">Company and Date Hired</CardTitle>
-          <CardDescription>Same for everyone? Fill it once, then edit any that differ.</CardDescription>
+          <CardDescription>Fill once, then edit any that differ.</CardDescription>
         </CardHeader>
         <CardContent class="grid gap-4">
           <div class="grid gap-2 rounded-md border bg-muted/30 p-3 sm:grid-cols-[1fr_11rem_auto]">
