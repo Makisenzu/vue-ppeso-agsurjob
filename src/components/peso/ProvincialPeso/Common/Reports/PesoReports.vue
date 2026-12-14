@@ -2,7 +2,7 @@
 import { ChevronRight, FileBarChart, Search, X } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import {
   Empty,
@@ -17,7 +17,6 @@ import { usePesoReports } from '@/composables/peso/usePesoReports'
 
 // Shared by Provincial and Municipal PESO: the catalog of reports, each opening its own generate page
 const {
-  subtitle,
   totalCount,
   search,
   category,
@@ -32,12 +31,9 @@ const {
 
 <template>
   <div class="flex flex-col gap-6 pb-12">
-    <div class="space-y-1">
-      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
-        Reports
-      </h1>
-      <p class="text-sm text-muted-foreground">{{ subtitle }}</p>
-    </div>
+    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
+      Reports
+    </h1>
 
     <Empty v-if="totalCount === 0" class="border border-dashed">
       <EmptyHeader>
@@ -100,16 +96,15 @@ const {
             class="group rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Card class="h-full gap-0 py-0 transition-colors group-hover:border-primary/50 group-hover:bg-muted/40">
-              <CardHeader class="flex flex-row items-start gap-3 p-4">
+              <CardHeader class="flex flex-row items-center gap-3 p-4">
                 <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <FileBarChart class="size-4" />
                 </div>
                 <div class="min-w-0 flex-1 space-y-1">
                   <CardTitle class="text-sm leading-snug">{{ report.title }}</CardTitle>
-                  <CardDescription class="line-clamp-2 text-xs">{{ report.description }}</CardDescription>
                   <Badge v-if="report.usesDateRange === false" variant="outline" class="mt-1 text-[10px]">As of today</Badge>
                 </div>
-                <ChevronRight class="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                <ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
               </CardHeader>
             </Card>
           </AppLink>

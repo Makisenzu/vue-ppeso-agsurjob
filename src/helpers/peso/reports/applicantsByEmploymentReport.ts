@@ -9,7 +9,6 @@ import type { ReportDefinition, ReportResult } from '@/types/peso/reports'
 export const applicantsByEmploymentReport: ReportDefinition = {
   id: 'applicants-by-employment',
   title: 'Applicants by Employment Status',
-  description: 'Employed and unemployed applicants registered in the period.',
   category: 'Applicants',
   async generate(filters): Promise<ReportResult> {
     const rows = await pesoReportService.applicantsByEmployment(filters)

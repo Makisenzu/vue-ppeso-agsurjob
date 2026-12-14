@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useReportComparisonChart } from '@/composables/peso/useReportComparisonChart'
 import type { ReportAnalysis } from '@/types/peso/reports'
 
@@ -16,7 +16,6 @@ const swatch = { a: 'bg-chart-report-a', b: 'bg-chart-report-b' } as const
   <Card class="gap-0 overflow-visible py-0">
     <CardHeader class="border-b p-4">
       <CardTitle>Analysis</CardTitle>
-      <CardDescription>{{ analysis.series[0].label }} vs {{ analysis.series[1].label.toLowerCase() }}.</CardDescription>
     </CardHeader>
     <CardContent class="space-y-6 p-4">
       <!-- Headline numbers -->

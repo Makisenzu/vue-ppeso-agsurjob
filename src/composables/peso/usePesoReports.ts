@@ -27,7 +27,7 @@ export function usePesoReports() {
     return reports.value.filter(
       (report) =>
         (category.value === ALL_CATEGORIES || report.category === category.value) &&
-        (!term || `${report.title} ${report.description} ${report.category}`.toLowerCase().includes(term))
+        (!term || `${report.title} ${report.category}`.toLowerCase().includes(term))
     )
   })
 
@@ -53,7 +53,6 @@ export function usePesoReports() {
   })
 
   return {
-    subtitle: 'Pick a report to generate.',
     totalCount: computed(() => reports.value.length),
     search,
     category,

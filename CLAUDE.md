@@ -25,3 +25,13 @@ Rules:
 - Paged fetches use a sequence counter so an older response can't overwrite a newer one.
 - When moving a client-side calculation into SQL, check its results field by field against the existing JS on live data (read-only) before shipping.
 - Logic stays in composables, stores and services (`.vue` files render only), and performance work never changes how anything looks.
+
+## No redundant descriptions
+
+A description (page subtitle, CardDescription, text on a card, dialog or empty state) is shown only when it tells the user something the screen doesn't already show.
+
+Rules:
+- Leave it out when it repeats the title, a label, a legend, a column header, or what the controls already make obvious. "Applicants by Sex" needs no "Male and female applicants registered in the period."; a list titled "Reports" needs no "Pick a report to generate."
+- When one is needed, keep it to a few plain words, and don't restate the town or office the page already names.
+- Keep what is new information: what a confirm dialog deletes or skips and that it can't be undone, what to do on an empty state, and definitions or notes under a report (how something is counted).
+- Don't add a `description` field to a data type (a report, a catalog entry, a card) just to fill a slot in the layout.

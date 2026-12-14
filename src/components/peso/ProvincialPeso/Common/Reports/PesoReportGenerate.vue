@@ -68,17 +68,11 @@ const {
     </Empty>
 
     <template v-else>
-      <div class="space-y-1">
-        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl text-foreground">{{ report.title }}</h1>
-        <p class="text-sm text-muted-foreground">{{ report.description }}</p>
-      </div>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl text-foreground">{{ report.title }}</h1>
 
       <Card>
         <CardHeader>
           <CardTitle>Report options</CardTitle>
-          <CardDescription>
-            {{ isMunicipal ? 'Your municipality only.' : 'The whole province or one municipality.' }}
-          </CardDescription>
         </CardHeader>
         <CardContent class="space-y-4">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

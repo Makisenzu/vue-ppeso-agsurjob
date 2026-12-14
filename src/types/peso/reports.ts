@@ -67,7 +67,6 @@ export interface ReportDefinition {
   /** URL slug, unique: /provincial-peso/reports/<id> */
   id: string
   title: string
-  description: string
   /** Groups the catalog, e.g. 'Employment Facilitation', 'Programs' */
   category: string
   /** Who can generate it; both PESOs when left out */

@@ -9,7 +9,6 @@ import type { ReportDefinition, ReportResult } from '@/types/peso/reports'
 export const applicantsBySexReport: ReportDefinition = {
   id: 'applicants-by-sex',
   title: 'Applicants by Sex',
-  description: 'Male and female applicants registered in the period.',
   category: 'Applicants',
   async generate(filters): Promise<ReportResult> {
     const rows = await pesoReportService.applicantsBySex(filters)
