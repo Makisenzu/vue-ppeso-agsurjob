@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { AlertCircle, MapPin, RefreshCw, Send, UserPlus } from '@lucide/vue'
+import { AlertCircle, RefreshCw, Send, UserPlus } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import MagicBento from '@/components/MagicBento.vue'
 import { useMunicipalDashboard } from '@/composables/peso/municipalPeso/useMunicipalDashboard'
 
 const {
@@ -11,8 +11,8 @@ const {
   loadError,
   hasNoTown,
   stats,
-  bentoItems,
-  bentoTheme,
+  topStats,
+  bottomStats,
   groupBars,
   topSkills,
   topSkillMax,
@@ -57,27 +57,31 @@ const {
 
     <template v-else>
       <!-- ─── Bento: totals, top skills (2×2), jobseeker groups (2×2), totals ─── -->
-      <div v-if="isLoading && stats.length === 0" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Skeleton class="h-36 w-full rounded-2xl" />
-        <Skeleton class="h-36 w-full rounded-2xl" />
-        <Skeleton class="col-span-2 row-span-2 h-full min-h-72 w-full rounded-2xl" />
-        <Skeleton class="col-span-2 row-span-2 h-full min-h-72 w-full rounded-2xl" />
-        <Skeleton class="h-36 w-full rounded-2xl" />
-        <Skeleton class="h-36 w-full rounded-2xl" />
+      <div v-if="isLoading && stats.length === 0" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Skeleton class="h-32 w-full rounded-xl" />
+        <Skeleton class="h-32 w-full rounded-xl" />
+        <Skeleton class="col-span-2 row-span-2 h-full min-h-80 w-full rounded-xl" />
+        <Skeleton class="col-span-2 row-span-2 h-full min-h-80 w-full rounded-xl" />
+        <Skeleton class="h-32 w-full rounded-xl" />
+        <Skeleton class="h-32 w-full rounded-xl" />
       </div>
-      <MagicBento
-        v-else
-        :items="bentoItems"
-        :theme="bentoTheme"
-        :shadow="bentoTheme === 'dark'"
-        :columns="4"
-        :row-height="160"
-        :text-auto-hide="false"
-        class-name="municipal-totals"
-      >
+      <div v-else class="grid grid-cols-2 gap-4 lg:auto-rows-[minmax(10rem,auto)] lg:grid-cols-4">
+        <Card
+          v-for="stat in topStats"
+          :key="stat.id"
+          :class="['gap-0', stat.onClick && 'cursor-pointer transition-colors hover:bg-muted/50']"
+          @click="stat.onClick?.()"
+        >
+          <CardHeader>
+            <CardDescription>{{ stat.label }}</CardDescription>
+            <CardTitle class="text-3xl font-semibold tabular-nums">{{ stat.value.toLocaleString() }}</CardTitle>
+            <p class="text-xs text-muted-foreground">{{ stat.hint }}</p>
+          </CardHeader>
+        </Card>
+
         <!-- Most common skills -->
-        <template #item-skills>
-          <div class="flex h-full min-h-0 flex-col gap-3">
+        <Card class="col-span-2 lg:row-span-2">
+          <CardContent class="flex h-full min-h-0 flex-col gap-3">
             <p class="text-sm font-semibold">Most common skills</p>
             <p v-if="topSkills.length === 0" class="text-sm text-muted-foreground">
               No skills recorded yet.
@@ -96,12 +100,12 @@ const {
             <Button variant="link" size="sm" class="h-auto cursor-pointer self-start p-0" as-child>
               <AppLink :to="{ name: 'municipal-peso-skills-repository' }">Open the skill repository</AppLink>
             </Button>
-          </div>
-        </template>
+          </CardContent>
+        </Card>
 
         <!-- Jobseekers by group -->
-        <template #item-groups>
-          <div class="flex h-full min-h-0 flex-col gap-3">
+        <Card class="col-span-2 lg:row-span-2">
+          <CardContent class="flex h-full min-h-0 flex-col gap-3">
             <p class="text-sm font-semibold">Jobseekers</p>
             <!-- Bar chart: one series, so one hue and no legend; values sit on the bars -->
             <div class="flex min-h-0 flex-1 flex-col">
@@ -140,19 +144,23 @@ const {
                 Endorsements
               </AppLink>
             </Button>
-          </div>
-        </template>
-      </MagicBento>
+          </CardContent>
+        </Card>
+
+        <Card
+          v-for="stat in bottomStats"
+          :key="stat.id"
+          :class="['gap-0', stat.onClick && 'cursor-pointer transition-colors hover:bg-muted/50']"
+          @click="stat.onClick?.()"
+        >
+          <CardHeader>
+            <CardDescription>{{ stat.label }}</CardDescription>
+            <CardTitle class="text-3xl font-semibold tabular-nums">{{ stat.value.toLocaleString() }}</CardTitle>
+            <p class="text-xs text-muted-foreground">{{ stat.hint }}</p>
+          </CardHeader>
+        </Card>
+      </div>
     </template>
   </div>
 </template>
 
-<style scoped>
-/* The bento's titles are the totals here: show them as headline numbers */
-:deep(.municipal-totals .magic-bento__title) {
-  font-size: 1.75rem;
-  line-height: 2.25rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-</style>

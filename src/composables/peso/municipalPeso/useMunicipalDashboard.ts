@@ -1,8 +1,6 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
-import { useColorMode } from '@vueuse/core'
-import type { MagicBentoItem } from '@/components/MagicBento.vue'
 import { municipalDashboardService } from '@/services/peso/municipalPeso/municipalDashboardService'
 import type { MunicipalDashboard } from '@/types/peso/municipalPeso/dashboard'
 
@@ -18,7 +16,6 @@ interface DashboardStat {
 /** Municipal PESO home: the town's jobseekers, vacancies, companies, endorsements and top skills */
 export function useMunicipalDashboard() {
   const router = useRouter()
-  const colorMode = useColorMode()
   const data = ref<MunicipalDashboard | null>(null)
   const isLoading = ref(false)
   const loadError = ref('')
@@ -88,31 +85,15 @@ export function useMunicipalDashboard() {
     ]
   })
 
-  // ─── Totals as MagicBento cards (the app's light / dark mode; clickable when the number has a page) ───
-  const bentoTheme = computed<'dark' | 'light'>(() => (colorMode.state.value === 'dark' ? 'dark' : 'light'))
+  // ─── Totals as plain cards around the two 2×2 cards (clickable when the number has a page) ───
+  const totalCards = (ids: DashboardStat['id'][]) =>
+    stats.value
+      .filter((stat) => ids.includes(stat.id))
+      .map((stat) => ({ ...stat, onClick: stat.to ? () => router.push(stat.to!) : undefined }))
 
-  /** Bento order: two totals, skills (2×2), groups (2×2), two totals. The 2×2 cards are filled by the page's slots. */
-  const bentoItems = computed<MagicBentoItem[]>(() => {
-    const total = (id: DashboardStat['id']): MagicBentoItem[] => {
-      const stat = stats.value.find((s) => s.id === id)
-      if (!stat) return []
-      return [{
-        id: stat.id,
-        label: stat.label,
-        title: stat.value.toLocaleString(),
-        description: stat.hint,
-        onClick: stat.to ? () => router.push(stat.to!) : undefined,
-      }]
-    }
-    return [
-      ...total('jobseekers'),
-      ...total('vacancies'),
-      { id: 'skills', colSpan: 2, rowSpan: 2 },
-      { id: 'groups', colSpan: 2, rowSpan: 2 },
-      ...total('companies'),
-      ...total('endorsements'),
-    ]
-  })
+  /** Bento order: two totals, skills (2×2), groups (2×2), two totals */
+  const topStats = computed(() => totalCards(['jobseekers', 'vacancies']))
+  const bottomStats = computed(() => totalCards(['companies', 'endorsements']))
 
   /** Jobseekers bar chart: each group's bar height as a share of the largest group */
   const groupBars = computed(() => {
@@ -129,8 +110,8 @@ export function useMunicipalDashboard() {
     loadError,
     hasNoTown,
     stats,
-    bentoItems,
-    bentoTheme,
+    topStats,
+    bottomStats,
     groups,
     groupBars,
     topSkills,
