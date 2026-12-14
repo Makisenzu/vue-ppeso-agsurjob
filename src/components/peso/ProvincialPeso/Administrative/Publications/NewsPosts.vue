@@ -67,7 +67,7 @@ const {
           <Newspaper />
         </EmptyMedia>
         <EmptyTitle>No posts yet</EmptyTitle>
-        <EmptyDescription>The section stays hidden on the What is PESO? page until a post is published.</EmptyDescription>
+        <EmptyDescription>Hidden on What is PESO? until a post is published.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button @click="openNewPost">
@@ -165,8 +165,7 @@ const {
       <AlertDialogHeader>
         <AlertDialogTitle>Delete post?</AlertDialogTitle>
         <AlertDialogDescription>
-          <strong class="font-medium text-foreground">{{ postToDelete?.title }}</strong> and its photos will be permanently
-          deleted from the public pages. This action cannot be undone.
+          <strong class="font-medium text-foreground">{{ postToDelete?.title }}</strong> and its photos will be deleted. This can't be undone.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
@@ -184,7 +183,7 @@ const {
       <AlertDialogHeader>
         <AlertDialogTitle>Delete {{ selectedIds.length }} post{{ selectedIds.length === 1 ? '' : 's' }}?</AlertDialogTitle>
         <AlertDialogDescription>
-          The selected posts and their photos will be permanently deleted from the public pages. This action cannot be undone.
+          The selected posts and their photos will be deleted. This can't be undone.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

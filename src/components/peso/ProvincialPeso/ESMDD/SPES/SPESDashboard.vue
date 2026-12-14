@@ -368,7 +368,7 @@ const {
       <CardHeader>
         <CardTitle class="text-base">SPES {{ selectedYear }} Appointments</CardTitle>
         <CardDescription>
-          List of SPES Beneficiaries for the year {{ selectedYear }}.
+          SPES beneficiaries, {{ selectedYear }}.
         </CardDescription>
       </CardHeader>
       <CardContent class="space-y-4">
@@ -411,7 +411,7 @@ const {
             </EmptyMedia>
             <EmptyTitle>No appointments for SPES {{ selectedYear }}</EmptyTitle>
             <EmptyDescription>
-              Appoint approved SPES applicants, or bring back former beneficiaries for this year.
+              Appoint approved applicants or returning beneficiaries.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -810,11 +810,11 @@ const {
         </div>
         <p class="-mt-2 text-xs text-muted-foreground">
           <template v-if="getEndDate(values.startDate, values.daysDuration)">
-            {{ values.daysDuration }} working days, Monday to Friday, covering
+            {{ values.daysDuration }} working days (Mon–Fri),
             {{ countSpesCalendarDays(values.startDate, getEndDate(values.startDate, values.daysDuration)) }} calendar
-            day(s). A weekend start date begins on the next Monday.
+            day(s). A weekend start moves to Monday.
           </template>
-          <template v-else>Pick a start date and the end date is counted in working days (Monday to Friday).</template>
+          <template v-else>Pick a start date. Days count Monday to Friday.</template>
         </p>
 
         <Separator />
@@ -961,7 +961,7 @@ const {
           </EmptyMedia>
           <EmptyTitle>No applicants to draw</EmptyTitle>
           <EmptyDescription>
-            Applicants enter once they are Pending with every required document attached.
+            Pending applicants with all documents.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -1007,7 +1007,7 @@ const {
           <AlertTriangle />
           <AlertTitle>These applicants have no municipality</AlertTitle>
           <AlertDescription>
-            Set the municipality on their SPES forms so they are drawn with the right municipality.
+            Set their municipality so they're drawn in the right town.
           </AlertDescription>
         </Alert>
 
@@ -1222,8 +1222,7 @@ const {
         <DialogTitle>{{ formatSpesFormName(reportsAppointment?.beneficiary.spes_form) }}</DialogTitle>
         <DialogDescription>
           DTR and accomplishment report for SPES {{ reportsAppointment?.spes_year }} ·
-          {{ reportsAppointment ? formatSpesAssignment(reportsAppointment) : '' }}. Both PDFs are required before the appointment can be marked
-          Completed.
+          {{ reportsAppointment ? formatSpesAssignment(reportsAppointment) : '' }}. Both PDFs are needed to mark it Completed.
         </DialogDescription>
       </DialogHeader>
 
@@ -1301,10 +1300,7 @@ const {
           }}</strong>
           will be removed from SPES {{ appointmentToDelete?.spes_year }}.
           <template v-if="(appointmentToDelete?.beneficiary.appointments.length ?? 0) <= 1">
-            This is their only appointment, so they will return to the approved applicants list.
-          </template>
-          <template v-else>Their appointments in other years are kept.</template>
-          Their SPES form is kept. This action cannot be undone.
+            They return to the approved applicants. </template> <template v-else>Their other years are kept.</template> Their SPES form stays. This can't be undone.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

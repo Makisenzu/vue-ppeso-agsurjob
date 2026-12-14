@@ -532,8 +532,7 @@ const {
       <AlertDialogHeader>
         <AlertDialogTitle>Remove job order?</AlertDialogTitle>
         <AlertDialogDescription>
-          <strong class="font-medium text-foreground">{{ vacancyToDelete?.position_title }}</strong> will be removed from
-          this activity and deleted from the agency's vacancies, unless a job fair still lists it.
+          <strong class="font-medium text-foreground">{{ vacancyToDelete?.position_title }}</strong> will be removed from this activity and the agency's vacancies, unless a job fair lists it.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

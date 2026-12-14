@@ -458,7 +458,7 @@ const statusOptions = [
       <DialogContent class="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Generate ID</DialogTitle>
-          <DialogDescription class="sr-only">The intern's nickname and photo for the GIP ID.</DialogDescription>
+          <DialogDescription class="sr-only">Nickname and photo for the GIP ID.</DialogDescription>
         </DialogHeader>
 
         <form v-if="idStep === 'form'" class="grid gap-4" novalidate @submit.prevent="generateId">

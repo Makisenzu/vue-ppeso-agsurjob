@@ -292,12 +292,9 @@ const { pesoRoute } = usePesoScope()
         <AlertDialogHeader>
           <AlertDialogTitle>Delete employer?</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong class="font-medium text-foreground">{{ participantToDelete?.business_name }}</strong> will be
-            permanently removed from this job fair.
+            <strong class="font-medium text-foreground">{{ participantToDelete?.business_name }}</strong> will be removed from this job fair.
             <template v-if="(participantToDelete?.job_fair_vacancies?.[0]?.count ?? 0) > 0">
-              Its {{ participantToDelete?.job_fair_vacancies?.[0]?.count }} vacancy offer(s) at this job fair will also be removed.
-            </template>
-            This action cannot be undone.
+              Its {{ participantToDelete?.job_fair_vacancies?.[0]?.count }} vacancy offer(s) here go too. </template> This can't be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

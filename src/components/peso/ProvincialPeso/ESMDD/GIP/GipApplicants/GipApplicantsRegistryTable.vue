@@ -421,7 +421,7 @@ const { isTownOffice } = useTownScope()
                   <div class="max-w-md space-y-1">
                     <h3 class="text-base font-semibold">No GIP applicants registered yet</h3>
                     <p class="text-sm text-muted-foreground">
-                      Drop an Excel spreadsheet (.xlsx, .csv) or a scanned NSRP Form 1 PDF here to bulk-import applicants.
+                      Drop an Excel, CSV or scanned NSRP Form 1 PDF to import.
                     </p>
                   </div>
                   <div class="flex flex-wrap items-center justify-center gap-2" @click.stop>
@@ -445,7 +445,7 @@ const { isTownOffice } = useTownScope()
                   <div class="max-w-md space-y-1">
                     <h3 class="text-base font-semibold">{{ ocrProgress.statusMessage || 'Processing file...' }}</h3>
                     <p class="text-sm text-muted-foreground">
-                      Reading document structure, running OCR, and extracting applicant fields.
+                      Reading the file.
                     </p>
                   </div>
                   <div class="w-full max-w-md space-y-2">

@@ -183,7 +183,7 @@ const {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete "{{ pendingDelete?.title }}"?</AlertDialogTitle>
-          <AlertDialogDescription>The wellness service and its demonstrator list will be permanently deleted.</AlertDialogDescription>
+          <AlertDialogDescription>The service and its demonstrators will be deleted.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel class="cursor-pointer" :disabled="isDeleting">Cancel</AlertDialogCancel>

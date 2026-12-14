@@ -45,7 +45,7 @@ const {
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Town SPES Slots</h1>
         <p class="text-sm text-muted-foreground">
-          Each Municipal PESO sets its own slots. Grant a town more when the department head decides to.
+          Each Municipal PESO sets its own slots. Grant more when approved.
         </p>
       </div>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -100,7 +100,7 @@ const {
     <Card>
       <CardHeader>
         <CardTitle class="text-base">SPES {{ selectedYear }} Slots per Town</CardTitle>
-        <CardDescription>Used counts a town's active and completed appointments.</CardDescription>
+        <CardDescription>Used = active and completed appointments.</CardDescription>
       </CardHeader>
       <CardContent>
         <div class="overflow-x-auto rounded-md border">
@@ -145,7 +145,7 @@ const {
                     <EmptyHeader>
                       <EmptyMedia variant="icon"><Ticket /></EmptyMedia>
                       <EmptyTitle>No Municipal PESO yet</EmptyTitle>
-                      <EmptyDescription>Towns appear here once admin creates their Municipal PESO account.</EmptyDescription>
+                      <EmptyDescription>No Municipal PESO accounts yet.</EmptyDescription>
                     </EmptyHeader>
                   </Empty>
                 </TableCell>

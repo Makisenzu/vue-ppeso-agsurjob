@@ -680,8 +680,7 @@ const programTabs = [
         <AlertDialogHeader>
           <AlertDialogTitle>Delete GIP intern record?</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong class="font-medium text-foreground">{{ internToDelete?.fullName }}</strong>'s deployment record and
-            associated appointment records will be permanently deleted. This action cannot be undone.
+            <strong class="font-medium text-foreground">{{ internToDelete?.fullName }}</strong>'s deployment and appointment records will be deleted. This can't be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -702,7 +701,7 @@ const programTabs = [
             Delete {{ selectedInternIds.length }} selected intern{{ selectedInternIds.length > 1 ? 's' : '' }}?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            The selected deployment records and their appointment records will be permanently deleted. This action cannot be undone.
+            The selected deployments and their appointment records will be deleted. This can't be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -762,7 +761,7 @@ const programTabs = [
         <div class="grid gap-5">
           <Alert v-if="recordHasMixedPrograms" class="border-warning/40 text-warning">
             <AlertTriangle />
-            <AlertDescription>These interns are from both PGAS and DOLE. Check the source of funds.</AlertDescription>
+            <AlertDescription>Mixed PGAS and DOLE interns. Check the source of funds.</AlertDescription>
           </Alert>
 
           <!-- Names on the record -->

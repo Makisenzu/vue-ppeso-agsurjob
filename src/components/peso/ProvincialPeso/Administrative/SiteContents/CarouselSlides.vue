@@ -126,7 +126,7 @@ const {
             <GalleryHorizontalEnd />
           </EmptyMedia>
           <EmptyTitle>No slides yet</EmptyTitle>
-          <EmptyDescription>Until a slide is published, the landing page shows its built-in slides.</EmptyDescription>
+          <EmptyDescription>Built-in slides show until one is published.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button @click="openAddDialog">
@@ -215,7 +215,7 @@ const {
         <form class="grid gap-6" @submit="submitContent">
           <DialogHeader>
             <DialogTitle>{{ isEditMode ? 'Edit Slide' : 'New Slide' }}</DialogTitle>
-            <DialogDescription>Only the background photo or video is required.</DialogDescription>
+            <DialogDescription>Only the background is required.</DialogDescription>
           </DialogHeader>
 
           <!-- Background photo / video -->

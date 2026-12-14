@@ -263,8 +263,7 @@ const { pesoRoute } = usePesoScope()
         <AlertDialogHeader>
           <AlertDialogTitle>Delete vacancy?</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong class="font-medium text-foreground">{{ vacancyToDelete?.position_title }}</strong> will be permanently
-            removed from this participant's job fair vacancies. This action cannot be undone.
+            <strong class="font-medium text-foreground">{{ vacancyToDelete?.position_title }}</strong> will be removed from this employer's vacancies. This can't be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

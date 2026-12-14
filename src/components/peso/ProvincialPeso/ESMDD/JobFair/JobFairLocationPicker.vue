@@ -68,7 +68,7 @@ const { canRenderMap, hasCoordinates, isLocating, locateError, clearLocation, lo
       class="flex h-40 flex-col items-center justify-center rounded-md border border-dashed bg-muted/20 p-4 text-center"
     >
       <MapPin class="mb-2 size-5 text-muted-foreground" />
-      <p class="text-xs text-muted-foreground">Map is unavailable. Mapbox access token is not configured.</p>
+      <p class="text-xs text-muted-foreground">Map unavailable: no Mapbox token.</p>
     </div>
 
     <template v-else>

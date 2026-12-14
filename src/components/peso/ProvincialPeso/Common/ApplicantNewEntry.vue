@@ -332,7 +332,7 @@ const {
                     </Badge>
                   </span>
                   <p class="text-[11px] text-muted-foreground">
-                    Connects this application to their existing profile and registers them in the program queue without duplicating records.
+                    Adds them to the program using their existing record.
                   </p>
                 </div>
               </div>
@@ -369,7 +369,7 @@ const {
                   Create New Master Profile Anyway
                 </span>
                 <p class="text-[11px] text-muted-foreground">
-                  Creates a separate new entry (use only if verified to be a different individual with the same name).
+                  Creates a new record. Only for a different person with the same name.
                 </p>
               </div>
             </label>

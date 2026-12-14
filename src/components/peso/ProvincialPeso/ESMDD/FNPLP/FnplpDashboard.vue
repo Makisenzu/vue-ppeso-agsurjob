@@ -6,7 +6,7 @@
       <div>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Fly Now Pay Later / OFW</h1>
         <p class="text-sm text-muted-foreground">
-          Fly Now Pay Later (FNPLP) and Overseas Filipino Worker (OFW) monitoring and management dashboard.
+          FNPLP and OFW monitoring.
         </p>
       </div>
     </div>

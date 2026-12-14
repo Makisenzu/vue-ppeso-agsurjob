@@ -440,8 +440,7 @@ const { pesoRoute, isMunicipal } = usePesoScope()
                   </div>
                 </div>
                 <p class="text-xs text-muted-foreground">
-                  The monthly income and all {{ documentOptions.length }} documents are needed before this applicant can
-                  be added to a batch.
+                  Needs the monthly income and all {{ documentOptions.length }} documents before joining a batch.
                 </p>
                 <FormMessage />
               </FormItem>
@@ -474,9 +473,7 @@ const { pesoRoute, isMunicipal } = usePesoScope()
             <strong class="font-medium text-foreground">{{ formatTupadApplicantName(applicantsToDelete[0]) }}</strong>'s
           </template>
           <template v-else>Their</template>
-          TUPAD application and uploaded documents will be deleted, and TUPAD will be unticked in their referred
-          programs. Their Entry of Applicants record is kept. Applicants already in a TUPAD batch are skipped. This
-          action cannot be undone.
+          TUPAD application and documents will be deleted, and TUPAD unticked from their programs. Their Entry of Applicants record stays. Those already in a batch are skipped. This can't be undone.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

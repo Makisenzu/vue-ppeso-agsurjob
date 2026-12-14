@@ -43,7 +43,7 @@ const {
       <form class="grid gap-6" @submit="submitPosition">
         <DialogHeader>
           <DialogTitle>{{ isEditMode ? 'Edit Position' : 'New Position' }}</DialogTitle>
-          <DialogDescription>Leave the name empty to show the position as vacant.</DialogDescription>
+          <DialogDescription>Leave empty to show as vacant.</DialogDescription>
         </DialogHeader>
 
         <!-- Photo: uploaded when the position is saved -->

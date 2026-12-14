@@ -30,7 +30,7 @@ const {
     <div>
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Registered Companies</h1>
       <p class="text-sm text-muted-foreground">
-        Company accounts that signed up through the system. Review a company to check its documents and set its status.
+        Companies that signed up. Review documents and set status.
       </p>
     </div>
 
@@ -73,7 +73,7 @@ const {
           <Building2 />
         </EmptyMedia>
         <EmptyTitle>No registered companies yet</EmptyTitle>
-        <EmptyDescription>Companies appear here once they sign up for an employer account.</EmptyDescription>
+        <EmptyDescription>No companies yet.</EmptyDescription>
       </EmptyHeader>
     </Empty>
 

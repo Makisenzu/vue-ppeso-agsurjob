@@ -158,7 +158,7 @@ const { pesoRoute } = usePesoScope()
     <template v-if="currentBatch">
       <Alert v-if="!canAddApplicants" class="border-warning/40 bg-warning/10">
         <AlertTitle>This batch is {{ currentBatch.status.toLowerCase() }}</AlertTitle>
-        <AlertDescription>Set the batch back to Pending or Ongoing to add more beneficiaries.</AlertDescription>
+        <AlertDescription>Set it to Pending or Ongoing to add more.</AlertDescription>
       </Alert>
 
       <!-- Summary -->
@@ -491,7 +491,7 @@ const { pesoRoute } = usePesoScope()
             aria-label="Daily attachment progress"
           />
           <p class="text-xs text-muted-foreground">
-            Each date the beneficiary uploads becomes their next work day, so days skipped (e.g. no work) are not counted.
+            Each upload date counts as a work day; skipped days don't count.
           </p>
         </div>
 
@@ -588,8 +588,7 @@ const { pesoRoute } = usePesoScope()
         <AlertDialogTitle>Remove from batch?</AlertDialogTitle>
         <AlertDialogDescription>
           <strong class="font-medium text-foreground">{{ formatTupadMemberName(memberToRemove) }}</strong> will be
-          removed from EDL {{ currentBatch?.edl_number }}, along with their daily attachments. They stay in
-          the TUPAD applicant list.
+          removed from EDL {{ currentBatch?.edl_number }}, with their daily attachments. They stay in TUPAD applicants.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

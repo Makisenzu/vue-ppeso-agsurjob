@@ -380,7 +380,7 @@ const {
             Delete {{ pendingDelete.length === 1 ? `"${pendingDelete[0]?.title}"` : `${pendingDelete.length} trainings` }}?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {{ pendingDelete.length === 1 ? 'The training and its' : 'The trainings and their' }} participant list will be permanently deleted.
+            {{ pendingDelete.length === 1 ? 'The training and its' : 'The trainings and their' }} participants will be deleted.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

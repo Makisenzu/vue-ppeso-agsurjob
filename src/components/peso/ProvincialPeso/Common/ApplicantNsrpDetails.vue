@@ -445,7 +445,7 @@ const {
     <UserX class="h-12 w-12 text-muted-foreground" />
     <div class="text-center">
       <h3 class="font-semibold text-lg">Applicant Record Not Found</h3>
-      <p class="text-sm text-muted-foreground">The requested applicant profile could not be located in the registry.</p>
+      <p class="text-sm text-muted-foreground">It may have been removed.</p>
     </div>
     <Button variant="outline" size="sm" class="gap-2 cursor-pointer" @click="handleBack">
       <ArrowLeft class="h-4 w-4" />

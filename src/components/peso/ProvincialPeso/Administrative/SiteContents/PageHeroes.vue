@@ -50,8 +50,7 @@ const { pages, isLoading, errorMessage, isClearing, pageToClearName, isClearDial
       <AlertDialogHeader>
         <AlertDialogTitle>Remove photo?</AlertDialogTitle>
         <AlertDialogDescription>
-          The <strong class="font-medium text-foreground">{{ pageToClearName }}</strong> banner will show a plain band
-          until a new photo is uploaded.
+          The <strong class="font-medium text-foreground">{{ pageToClearName }}</strong> banner will show a plain band.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

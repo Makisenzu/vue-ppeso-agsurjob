@@ -607,7 +607,7 @@ const {
             <div>
               <DialogTitle class="text-base font-semibold">Delete Applicant</DialogTitle>
               <DialogDescription class="text-xs text-muted-foreground mt-0.5">
-                Permanently remove this record from the applicant registry.
+                Remove this record from the registry.
               </DialogDescription>
             </div>
           </div>
@@ -632,9 +632,7 @@ const {
           </div>
 
           <p class="text-muted-foreground leading-relaxed">
-            Are you sure you want to delete <strong class="text-foreground">{{ applicantToDelete.fullName }}</strong>?
-            Their GIP and SPES referrals will also be removed. This cannot be undone.
-            Applicants with a GIP/SPES deployment or a linked user account cannot be deleted.
+            Delete <strong class="text-foreground">{{ applicantToDelete.fullName }}</strong>? Their GIP and SPES referrals go too. Those with a GIP/SPES deployment or a user account can't be deleted. This can't be undone.
           </p>
         </div>
 
@@ -674,11 +672,7 @@ const {
             <span>Delete Selected Applicants</span>
           </DialogTitle>
           <DialogDescription class="text-xs leading-relaxed">
-            Are you sure you want to permanently delete
-            <strong class="text-foreground">{{ selectedApplicantIds.length }}</strong>
-            selected applicant record{{ selectedApplicantIds.length > 1 ? 's' : '' }}?
-            Their GIP and SPES referrals will also be removed. This cannot be undone.
-            Applicants with a GIP/SPES deployment or a linked user account will be skipped.
+            Delete <strong class="text-foreground">{{ selectedApplicantIds.length }}</strong> record{{ selectedApplicantIds.length > 1 ? 's' : '' }}? Their GIP and SPES referrals go too. Those with a GIP/SPES deployment or a user account are skipped. This can't be undone.
           </DialogDescription>
         </DialogHeader>
 

@@ -171,8 +171,7 @@ function onDrop(event: DragEvent) {
         <AlertDialogHeader>
           <AlertDialogTitle>Delete attachment?</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong class="font-medium text-foreground">{{ attachmentToDelete?.filename }}</strong> will be permanently deleted. This action
-            cannot be undone.
+            <strong class="font-medium text-foreground">{{ attachmentToDelete?.filename }}</strong> will be deleted. This can't be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

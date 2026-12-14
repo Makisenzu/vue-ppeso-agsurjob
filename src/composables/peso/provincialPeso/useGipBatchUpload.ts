@@ -21,17 +21,17 @@ const DUPLICATE_ACTION_OPTIONS: { value: DuplicateResolutionAction; label: strin
   {
     value: 'link_program',
     label: 'Link to program',
-    description: "Connects this application to the existing profile and registers them in the program queue without creating a duplicate record.",
+    description: 'Adds them to the program using their existing record.',
   },
   {
     value: 'create_new',
     label: 'Create new master profile',
-    description: 'Creates a separate applicant record. Only use if verified to be a different person.',
+    description: 'Creates a new record. Only for a different person.',
   },
   {
     value: 'skip',
     label: 'Skip / do not import',
-    description: 'Excludes this applicant from the batch import entirely.',
+    description: 'Leaves them out of the import.',
   },
 ]
 

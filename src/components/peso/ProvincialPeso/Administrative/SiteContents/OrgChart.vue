@@ -191,8 +191,8 @@ const {
         <AlertDialogTitle>{{ isDeletingUnit ? 'Delete division?' : 'Delete position?' }}</AlertDialogTitle>
         <AlertDialogDescription>
           <strong class="font-medium text-foreground">{{ deleteTargetName }}</strong>
-          <template v-if="isDeletingUnit"> will be removed from the chart. Move or delete its positions first.</template>
-          <template v-else> will be removed from the chart, with its photo. To keep the position, edit it and clear the name instead.</template>
+          <template v-if="isDeletingUnit"> will be removed. Move or delete its positions first.</template>
+          <template v-else> will be removed, with its photo. To keep the position, clear the name instead.</template>
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

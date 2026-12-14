@@ -170,7 +170,7 @@ function onAttachmentDrop(event: DragEvent) {
         :loading="isLoading && jobFairs.length === 0"
       >
         <template #empty>
-          <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">No job fairs match the current filters.</p>
+          <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">No job fairs match the filters.</p>
         </template>
       </SwipeCardList>
 
@@ -207,7 +207,7 @@ function onAttachmentDrop(event: DragEvent) {
 
             <TableRow v-else>
               <TableCell :colspan="columns.length" class="h-24 text-center text-muted-foreground">
-                No job fairs match the current filters.
+                No job fairs match the filters.
               </TableCell>
             </TableRow>
           </TableBody>
@@ -369,7 +369,7 @@ function onAttachmentDrop(event: DragEvent) {
               >
             </label>
 
-            <p class="text-xs text-muted-foreground">Images appear on the job fair post. The first is the cover.</p>
+            <p class="text-xs text-muted-foreground">Shown on the post. The first is the cover.</p>
             <p v-if="attachmentError" class="text-sm text-destructive">{{ attachmentError }}</p>
 
             <div v-if="attachments.length" class="grid gap-2 sm:grid-cols-2">
@@ -425,8 +425,7 @@ function onAttachmentDrop(event: DragEvent) {
       <AlertDialogHeader>
         <AlertDialogTitle>Delete job fair?</AlertDialogTitle>
         <AlertDialogDescription>
-          <strong class="font-medium text-foreground">{{ jobFairToDelete?.title }}</strong> and the employers, vacancies and
-          attendees recorded under it will be permanently deleted. This action cannot be undone.
+          <strong class="font-medium text-foreground">{{ jobFairToDelete?.title }}</strong> and its employers, vacancies and attendees will be deleted. This can't be undone.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

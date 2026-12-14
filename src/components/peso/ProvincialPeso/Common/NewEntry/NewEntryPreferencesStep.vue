@@ -202,7 +202,7 @@ const {
           Documents Submitted
         </span>
         <p class="text-[11px] text-muted-foreground">
-          Select all documents submitted by the applicant. NSRP is auto-checked (integrated).
+          Documents the applicant submitted. NSRP is always checked.
         </p>
         <div class="flex flex-wrap gap-2">
           <label

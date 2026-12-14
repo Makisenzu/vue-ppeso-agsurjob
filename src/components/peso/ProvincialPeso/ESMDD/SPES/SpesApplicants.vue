@@ -730,7 +730,7 @@ const previousAvailments = computed(() => {
           <AlertTriangle />
           <AlertTitle>These applicants have no municipality</AlertTitle>
           <AlertDescription>
-            Set the municipality on their SPES forms so they are drawn with the right municipality.
+            Set their municipality so they're drawn in the right town.
           </AlertDescription>
         </Alert>
 
@@ -1246,11 +1246,11 @@ const previousAvailments = computed(() => {
         </div>
         <p class="-mt-2 text-xs text-muted-foreground">
           <template v-if="getEndDate(values.startDate, values.daysDuration)">
-            {{ values.daysDuration }} working days, Monday to Friday, covering
+            {{ values.daysDuration }} working days (Mon–Fri),
             {{ countSpesCalendarDays(values.startDate, getEndDate(values.startDate, values.daysDuration)) }} calendar
-            day(s). A weekend start date begins on the next Monday.
+            day(s). A weekend start moves to Monday.
           </template>
-          <template v-else>Pick a start date and the end date is counted in working days (Monday to Friday).</template>
+          <template v-else>Pick a start date. Days count Monday to Friday.</template>
         </p>
 
         <Separator />
@@ -1286,9 +1286,7 @@ const previousAvailments = computed(() => {
       <AlertDialogHeader>
         <AlertDialogTitle>Delete SPES applicant?</AlertDialogTitle>
         <AlertDialogDescription>
-          <strong class="font-medium text-foreground">{{ formatSpesFormName(spesFormToDelete) }}</strong>'s SPES
-          application form will be deleted, along with their beneficiary record if they were enrolled. This action
-          cannot be undone.
+          <strong class="font-medium text-foreground">{{ formatSpesFormName(spesFormToDelete) }}</strong>'s SPES form will be deleted, with their beneficiary record if enrolled. This can't be undone.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

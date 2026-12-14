@@ -22,7 +22,7 @@ const { isUnitDialogOpen, isSubmitting, isEditMode, limits, onDialogOpenChange, 
       <form class="grid gap-6" @submit="submitUnit">
         <DialogHeader>
           <DialogTitle>{{ isEditMode ? 'Edit Division' : 'New Division' }}</DialogTitle>
-          <DialogDescription>A division or unit is a column of the chart under the PESO Manager.</DialogDescription>
+          <DialogDescription>A column of the chart under the PESO Manager.</DialogDescription>
         </DialogHeader>
 
         <FormField v-slot="{ componentField }" name="name">

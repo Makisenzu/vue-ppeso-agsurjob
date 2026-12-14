@@ -73,7 +73,7 @@ const {
     <Alert v-if="courseError" :variant="course ? 'destructive' : 'default'">
       <AlertCircle />
       <AlertTitle>{{ courseError }}</AlertTitle>
-      <AlertDescription>Go back to Skills Demand to pick another course.</AlertDescription>
+      <AlertDescription>Pick another course in Skills Demand.</AlertDescription>
     </Alert>
 
     <!-- ─── Demand, supply, gap ─── -->

@@ -109,8 +109,7 @@ const {
       <AlertDialogHeader>
         <AlertDialogTitle>Remove logo?</AlertDialogTitle>
         <AlertDialogDescription>
-          <strong class="font-medium text-foreground">{{ municipalityToClearName }}</strong> will show the province seal
-          until a new logo is uploaded.
+          <strong class="font-medium text-foreground">{{ municipalityToClearName }}</strong> will show the province seal.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

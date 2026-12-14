@@ -136,7 +136,7 @@ const {
         <EmptyHeader>
           <EmptyMedia variant="icon"><ListChecks /></EmptyMedia>
           <EmptyTitle>Nothing to review</EmptyTitle>
-          <EmptyDescription>Every skill employers and applicants typed is on the list or ignored.</EmptyDescription>
+          <EmptyDescription>Every typed skill is listed or ignored.</EmptyDescription>
         </EmptyHeader>
       </Empty>
 
@@ -378,12 +378,12 @@ const {
         <DialogHeader>
           <DialogTitle>{{ skillDialogTitle }}</DialogTitle>
           <DialogDescription v-if="skillDialog.mode === 'from-wording'">
-            “{{ skillDialog.wording }}” is kept as another wording, so the people who typed it match right away.
+            “{{ skillDialog.wording }}” is kept as another wording, so it still matches.
           </DialogDescription>
           <DialogDescription v-else-if="skillDialog.mode === 'edit'">
-            The old name is kept as another wording, so nothing stops matching.
+            The old name is kept as another wording.
           </DialogDescription>
-          <DialogDescription v-else>Employers and applicants see it in the skill pickers.</DialogDescription>
+          <DialogDescription v-else>Shown in the skill pickers.</DialogDescription>
         </DialogHeader>
         <form class="space-y-4" @submit.prevent="saveSkillDialog">
           <div class="space-y-2">
@@ -411,7 +411,7 @@ const {
       <DialogContent class="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Map “{{ mapDialog.wording }}”</DialogTitle>
-          <DialogDescription>It becomes another wording of the skill you pick. Postings and applicants that used it match at once.</DialogDescription>
+          <DialogDescription>It becomes another wording of the skill you pick.</DialogDescription>
         </DialogHeader>
         <form class="space-y-4" @submit.prevent="saveMapDialog">
           <div class="space-y-2">
@@ -435,7 +435,7 @@ const {
         <DialogHeader>
           <DialogTitle>Merge “{{ mergeDialog.from?.name }}”</DialogTitle>
           <DialogDescription>
-            Its wordings and links move to the skill you pick, and its name becomes another wording of that skill. It is then removed.
+            Its wordings and links move to the skill you pick, then it is removed.
           </DialogDescription>
         </DialogHeader>
         <form class="space-y-4" @submit.prevent="saveMergeDialog">

@@ -628,7 +628,7 @@ const { isTownOffice } = useTownScope()
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete "{{ training?.title }}"?</AlertDialogTitle>
-          <AlertDialogDescription>The training and its participant list will be permanently deleted.</AlertDialogDescription>
+          <AlertDialogDescription>The training and its participants will be deleted.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel class="cursor-pointer" :disabled="isDeletingTrainings">Cancel</AlertDialogCancel>

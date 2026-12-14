@@ -277,7 +277,7 @@ const {
           <div class="max-w-md space-y-1">
             <p class="text-sm font-semibold">Drop your Excel or NSRP PDF file here</p>
             <p class="text-sm text-muted-foreground">
-              Supports .xlsx, .xls, .csv data files, or .pdf scanned NSRP Form 1 documents for automatic OCR.
+              Excel, CSV, or scanned NSRP Form 1 PDFs.
             </p>
           </div>
           <Button size="sm" class="pointer-events-none" tabindex="-1">Browse Files</Button>
@@ -294,7 +294,7 @@ const {
               {{ ocrProgress.statusMessage || 'Processing file and checking for duplicate records...' }}
             </h3>
             <p class="text-sm text-muted-foreground">
-              Reading document structure, running OCR, and checking the provincial registry for matches.
+              Reading the file and checking for matches.
             </p>
           </div>
           <div class="w-full max-w-sm space-y-2">
@@ -327,7 +327,7 @@ const {
             <AlertTriangle />
             <AlertTitle>{{ duplicatesCount }} applicant{{ duplicatesCount > 1 ? 's' : '' }} already exist in the database</AlertTitle>
             <AlertDescription>
-              <p>By default they will be linked to GIP instead of creating duplicate records.</p>
+              <p>They'll be linked to GIP, not duplicated.</p>
               <div class="mt-2 flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" class="cursor-pointer" @click="setAllDuplicatesAction('link_program', 'GIP')">
                   Link All to GIP
@@ -582,7 +582,7 @@ const {
           <Lock class="size-4 shrink-0" />
           <AlertTitle>Status locked</AlertTitle>
           <AlertDescription>
-            This applicant is Hired. Their status is managed through the GIP deployment; only documents can be edited here.
+            Hired: the status follows the GIP deployment. Only documents can be edited.
           </AlertDescription>
         </Alert>
 
@@ -972,8 +972,7 @@ const {
         <AlertDialogTitle>Remove GIP applicant?</AlertDialogTitle>
         <AlertDialogDescription>
           <strong class="font-medium text-foreground">{{ applicantToRemove?.fullName }}</strong>
-          ({{ applicantToRemove?.status }}, {{ applicantToRemove?.lpiiTag }}) will be removed from the GIP applicant registry.
-          Applicants with active intern deployments cannot be removed.
+          ({{ applicantToRemove?.status }}, {{ applicantToRemove?.lpiiTag }}) will be removed from the GIP registry. Those with an active deployment can't be removed.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
@@ -996,7 +995,7 @@ const {
           Remove {{ selectedApplicantIds.length }} selected applicant{{ selectedApplicantIds.length > 1 ? 's' : '' }}?
         </AlertDialogTitle>
         <AlertDialogDescription>
-          The selected records will be removed from the GIP registry. Applicants with active deployments will be skipped.
+          The selected records will be removed. Active deployments are skipped.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
@@ -1336,7 +1335,7 @@ const {
       <div class="grid gap-5">
         <Alert v-if="recordHasMixedPrograms" class="border-warning/40 text-warning">
           <AlertTriangle />
-          <AlertDescription>These interns are from both PGAS and DOLE. Check the source of funds.</AlertDescription>
+          <AlertDescription>Mixed PGAS and DOLE interns. Check the source of funds.</AlertDescription>
         </Alert>
 
         <!-- Names on the record -->

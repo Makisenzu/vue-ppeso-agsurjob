@@ -82,7 +82,7 @@ const {
         <CardHeader>
           <CardTitle class="text-base">Jobseeker Account</CardTitle>
           <CardDescription>
-            Pick the student from Entry of Applicants to fill the form.
+            Pick the student from Entry of Applicants.
           </CardDescription>
         </CardHeader>
         <CardContent class="space-y-2">

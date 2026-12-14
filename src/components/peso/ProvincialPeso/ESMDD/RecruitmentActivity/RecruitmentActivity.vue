@@ -136,7 +136,7 @@ const {
           <ClipboardList />
         </EmptyMedia>
         <EmptyTitle>No recruitment activities yet</EmptyTitle>
-        <EmptyDescription>Create an LRA or SRA to start tracking its requirements and job orders.</EmptyDescription>
+        <EmptyDescription>Create an LRA or SRA to start.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button @click="openAddDialog">
@@ -447,8 +447,7 @@ const {
         <AlertDialogTitle>Delete recruitment activity?</AlertDialogTitle>
         <AlertDialogDescription>
           The {{ activityToDelete?.type }} of
-          <strong class="font-medium text-foreground">{{ activityToDelete?.agency_name }}</strong> and all its records
-          will be permanently deleted. This action cannot be undone.
+          <strong class="font-medium text-foreground">{{ activityToDelete?.agency_name }}</strong> and all its records will be deleted. This can't be undone.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

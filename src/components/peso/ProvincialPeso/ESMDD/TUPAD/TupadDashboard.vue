@@ -130,7 +130,7 @@ const {
             <Layers />
           </EmptyMedia>
           <EmptyTitle>No TUPAD batches yet</EmptyTitle>
-          <EmptyDescription>Create a batch with its EDL number, then add beneficiaries from the TUPAD applicants.</EmptyDescription>
+          <EmptyDescription>Create a batch, then add TUPAD applicants.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button @click="openCreateBatch">
@@ -223,7 +223,7 @@ const {
           <template v-if="batchToDelete?.member_count">
             and its {{ batchToDelete.member_count }} beneficiary record(s)
           </template>
-          will be deleted, along with their daily attachments. They stay in the TUPAD applicant list. This action cannot be undone.
+          will be deleted, with their daily attachments. Applicants stay. This can't be undone.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

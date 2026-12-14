@@ -88,7 +88,7 @@ const {
           <Trophy />
         </EmptyMedia>
         <EmptyTitle>No achievements yet</EmptyTitle>
-        <EmptyDescription>The section stays hidden on the What is PESO? page until one is added.</EmptyDescription>
+        <EmptyDescription>Hidden on What is PESO? until one is added.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button type="button" as-child :disabled="isUploading">
@@ -137,7 +137,7 @@ const {
         <AlertDialogDescription>
           <strong v-if="achievementToDeleteTitle" class="font-medium text-foreground">{{ achievementToDeleteTitle }}</strong>
           <template v-else>This achievement</template>
-          will be removed from the What is PESO? page and its photo deleted.
+          will be removed, with its photo.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

@@ -89,7 +89,7 @@ const {
     <Alert v-if="skillError" :variant="skill ? 'destructive' : 'default'">
       <AlertCircle />
       <AlertTitle>{{ skillError }}</AlertTitle>
-      <AlertDescription>Go back to Skills Demand to pick another skill.</AlertDescription>
+      <AlertDescription>Pick another skill in Skills Demand.</AlertDescription>
     </Alert>
 
     <!-- ─── Demand, supply, gap ─── -->

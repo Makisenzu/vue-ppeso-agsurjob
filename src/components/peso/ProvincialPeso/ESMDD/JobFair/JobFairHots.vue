@@ -207,14 +207,10 @@ const {
           </AlertDialogTitle>
           <AlertDialogDescription>
             <template v-if="hiresToDelete.length === 1 && hiresToDelete[0]">
-              The record of
-              <strong class="font-medium text-foreground">{{ deleteTargetName }}</strong>
-              being hired as {{ hiresToDelete[0].job_vacancies?.position_title ?? 'this vacancy' }} will be permanently
-              removed, freeing up the slot. This action cannot be undone.
+              <strong class="font-medium text-foreground">{{ deleteTargetName }}</strong>'s hire as {{ hiresToDelete[0].job_vacancies?.position_title ?? 'this vacancy' }} will be removed, freeing the slot. This can't be undone.
             </template>
             <template v-else>
-              These hire records will be permanently removed, freeing up their vacancy slots. This action cannot be
-              undone.
+              These hires will be removed, freeing their slots. This can't be undone.
             </template>
           </AlertDialogDescription>
         </AlertDialogHeader>

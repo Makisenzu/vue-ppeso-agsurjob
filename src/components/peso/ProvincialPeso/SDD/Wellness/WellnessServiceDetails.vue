@@ -139,7 +139,7 @@ const { form, title: formTitle, isSaving } = serviceForm
             class="flex h-64 flex-col items-center justify-center gap-2 rounded-md border border-dashed bg-muted/20 p-4 text-center lg:h-full"
           >
             <MapPin class="size-5 text-muted-foreground" />
-            <p class="text-sm text-muted-foreground">No pin on the map yet. Edit the service to pin its location.</p>
+            <p class="text-sm text-muted-foreground">No pin yet. Edit the service to add one.</p>
           </div>
           <figcaption v-if="pin" class="flex items-center justify-between gap-3 text-sm">
             <span class="min-w-0 truncate text-muted-foreground" :title="place">{{ place }}</span>
@@ -213,7 +213,7 @@ const { form, title: formTitle, isSaving } = serviceForm
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete "{{ service?.title }}"?</AlertDialogTitle>
-          <AlertDialogDescription>The wellness service and its demonstrator list will be permanently deleted.</AlertDialogDescription>
+          <AlertDialogDescription>The service and its demonstrators will be deleted.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel class="cursor-pointer" :disabled="isDeleting">Cancel</AlertDialogCancel>

@@ -47,7 +47,7 @@ const {
 
     <header class="space-y-1">
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ isEditMode ? 'Edit Post' : 'New Post' }}</h1>
-      <p class="text-sm text-muted-foreground">Shown on the What is PESO? page and the News pages once published.</p>
+      <p class="text-sm text-muted-foreground">Shown on What is PESO? and News once published.</p>
     </header>
 
     <div v-if="isLoading" class="space-y-4">
@@ -154,7 +154,7 @@ const {
             </label>
           </Button>
           <input id="news-cover-input" type="file" class="sr-only" :accept="imageAccept" :disabled="isSaving" @change="selectCover" />
-          <p class="text-xs text-muted-foreground">Shown at the top of the article and on its card.</p>
+          <p class="text-xs text-muted-foreground">The article's cover and card image.</p>
         </div>
 
         <div class="grid gap-2">
@@ -194,7 +194,7 @@ const {
             :disabled="isSaving || !canAddPhotos"
             @change="selectPhotos"
           />
-          <p class="text-xs text-muted-foreground">Up to {{ limits.photos }} photos, shown two per row in the order added.</p>
+          <p class="text-xs text-muted-foreground">Up to {{ limits.photos }} photos, in the order added.</p>
         </div>
       </section>
 

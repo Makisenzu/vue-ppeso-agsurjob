@@ -208,10 +208,10 @@ const {
               <strong class="font-medium text-foreground">
                 {{ deleteTargetName }}
               </strong>
-              will no longer be counted for this job fair. Their registry record is not affected.
+              will no longer count for this job fair. Their registry record stays.
             </template>
             <template v-else>
-              These applicants will no longer be counted for this job fair. Their registry records are not affected.
+              They will no longer count for this job fair. Their registry records stay.
             </template>
           </AlertDialogDescription>
         </AlertDialogHeader>

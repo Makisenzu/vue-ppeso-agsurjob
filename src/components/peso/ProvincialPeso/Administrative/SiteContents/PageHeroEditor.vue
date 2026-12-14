@@ -49,7 +49,7 @@ const {
         </div>
       </div>
       <p class="text-xs text-muted-foreground">
-        About 1920 × 600, JPG, PNG or WebP, up to {{ imageMaxMb }}MB. Without a photo the banner is a plain band.
+        About 1920 × 600. JPG, PNG or WebP, up to {{ imageMaxMb }}MB.
       </p>
 
       <div class="flex flex-wrap gap-2">
@@ -134,7 +134,7 @@ const {
         </FormItem>
       </FormField>
 
-      <p class="text-xs text-muted-foreground">Leave a field empty to use the built-in text shown in it.</p>
+      <p class="text-xs text-muted-foreground">Empty fields use the built-in text.</p>
 
       <div class="flex justify-end gap-2">
         <Button type="button" variant="outline" :disabled="isSavingText || !isDirty" @click="resetText">Discard</Button>

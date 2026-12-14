@@ -210,7 +210,7 @@ const {
     <SheetContent class="flex h-full w-full flex-col p-0 sm:max-w-xl">
       <SheetHeader class="shrink-0 border-b px-6 pt-6 pb-4">
         <SheetTitle>{{ formTitle }}</SheetTitle>
-        <SheetDescription class="sr-only">What they availed, name, position, address, birth date, sex, civil status, religion, disability, ethnicity / tribe and contact number.</SheetDescription>
+        <SheetDescription class="sr-only">The beneficiary's details and what they availed.</SheetDescription>
       </SheetHeader>
       <form class="contents" novalidate @submit.prevent="submit">
         <div class="flex-1 space-y-6 overflow-y-auto px-6 py-4">
@@ -452,7 +452,7 @@ const {
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>Remove {{ pendingDelete ? name(pendingDelete) : '' }}?</AlertDialogTitle>
-        <AlertDialogDescription>Their record for this wellness service will be permanently deleted.</AlertDialogDescription>
+        <AlertDialogDescription>Their record for this service will be deleted.</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel class="cursor-pointer" :disabled="isDeleting">Cancel</AlertDialogCancel>
