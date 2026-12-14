@@ -14,6 +14,12 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  // Loaded with import() only when a file is downloaded / read. Pre-bundled when the dev server starts, so the
+  // first click doesn't make Vite re-optimize mid-session and fail that import ("Failed to fetch dynamically
+  // imported module"). Production builds are unaffected.
+  optimizeDeps: {
+    include: ['xlsx', 'jspdf'],
+  },
   build: {
     // No source maps: DevTools' Sources tab only gets the minified bundle, never the original code
     sourcemap: false,

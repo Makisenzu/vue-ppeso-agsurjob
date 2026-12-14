@@ -1,9 +1,20 @@
 import type { ReportCellValue, ReportColumn, ReportHeading, ReportResult } from '@/types/peso/reports'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 
-// SheetJS (~900 KB) and jsPDF load only when a report is downloaded, not with the Reports page
-const loadXlsx = () => import('xlsx')
-const loadJsPdf = async () => (await import('jspdf')).jsPDF
+// SheetJS (~900 KB) and jsPDF load only when a report is downloaded, not with the Reports page. A failed load
+// (a new deploy replaced the files, or the dev server's cache was rebuilding) is not a server problem: say so.
+const LOAD_FAILED = "The download couldn't start. Refresh the page and try again."
+const loadXlsx = () =>
+  import('xlsx').catch(() => {
+    throw new Error(LOAD_FAILED)
+  })
+const loadJsPdf = async () => {
+  try {
+    return (await import('jspdf')).jsPDF
+  } catch {
+    throw new Error(LOAD_FAILED)
+  }
+}
 
 /** A cell as shown on screen and in the PDF: numbers grouped, percents with %, dates MM/DD/YYYY */
 export function formatReportCell(value: ReportCellValue | undefined, column: ReportColumn): string {
