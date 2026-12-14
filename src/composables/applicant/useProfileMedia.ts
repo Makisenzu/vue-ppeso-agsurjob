@@ -41,7 +41,11 @@ export function useProfileMedia() {
     }
   }
 
-  const getAvatarUrl = (displayName: string, initialMedia?: AvatarMedia[] | AvatarMedia) => {
+  const getAvatarUrl = (
+    displayName: string,
+    initialMedia?: AvatarMedia[] | AvatarMedia,
+    fallbackUrl?: string | null
+  ) => {
     const mediaList = Array.isArray(initialMedia)
       ? initialMedia
       : initialMedia
@@ -69,15 +73,23 @@ export function useProfileMedia() {
       }
     }
 
-    // Priority 3: Fallback to DiceBear avatar
+    // Priority 3: A picture the account has by default (a Municipal PESO's town logo)
+    if (fallbackUrl) {
+      return fallbackUrl
+    }
+
+    // Priority 4: Fallback to DiceBear avatar
     return `https://api.dicebear.com/7.x/initials/svg?seed=${displayName}&backgroundColor=09090b&fontFamily=Arial`
   }
 
   const createAvatarSource = (
     displayName: MaybeRefOrGetter<string>,
-    initialMedia?: MaybeRefOrGetter<AvatarMedia[] | AvatarMedia>
+    initialMedia?: MaybeRefOrGetter<AvatarMedia[] | AvatarMedia>,
+    fallbackUrl?: MaybeRefOrGetter<string | null | undefined>
   ) => {
-    const avatarUrl = computed(() => getAvatarUrl(toValue(displayName), toValue(initialMedia)))
+    const avatarUrl = computed(() =>
+      getAvatarUrl(toValue(displayName), toValue(initialMedia), toValue(fallbackUrl))
+    )
     const avatarSrc = ref(avatarUrl.value)
 
     watch(

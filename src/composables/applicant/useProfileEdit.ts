@@ -47,6 +47,9 @@ export function useProfileEdit() {
   const birthdateMinValue = parseDate(minBirthdateIso())
   const birthdateMaxValue = parseDate(yearsAgoIso(MIN_SIGNUP_AGE))
 
+  /** A Municipal PESO's region, province and town decide which town it manages: admin sets them (migration 166) */
+  const isTownLocked = computed(() => authStore.userRole === 'municipal_peso')
+
   const isLoading = ref(false)
   const isOpen = ref(false)
   const errors = ref<Record<string, string>>({})
@@ -153,9 +156,10 @@ export function useProfileEdit() {
         gender: (formData.value?.gender as any) ?? null,
         is_pwd: formData.value.is_pwd || null,
         is_4ps: formData.value.is_4ps || null,
-        region: location?.region ?? null,
-        province: location?.province ?? null,
-        geographic: location?.geographic ?? null,
+        // Locked towns are sent back exactly as stored, so a PSGC name spelt differently can't count as a change
+        region: isTownLocked.value ? authStore.profile?.region ?? null : location?.region ?? null,
+        province: isTownLocked.value ? authStore.profile?.province ?? null : location?.province ?? null,
+        geographic: isTownLocked.value ? authStore.profile?.geographic ?? null : location?.geographic ?? null,
         barangay: location?.barangay ?? null,
       }
       await updateApplicantProfile(userId, updates)
@@ -191,6 +195,7 @@ export function useProfileEdit() {
     birthdateMaxValue,
     isLoading,
     isOpen,
+    isTownLocked,
     errors,
     resetForm,
     validateForm,

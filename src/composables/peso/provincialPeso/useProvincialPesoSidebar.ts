@@ -92,6 +92,9 @@ const sections: ProvincialPesoSidebarSection[] = [
   { title: 'Skills', icon: Tags, items: sddItems },
 ]
 
+/** The profile menu's Account link (PesoAccount.vue) */
+const accountRoute: RouteLocationRaw = { name: 'provincial-peso-account' }
+
 export function useProvincialPesoSidebar() {
   const route = useRoute()
   const { state, isMobile, setOpenMobile } = useSidebar()
@@ -134,6 +137,7 @@ export function useProvincialPesoSidebar() {
     isVerified,
     isLoading,
     isActive,
+    accountRoute,
     collapseSidebar,
     handleSignOut,
   }

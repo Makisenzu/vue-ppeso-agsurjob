@@ -40,7 +40,7 @@ export interface MunicipalPesoSidebarItem {
 
 const generalItems: MunicipalPesoSidebarItem[] = [
   { title: 'Dashboard', to: { name: 'municipal-peso-dashboard' }, icon: LayoutDashboard },
-  { title: 'Reports', to: { name: 'municipal-peso-reports' }, icon: FileBarChart },
+  { title: 'Reports', to: { name: 'municipal-peso-reports' }, icon: FileBarChart, activePrefix: 'municipal-peso-reports' },
 ]
 
 const registryItems: MunicipalPesoSidebarItem[] = [
@@ -98,6 +98,9 @@ const sections: MunicipalPesoSidebarSection[] = [
   { title: 'Programs', icon: LayoutGrid, items: programItems },
 ]
 
+/** The profile menu's Account link (PesoAccount.vue) */
+const accountRoute: RouteLocationRaw = { name: 'municipal-peso-account' }
+
 const coordinationItems: MunicipalPesoSidebarItem[] = [
   { title: 'Endorsements', to: { name: 'municipal-peso-endorsements' }, icon: Send },
 ]
@@ -147,6 +150,7 @@ export function useMunicipalPesoSidebar() {
     sections,
     standaloneItems,
     coordinationItems,
+    accountRoute,
     townLogoUrl,
     collapsedLogo,
     avatarUrl,

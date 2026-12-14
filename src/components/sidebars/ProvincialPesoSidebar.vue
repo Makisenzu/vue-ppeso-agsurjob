@@ -45,6 +45,7 @@ const {
   isVerified,
   isLoading,
   isActive,
+  accountRoute,
   collapseSidebar,
   handleSignOut,
 } = useProvincialPesoSidebar()
@@ -309,9 +310,11 @@ const {
                 
                 <div class="my-1 h-px bg-sidebar-border" />
 
-                <DropdownMenuItem class="cursor-pointer gap-2">
-                  <UserRound class="size-4" />
-                  <span>Account</span>
+                <DropdownMenuItem as-child class="cursor-pointer gap-2">
+                  <AppLink :to="accountRoute" @click="collapseSidebar">
+                    <UserRound class="size-4" />
+                    <span>Account</span>
+                  </AppLink>
                 </DropdownMenuItem>
                 
                 <div class="my-1 h-px bg-sidebar-border" />

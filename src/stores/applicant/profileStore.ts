@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { mediaService, type ProfileMediaRow } from '@/services/common/mediaService'
 import { fileHelpers } from '@/helpers/common/fileHelpers'
+import { useAuthStore } from '@/stores/common/auth'
 
 export interface ProfileMediaWithUrl extends ProfileMediaRow {
   public_url: string
@@ -113,6 +114,9 @@ export const useProfileStore = defineStore('profile', {
         await preloadImage(publicUrl)
         this.currentMedia = { ...mediaRecord, public_url: publicUrl }
         this.previousMedia = null
+        // The sidebars read the signed-in account's pictures from the auth store: show the new one there too
+        const authStore = useAuthStore()
+        if (authStore.user?.id === userId) authStore.profileMedia = [mediaRecord, ...authStore.profileMedia]
         return this.currentMedia
       } catch (error) {
         console.error('Store Upload Error:', error)

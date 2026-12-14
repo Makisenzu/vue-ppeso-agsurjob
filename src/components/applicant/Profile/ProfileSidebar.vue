@@ -73,10 +73,16 @@ const props = defineProps<{
   isOwnProfile: boolean
   /** Hides the share button: only applicant profiles have a public page (employer account page) */
   hideShare?: boolean
+  /** Shown when the account has no uploaded picture, before the initials (a Municipal PESO's town logo) */
+  fallbackAvatarUrl?: string | null
 }>()
 
 const { isUploading, handleUpload, createAvatarSource } = useProfileMedia()
-const { avatarSrc } = createAvatarSource(() => props.displayName, () => props.media)
+const { avatarSrc } = createAvatarSource(
+  () => props.displayName,
+  () => props.media,
+  () => props.fallbackAvatarUrl
+)
 
 const onFileChange = async (event: Event) => {
   const target = event.target as HTMLInputElement

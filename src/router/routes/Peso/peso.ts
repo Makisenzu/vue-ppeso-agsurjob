@@ -372,6 +372,12 @@ export const pesoRoutes: RouteRecordRaw[] = [
     meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
     children: [
       {
+        path: 'account',
+        name: 'provincial-peso-account',
+        component: () => import('@/components/peso/Account/PesoAccount.vue'),
+        meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Account' },
+      },
+      {
         path: 'notifications',
         name: 'provincial-peso-notifications',
         component: () => import('@/components/NotificationCenter.vue'),
@@ -538,11 +544,24 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
         meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Endorsements' },
       },
+      // Reports catalog (reportCatalog.ts); each report opens its own generate page
       {
         path: 'reports',
-        name: 'provincial-peso-reports',
-        component: () => import('@/components/peso/ProvincialPeso/Common/Reports/PesoReports.vue'),
-        meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Reports' },
+        meta: { breadcrumb: 'Reports', breadcrumbTo: { name: 'provincial-peso-reports' } },
+        children: [
+          {
+            path: '',
+            name: 'provincial-peso-reports',
+            component: () => import('@/components/peso/ProvincialPeso/Common/Reports/PesoReports.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+          },
+          {
+            path: ':reportId',
+            name: 'provincial-peso-reports-generate',
+            component: () => import('@/components/peso/ProvincialPeso/Common/Reports/PesoReportGenerate.vue'),
+            meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Generate Report' },
+          },
+        ],
       },
     ]
   },
@@ -558,6 +577,12 @@ export const pesoRoutes: RouteRecordRaw[] = [
         name: 'municipal-peso-dashboard',
         component: () => import('@/components/peso/MunicipalPeso/MunicipalDashboard.vue'),
         meta: { breadcrumb: 'Dashboard' },
+      },
+      {
+        path: 'account',
+        name: 'municipal-peso-account',
+        component: () => import('@/components/peso/Account/PesoAccount.vue'),
+        meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Account' },
       },
       {
         path: 'notifications',
@@ -635,11 +660,24 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
         meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Endorsements' },
       },
+      // Reports catalog (reportCatalog.ts); each report opens its own generate page
       {
         path: 'reports',
-        name: 'municipal-peso-reports',
-        component: () => import('@/components/peso/ProvincialPeso/Common/Reports/PesoReports.vue'),
-        meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Reports' },
+        meta: { breadcrumb: 'Reports', breadcrumbTo: { name: 'municipal-peso-reports' } },
+        children: [
+          {
+            path: '',
+            name: 'municipal-peso-reports',
+            component: () => import('@/components/peso/ProvincialPeso/Common/Reports/PesoReports.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: 'municipal_peso' },
+          },
+          {
+            path: ':reportId',
+            name: 'municipal-peso-reports-generate',
+            component: () => import('@/components/peso/ProvincialPeso/Common/Reports/PesoReportGenerate.vue'),
+            meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Generate Report' },
+          },
+        ],
       },
       // Its own town's programs (148 scopes Job Fairs / TUPAD, 156 the rest; Recommended Trainings under Skills Training)
       jobFairRoutes('municipal-peso', 'municipal_peso'),

@@ -68,6 +68,7 @@ const {
   birthdateMaxValue,
   isLoading,
   isOpen,
+  isTownLocked,
   errors,
   handleSubmit,
   getFieldLabel,
@@ -218,14 +219,17 @@ onMounted(() => {
         </div>
 
         <!-- Location Fields - Region, Province, City, Barangay -->
+        <p v-if="isTownLocked" class="text-xs text-muted-foreground">
+          Your region, province and municipality are the town your office manages. Ask the system admin to change them.
+        </p>
         <div class="grid grid-cols-2 gap-4">
           <!-- Region -->
           <div class="space-y-2">
             <Label for="region">Region</Label>
-            <Combobox v-model="selectedRegion" v-model:search-term="regionSearch" :ignore-filter="true" by="name">
+            <Combobox v-model="selectedRegion" v-model:search-term="regionSearch" :ignore-filter="true" :disabled="isTownLocked" by="name">
               <ComboboxAnchor as-child>
                 <ComboboxTrigger as-child>
-                  <Button variant="outline" class="w-full justify-between overflow-hidden">
+                  <Button variant="outline" class="w-full justify-between overflow-hidden" :class="isTownLocked ? 'opacity-60' : ''">
                       <span class="truncate text-left flex-1">
                         {{ selectedRegion?.name ?? 'Select region...' }}
                       </span>
@@ -258,10 +262,10 @@ onMounted(() => {
           <!-- Province -->
           <div class="space-y-2">
             <Label for="province">Province</Label>
-            <Combobox v-model="selectedProvince" v-model:search-term="provinceSearch" :ignore-filter="true" :disabled="!selectedRegion" by="name">
+            <Combobox v-model="selectedProvince" v-model:search-term="provinceSearch" :ignore-filter="true" :disabled="isTownLocked || !selectedRegion" by="name">
               <ComboboxAnchor as-child>
                 <ComboboxTrigger as-child>
-                  <Button variant="outline" class="w-full justify-between overflow-hidden" :class="!selectedRegion ? 'opacity-60' : ''">
+                  <Button variant="outline" class="w-full justify-between overflow-hidden" :class="isTownLocked || !selectedRegion ? 'opacity-60' : ''">
                     <span class="truncate text-left flex-1">
                       {{ selectedProvince?.name ?? 'Select province...' }}
                     </span>
@@ -270,7 +274,7 @@ onMounted(() => {
                 </ComboboxTrigger>
               </ComboboxAnchor>
 
-              <ComboboxList v-if="selectedRegion">
+              <ComboboxList v-if="selectedRegion && !isTownLocked">
                 <ComboboxInput placeholder="Search province..." @input="provinceSearch = ($event.target as HTMLInputElement).value"/>
                 <ComboboxViewport>
                   <ComboboxEmpty>No province found.</ComboboxEmpty>
@@ -296,10 +300,10 @@ onMounted(() => {
           <!-- City -->
           <div class="space-y-2">
             <Label for="city">City / Municipality</Label>
-            <Combobox v-model="selectedCity" v-model:search-term="citySearch" :ignore-filter="true" :disabled="!selectedProvince" by="name">
+            <Combobox v-model="selectedCity" v-model:search-term="citySearch" :ignore-filter="true" :disabled="isTownLocked || !selectedProvince" by="name">
               <ComboboxAnchor as-child>
                 <ComboboxTrigger as-child>
-                  <Button variant="outline" class="w-full justify-between overflow-hidden" :class="!selectedProvince ? 'opacity-60' : ''">
+                  <Button variant="outline" class="w-full justify-between overflow-hidden" :class="isTownLocked || !selectedProvince ? 'opacity-60' : ''">
                     <span class="truncate text-left flex-1">
                       {{ selectedCity?.name ?? 'Select city...' }}
                     </span>
@@ -308,7 +312,7 @@ onMounted(() => {
                 </ComboboxTrigger>
               </ComboboxAnchor>
 
-              <ComboboxList v-if="selectedProvince">
+              <ComboboxList v-if="selectedProvince && !isTownLocked">
                 <ComboboxInput placeholder="Search city..." @input="citySearch = ($event.target as HTMLInputElement).value"/>
                 <ComboboxViewport>
                   <ComboboxEmpty>No city found.</ComboboxEmpty>
