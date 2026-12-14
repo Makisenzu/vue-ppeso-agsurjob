@@ -6,7 +6,7 @@ import { useToastAlert } from '@/composables/common/useToastAlert'
 import { findReport } from '@/helpers/peso/reportCatalog'
 import { downloadReportExcel, downloadReportPdf, reportFileName } from '@/helpers/peso/reportExportHelper'
 import { isEndBeforeStart, todayIso } from '@/helpers/common/dateRuleHelper'
-import { formatDisplayDate, formatDisplayDateTime } from '@/helpers/common/dateFormatHelper'
+import { formatDisplayDateInWords } from '@/helpers/common/dateFormatHelper'
 import { LANDING_MUNICIPALITIES } from '@/types/common/siteContent'
 import type { ReportFilters, ReportHeading, ReportResult } from '@/types/peso/reports'
 
@@ -87,14 +87,11 @@ export function usePesoReportGenerate() {
       result.value = data
       heading.value = {
         title: definition.title,
-        office: isMunicipal.value
-          ? `${municipality.value || 'Municipal'} Public Employment Service Office`
-          : 'Provincial Public Employment Service Office of Agusan del Sur',
         coverage: requestFilters.municipality ?? 'Agusan del Sur (all municipalities)',
         period: usesDateRange.value
-          ? `${formatDisplayDate(requestFilters.dateFrom)} to ${formatDisplayDate(requestFilters.dateTo)}`
+          ? `${formatDisplayDateInWords(requestFilters.dateFrom)} to ${formatDisplayDateInWords(requestFilters.dateTo)}`
           : null,
-        generatedAt: formatDisplayDateTime(new Date()),
+        generatedAt: formatDisplayDateInWords(new Date()),
       }
     } catch (error) {
       if (current !== sequence) return

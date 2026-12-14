@@ -54,7 +54,6 @@ export interface ReportDefinition {
 /** Header lines printed on the screen preview, the Excel sheet and the PDF */
 export interface ReportHeading {
   title: string
-  office: string
   coverage: string
   period: string | null
   generatedAt: string

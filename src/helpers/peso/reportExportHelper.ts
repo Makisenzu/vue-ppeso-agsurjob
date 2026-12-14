@@ -33,8 +33,7 @@ export function reportFileName(id: string, dateFrom: string | null, dateTo: stri
 
 function headingLines(heading: ReportHeading): string[] {
   return [
-    heading.office,
-    `Coverage: ${heading.coverage}`,
+    heading.coverage,
     ...(heading.period ? [`Period: ${heading.period}`] : []),
     `Generated: ${heading.generatedAt}`,
   ]
