@@ -1,19 +1,18 @@
 import type { ReportAudience, ReportDefinition } from '@/types/peso/reports'
+import { applicantsBySexReport } from '@/helpers/peso/reports/applicantsBySexReport'
 
 /**
- * Every report the PESO Reports page can generate. Add one entry per report; the catalog page, the generate
- * page, and the Excel / PDF downloads all come from this list, so nothing else needs changing.
+ * Every report the PESO Reports page can generate, in the order listed. Add one entry per report (one file in
+ * helpers/peso/reports/, its SQL in pesoReportService); the catalog page, the generate page, and the Excel /
+ * PDF downloads all come from this list, so nothing else needs changing.
  *
- * Example:
- *   {
- *     id: 'jobseekers-by-municipality',
- *     title: 'Registered Jobseekers by Municipality',
- *     description: 'Jobseekers registered in the period, by sex, PWD and 4Ps.',
- *     category: 'Employment Facilitation',
- *     generate: (filters) => pesoReportService.jobseekersByMunicipality(filters),
- *   },
+ * Every report runs in the database and must stay fast at province scale (follow migration 167):
+ *   · one RPC call that returns the finished rows (counts per town / barangay), never applicant records
+ *   · SECURITY INVOKER, so RLS keeps a Municipal PESO to its own town
+ *   · parameters worked out once in DECLARE; a separate branch per scope with plain predicates
+ *   · an index for each branch's filter (date range, town + date range), covering the counted columns
  */
-export const REPORT_CATALOG: readonly ReportDefinition[] = []
+export const REPORT_CATALOG: readonly ReportDefinition[] = [applicantsBySexReport]
 
 /** The reports an office may generate */
 export function reportsFor(role: ReportAudience): ReportDefinition[] {
