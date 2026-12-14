@@ -28,6 +28,39 @@ export interface ReportResult {
   totals?: Record<string, ReportCellValue> | null
   /** Lines printed under the table (sources, definitions) */
   notes?: string[]
+  /** Percentages, findings and a bar chart of two compared counts (e.g. employed vs unemployed) */
+  analysis?: ReportAnalysis | null
+}
+
+/** One of the two compared series; `a` is drawn blue, `b` orange (--chart-report-a / -b) */
+export interface ReportSeries {
+  key: 'a' | 'b'
+  label: string
+}
+
+/** A headline number: "Unemployed · 62.4% · 1,204 of 1,930" */
+export interface ReportHighlight {
+  label: string
+  value: string
+  detail: string
+}
+
+/** One bar group of the chart: an area (municipality / barangay) and its two counts */
+export interface ReportBar {
+  area: string
+  a: number
+  b: number
+  total: number
+}
+
+export interface ReportAnalysis {
+  series: [ReportSeries, ReportSeries]
+  highlights: ReportHighlight[]
+  /** Short plain sentences, most important first */
+  findings: string[]
+  bars: ReportBar[]
+  /** What one bar group is, e.g. 'Municipality' */
+  areaLabel: string
 }
 
 export interface ReportDefinition {

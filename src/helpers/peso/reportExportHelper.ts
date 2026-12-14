@@ -1,5 +1,6 @@
 import type { ReportCellValue, ReportColumn, ReportHeading, ReportResult } from '@/types/peso/reports'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
+import { countAxis, formatShare } from '@/helpers/peso/reportAnalysisHelper'
 
 // SheetJS (~900 KB) and jsPDF load only when a report is downloaded, not with the Reports page. A failed load
 // (a new deploy replaced the files, or the dev server's cache was rebuilding) is not a server problem: say so.
@@ -75,6 +76,25 @@ export async function downloadReportExcel(heading: ReportHeading, result: Report
   }))
   const workbook = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(workbook, sheet, 'Report')
+
+  // Second sheet: the headline shares, the findings, and the chart's numbers (SheetJS can't draw charts)
+  const analysis = result.analysis
+  if (analysis) {
+    const [a, b] = analysis.series
+    const analysisSheet = XLSX.utils.aoa_to_sheet([
+      [`${heading.title}: Analysis`],
+      [],
+      ...analysis.highlights.map((item) => [item.label, item.value, item.detail]),
+      [],
+      ['Findings'],
+      ...analysis.findings.map((finding) => [finding]),
+      [],
+      [analysis.areaLabel, a.label, b.label, 'Total', `${a.label} %`, `${b.label} %`],
+      ...analysis.bars.map((bar) => [bar.area, bar.a, bar.b, bar.total, formatShare(bar.a, bar.total), formatShare(bar.b, bar.total)]),
+    ])
+    analysisSheet['!cols'] = [{ wch: 36 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 14 }, { wch: 14 }]
+    XLSX.utils.book_append_sheet(workbook, analysisSheet, 'Analysis')
+  }
   XLSX.writeFile(workbook, `${fileName}.xlsx`)
 }
 
@@ -106,6 +126,19 @@ export async function downloadReportPdf(
     y += 13
   }
   y += 8
+
+  // Start a new page when the next `needed` points don't fit above the page number
+  const ensureSpace = (needed: number) => {
+    if (y + needed > pageHeight - margin - 14) {
+      doc.addPage()
+      y = margin
+    }
+  }
+
+  if (result.analysis) {
+    drawPdfAnalysis(doc, result.analysis, { margin, width: tableWidth, get: () => y, set: (value) => (y = value), ensureSpace })
+    y += 14
+  }
 
   const cellX = (index: number, column: ReportColumn) => {
     const left = margin + index * columnWidth
@@ -168,4 +201,107 @@ export async function downloadReportPdf(
   }
 
   doc.save(`${fileName}.pdf`)
+}
+
+// Series colors of the light theme (--chart-report-a / -b): blue and orange
+const SERIES_RGB: Record<'a' | 'b', [number, number, number]> = { a: [37, 125, 224], b: [244, 114, 48] }
+
+interface PdfCursor {
+  margin: number
+  width: number
+  get: () => number
+  set: (y: number) => void
+  ensureSpace: (needed: number) => void
+}
+
+/** PDF: the headline shares, the findings, and the horizontal grouped bar chart, above the table */
+function drawPdfAnalysis(doc: import('jspdf').jsPDF, analysis: NonNullable<ReportResult['analysis']>, cursor: PdfCursor) {
+  const { margin, width, ensureSpace } = cursor
+  let y = cursor.get()
+  const sync = () => cursor.set(y)
+  const reserve = (needed: number) => {
+    sync()
+    ensureSpace(needed)
+    y = cursor.get()
+  }
+
+  reserve(40)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(11)
+  doc.text('Analysis', margin, y + 4)
+  y += 18
+  doc.setFontSize(9)
+  for (const item of analysis.highlights) {
+    reserve(12)
+    const headline = `${item.label}: ${item.value}`
+    doc.setFont('helvetica', 'bold')
+    doc.text(headline, margin, y)
+    // Measured in bold, before switching back, so the detail starts after the bold text
+    const headlineWidth = doc.getTextWidth(headline)
+    doc.setFont('helvetica', 'normal')
+    doc.text(`(${item.detail})`, margin + headlineWidth + 4, y)
+    y += 12
+  }
+  y += 4
+  for (const finding of analysis.findings) {
+    for (const [index, line] of (doc.splitTextToSize(finding, width - 10) as string[]).entries()) {
+      reserve(11)
+      doc.text(index === 0 ? '•' : '', margin, y)
+      doc.text(line, margin + 10, y)
+      y += 11
+    }
+  }
+  y += 12
+
+  // Chart: an area label column, then two bars per area on one count axis from zero
+  const labelWidth = 110
+  const plotLeft = margin + labelWidth
+  const plotWidth = width - labelWidth - 12
+  const axis = countAxis(Math.max(0, ...analysis.bars.flatMap((bar) => [bar.a, bar.b])))
+  const xOf = (value: number) => plotLeft + (value / axis.max) * plotWidth
+  const barHeight = 5
+  const groupHeight = barHeight * 2 + 1 + 7
+
+  reserve(30)
+  doc.setFont('helvetica', 'bold')
+  doc.text(`Applicants per ${analysis.areaLabel.toLowerCase()}`, margin, y)
+  doc.setFont('helvetica', 'normal')
+  let legendX = margin + width
+  for (const series of [...analysis.series].reverse()) {
+    legendX -= doc.getTextWidth(series.label)
+    doc.text(series.label, legendX, y)
+    legendX -= 10
+    doc.setFillColor(...SERIES_RGB[series.key])
+    doc.rect(legendX, y - 6, 7, 7, 'F')
+    legendX -= 14
+  }
+  y += 10
+
+  doc.setFontSize(8)
+  for (const bar of analysis.bars) {
+    reserve(groupHeight)
+    doc.setDrawColor(225, 225, 225)
+    for (const tick of axis.ticks) doc.line(xOf(tick), y, xOf(tick), y + groupHeight)
+    doc.setTextColor(90, 90, 90)
+    doc.text((doc.splitTextToSize(bar.area, labelWidth - 8) as string[])[0] ?? '', margin, y + barHeight + 4)
+    doc.setTextColor(0, 0, 0)
+    const values = [bar.a, bar.b]
+    analysis.series.forEach((series, index) => {
+      const length = xOf(values[index]!) - plotLeft
+      if (length <= 0) return
+      doc.setFillColor(...SERIES_RGB[series.key])
+      doc.roundedRect(plotLeft, y + 3 + index * (barHeight + 1), length, barHeight, 1.5, 1.5, 'F')
+    })
+    y += groupHeight
+  }
+
+  reserve(12)
+  doc.setTextColor(90, 90, 90)
+  for (const [index, tick] of axis.ticks.entries()) {
+    const align = index === 0 ? 'left' : index === axis.ticks.length - 1 ? 'right' : 'center'
+    doc.text(tick.toLocaleString('en-PH'), xOf(tick), y + 8, { align })
+  }
+  doc.setTextColor(0, 0, 0)
+  y += 12
+  sync()
 }

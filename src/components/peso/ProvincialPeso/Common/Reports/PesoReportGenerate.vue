@@ -23,6 +23,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import SearchSelect from '@/components/SearchSelect.vue'
+import ReportAnalysis from './ReportAnalysis.vue'
 import { usePesoReportGenerate } from '@/composables/peso/usePesoReportGenerate'
 import { formatReportCell, reportAlignClass } from '@/helpers/peso/reportExportHelper'
 
@@ -134,56 +135,60 @@ const {
         <Skeleton v-for="n in 6" :key="n" class="h-8 w-full" />
       </Card>
 
-      <!-- The generated report, the same rows as the downloads. Read-only output with no row actions, so it is
-           exempt from the SwipeRow mobile cards (DESIGN.md 13.2): on mobile the table scrolls sideways -->
-      <Card v-else-if="result && heading" class="gap-0 py-0">
-        <CardHeader class="border-b p-4">
-          <CardTitle>{{ heading.title }}</CardTitle>
-          <CardDescription class="space-y-0.5">
-            <span class="block">{{ heading.coverage }}</span>
-            <span v-if="heading.period" class="block">Period: {{ heading.period }}</span>
-            <span class="block">Generated: {{ heading.generatedAt }}</span>
-          </CardDescription>
-        </CardHeader>
-        <CardContent class="p-0">
-          <Empty v-if="result.rows.length === 0" class="py-10">
-            <EmptyHeader>
-              <EmptyTitle>No data for these options</EmptyTitle>
-              <EmptyDescription>Try a longer period{{ isMunicipal ? '' : ' or another municipality' }}.</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-          <div v-else class="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead v-for="column in result.columns" :key="column.key" :class="reportAlignClass(column)">
-                    {{ column.label }}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow v-for="(row, index) in previewRows" :key="index">
-                  <TableCell v-for="column in result.columns" :key="column.key" :class="reportAlignClass(column)">
-                    {{ formatReportCell(row[column.key], column) }}
-                  </TableCell>
-                </TableRow>
-                <TableRow v-if="result.totals" class="bg-muted/50 font-semibold">
-                  <TableCell v-for="column in result.columns" :key="column.key" :class="reportAlignClass(column)">
-                    {{ formatReportCell(result.totals[column.key], column) }}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
-          <p v-if="hiddenRowCount" class="border-t px-4 py-3 text-xs text-muted-foreground">
-            Showing the first {{ previewRows.length.toLocaleString() }} rows. The downloads include all
-            {{ (previewRows.length + hiddenRowCount).toLocaleString() }}.
-          </p>
-          <ul v-if="result.notes?.length" class="space-y-1 border-t px-4 py-3 text-xs text-muted-foreground">
-            <li v-for="note in result.notes" :key="note">{{ note }}</li>
-          </ul>
-        </CardContent>
-      </Card>
+      <template v-else-if="result && heading">
+        <ReportAnalysis v-if="result.analysis" :analysis="result.analysis" />
+
+        <!-- The generated report, the same rows as the downloads. Read-only output with no row actions, so it is
+             exempt from the SwipeRow mobile cards (DESIGN.md 13.2): on mobile the table scrolls sideways -->
+        <Card class="gap-0 py-0">
+          <CardHeader class="border-b p-4">
+            <CardTitle>{{ heading.title }}</CardTitle>
+            <CardDescription class="space-y-0.5">
+              <span class="block">{{ heading.coverage }}</span>
+              <span v-if="heading.period" class="block">Period: {{ heading.period }}</span>
+              <span class="block">Generated: {{ heading.generatedAt }}</span>
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="p-0">
+            <Empty v-if="result.rows.length === 0" class="py-10">
+              <EmptyHeader>
+                <EmptyTitle>No data for these options</EmptyTitle>
+                <EmptyDescription>Try a longer period{{ isMunicipal ? '' : ' or another municipality' }}.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+            <div v-else class="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead v-for="column in result.columns" :key="column.key" :class="reportAlignClass(column)">
+                      {{ column.label }}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow v-for="(row, index) in previewRows" :key="index">
+                    <TableCell v-for="column in result.columns" :key="column.key" :class="reportAlignClass(column)">
+                      {{ formatReportCell(row[column.key], column) }}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow v-if="result.totals" class="bg-muted/50 font-semibold">
+                    <TableCell v-for="column in result.columns" :key="column.key" :class="reportAlignClass(column)">
+                      {{ formatReportCell(result.totals[column.key], column) }}
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+            <p v-if="hiddenRowCount" class="border-t px-4 py-3 text-xs text-muted-foreground">
+              Showing the first {{ previewRows.length.toLocaleString() }} rows. The downloads include all
+              {{ (previewRows.length + hiddenRowCount).toLocaleString() }}.
+            </p>
+            <ul v-if="result.notes?.length" class="space-y-1 border-t px-4 py-3 text-xs text-muted-foreground">
+              <li v-for="note in result.notes" :key="note">{{ note }}</li>
+            </ul>
+          </CardContent>
+        </Card>
+      </template>
     </template>
   </div>
 </template>

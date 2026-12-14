@@ -1,4 +1,5 @@
 import { pesoReportService } from '@/services/peso/pesoReportService'
+import { buildComparisonAnalysis } from '@/helpers/peso/reportAnalysisHelper'
 import type { ReportDefinition, ReportResult } from '@/types/peso/reports'
 
 /**
@@ -14,16 +15,29 @@ export const applicantsBySexReport: ReportDefinition = {
     const rows = await pesoReportService.applicantsBySex(filters)
     const sum = (key: 'male' | 'female' | 'unspecified' | 'total') => rows.reduce((total, row) => total + row[key], 0)
     const unspecified = sum('unspecified')
+    const areaLabel = filters.municipality ? 'Barangay' : 'Municipality'
 
     return {
       columns: [
-        { key: 'area', label: filters.municipality ? 'Barangay' : 'Municipality', align: 'left' },
+        { key: 'area', label: areaLabel, align: 'left' },
         { key: 'male', label: 'Male', format: 'number' },
         { key: 'female', label: 'Female', format: 'number' },
         { key: 'total', label: 'Total', format: 'number' },
       ],
       rows: rows.map((row) => ({ area: row.area, male: row.male, female: row.female, total: row.total })),
       totals: rows.length ? { area: 'Total', male: sum('male'), female: sum('female'), total: sum('total') } : null,
+      analysis: buildComparisonAnalysis(
+        rows.map((row) => ({ area: row.area, a: row.male, b: row.female, total: row.total })),
+        {
+          areaLabel,
+          a: { label: 'Male' },
+          b: { label: 'Female' },
+          focus: 'b',
+          focusNoun: 'female applicants',
+          highestRate: 'Highest share of female applicants',
+          lowestRate: 'Lowest share of female applicants',
+        }
+      ),
       notes: [
         'Applicants are counted on the date they were registered in the system.',
         ...(unspecified
