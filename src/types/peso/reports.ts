@@ -2,6 +2,16 @@
 
 export type ReportAudience = 'provincial_peso' | 'municipal_peso'
 
+/** The catalog's tables: one per kind of record a report counts. Add an id here and a row in REPORT_GROUPS */
+export type ReportGroupId = 'applicants' | 'employers'
+
+export interface ReportGroup {
+  id: ReportGroupId
+  title: string
+  /** Shown in the group's table while it has no report */
+  emptyText: string
+}
+
 /** What the user picked on the generate page; dates are ISO (YYYY-MM-DD) */
 export interface ReportFilters {
   dateFrom: string
@@ -67,8 +77,8 @@ export interface ReportDefinition {
   /** URL slug, unique: /provincial-peso/reports/<id> */
   id: string
   title: string
-  /** Groups the catalog, e.g. 'Employment Facilitation', 'Programs' */
-  category: string
+  /** The catalog table it is listed in (REPORT_GROUPS) */
+  group: ReportGroupId
   /** Who can generate it; both PESOs when left out */
   audience?: ReportAudience[]
   /** Hides the date range when the report is a snapshot of today; true when left out */

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ChevronRight, FileBarChart, Search, X } from '@lucide/vue'
-import { Badge } from '@/components/ui/badge'
+import { FileBarChart, Search, X } from '@lucide/vue'
+import SwipeCardList from '@/components/SwipeCardList.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
   Empty,
   EmptyContent,
@@ -12,21 +13,10 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import SearchSelect from '@/components/SearchSelect.vue'
 import { usePesoReports } from '@/composables/peso/usePesoReports'
 
-// Shared by Provincial and Municipal PESO: the catalog of reports, each opening its own generate page
-const {
-  totalCount,
-  search,
-  category,
-  categoryOptions,
-  groups,
-  resultCount,
-  hasFilters,
-  clearFilters,
-  reportRoute,
-} = usePesoReports()
+// Shared by Provincial and Municipal PESO: one table per group of reports, each report opening its generate page
+const { search, groups, noMatches, reportRoute, periodLabel, getCard, getSwipeActions } = usePesoReports()
 </script>
 
 <template>
@@ -35,81 +25,91 @@ const {
       Reports
     </h1>
 
-    <Empty v-if="totalCount === 0" class="border border-dashed">
+    <div class="relative sm:max-w-sm">
+      <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input v-model="search" placeholder="Search reports..." class="pr-9 pl-8" aria-label="Search reports" />
+      <Button
+        v-if="search"
+        variant="ghost"
+        size="icon"
+        class="absolute top-1/2 right-1 size-7 -translate-y-1/2 cursor-pointer"
+        aria-label="Clear search"
+        @click="search = ''"
+      >
+        <X class="size-4 shrink-0" />
+      </Button>
+    </div>
+
+    <Empty v-if="noMatches" class="border border-dashed">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <FileBarChart />
+          <Search />
         </EmptyMedia>
-        <EmptyTitle>No reports yet</EmptyTitle>
-        <EmptyDescription>No reports yet.</EmptyDescription>
+        <EmptyTitle>No matching reports</EmptyTitle>
+        <EmptyDescription>Try another search.</EmptyDescription>
       </EmptyHeader>
+      <EmptyContent>
+        <Button variant="outline" class="cursor-pointer" @click="search = ''">Clear search</Button>
+      </EmptyContent>
     </Empty>
 
-    <template v-else>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div class="relative sm:col-span-2">
-          <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input v-model="search" placeholder="Search reports..." class="pr-9 pl-8" aria-label="Search reports" />
-          <Button
-            v-if="search"
-            variant="ghost"
-            size="icon"
-            class="absolute top-1/2 right-1 size-7 -translate-y-1/2 cursor-pointer"
-            aria-label="Clear search"
-            @click="search = ''"
-          >
-            <X class="size-4 shrink-0" />
-          </Button>
-        </div>
-        <SearchSelect v-model="category" :options="categoryOptions" class="w-full" aria-label="Filter by category" />
-      </div>
-
-      <div class="flex items-center justify-between gap-2 text-sm">
-        <span class="text-muted-foreground">
-          {{ resultCount.toLocaleString() }} report{{ resultCount === 1 ? '' : 's' }}
+    <section v-for="group in groups" :key="group.id" class="space-y-3">
+      <!-- The table's title sits above it, outside the card -->
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-semibold text-foreground">{{ group.title }}</h2>
+        <span class="text-sm text-muted-foreground">
+          {{ group.reports.length.toLocaleString() }} report{{ group.reports.length === 1 ? '' : 's' }}
         </span>
-        <Button v-if="hasFilters" variant="ghost" size="sm" class="h-7 cursor-pointer text-muted-foreground" @click="clearFilters">
-          Clear filters
-        </Button>
       </div>
 
-      <Empty v-if="resultCount === 0" class="border border-dashed">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Search />
-          </EmptyMedia>
-          <EmptyTitle>No matching reports</EmptyTitle>
-          <EmptyDescription>Try another search or category.</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button variant="outline" class="cursor-pointer" @click="clearFilters">Clear filters</Button>
-        </EmptyContent>
-      </Empty>
-
-      <section v-for="group in groups" :key="group.name" class="space-y-3">
-        <h2 class="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{{ group.name }}</h2>
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          <AppLink
-            v-for="report in group.items"
-            :key="report.id"
-            :to="reportRoute(report)"
-            class="group rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      <Card class="gap-0 py-0">
+        <CardContent class="p-0">
+          <!-- ─── Mobile: cards ─── -->
+          <SwipeCardList
+            class="p-3 md:hidden"
+            :items="group.reports"
+            :item-key="(report) => report.id"
+            :card="getCard"
+            :actions="getSwipeActions"
+            primary-tone="primary"
+            hint="Swipe left on a report to generate it."
           >
-            <Card class="h-full gap-0 py-0 transition-colors group-hover:border-primary/50 group-hover:bg-muted/40">
-              <CardHeader class="flex flex-row items-center gap-3 p-4">
-                <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <FileBarChart class="size-4" />
-                </div>
-                <div class="min-w-0 flex-1 space-y-1">
-                  <CardTitle class="text-sm leading-snug">{{ report.title }}</CardTitle>
-                  <Badge v-if="report.usesDateRange === false" variant="outline" class="mt-1 text-[10px]">As of today</Badge>
-                </div>
-                <ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-              </CardHeader>
-            </Card>
-          </AppLink>
-        </div>
-      </section>
-    </template>
+            <template #empty>
+              <p class="py-8 text-center text-sm text-muted-foreground">{{ group.emptyText }}</p>
+            </template>
+          </SwipeCardList>
+
+          <!-- ─── Desktop: table ─── -->
+          <div class="hidden overflow-x-auto md:block">
+            <Table>
+              <TableHeader class="bg-muted/40">
+                <TableRow>
+                  <TableHead>Report</TableHead>
+                  <TableHead class="w-40 text-center">Period</TableHead>
+                  <TableHead class="w-40 text-center">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-if="group.reports.length === 0">
+                  <TableCell colspan="3" class="h-24 text-center text-sm text-muted-foreground">{{ group.emptyText }}</TableCell>
+                </TableRow>
+                <TableRow v-for="report in group.reports" v-else :key="report.id">
+                  <TableCell class="py-3 font-medium">{{ report.title }}</TableCell>
+                  <TableCell class="py-3 text-center text-sm text-muted-foreground">{{ periodLabel(report) }}</TableCell>
+                  <TableCell class="py-3 text-center">
+                    <Button variant="outline" size="sm" class="h-8 cursor-pointer" as-child>
+                      <AppLink :to="reportRoute(report)">
+                        <FileBarChart class="size-4 shrink-0" />
+                        Generate
+                      </AppLink>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
   </div>
 </template>

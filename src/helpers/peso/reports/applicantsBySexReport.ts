@@ -9,7 +9,7 @@ import type { ReportDefinition, ReportResult } from '@/types/peso/reports'
 export const applicantsBySexReport: ReportDefinition = {
   id: 'applicants-by-sex',
   title: 'Applicants by Sex',
-  category: 'Applicants',
+  group: 'applicants',
   async generate(filters): Promise<ReportResult> {
     const rows = await pesoReportService.applicantsBySex(filters)
     const sum = (key: 'male' | 'female' | 'unspecified' | 'total') => rows.reduce((total, row) => total + row[key], 0)

@@ -1,50 +1,36 @@
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { FileBarChart } from '@lucide/vue'
+import type { SwipeAction } from '@/components/SwipeRow.vue'
+import type { SwipeCard } from '@/types/common/swipeCard'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
-import { reportsFor } from '@/helpers/peso/reportCatalog'
+import { REPORT_GROUPS, reportsFor } from '@/helpers/peso/reportCatalog'
 import type { ReportDefinition } from '@/types/peso/reports'
 
-const ALL_CATEGORIES = 'All categories'
-
 /**
- * The PESO Reports catalog (Provincial and Municipal): every report this office can generate, searchable
- * and grouped by category. The catalog is a fixed list in code (reportCatalog.ts), so it's filtered here.
+ * The PESO Reports catalog (Provincial and Municipal): one table per group (Applicant Reports, Employer
+ * Reports, ...) listing the reports this office can generate. The catalog is a fixed list in code
+ * (reportCatalog.ts), so it's searched here.
  */
 export function usePesoReports() {
+  const router = useRouter()
   const { isMunicipal, pesoRoute } = usePesoScope()
 
   const reports = computed(() => reportsFor(isMunicipal.value ? 'municipal_peso' : 'provincial_peso'))
 
   const search = ref('')
-  const category = ref(ALL_CATEGORIES)
+  const term = computed(() => search.value.trim().toLowerCase())
 
-  const categoryOptions = computed(() => [
-    ALL_CATEGORIES,
-    ...[...new Set(reports.value.map((report) => report.category))].sort((a, b) => a.localeCompare(b)),
-  ])
-
-  const filteredReports = computed(() => {
-    const term = search.value.trim().toLowerCase()
-    return reports.value.filter(
-      (report) =>
-        (category.value === ALL_CATEGORIES || report.category === category.value) &&
-        (!term || `${report.title} ${report.category}`.toLowerCase().includes(term))
-    )
-  })
-
-  /** Category headings with their reports, in catalog order */
-  const groups = computed(() => {
-    const byCategory = new Map<string, ReportDefinition[]>()
-    for (const report of filteredReports.value) {
-      byCategory.set(report.category, [...(byCategory.get(report.category) ?? []), report])
-    }
-    return [...byCategory.entries()].map(([name, items]) => ({ name, items }))
-  })
-
-  const hasFilters = computed(() => !!search.value.trim() || category.value !== ALL_CATEGORIES)
-  function clearFilters() {
-    search.value = ''
-    category.value = ALL_CATEGORIES
-  }
+  /** Every group with its matching reports; while searching, groups without a match are hidden */
+  const groups = computed(() =>
+    REPORT_GROUPS.map((group) => ({
+      ...group,
+      reports: reports.value.filter(
+        (report) =>
+          report.group === group.id && (!term.value || `${report.title} ${group.title}`.toLowerCase().includes(term.value))
+      ),
+    })).filter((group) => !term.value || group.reports.length > 0)
+  )
 
   /** The generate page of a report, inside this office's routes */
   const reportRoute = (report: ReportDefinition) => ({
@@ -52,15 +38,21 @@ export function usePesoReports() {
     params: { reportId: report.id },
   })
 
+  const periodLabel = (report: ReportDefinition) => (report.usesDateRange === false ? 'As of today' : 'Date range')
+
+  // Mobile cards (DESIGN.md 13.2): swipe left to generate
+  const getCard = (report: ReportDefinition): SwipeCard => ({ title: report.title, subtitle: periodLabel(report) })
+  const getSwipeActions = (report: ReportDefinition): SwipeAction[] => [
+    { id: 'generate', label: 'Generate', icon: FileBarChart, onSelect: () => router.push(reportRoute(report)) },
+  ]
+
   return {
-    totalCount: computed(() => reports.value.length),
     search,
-    category,
-    categoryOptions,
     groups,
-    resultCount: computed(() => filteredReports.value.length),
-    hasFilters,
-    clearFilters,
+    noMatches: computed(() => !!term.value && groups.value.length === 0),
     reportRoute,
+    periodLabel,
+    getCard,
+    getSwipeActions,
   }
 }

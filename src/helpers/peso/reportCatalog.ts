@@ -1,4 +1,4 @@
-import type { ReportAudience, ReportDefinition } from '@/types/peso/reports'
+import type { ReportAudience, ReportDefinition, ReportGroup } from '@/types/peso/reports'
 import { applicantsBySexReport } from '@/helpers/peso/reports/applicantsBySexReport'
 import { applicantsByEmploymentReport } from '@/helpers/peso/reports/applicantsByEmploymentReport'
 
@@ -13,6 +13,12 @@ import { applicantsByEmploymentReport } from '@/helpers/peso/reports/applicantsB
  *   · parameters worked out once in DECLARE; a separate branch per scope with plain predicates
  *   · an index for each branch's filter (date range, town + date range), covering the counted columns
  */
+/** The catalog page's tables, in this order; each lists the reports whose `group` matches */
+export const REPORT_GROUPS: readonly ReportGroup[] = [
+  { id: 'applicants', title: 'Applicant Reports', emptyText: 'No applicant reports yet.' },
+  { id: 'employers', title: 'Employer Reports', emptyText: 'No employer reports yet.' },
+]
+
 export const REPORT_CATALOG: readonly ReportDefinition[] = [applicantsBySexReport, applicantsByEmploymentReport]
 
 /** The reports an office may generate */
