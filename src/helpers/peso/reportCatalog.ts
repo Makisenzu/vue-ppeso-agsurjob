@@ -1,5 +1,6 @@
 import type { ReportAudience, ReportDefinition } from '@/types/peso/reports'
 import { applicantsBySexReport } from '@/helpers/peso/reports/applicantsBySexReport'
+import { applicantsByEmploymentReport } from '@/helpers/peso/reports/applicantsByEmploymentReport'
 
 /**
  * Every report the PESO Reports page can generate, in the order listed. Add one entry per report (one file in
@@ -12,7 +13,7 @@ import { applicantsBySexReport } from '@/helpers/peso/reports/applicantsBySexRep
  *   · parameters worked out once in DECLARE; a separate branch per scope with plain predicates
  *   · an index for each branch's filter (date range, town + date range), covering the counted columns
  */
-export const REPORT_CATALOG: readonly ReportDefinition[] = [applicantsBySexReport]
+export const REPORT_CATALOG: readonly ReportDefinition[] = [applicantsBySexReport, applicantsByEmploymentReport]
 
 /** The reports an office may generate */
 export function reportsFor(role: ReportAudience): ReportDefinition[] {
