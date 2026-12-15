@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Check, Loader2, Minus, Pencil, RefreshCw, Search, Trash2, UploadCloud, X } from '@lucide/vue'
 import { getGipStatusBadgeClass } from '@/helpers/peso/provincialPeso/gipHelper'
+import { formatDisplayDateInWords } from '@/helpers/common/dateFormatHelper'
 import { useGipApplicantsPageContext } from '@/composables/peso/provincialPeso/gipApplicantsPageContext'
 import { useTownScope } from '@/composables/peso/useTownScope'
 
@@ -39,7 +40,6 @@ const {
   clearSelection,
   getInitials,
   getApplicantAvatar,
-  formatDateDisplay,
   getApplicantDocuments,
   resetFilters,
   openApplicantDetails,
@@ -334,12 +334,9 @@ const { isTownOffice } = useTownScope()
                 </TableCell>
 
                 <TableCell>
-                  <div class="flex flex-col">
-                    <span class="text-sm">
-                      {{ formatDateDisplay(applicant.assessmentDate || applicant.rawApplicant?.assessment_date || applicant.createdAt) }}
-                    </span>
-                    <span class="text-xs text-muted-foreground">Batch {{ applicant.batchYear }}</span>
-                  </div>
+                  <span class="whitespace-nowrap text-sm">
+                    {{ formatDisplayDateInWords(applicant.assessmentDate || applicant.rawApplicant?.assessment_date || applicant.createdAt, '—') }}
+                  </span>
                 </TableCell>
 
                 <TableCell>
