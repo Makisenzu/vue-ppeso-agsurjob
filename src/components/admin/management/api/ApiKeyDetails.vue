@@ -132,7 +132,7 @@ const {
             <TableHeader>
               <TableRow>
                 <TableHead class="text-center">Method</TableHead>
-                <TableHead>Endpoint</TableHead>
+                <TableHead class="text-left">Endpoint</TableHead>
                 <TableHead class="text-center">Status</TableHead>
                 <TableHead class="text-center">Rows</TableHead>
                 <TableHead class="text-center">When</TableHead>
@@ -143,7 +143,7 @@ const {
                 <TableCell class="text-center">
                   <Badge variant="outline" class="font-mono text-[10px]" :class="log.methodClass">{{ log.method }}</Badge>
                 </TableCell>
-                <TableCell class="max-w-xs truncate font-mono text-xs">{{ log.endpoint }}</TableCell>
+                <TableCell class="max-w-xs truncate text-left font-mono text-xs">{{ log.endpoint }}</TableCell>
                 <TableCell class="text-center font-mono text-xs" :class="log.statusClass">{{ log.status }}</TableCell>
                 <TableCell class="text-center tabular-nums text-xs">{{ log.row_count ?? '—' }}</TableCell>
                 <TableCell class="text-center text-xs text-muted-foreground whitespace-nowrap">{{ log.calledAt }}</TableCell>

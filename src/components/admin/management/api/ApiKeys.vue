@@ -56,7 +56,7 @@ const { keyRows, isLoading } = useApiKeys()
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
+            <TableHead class="text-left">Name</TableHead>
             <TableHead class="text-center">Key</TableHead>
             <TableHead class="text-center">Status</TableHead>
             <TableHead class="text-center">Endpoints</TableHead>
@@ -68,7 +68,7 @@ const { keyRows, isLoading } = useApiKeys()
         </TableHeader>
         <TableBody>
           <TableRow v-for="row in keyRows" :key="row.id">
-            <TableCell class="font-medium">{{ row.name }}</TableCell>
+            <TableCell class="text-left font-medium">{{ row.name }}</TableCell>
             <TableCell class="text-center font-mono text-xs">{{ row.maskedKey }}</TableCell>
             <TableCell class="text-center">
               <Badge variant="outline" :class="row.badgeClass">{{ row.status }}</Badge>

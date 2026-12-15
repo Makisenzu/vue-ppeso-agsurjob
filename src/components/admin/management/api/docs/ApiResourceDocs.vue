@@ -45,15 +45,15 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Field</TableHead>
+              <TableHead class="text-left">Field</TableHead>
               <TableHead class="text-center">Type</TableHead>
               <TableHead class="text-center">On create</TableHead>
-              <TableHead>Notes</TableHead>
+              <TableHead class="text-left">Notes</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow v-for="field in fields" :key="field.name">
-              <TableCell>
+              <TableCell class="text-left">
                 <div class="flex items-center gap-1.5">
                   <span class="font-mono text-xs font-medium">{{ field.name }}</span>
                   <Badge v-if="field.isPrimaryKey" variant="outline" class="px-1 text-[10px]">PK</Badge>
@@ -63,7 +63,7 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
               <TableCell class="text-center text-xs" :class="field.usage === 'Required' ? 'font-medium' : 'text-muted-foreground'">
                 {{ field.usage }}
               </TableCell>
-              <TableCell class="text-xs text-muted-foreground">{{ field.notes || '—' }}</TableCell>
+              <TableCell class="text-left text-xs text-muted-foreground">{{ field.notes || '—' }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
@@ -91,18 +91,18 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Parameter</TableHead>
+                <TableHead class="text-left">Parameter</TableHead>
                 <TableHead class="text-center">Type</TableHead>
-                <TableHead>Use</TableHead>
+                <TableHead class="text-left">Use</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow v-for="parameter in endpoint.parameters" :key="`${parameter.in}-${parameter.name}`">
-                <TableCell class="font-mono text-xs">
+                <TableCell class="text-left font-mono text-xs">
                   {{ parameter.name }}<span v-if="parameter.required" class="text-destructive">*</span>
                 </TableCell>
                 <TableCell class="text-center font-mono text-xs text-muted-foreground">{{ parameter.type }}</TableCell>
-                <TableCell class="text-xs">{{ parameter.description }}</TableCell>
+                <TableCell class="text-left text-xs">{{ parameter.description }}</TableCell>
               </TableRow>
             </TableBody>
           </Table>

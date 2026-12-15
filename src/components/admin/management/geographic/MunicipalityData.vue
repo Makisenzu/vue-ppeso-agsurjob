@@ -57,10 +57,10 @@ function handleRefresh() {
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead>Barangay</TableHead>
-							<TableHead class="text-right">LPII Tagging</TableHead>
-							<TableHead class="text-right">Total Users</TableHead>
-							<TableHead class="text-right">Actions</TableHead>
+							<TableHead class="text-left">Barangay</TableHead>
+							<TableHead class="text-center">LPII Tagging</TableHead>
+							<TableHead class="text-center">Total Users</TableHead>
+							<TableHead class="text-center">Actions</TableHead>
 						</TableRow>
 					</TableHeader>
 
@@ -75,10 +75,10 @@ function handleRefresh() {
 
 						<template v-else-if="tableRows.length">
 							<TableRow v-for="row in tableRows" :key="row.barangay">
-								<TableCell class="font-medium">{{ row.barangay }}</TableCell>
-								<TableCell class="text-right">{{ row.lpiiTag }}</TableCell>
-								<TableCell class="text-right">{{ row.totalUsers }}</TableCell>
-								<TableCell class="text-right">
+								<TableCell class="text-left font-medium">{{ row.barangay }}</TableCell>
+								<TableCell class="text-center">{{ row.lpiiTag }}</TableCell>
+								<TableCell class="text-center">{{ row.totalUsers }}</TableCell>
+								<TableCell class="text-center">
 									<Button size="sm" variant="ghost" disabled>
 										<Eye class="h-4 w-4" />
 										<span class="ml-2">{{ row.actionLabel }}</span>

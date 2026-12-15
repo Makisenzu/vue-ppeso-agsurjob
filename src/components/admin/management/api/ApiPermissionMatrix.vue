@@ -63,7 +63,7 @@ const {
       <Table>
         <TableHeader class="sticky top-0 z-10 bg-card">
           <TableRow>
-            <TableHead>Table</TableHead>
+            <TableHead class="text-left">Table</TableHead>
             <TableHead v-for="method in methods" :key="method" class="text-center">
               <div class="flex flex-col items-center gap-1.5 py-1">
                 <Badge variant="outline" :class="getApiMethodBadgeClass(method)">{{ method }}</Badge>
@@ -83,7 +83,7 @@ const {
             <TableCell :colspan="methods.length + 2" class="py-8 text-center text-sm text-muted-foreground">No tables match.</TableCell>
           </TableRow>
           <TableRow v-for="row in rows" :key="row.name">
-            <TableCell>
+            <TableCell class="text-left">
               <div class="flex min-w-0 flex-wrap items-center gap-1.5">
                 <span class="font-mono text-xs">{{ row.name }}</span>
                 <Badge v-if="row.resource.has_personal_data" variant="outline" class="border-amber-500/40 text-[10px] text-amber-700 dark:text-amber-400">

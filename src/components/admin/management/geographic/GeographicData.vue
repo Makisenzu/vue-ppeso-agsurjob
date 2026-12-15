@@ -49,9 +49,9 @@ function gotoMunicipality(name: string) {
           <Table>
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
-                <TableHead>Municipality</TableHead>
-                <TableHead class="text-right">Barangays</TableHead>
-                <TableHead class="text-right">Total Users</TableHead>
+                <TableHead class="text-left">Municipality</TableHead>
+                <TableHead class="text-center">Barangays</TableHead>
+                <TableHead class="text-center">Total Users</TableHead>
                 <TableHead class="text-center">Lowland User</TableHead>
                 <TableHead class="text-center">Upland User</TableHead>
                 <TableHead class="text-center">Wetland User</TableHead>
@@ -67,13 +67,13 @@ function gotoMunicipality(name: string) {
 
               <template v-else-if="municipalityRows.length">
                 <TableRow v-for="row in municipalityRows" :key="row.name">
-                  <TableCell class="font-medium">{{ row.name }}</TableCell>
-                  <TableCell class="text-right">{{ row.barangays }}</TableCell>
-                  <TableCell class="text-right">{{ row.users }}</TableCell>
+                  <TableCell class="text-left font-medium">{{ row.name }}</TableCell>
+                  <TableCell class="text-center">{{ row.barangays }}</TableCell>
+                  <TableCell class="text-center">{{ row.users }}</TableCell>
                   <TableCell class="text-center">{{ row.lowlandUsers }}</TableCell>
                   <TableCell class="text-center">{{ row.uplandUsers }}</TableCell>
                   <TableCell class="text-center">{{ row.wetlandUsers }}</TableCell>
-                  <TableCell class="text-right">
+                  <TableCell class="text-center">
                     <Button size="sm" variant="ghost" @click="gotoMunicipality(row.name)">
                       <Eye class="h-4 w-4" />
                       <span class="ml-2">View</span>

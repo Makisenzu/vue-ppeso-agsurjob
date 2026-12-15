@@ -77,8 +77,8 @@ const {
           <TableHeader>
             <TableRow>
               <TableHead class="text-center">Method</TableHead>
-              <TableHead>Path</TableHead>
-              <TableHead>Action</TableHead>
+              <TableHead class="text-left">Path</TableHead>
+              <TableHead class="text-left">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -86,8 +86,8 @@ const {
               <TableCell class="text-center">
                 <Badge variant="outline" class="font-mono text-[10px]" :class="getApiMethodBadgeClass(route.method)">{{ route.method }}</Badge>
               </TableCell>
-              <TableCell class="font-mono text-xs">{{ route.path }}</TableCell>
-              <TableCell class="text-sm">{{ route.summary }}</TableCell>
+              <TableCell class="text-left font-mono text-xs">{{ route.path }}</TableCell>
+              <TableCell class="text-left text-sm">{{ route.summary }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
@@ -102,16 +102,16 @@ const {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Parameter</TableHead>
+              <TableHead class="text-left">Parameter</TableHead>
               <TableHead class="text-center">Type</TableHead>
-              <TableHead>Use</TableHead>
+              <TableHead class="text-left">Use</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow v-for="parameter in listParameters" :key="parameter.name">
-              <TableCell class="font-mono text-xs">{{ parameter.name }}</TableCell>
+              <TableCell class="text-left font-mono text-xs">{{ parameter.name }}</TableCell>
               <TableCell class="text-center font-mono text-xs text-muted-foreground">{{ parameter.type }}</TableCell>
-              <TableCell class="text-sm">{{ parameter.description }}</TableCell>
+              <TableCell class="text-left text-sm">{{ parameter.description }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
@@ -128,13 +128,13 @@ const {
           <TableHeader>
             <TableRow>
               <TableHead class="text-center">Status</TableHead>
-              <TableHead>Meaning</TableHead>
+              <TableHead class="text-left">Meaning</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow v-for="code in statusCodes" :key="code.status">
               <TableCell class="text-center font-mono text-xs">{{ code.status }}</TableCell>
-              <TableCell class="text-sm">{{ code.meaning }}</TableCell>
+              <TableCell class="text-left text-sm">{{ code.meaning }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>

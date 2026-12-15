@@ -206,22 +206,22 @@ const {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Title</TableHead>
-            <TableHead>Description</TableHead>
+            <TableHead class="text-left">Title</TableHead>
+            <TableHead class="text-left">Description</TableHead>
             <TableHead>Category</TableHead>
             <TableHead>Target Role</TableHead>
             <TableHead>File</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Created At</TableHead>
-            <TableHead class="text-right">Actions</TableHead>
+            <TableHead class="text-center">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow v-for="tmpl in filteredTemplates" :key="tmpl.id">
-            <TableCell class="font-medium">
+            <TableCell class="text-left font-medium">
               <span class="font-semibold">{{ tmpl.title }}</span>
             </TableCell>
-            <TableCell>
+            <TableCell class="text-left">
               <span v-if="tmpl.description" class="text-xs text-muted-foreground line-clamp-2 max-w-48">
                 {{ tmpl.description }}
               </span>
@@ -235,11 +235,11 @@ const {
             </TableCell>
             
             <TableCell>
-              <div v-if="tmpl.file_name" class="space-y-0.5 max-w-50">
+              <div v-if="tmpl.file_name" class="mx-auto max-w-50 space-y-0.5">
                 <div class="text-xs font-medium text-foreground truncate" :title="tmpl.file_name">
                   {{ tmpl.file_name }}
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <div class="flex items-center gap-1.5 text-[11px] text-muted-foreground justify-center">
                   <span>{{ formatBytes(tmpl.file_size) }}</span>
                   <span>•</span>
                   <Badge variant="outline" class="px-1 py-0 text-[10px] font-mono uppercase h-4 leading-none">
@@ -260,8 +260,8 @@ const {
             <TableCell class="text-xs text-muted-foreground whitespace-nowrap">
               {{ formatDate(tmpl.created_at) }}
             </TableCell>
-            <TableCell class="text-right">
-              <div class="flex items-center justify-end gap-1">
+            <TableCell class="text-center">
+              <div class="flex items-center justify-center gap-1">
                 <Button
                   v-if="tmpl.file_path"
                   variant="ghost"

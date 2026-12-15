@@ -184,7 +184,7 @@ const checkRow =
         <Table>
           <TableHeader class="bg-muted/40">
             <TableRow>
-              <TableHead class="min-w-36 text-xs font-semibold">Language / dialect</TableHead>
+              <TableHead class="min-w-36 text-left text-xs font-semibold">Language / dialect</TableHead>
               <TableHead v-for="ability in languageAbilities" :key="ability" class="w-20 text-center text-xs font-semibold capitalize">
                 {{ ability }}
               </TableHead>
@@ -193,7 +193,7 @@ const checkRow =
           </TableHeader>
           <TableBody>
             <TableRow v-for="(entry, index) in languageFields" :key="entry.key">
-              <TableCell class="font-medium text-foreground">{{ entry.value.language }}</TableCell>
+              <TableCell class="text-left font-medium text-foreground">{{ entry.value.language }}</TableCell>
               <TableCell v-for="ability in languageAbilities" :key="ability" class="p-0">
                 <FormField v-slot="{ value, handleChange }" :name="`language_proficiencies[${index}].${ability}`">
                   <label class="mx-auto flex size-11 cursor-pointer items-center justify-center sm:size-9">
@@ -205,7 +205,7 @@ const checkRow =
                   </label>
                 </FormField>
               </TableCell>
-              <TableCell class="p-0 text-right">
+              <TableCell class="p-0 text-center">
                 <Button
                   type="button"
                   variant="ghost"
