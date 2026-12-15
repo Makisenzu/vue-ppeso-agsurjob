@@ -12,7 +12,8 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Check, Loader2, Minus, Pencil, RefreshCw, Search, Trash2, UploadCloud, X } from '@lucide/vue'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Check, Download, Loader2, Minus, Pencil, RefreshCw, Search, Trash2, UploadCloud, X } from '@lucide/vue'
 import { getGipStatusBadgeClass } from '@/helpers/peso/provincialPeso/gipHelper'
 import { formatDisplayDateInWords } from '@/helpers/common/dateFormatHelper'
 import { useGipApplicantsPageContext } from '@/composables/peso/provincialPeso/gipApplicantsPageContext'
@@ -97,9 +98,22 @@ const { isTownOffice } = useTownScope()
           <Button variant="outline" size="sm" class="cursor-pointer" @click="navigateToPriority">
             Priority Applicants
           </Button>
-          <Button variant="outline" size="sm" class="cursor-pointer" @click="exportCsv">
-            Export CSV
-          </Button>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  class="cursor-pointer"
+                  aria-label="Download this list as a spreadsheet (CSV)"
+                  @click="exportCsv"
+                >
+                  <Download class="size-4 shrink-0" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Download this list (CSV)</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           <Button
             variant="outline"
             size="sm"
