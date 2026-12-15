@@ -135,7 +135,7 @@ const kpis = computed(() => [
 
         <!-- Search & Filters -->
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-          <div :class="['relative sm:col-span-2', isTownOffice ? 'lg:col-span-8' : 'lg:col-span-5']">
+          <div :class="['relative sm:col-span-2', isTownOffice ? 'lg:col-span-10' : 'lg:col-span-7']">
             <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               v-model="searchQuery"
@@ -166,15 +166,8 @@ const kpis = computed(() => [
           <SearchSelect
             v-model="selectedTier"
             :options="[{ value: 'ALL', label: 'All Score Tiers' }, { value: 'HIGH', label: 'High Priority (70–100)' }, { value: 'MODERATE', label: 'Moderate (40–69)' }, { value: 'BASELINE', label: 'Baseline (0–39)' }]"
-            class="w-full lg:col-span-2"
+            :class="['w-full lg:col-span-2', isTownOffice && 'sm:col-span-2']"
             aria-label="Filter by score tier"
-          />
-
-          <SearchSelect
-            v-model="pageSize"
-            :options="[{ value: 10, label: '10 per page' }, { value: 25, label: '25 per page' }, { value: 50, label: '50 per page' }]"
-            class="w-full lg:col-span-2"
-            aria-label="Rows per page"
           />
         </div>
       </CardHeader>
@@ -385,11 +378,19 @@ const kpis = computed(() => [
           v-if="!isPriorityLoading && priorityTotal > 0"
           class="flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground sm:flex-row"
         >
-          <p>
-            Showing
-            <span class="font-medium text-foreground">{{ (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, priorityTotal) }}</span>
-            of <span class="font-medium text-foreground">{{ priorityTotal }}</span> applicants
-          </p>
+          <div class="flex flex-col items-center gap-3 sm:flex-row">
+            <p>
+              Showing
+              <span class="font-medium text-foreground">{{ (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, priorityTotal) }}</span>
+              of <span class="font-medium text-foreground">{{ priorityTotal }}</span> applicants
+            </p>
+            <SearchSelect
+              v-model="pageSize"
+              :options="[{ value: 10, label: '10 per page' }, { value: 25, label: '25 per page' }, { value: 50, label: '50 per page' }]"
+              class="w-36"
+              aria-label="Rows per page"
+            />
+          </div>
           <div class="flex flex-wrap items-center justify-center gap-1">
             <Button
               variant="outline"
