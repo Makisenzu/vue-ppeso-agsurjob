@@ -107,7 +107,7 @@ const {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Municipality</TableHead>
+                <TableHead class="text-left">Municipality</TableHead>
                 <TableHead class="text-center">Own</TableHead>
                 <TableHead class="text-center">Granted</TableHead>
                 <TableHead class="text-center">Total</TableHead>
@@ -124,7 +124,7 @@ const {
               </template>
               <template v-else>
               <TableRow v-for="row in rows" :key="row.municipality">
-                <TableCell class="font-medium">{{ row.municipality }}</TableCell>
+                <TableCell class="text-left font-medium">{{ row.municipality }}</TableCell>
                 <TableCell class="text-center tabular-nums">{{ row.own_slots }}</TableCell>
                 <TableCell class="text-center tabular-nums">{{ row.granted_slots }}</TableCell>
                 <TableCell class="text-center tabular-nums font-medium">{{ row.total_slots }}</TableCell>

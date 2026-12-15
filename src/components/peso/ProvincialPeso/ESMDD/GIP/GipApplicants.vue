@@ -344,13 +344,13 @@ const {
               <Table>
                 <TableHeader class="sticky top-0 z-10 bg-muted">
                   <TableRow class="hover:bg-muted">
-                    <TableHead>Applicant</TableHead>
+                    <TableHead class="text-left">Applicant</TableHead>
                     <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
                     <TableHead>LPII</TableHead>
                     <TableHead>Course</TableHead>
                     <TableHead>Source</TableHead>
                     <TableHead>Review</TableHead>
-                    <TableHead class="text-right">Actions</TableHead>
+                    <TableHead class="text-center">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -359,7 +359,7 @@ const {
                     :key="candidate.id || idx"
                     :class="candidate.resolutionAction === 'skip' ? 'opacity-50' : ''"
                   >
-                    <TableCell>
+                    <TableCell class="text-left">
                       <div class="flex flex-col">
                         <span class="text-sm font-medium">
                           {{ candidate.surname }}, {{ candidate.firstName }} {{ candidate.middleName }}
@@ -371,7 +371,7 @@ const {
                     </TableCell>
 
                     <TableCell>
-                      <div class="flex flex-col">
+                      <div class="flex flex-col items-center">
                         <span v-if="!isTownOffice" class="text-sm">{{ candidate.municipality }}</span>
                         <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ candidate.barangay }}</span>
                       </div>
@@ -384,7 +384,7 @@ const {
                     </TableCell>
 
                     <TableCell>
-                      <span class="block max-w-40 truncate text-sm" :title="candidate.course">{{ candidate.course }}</span>
+                      <span class="mx-auto block max-w-40 truncate text-sm" :title="candidate.course">{{ candidate.course }}</span>
                     </TableCell>
 
                     <TableCell>
@@ -392,7 +392,7 @@ const {
                     </TableCell>
 
                     <TableCell>
-                      <div class="flex flex-col items-start gap-1">
+                      <div class="flex flex-col items-center gap-1">
                         <Button
                           v-if="candidate.existingMatch"
                           variant="link"
@@ -426,8 +426,8 @@ const {
                       </div>
                     </TableCell>
 
-                    <TableCell class="text-right">
-                      <div class="flex items-center justify-end gap-1">
+                    <TableCell class="text-center">
+                      <div class="flex items-center justify-center gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -1343,20 +1343,20 @@ const {
           <table class="w-full text-sm">
             <thead class="sticky top-0 bg-muted text-xs text-muted-foreground">
               <tr>
-                <th class="px-3 py-2 text-left font-medium">No.</th>
+                <th class="px-3 py-2 text-center font-medium">No.</th>
                 <th class="px-3 py-2 text-left font-medium">Name</th>
                 <th class="hidden px-3 py-2 text-left font-medium sm:table-cell">Address</th>
-                <th class="px-3 py-2 text-right font-medium">Rate</th>
-                <th class="px-3 py-2 text-left font-medium">Period</th>
+                <th class="px-3 py-2 text-center font-medium">Rate</th>
+                <th class="px-3 py-2 text-center font-medium">Period</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(row, index) in recordRows" :key="row.internId" class="border-t">
-                <td class="px-3 py-2 tabular-nums text-muted-foreground">{{ index + 1 }}</td>
+                <td class="px-3 py-2 text-center tabular-nums text-muted-foreground">{{ index + 1 }}</td>
                 <td class="px-3 py-2 font-medium">{{ row.name }}</td>
                 <td class="hidden px-3 py-2 text-muted-foreground sm:table-cell">{{ row.address }}</td>
-                <td class="px-3 py-2 text-right tabular-nums">{{ formatRecordRate(row.rate) }}</td>
-                <td class="px-3 py-2 text-xs whitespace-nowrap">{{ row.periodStart }} –<br>{{ row.periodEnd }}</td>
+                <td class="px-3 py-2 text-center tabular-nums">{{ formatRecordRate(row.rate) }}</td>
+                <td class="px-3 py-2 text-center text-xs whitespace-nowrap">{{ row.periodStart }} –<br>{{ row.periodEnd }}</td>
               </tr>
             </tbody>
           </table>

@@ -452,13 +452,13 @@ const languageSkills = ['read', 'write', 'speak', 'understand'] as const
                 <Table>
                   <TableHeader>
                     <TableRow class="bg-muted/40 hover:bg-muted/40">
-                      <TableHead>Language</TableHead>
+                      <TableHead class="text-left">Language</TableHead>
                       <TableHead v-for="skill in languageSkills" :key="skill" class="text-center capitalize">{{ skill }}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     <TableRow v-for="(lang, idx) in applicantRecord.languageProficiencies" :key="idx">
-                      <TableCell class="font-medium">{{ lang.language }}</TableCell>
+                      <TableCell class="text-left font-medium">{{ lang.language }}</TableCell>
                       <TableCell v-for="skill in languageSkills" :key="skill" class="text-center">
                         <Check v-if="lang[skill]" class="mx-auto size-4 text-success" :aria-label="`Can ${skill}`" />
                         <span v-else class="text-muted-foreground" :aria-label="`Cannot ${skill}`">—</span>

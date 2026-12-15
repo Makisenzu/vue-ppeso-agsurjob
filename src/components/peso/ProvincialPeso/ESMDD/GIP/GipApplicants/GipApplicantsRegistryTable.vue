@@ -258,13 +258,13 @@ const { isTownOffice } = useTownScope()
                   </template>
                 </Checkbox>
               </TableHead>
-              <TableHead class="min-w-50">Applicant</TableHead>
+              <TableHead class="min-w-50 text-left">Applicant</TableHead>
               <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
               <TableHead>LPII</TableHead>
               <TableHead>Date Applied</TableHead>
               <TableHead>Documents</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead class="text-right">Actions</TableHead>
+              <TableHead class="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -279,7 +279,7 @@ const { isTownOffice } = useTownScope()
                   </div>
                 </TableCell>
                 <TableCell v-for="c in 5" :key="c"><Skeleton class="h-4 w-20" /></TableCell>
-                <TableCell><Skeleton class="ml-auto h-8 w-24" /></TableCell>
+                <TableCell><Skeleton class="mx-auto h-8 w-24" /></TableCell>
               </TableRow>
             </template>
 
@@ -297,7 +297,7 @@ const { isTownOffice } = useTownScope()
                   />
                 </TableCell>
 
-                <TableCell>
+                <TableCell class="text-left">
                   <div class="flex min-w-0 flex-col">
                     <span class="truncate text-sm font-medium">{{ applicant.fullName }}</span>
                     <span class="text-xs text-muted-foreground">{{ applicant.gender }}</span>
@@ -305,7 +305,7 @@ const { isTownOffice } = useTownScope()
                 </TableCell>
 
                 <TableCell>
-                  <div class="flex flex-col">
+                  <div class="flex flex-col items-center">
                     <span v-if="!isTownOffice" class="text-sm">{{ applicant.municipality }}</span>
                     <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ applicant.barangay }}</span>
                   </div>
@@ -340,8 +340,8 @@ const { isTownOffice } = useTownScope()
                   </Badge>
                 </TableCell>
 
-                <TableCell class="text-right">
-                  <div class="flex items-center justify-end gap-1">
+                <TableCell class="text-center">
+                  <div class="flex items-center justify-center gap-1">
                     <Button variant="ghost" size="sm" class="cursor-pointer" @click="openApplicantDetails(applicant)">
                       View
                     </Button>
@@ -465,7 +465,7 @@ const { isTownOffice } = useTownScope()
 
               <TableRow v-for="(candidate, idx) in parsedApplicants" :key="candidate.id || idx">
                 <TableCell />
-                <TableCell>
+                <TableCell class="text-left">
                   <div class="flex flex-col">
                     <span class="text-sm font-medium">
                       {{ candidate.surname }}, {{ candidate.firstName }} {{ candidate.middleName }}
@@ -476,7 +476,7 @@ const { isTownOffice } = useTownScope()
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div class="flex flex-col">
+                  <div class="flex flex-col items-center">
                     <span v-if="!isTownOffice" class="text-sm">{{ candidate.municipality }}</span>
                     <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ candidate.barangay }}</span>
                   </div>
@@ -507,8 +507,8 @@ const { isTownOffice } = useTownScope()
                     Needs Check
                   </Badge>
                 </TableCell>
-                <TableCell class="text-right">
-                  <div class="flex items-center justify-end gap-1">
+                <TableCell class="text-center">
+                  <div class="flex items-center justify-center gap-1">
                     <Button
                       variant="ghost"
                       size="icon"

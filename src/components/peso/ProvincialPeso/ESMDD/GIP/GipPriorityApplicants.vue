@@ -196,7 +196,7 @@ const kpis = computed(() => [
             <TableHeader>
               <TableRow class="bg-muted/40 hover:bg-muted/40">
                 <TableHead class="w-16 text-center">Rank</TableHead>
-                <TableHead class="min-w-50">Applicant</TableHead>
+                <TableHead class="min-w-50 text-left">Applicant</TableHead>
                 <TableHead class="text-center">{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
                 <TableHead class="text-center">LPII</TableHead>
                 <TableHead class="text-center">Course</TableHead>
@@ -254,7 +254,7 @@ const kpis = computed(() => [
                     </Badge>
                   </TableCell>
 
-                  <TableCell>
+                  <TableCell class="text-left">
                     <div class="flex min-w-0 flex-col">
                       <span class="truncate text-sm font-medium">{{ record.fullName }}</span>
                       <span class="text-xs text-muted-foreground">

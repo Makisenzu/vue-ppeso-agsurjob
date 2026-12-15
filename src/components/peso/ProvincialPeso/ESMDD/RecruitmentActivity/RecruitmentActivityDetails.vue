@@ -424,19 +424,19 @@ const {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Position</TableHead>
+                  <TableHead class="text-left">Position</TableHead>
                   <TableHead>Nature of Work</TableHead>
                   <TableHead class="text-center">Openings</TableHead>
                   <TableHead v-if="isSra">Jobsite Country</TableHead>
                   <TableHead>Vacancy Number</TableHead>
                   <TableHead>Salary</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead class="text-right">Actions</TableHead>
+                  <TableHead class="text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow v-for="row in vacancies" :key="row.id">
-                  <TableCell class="min-w-[180px]">
+                  <TableCell class="min-w-[180px] text-left">
                     <div class="font-medium">{{ row.position_title }}</div>
                     <div v-if="row.educational_level" class="text-xs text-muted-foreground">{{ row.educational_level }}</div>
                   </TableCell>
@@ -451,7 +451,7 @@ const {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div class="flex items-center justify-end gap-1">
+                    <div class="flex items-center justify-center gap-1">
                       <Button variant="ghost" size="icon" class="size-8" title="Edit" aria-label="Edit" @click="openEditVacancyDialog(row)">
                         <Pencil class="size-4" />
                       </Button>

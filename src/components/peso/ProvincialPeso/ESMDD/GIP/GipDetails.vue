@@ -464,7 +464,7 @@ const programTabs = [
                     </template>
                   </Checkbox>
                 </TableHead>
-                <TableHead class="min-w-50">Intern</TableHead>
+                <TableHead class="min-w-50 text-left">Intern</TableHead>
                 <TableHead v-if="!isDoleOnly">Program</TableHead>
                 <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
                 <TableHead>Assigned Office</TableHead>
@@ -487,8 +487,8 @@ const programTabs = [
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell v-for="c in isDoleOnly ? 4 : 5" :key="c"><Skeleton class="h-4 w-20" /></TableCell>
-                  <TableCell><Skeleton class="ml-auto h-8 w-28" /></TableCell>
+                  <TableCell v-for="c in isDoleOnly ? 4 : 5" :key="c"><Skeleton class="mx-auto h-4 w-20" /></TableCell>
+                  <TableCell><Skeleton class="mx-auto h-8 w-28" /></TableCell>
                 </TableRow>
               </template>
 
@@ -506,7 +506,7 @@ const programTabs = [
                     />
                   </TableCell>
 
-                  <TableCell>
+                  <TableCell class="text-left">
                     <div class="flex items-center gap-2.5">
                       <Avatar class="size-8 border">
                         <AvatarFallback class="text-xs font-semibold">
@@ -525,21 +525,21 @@ const programTabs = [
                   <TableCell v-if="!isDoleOnly" class="text-sm font-medium">{{ intern.program }}</TableCell>
 
                   <TableCell>
-                    <div class="flex flex-col">
+                    <div class="flex flex-col items-center">
                       <span v-if="!isTownOffice" class="text-sm">{{ intern.municipality }}</span>
                       <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ intern.barangay }}</span>
                     </div>
                   </TableCell>
 
                   <TableCell>
-                    <div class="flex max-w-50 flex-col">
+                    <div class="mx-auto flex max-w-50 flex-col items-center">
                       <span class="truncate text-sm" :title="intern.assignedOffice">{{ getOfficeCode(intern.assignedOffice) }}</span>
                     </div>
                   </TableCell>
 
                   <TableCell>
                     <!-- The appointment's start and end; batch year and term number are left out (the period says both) -->
-                    <div class="flex flex-col gap-1">
+                    <div class="flex flex-col gap-1 items-center">
                       <span class="text-sm">{{ formatInternPeriod(intern) }}</span>
                       <template v-if="intern.currentAppointment && intern.status === 'Active'">
                         <Badge v-if="intern.currentAppointment.isExpired" variant="destructive">
@@ -769,20 +769,20 @@ const programTabs = [
             <table class="w-full text-sm">
               <thead class="sticky top-0 bg-muted text-xs text-muted-foreground">
                 <tr>
-                  <th class="px-3 py-2 text-left font-medium">No.</th>
+                  <th class="px-3 py-2 text-center font-medium">No.</th>
                   <th class="px-3 py-2 text-left font-medium">Name</th>
                   <th class="hidden px-3 py-2 text-left font-medium sm:table-cell">Address</th>
-                  <th class="px-3 py-2 text-right font-medium">Rate</th>
-                  <th class="px-3 py-2 text-left font-medium">Period</th>
+                  <th class="px-3 py-2 text-center font-medium">Rate</th>
+                  <th class="px-3 py-2 text-center font-medium">Period</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="(row, index) in recordRows" :key="row.internId" class="border-t">
-                  <td class="px-3 py-2 tabular-nums text-muted-foreground">{{ index + 1 }}</td>
+                  <td class="px-3 py-2 text-center tabular-nums text-muted-foreground">{{ index + 1 }}</td>
                   <td class="px-3 py-2 font-medium">{{ row.name }}</td>
                   <td class="hidden px-3 py-2 text-muted-foreground sm:table-cell">{{ row.address }}</td>
-                  <td class="px-3 py-2 text-right tabular-nums">{{ formatRecordRate(row.rate) }}</td>
-                  <td class="px-3 py-2 text-xs whitespace-nowrap">{{ row.periodStart }} –<br>{{ row.periodEnd }}</td>
+                  <td class="px-3 py-2 text-center tabular-nums">{{ formatRecordRate(row.rate) }}</td>
+                  <td class="px-3 py-2 text-center text-xs whitespace-nowrap">{{ row.periodStart }} –<br>{{ row.periodEnd }}</td>
                 </tr>
               </tbody>
             </table>

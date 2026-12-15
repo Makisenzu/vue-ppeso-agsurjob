@@ -323,7 +323,7 @@ const { pesoRoute } = usePesoScope()
                   @update:model-value="toggleAllFiltered"
                 />
               </TableHead>
-              <TableHead>Applicant</TableHead>
+              <TableHead class="text-left">Applicant</TableHead>
               <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality' }}</TableHead>
               <TableHead>Income</TableHead>
               <TableHead>Requirements</TableHead>
@@ -343,7 +343,7 @@ const { pesoRoute } = usePesoScope()
                   @update:model-value="(checked) => toggleSelected(row.id, checked)"
                 />
               </TableCell>
-              <TableCell class="font-medium">{{ formatTupadApplicantName(row) }}</TableCell>
+              <TableCell class="text-left font-medium">{{ formatTupadApplicantName(row) }}</TableCell>
               <TableCell class="whitespace-nowrap text-sm">{{ isTownOffice ? getTupadBarangay(row.applicant) : getTupadMunicipality(row.applicant) }}</TableCell>
               <TableCell class="whitespace-nowrap text-sm tabular-nums">{{ formatTupadIncome(row.monthly_income) }}</TableCell>
               <TableCell>

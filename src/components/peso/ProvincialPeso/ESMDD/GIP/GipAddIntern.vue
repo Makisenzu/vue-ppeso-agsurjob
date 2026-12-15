@@ -294,12 +294,12 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
                     @update:model-value="toggleAllOnPage"
                   />
                 </TableHead>
-                <TableHead class="min-w-64">Candidate</TableHead>
+                <TableHead class="min-w-64 text-left">Candidate</TableHead>
                 <TableHead>{{ isTownOffice ? 'Barangay & LPII' : 'Location & LPII' }}</TableHead>
                 <TableHead>Course</TableHead>
                 <TableHead>Priority Score</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead class="text-right">Action</TableHead>
+                <TableHead class="text-center">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -317,7 +317,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
                       @update:model-value="(value) => toggleApplicant(applicant, value === true)"
                     />
                   </TableCell>
-                  <TableCell>
+                  <TableCell class="text-left">
                     <div class="flex items-center gap-2.5">
                       <Avatar class="size-8 shrink-0 border">
                         <AvatarFallback class="text-xs font-semibold">
@@ -334,7 +334,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
                   </TableCell>
 
                   <TableCell>
-                    <div class="flex flex-col items-start gap-1">
+                    <div class="flex flex-col items-center gap-1">
                       <span v-if="isTownOffice" class="text-sm">Brgy. {{ applicant.barangay }}</span>
                       <span v-else class="text-sm">{{ applicant.municipality }} <span class="text-muted-foreground">(Brgy. {{ applicant.barangay }})</span></span>
                       <Badge variant="outline" :class="LPII_CONFIG[applicant.lpiiTag]?.badgeClass">
@@ -344,11 +344,11 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
                   </TableCell>
 
                   <TableCell>
-                    <span class="block max-w-48 truncate text-sm" :title="applicant.course">{{ applicant.course }}</span>
+                    <span class="mx-auto block max-w-48 truncate text-sm" :title="applicant.course">{{ applicant.course }}</span>
                   </TableCell>
 
                   <TableCell>
-                    <div class="flex flex-col">
+                    <div class="flex flex-col items-center">
                       <span :class="['text-sm tabular-nums', getScoreClass(applicant.totalPriorityScore)]">
                         {{ applicant.totalPriorityScore ?? 0 }} pts
                       </span>
@@ -367,7 +367,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
                     </Badge>
                   </TableCell>
 
-                  <TableCell class="text-right">
+                  <TableCell class="text-center">
                     <Button
                       size="sm"
                       :variant="isSelected(applicant) ? 'default' : 'outline'"
