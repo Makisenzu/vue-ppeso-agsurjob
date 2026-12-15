@@ -78,7 +78,7 @@ export function useJobFairs() {
           {
             id: 'municipality',
             accessorFn: (row) => row.municipality ?? 'PPESO',
-            header: centeredHeader('Municipality'),
+            header: centeredHeader('Facilitated By'),
             cell: ({ getValue }) => h('div', { class: 'whitespace-nowrap text-center text-sm' }, String(getValue())),
           } satisfies ColumnDef<JobFairWithCounts>,
         ]),
