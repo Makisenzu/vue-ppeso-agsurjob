@@ -259,7 +259,6 @@ const { isTownOffice } = useTownScope()
               <TableHead class="min-w-50">Applicant</TableHead>
               <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
               <TableHead>LPII</TableHead>
-              <TableHead>Course</TableHead>
               <TableHead>Date Applied</TableHead>
               <TableHead>Documents</TableHead>
               <TableHead>Status</TableHead>
@@ -280,7 +279,7 @@ const { isTownOffice } = useTownScope()
                     </div>
                   </div>
                 </TableCell>
-                <TableCell v-for="c in 6" :key="c"><Skeleton class="h-4 w-20" /></TableCell>
+                <TableCell v-for="c in 5" :key="c"><Skeleton class="h-4 w-20" /></TableCell>
                 <TableCell><Skeleton class="ml-auto h-8 w-24" /></TableCell>
               </TableRow>
             </template>
@@ -332,12 +331,6 @@ const { isTownOffice } = useTownScope()
                   <Badge variant="outline" :class="LPII_CONFIG[applicant.lpiiTag].badgeClass">
                     {{ LPII_CONFIG[applicant.lpiiTag].label }}
                   </Badge>
-                </TableCell>
-
-                <TableCell>
-                  <span class="block max-w-45 truncate text-sm" :title="applicant.course">
-                    {{ applicant.course }}
-                  </span>
                 </TableCell>
 
                 <TableCell>
@@ -401,7 +394,7 @@ const { isTownOffice } = useTownScope()
               v-else-if="applicantPoolTotal === 0 && !hasParsedData && !ocrProgress.isProcessing && !isParsing"
               class="hover:bg-transparent"
             >
-              <TableCell colspan="9" class="p-4 sm:p-6">
+              <TableCell colspan="8" class="p-4 sm:p-6">
                 <div
                   role="button"
                   tabindex="0"
@@ -439,7 +432,7 @@ const { isTownOffice } = useTownScope()
               v-else-if="applicantPoolTotal === 0 && (ocrProgress.isProcessing || isParsing) && !hasParsedData"
               class="hover:bg-transparent"
             >
-              <TableCell colspan="9" class="p-4 sm:p-6">
+              <TableCell colspan="8" class="p-4 sm:p-6">
                 <div class="flex min-h-72 w-full flex-col items-center justify-center gap-4 rounded-lg border p-8 text-center whitespace-normal">
                   <Loader2 class="size-8 animate-spin text-muted-foreground" />
                   <div class="max-w-md space-y-1">
@@ -462,7 +455,7 @@ const { isTownOffice } = useTownScope()
             <!-- Parsed data review (inline) -->
             <template v-else-if="applicantPoolTotal === 0 && hasParsedData">
               <TableRow class="bg-muted/40 hover:bg-muted/40">
-                <TableCell colspan="9" class="px-4 py-3">
+                <TableCell colspan="8" class="px-4 py-3">
                   <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-sm">
                       <span class="font-medium">{{ uploadedFile?.name }}</span>
@@ -511,9 +504,6 @@ const { isTownOffice } = useTownScope()
                   <Badge variant="outline" :class="LPII_CONFIG[candidate.lpiiTag].badgeClass">
                     {{ LPII_CONFIG[candidate.lpiiTag].label }}
                   </Badge>
-                </TableCell>
-                <TableCell>
-                  <span class="block max-w-40 truncate text-sm" :title="candidate.course">{{ candidate.course }}</span>
                 </TableCell>
                 <TableCell>
                   <span class="font-mono text-xs text-muted-foreground">{{ candidate.pageRange || 'Row data' }}</span>
@@ -565,7 +555,7 @@ const { isTownOffice } = useTownScope()
 
             <!-- Filters returned no matches -->
             <TableRow v-else class="hover:bg-transparent">
-              <TableCell colspan="9" class="p-0 whitespace-normal">
+              <TableCell colspan="8" class="p-0 whitespace-normal">
                 <Empty class="py-10">
                   <EmptyHeader>
                     <EmptyTitle>No matching applicants</EmptyTitle>
