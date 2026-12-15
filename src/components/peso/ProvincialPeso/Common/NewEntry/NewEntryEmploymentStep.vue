@@ -2,10 +2,13 @@
 // ApplicantNewEntry.vue — step 2: DOLE status and beneficiary classifications
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import SearchSelect from '@/components/SearchSelect.vue'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
   currentStep,
+  fieldErrors,
+  unemployedReasonOptions,
   todayMax,
   employmentStatus,
   employmentType,
@@ -69,18 +72,14 @@ const {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Reason for Unemployment</span>
-            <select
-              v-model="unemployedReason"
-              class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground"
-            >
-              <option value="Fresh Graduate">Fresh Graduate</option>
-              <option value="Finished Contract">Finished Contract</option>
-              <option value="Resigned">Resigned</option>
-              <option value="Laid Off / Terminated">Laid Off / Terminated</option>
-              <option value="Retired">Retired</option>
-              <option value="Family Responsibilities">Family Responsibilities</option>
-              <option value="Other">Other Reasons</option>
-            </select>
+            <SearchSelect
+              :model-value="unemployedReason"
+              :options="unemployedReasonOptions"
+              placeholder="Select reason"
+              search-placeholder="Search reason..."
+              class="w-full h-9 text-xs"
+              @update:model-value="unemployedReason = String($event)"
+            />
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Months Looking for Work</span>
@@ -181,7 +180,14 @@ const {
             </div>
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Date of Return to Philippines</span>
-              <Input v-model="formerOfwReturnDate" type="date" :max="todayMax" class="h-8 text-xs" />
+              <Input
+                v-model="formerOfwReturnDate"
+                type="date"
+                :max="todayMax"
+                class="h-8 text-xs"
+                :aria-invalid="!!fieldErrors.formerOfwReturnDate || undefined"
+              />
+              <p v-if="fieldErrors.formerOfwReturnDate" class="text-[11px] text-destructive">{{ fieldErrors.formerOfwReturnDate }}</p>
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // ApplicantNewEntry.vue — step 3: educational background
 import ReferencePicker from '@/components/ReferencePicker.vue'
+import SearchSelect from '@/components/SearchSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -9,6 +10,7 @@ import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPe
 
 const {
   currentStep,
+  educationLevelOptions,
   getCourseOptions,
   isLoadingReferenceLists,
   formResetCount,
@@ -74,17 +76,14 @@ const {
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Education Level</span>
-              <select
+              <SearchSelect
                 v-model="edu.level"
-                class="w-full h-8 rounded-md border border-input bg-background px-2.5 py-1 text-xs shadow-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              >
-                <option value="Elementary">Elementary</option>
-                <option value="Secondary / High School">Secondary / High School</option>
-                <option value="Senior High School">Senior High School</option>
-                <option value="Technical-Vocational">Technical-Vocational</option>
-                <option value="College / Tertiary">College / Tertiary</option>
-                <option value="Post-Graduate / Masteral">Post-Graduate / Masteral</option>
-              </select>
+                :options="educationLevelOptions"
+                placeholder="Select level"
+                search-placeholder="Search level..."
+                size="sm"
+                class="w-full h-8 text-xs"
+              />
             </div>
             <div class="space-y-1 sm:col-span-2">
               <span class="text-[11px] text-muted-foreground">School / University Name</span>

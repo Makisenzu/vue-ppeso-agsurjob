@@ -12,6 +12,7 @@ import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPe
 
 const {
   currentStep,
+  fieldErrors,
   eligibilityTitleOptions,
   isLoadingReferenceLists,
   formResetCount,
@@ -102,7 +103,16 @@ const {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Date of Examination</span>
-                <Input v-model="el.date_of_examination" type="date" :max="todayMax" class="h-8 text-xs" />
+                <Input
+                  v-model="el.date_of_examination"
+                  type="date"
+                  :max="todayMax"
+                  class="h-8 text-xs"
+                  :aria-invalid="!!fieldErrors[`eligibilityDate-${idx}`] || undefined"
+                />
+                <p v-if="fieldErrors[`eligibilityDate-${idx}`]" class="text-[11px] text-destructive">
+                  {{ fieldErrors[`eligibilityDate-${idx}`] }}
+                </p>
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Place of Examination</span>
@@ -179,7 +189,7 @@ const {
 
       <!-- Language Proficiencies Table -->
       <div class="space-y-3 pt-4 border-t">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
             <Languages class="h-3.5 w-3.5 text-primary" />
             Language & Dialect Proficiencies
@@ -188,7 +198,7 @@ const {
             <Input
               v-model="newLanguageName"
               placeholder="Add dialect/language"
-              class="h-7 text-xs w-40"
+              class="h-7 text-xs flex-1 sm:w-40 sm:flex-none"
               @keyup.enter="addLanguage"
             />
             <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" @click="addLanguage">

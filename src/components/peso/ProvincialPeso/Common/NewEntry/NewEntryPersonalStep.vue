@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // ApplicantNewEntry.vue — step 1: personal information and residential address
 import ReferencePicker from '@/components/ReferencePicker.vue'
+import SearchSelect from '@/components/SearchSelect.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -10,7 +11,10 @@ import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPe
 
 const {
   currentStep,
-  psgcProvinces,
+  fieldErrors,
+  provinceOptions,
+  cityOptions,
+  barangayOptions,
   psgcCities,
   psgcBarangays,
   selectedRegion,
@@ -63,11 +67,13 @@ const {
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Surname (Apelyido) <span class="text-destructive">*</span></span>
-            <Input v-model="surname" placeholder="e.g. Dela Cruz" class="h-9 text-xs" autocomplete="family-name" />
+            <Input v-model="surname" placeholder="e.g. Dela Cruz" class="h-9 text-xs" autocomplete="family-name" :aria-invalid="!!fieldErrors.surname || undefined" />
+            <p v-if="fieldErrors.surname" class="text-[11px] text-destructive">{{ fieldErrors.surname }}</p>
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">First Name (Pangalan) <span class="text-destructive">*</span></span>
-            <Input v-model="firstName" placeholder="e.g. Juan" class="h-9 text-xs" autocomplete="given-name" />
+            <Input v-model="firstName" placeholder="e.g. Juan" class="h-9 text-xs" autocomplete="given-name" :aria-invalid="!!fieldErrors.firstName || undefined" />
+            <p v-if="fieldErrors.firstName" class="text-[11px] text-destructive">{{ fieldErrors.firstName }}</p>
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Middle Name (Gitnang Pangalan)</span>
@@ -94,8 +100,10 @@ const {
             maxlength="10"
             placeholder="MM/DD/YYYY"
             class="h-9 text-xs font-mono"
+            :aria-invalid="!!fieldErrors.dateOfBirth || undefined"
             @input="onDobInput"
           />
+          <p v-if="fieldErrors.dateOfBirth" class="text-[11px] text-destructive">{{ fieldErrors.dateOfBirth }}</p>
         </div>
         <div class="space-y-1">
           <span class="text-[11px] text-muted-foreground">Age (years)</span>
@@ -161,45 +169,43 @@ const {
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Province <span class="text-destructive">*</span></span>
-            <select
-              :value="selectedProvince?.code ?? ''"
-              class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground"
+            <SearchSelect
+              :model-value="selectedProvince?.code ?? null"
+              :options="provinceOptions"
               :disabled="!selectedRegion"
-              @change="onProvinceChange(($event.target as HTMLSelectElement).value)"
-            >
-              <option value="" disabled>{{ psgcProvinces.length === 0 ? 'Loading...' : 'Select province' }}</option>
-              <option v-for="p in psgcProvinces" :key="p.code" :value="p.code">
-                {{ p.name }}
-              </option>
-            </select>
+              :placeholder="provinceOptions.length === 0 ? 'Loading...' : 'Select province'"
+              search-placeholder="Search province..."
+              class="w-full h-9 text-xs"
+              @update:model-value="onProvinceChange(String($event))"
+            />
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Municipality / City <span class="text-destructive">*</span></span>
-            <select
-              :value="selectedCity?.code ?? ''"
-              class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground"
+            <SearchSelect
+              :model-value="selectedCity?.code ?? null"
+              :options="cityOptions"
               :disabled="!selectedProvince"
-              @change="onCityChange(($event.target as HTMLSelectElement).value)"
-            >
-              <option value="" disabled>{{ !selectedProvince ? 'Select province first' : psgcCities.length === 0 ? 'Loading...' : 'Select municipality / city' }}</option>
-              <option v-for="c in psgcCities" :key="c.code" :value="c.code">
-                {{ c.name }}
-              </option>
-            </select>
+              :placeholder="!selectedProvince ? 'Select province first' : psgcCities.length === 0 ? 'Loading...' : 'Select municipality / city'"
+              search-placeholder="Search municipality / city..."
+              class="w-full h-9 text-xs"
+              :aria-invalid="!!fieldErrors.city || undefined"
+              @update:model-value="onCityChange(String($event))"
+            />
+            <p v-if="fieldErrors.city" class="text-[11px] text-destructive">{{ fieldErrors.city }}</p>
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Barangay <span class="text-destructive">*</span></span>
-            <select
-              :value="selectedBarangay?.code ?? ''"
-              class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground"
+            <SearchSelect
+              :model-value="selectedBarangay?.code ?? null"
+              :options="barangayOptions"
               :disabled="!selectedCity"
-              @change="onBarangayChange(($event.target as HTMLSelectElement).value)"
-            >
-              <option value="" disabled>{{ !selectedCity ? 'Select municipality first' : psgcBarangays.length === 0 ? 'Loading...' : 'Select barangay' }}</option>
-              <option v-for="b in psgcBarangays" :key="b.code" :value="b.code">
-                {{ b.name }}
-              </option>
-            </select>
+              :placeholder="!selectedCity ? 'Select municipality first' : psgcBarangays.length === 0 ? 'Loading...' : 'Select barangay'"
+              search-placeholder="Search barangay..."
+              class="w-full h-9 text-xs"
+              :aria-invalid="!!fieldErrors.barangay || undefined"
+              @update:model-value="onBarangayChange(String($event))"
+            />
+            <p v-if="fieldErrors.barangay" class="text-[11px] text-destructive">{{ fieldErrors.barangay }}</p>
           </div>
         </div>
 
@@ -225,7 +231,16 @@ const {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Primary Mobile Number <span class="text-destructive">*</span></span>
-            <Input v-model="primaryContactNumber" placeholder="e.g. 09123456789" class="h-9 text-xs font-mono" />
+            <Input
+              v-model="primaryContactNumber"
+              type="tel"
+              inputmode="tel"
+              placeholder="e.g. 09123456789"
+              class="h-9 text-xs font-mono"
+              autocomplete="tel"
+              :aria-invalid="!!fieldErrors.primaryContactNumber || undefined"
+            />
+            <p v-if="fieldErrors.primaryContactNumber" class="text-[11px] text-destructive">{{ fieldErrors.primaryContactNumber }}</p>
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Email Address</span>

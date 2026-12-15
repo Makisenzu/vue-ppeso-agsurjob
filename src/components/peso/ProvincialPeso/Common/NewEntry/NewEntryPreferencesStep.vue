@@ -8,6 +8,7 @@ import { FileText, Plus, X } from '@lucide/vue'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
+  isPublicForm,
   currentStep,
   todayMax,
   preferredOccupations,
@@ -41,9 +42,9 @@ const {
   <Card v-show="currentStep === 6" class="border shadow-xs">
     <CardHeader class="pb-4 border-b bg-muted/20">
       <CardTitle class="text-base font-semibold flex items-center gap-2">
-        <span>Step 6: Job Preferences & PESO Assessment Evaluation</span>
+        <span>{{ isPublicForm ? 'Step 6: Job Preferences' : 'Step 6: Job Preferences & PESO Assessment Evaluation' }}</span>
       </CardTitle>
-      <CardDescription class="text-xs">
+      <CardDescription v-if="!isPublicForm" class="text-xs">
         Preferred jobs, locations and programs.
       </CardDescription>
     </CardHeader>
@@ -174,6 +175,8 @@ const {
         </div>
       </div>
 
+      <!-- Staff only: the registration link form leaves these to the office (migration 170) -->
+      <template v-if="!isPublicForm">
       <!-- DOLE Programs Referral Selection -->
       <div class="space-y-2 pt-4 border-t">
         <span class="font-semibold text-foreground text-xs block">Referred DOLE Programs & Assistance</span>
@@ -254,6 +257,7 @@ const {
           <Input v-model="profileId" placeholder="Leave blank if registering walk-in jobseeker" class="h-8 text-xs font-mono" />
         </div>
       </div>
+      </template>
     </CardContent>
   </Card>
 </template>

@@ -1,4 +1,4 @@
-import { computed, ref, shallowRef, watch, onMounted } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch, onMounted, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import {
@@ -33,6 +33,7 @@ import {
 } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { isSamePlace, outsideTownMessage, registeredElsewhereMessage } from '@/helpers/peso/pesoScopeHelper'
+import type { RegistrationPayload } from '@/types/peso/registrationLink'
 
 export interface PsgcLocationEntity {
   code: string
@@ -73,6 +74,25 @@ export const DOCUMENT_OPTIONS: readonly string[] = [
   'Certificates'
 ]
 
+export const EDUCATION_LEVEL_OPTIONS: readonly string[] = [
+  'Elementary',
+  'Secondary / High School',
+  'Senior High School',
+  'Technical-Vocational',
+  'College / Tertiary',
+  'Post-Graduate / Masteral',
+]
+
+export const UNEMPLOYED_REASON_OPTIONS: readonly { value: string; label: string }[] = [
+  { value: 'Fresh Graduate', label: 'Fresh Graduate' },
+  { value: 'Finished Contract', label: 'Finished Contract' },
+  { value: 'Resigned', label: 'Resigned' },
+  { value: 'Laid Off / Terminated', label: 'Laid Off / Terminated' },
+  { value: 'Retired', label: 'Retired' },
+  { value: 'Family Responsibilities', label: 'Family Responsibilities' },
+  { value: 'Other', label: 'Other Reasons' },
+]
+
 export const SKILL_OPTIONS: readonly string[] = [
   'Auto Mechanic',
   'Beautician',
@@ -103,6 +123,28 @@ export interface UseApplicantNewEntryOptions {
     (e: 'back'): void
     (e: 'submit', payload: ApplicantInsert): void
   } | ((e: any, ...args: any[]) => void)
+  /**
+   * The public registration link form (migration 170): the jobseeker fills in their own details only. No staff
+   * fields, no registry look-ups (the office checks duplicates when it reviews the form), and `onSubmit` sends it.
+   */
+  publicForm?: {
+    /** A Municipal PESO's link takes its own residents only (read at submit: the link loads after the form) */
+    requiredTown?: () => string | null | undefined
+    onSubmit: (payload: RegistrationPayload) => Promise<void>
+  }
+}
+
+/** The jobseeker's own fields of a payload: the staff-only ones dropped */
+export function toRegistrationPayload(payload: ApplicantInsert): RegistrationPayload {
+  const {
+    referred_programs: _programs,
+    documents_submitted: _documents,
+    assessed_by_name: _assessedBy,
+    assessment_date: _assessmentDate,
+    profile_id: _profileId,
+    ...own
+  } = payload
+  return own
 }
 
 export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
@@ -112,7 +154,11 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const toastAlert = useToastAlert()
   const { isSubmitting: storeSubmitting } = storeToRefs(store)
 
-  const isFormSubmitting = computed(() => options?.props?.isSubmitting ?? storeSubmitting.value)
+  const isPublicForm = Boolean(options?.publicForm)
+  const isPublicSubmitting = ref(false)
+  const isFormSubmitting = computed(() =>
+    isPublicForm ? isPublicSubmitting.value : (options?.props?.isSubmitting ?? storeSubmitting.value),
+  )
 
   // ─── Steps Definition ───
   const steps = [
@@ -149,7 +195,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     {
       step: 6,
       title: 'Preferences & Review',
-      description: 'Job Targets, Assessment & Submit',
+      description: isPublicForm ? 'Job Targets & Submit' : 'Job Targets, Assessment & Submit',
       icon: Compass,
     },
   ]
@@ -172,6 +218,12 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     // Auto-initialize to Region XIII (Caraga) → Agusan del Sur
     initPsgc('Region XIII (Caraga)', 'Agusan del Sur')
   })
+
+  // Pick lists for the searchable address dropdowns
+  const toOptions = (list: unknown) => (list as PsgcLocationEntity[]).map((p) => ({ value: p.code, label: p.name }))
+  const provinceOptions = computed(() => toOptions(psgcProvinces.value))
+  const cityOptions = computed(() => toOptions(psgcCities.value))
+  const barangayOptions = computed(() => toOptions(psgcBarangays.value))
 
   const onProvinceChange = (code: string) => {
     const province = (psgcProvinces.value as PsgcLocationEntity[]).find((p) => p.code === code)
@@ -530,53 +582,77 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const assessmentDate = ref(todayIso())
   const profileId = ref('')
 
+  // ─── Field errors ───
+  // The registration link form shows every problem on its field, in red; the office form keeps its pop-up
+  const fieldErrors = ref<Record<string, string>>({})
+
+  const clearFieldError = (key: string) => {
+    if (!(key in fieldErrors.value)) return
+    const next = { ...fieldErrors.value }
+    delete next[key]
+    fieldErrors.value = next
+  }
+
+  /** Scrolls to the first red field and puts the cursor in it */
+  const focusFirstFieldError = () =>
+    nextTick(() => {
+      const field = document.querySelector<HTMLElement>('[aria-invalid="true"]')
+      field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      field?.focus({ preventScroll: true })
+    })
+
+  /** True when there is nothing to report */
+  const reportErrors = (errors: Record<string, string>): boolean => {
+    const keys = Object.keys(errors)
+    if (keys.length === 0) return true
+    if (isPublicForm) {
+      fieldErrors.value = { ...fieldErrors.value, ...errors }
+      focusFirstFieldError()
+    } else {
+      toastAlert.error('Validation Error', errors[keys[0]!]!)
+    }
+    return false
+  }
+
+  // A field's error goes away as soon as it is changed
+  const clearedOnChange: [Ref<unknown>, string][] = [
+    [firstName, 'firstName'],
+    [surname, 'surname'],
+    [dateOfBirthFormatted, 'dateOfBirth'],
+    [selectedCity, 'city'],
+    [selectedBarangay, 'barangay'],
+    [primaryContactNumber, 'primaryContactNumber'],
+    [formerOfwReturnDate, 'formerOfwReturnDate'],
+  ]
+  for (const [source, key] of clearedOnChange) watch(source, () => clearFieldError(key))
+  watch(
+    () => eligibilities.value.map((el) => el.date_of_examination),
+    (dates) => dates.forEach((_, idx) => clearFieldError(`eligibilityDate-${idx}`)),
+  )
+
   // ─── Step Navigation & Validation ───
   const validateStep = (stepNum: number): boolean => {
-    if (stepNum === 1) {
-      if (!firstName.value.trim()) {
-        toastAlert.error('Validation Error', 'First Name is required.')
-        return false
-      }
-      if (!surname.value.trim()) {
-        toastAlert.error('Validation Error', 'Surname is required.')
-        return false
-      }
-      if (!dateOfBirthFormatted.value && !dateOfBirth.value) {
-        toastAlert.error('Validation Error', 'Date of Birth (MM/DD/YYYY) is required.')
-        return false
-      }
-      if (dateOfBirthFormatted.value && !isValidMMDDYYYY(dateOfBirthFormatted.value)) {
-        toastAlert.error('Validation Error', 'Please enter a valid Date of Birth in MM/DD/YYYY format.')
-        return false
-      }
+    if (stepNum !== 1) return true
+    const errors: Record<string, string> = {}
+    if (!firstName.value.trim()) errors.firstName = 'First Name is required.'
+    if (!surname.value.trim()) errors.surname = 'Surname is required.'
+    if (!dateOfBirthFormatted.value && !dateOfBirth.value) {
+      errors.dateOfBirth = 'Date of Birth (MM/DD/YYYY) is required.'
+    } else if (dateOfBirthFormatted.value && !isValidMMDDYYYY(dateOfBirthFormatted.value)) {
+      errors.dateOfBirth = 'Please enter a valid Date of Birth in MM/DD/YYYY format.'
+    } else {
       if (!dateOfBirth.value && dateOfBirthFormatted.value) {
         const iso = parseMMDDYYYYToISO(dateOfBirthFormatted.value)
-        if (iso) {
-          dateOfBirth.value = iso
-        } else {
-          toastAlert.error('Validation Error', 'Please enter a valid Date of Birth in MM/DD/YYYY format.')
-          return false
-        }
+        if (iso) dateOfBirth.value = iso
+        else errors.dateOfBirth = 'Please enter a valid Date of Birth in MM/DD/YYYY format.'
       }
-      const birthIssue = birthdateIssue(dateOfBirth.value)
-      if (birthIssue) {
-        toastAlert.error('Validation Error', birthIssue)
-        return false
-      }
-      if (!selectedCity.value) {
-        toastAlert.error('Validation Error', 'Municipality / City is required.')
-        return false
-      }
-      if (!selectedBarangay.value) {
-        toastAlert.error('Validation Error', 'Barangay is required.')
-        return false
-      }
-      if (!primaryContactNumber.value.trim()) {
-        toastAlert.error('Validation Error', 'Primary Contact Number is required.')
-        return false
-      }
+      const birthIssue = errors.dateOfBirth ? null : birthdateIssue(dateOfBirth.value)
+      if (birthIssue) errors.dateOfBirth = birthIssue
     }
-    return true
+    if (!selectedCity.value) errors.city = 'Municipality / City is required.'
+    if (!selectedBarangay.value) errors.barangay = 'Barangay is required.'
+    if (!primaryContactNumber.value.trim()) errors.primaryContactNumber = 'Primary Contact Number is required.'
+    return reportErrors(errors)
   }
 
   const nextStep = () => {
@@ -803,7 +879,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     currentlyInSchool.value = false
     educationalBackground.value = [
       {
-        level: 'Tertiary / College',
+        level: 'College / Tertiary',
         school: '',
         course: '',
         year_graduated: '',
@@ -847,25 +923,31 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const pendingPayload = shallowRef<ApplicantInsert | null>(null)
 
   /** Dates of things that already happened can't be in the future */
-  const futureDateError = (): string | null => {
+  const futureDateError = (): { key: string; step: number; message: string } | null => {
     if (isFormerOfw.value && isFutureDay(formerOfwReturnDate.value)) {
-      return 'Date of return to the Philippines cannot be in the future.'
+      return { key: 'formerOfwReturnDate', step: 2, message: 'Date of return to the Philippines cannot be in the future.' }
     }
-    if (eligibilities.value.some((el) => isFutureDay(el.date_of_examination))) {
-      return 'Date of examination cannot be in the future.'
+    const eligibilityIdx = eligibilities.value.findIndex((el) => isFutureDay(el.date_of_examination))
+    if (eligibilityIdx >= 0) {
+      return { key: `eligibilityDate-${eligibilityIdx}`, step: 5, message: 'Date of examination cannot be in the future.' }
     }
-    if (isFutureDay(assessmentDate.value)) return 'Assessment date cannot be in the future.'
+    if (!isPublicForm && isFutureDay(assessmentDate.value)) {
+      return { key: 'assessmentDate', step: 6, message: 'Assessment date cannot be in the future.' }
+    }
     return null
   }
 
   const handleSubmit = async () => {
     const dateError = futureDateError()
     if (dateError) {
-      toastAlert.error('Validation Error', dateError)
+      if (isPublicForm) currentStep.value = dateError.step
+      reportErrors({ [dateError.key]: dateError.message })
       return null
     }
     const payload = buildPayload()
     if (!payload) return null
+
+    if (options?.publicForm) return await submitPublicForm(payload, options.publicForm)
 
     // Check if applicant already exists in applicants.applicants
     const match = await store.checkApplicantDuplicate({
@@ -897,6 +979,29 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     }
 
     return await executeSubmission(payload)
+  }
+
+  /** The registration link form: town check, then the page sends it (the database checks again) */
+  const submitPublicForm = async (
+    payload: ApplicantInsert,
+    publicForm: NonNullable<UseApplicantNewEntryOptions['publicForm']>,
+  ) => {
+    const town = (payload.address as { municipality?: string } | null)?.municipality
+    const requiredTown = publicForm.requiredTown?.()
+    if (requiredTown && !isSamePlace(town, requiredTown)) {
+      currentStep.value = 1
+      reportErrors({
+        city: `This link is only for residents of ${requiredTown}. Pick ${requiredTown}, or ask your own town's PESO office for its link.`,
+      })
+      return null
+    }
+    isPublicSubmitting.value = true
+    try {
+      await publicForm.onSubmit(toRegistrationPayload(payload))
+    } finally {
+      isPublicSubmitting.value = false
+    }
+    return payload
   }
 
   const executeSubmission = async (payload: ApplicantInsert) => {
@@ -940,6 +1045,13 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   }
 
   return {
+    fieldErrors,
+    provinceOptions,
+    cityOptions,
+    barangayOptions,
+    educationLevelOptions: EDUCATION_LEVEL_OPTIONS,
+    unemployedReasonOptions: UNEMPLOYED_REASON_OPTIONS,
+    isPublicForm,
     isFormSubmitting,
     handleCancel,
     steps,

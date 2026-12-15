@@ -8,6 +8,14 @@ import { useApplicantNewEntry } from '@/composables/peso/provincialPeso/useAppli
  */
 export function useApplicantNewEntryPage(options: Parameters<typeof useApplicantNewEntry>[0]) {
   const {
+    fieldErrors,
+    provinceOptions,
+    cityOptions,
+    barangayOptions,
+    educationLevelOptions,
+    unemployedReasonOptions,
+    resetForm,
+    isPublicForm,
     isFormSubmitting,
     handleCancel,
     handleSubmit,
@@ -160,6 +168,14 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
   }
 
   return {
+    fieldErrors,
+    provinceOptions,
+    cityOptions,
+    barangayOptions,
+    educationLevelOptions,
+    unemployedReasonOptions,
+    resetForm,
+    isPublicForm,
     isFormSubmitting,
     handleCancel,
     handleSubmit,
