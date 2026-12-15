@@ -230,7 +230,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
     }
   }
 
-  /** Towns outside the caller's where this jobseeker is registered; [] when the check fails (never blocks) */
+  /** Home towns of records with this name the office doesn't serve yet; [] when the check fails (never blocks) */
   const findRegisteredElsewhere = async (firstName: string, surname: string, dateOfBirth?: string): Promise<string[]> => {
     try {
       return await applicantEntryService.findRegisteredElsewhere(firstName, surname, dateOfBirth)
@@ -431,6 +431,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
     createApplicant,
     checkApplicantDuplicate,
     findRegisteredElsewhere,
+    serveRegisteredApplicant: applicantEntryService.serveRegisteredApplicant,
     linkApplicantToProgram,
     updateApplicant,
     deleteApplicant,

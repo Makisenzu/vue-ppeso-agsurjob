@@ -33,12 +33,10 @@ export function isSamePlace(a: string | null | undefined, b: string | null | und
   return left !== '' && left === normalizePlace(b)
 }
 
-/** Shown when a Municipal PESO tries to encode someone from another town */
-export function outsideTownMessage(town: string): string {
-  return `You can only encode jobseekers who live in ${town || 'your municipality'}. Pick ${town || 'your municipality'} as the city / municipality.`
-}
-
-/** Shown when the jobseeker is already in another town's registry (applicants.find_registered_elsewhere) */
+/**
+ * Shown when a record with this name exists outside the office's jobseekers but can't be taken on: more than one
+ * person with the same name and birthdate (applicants.serve_registered_applicant)
+ */
 export function registeredElsewhereMessage(towns: string[]): string {
-  return `A jobseeker with this name${towns.length ? ` is already registered in ${towns.join(', ')}` : ' is already registered'}. Ask Provincial PESO to update that record instead of encoding a new one.`
+  return `A jobseeker with this name${towns.length ? ` is already registered (${towns.join(', ')})` : ' is already registered'}, and it could not be matched to one record. Ask Provincial PESO which record is theirs instead of encoding a new one.`
 }

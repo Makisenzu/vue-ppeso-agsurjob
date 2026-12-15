@@ -39,7 +39,7 @@ export function useRegistrationSubmissionReview() {
 
   // Already in the registry? (same check as Entry of Applicants)
   const duplicateMatch = shallowRef<ExistingApplicantMatch | null>(null)
-  /** Towns outside a Municipal PESO's where this person is registered: it can't add them again */
+  /** Home towns of records with this name a Municipal PESO doesn't serve yet: it takes the record on (171) */
   const registeredElsewhere = ref<string[]>([])
   const isCheckingDuplicates = ref(false)
 
@@ -54,9 +54,8 @@ export function useRegistrationSubmissionReview() {
 
   const sections = computed(() => (submission.value ? describeRegistrationPayload(submission.value.payload) : []))
   const isPending = computed(() => submission.value?.status === 'pending')
-  const blockedMessage = computed(() =>
-    registeredElsewhere.value.length > 0 ? registeredElsewhereMessage(registeredElsewhere.value) : null,
-  )
+  /** Registered by another office: the towns, for "Already in the registry" */
+  const elsewhereTowns = computed(() => registeredElsewhere.value.join(', '))
 
   function toggleIn(list: typeof referredPrograms, value: string) {
     list.value = list.value.includes(value) ? list.value.filter((v) => v !== value) : [...list.value, value]
@@ -113,8 +112,8 @@ export function useRegistrationSubmissionReview() {
   async function acceptAsNew() {
     const row = submission.value
     if (!row || isSaving.value) return
-    if (blockedMessage.value) {
-      toastAlert.error('Already registered', blockedMessage.value)
+    if (registeredElsewhere.value.length > 0) {
+      toastAlert.error('Already registered', 'Use the existing record instead of adding a new one.')
       return
     }
     isSaving.value = true
@@ -158,6 +157,27 @@ export function useRegistrationSubmissionReview() {
     }
   }
 
+  /** Registered by another office: this office takes that record on and the form is matched to it */
+  async function acceptAsRegisteredElsewhere() {
+    const row = submission.value
+    if (!row || isSaving.value) return
+    isSaving.value = true
+    try {
+      const existingId = await entryStore.serveRegisteredApplicant(row.first_name, row.surname, row.date_of_birth)
+      if (!existingId) {
+        toastAlert.error('Not matched', registeredElsewhereMessage(registeredElsewhere.value))
+        return
+      }
+      await registrationLinkService.setSubmissionStatus(row.id, 'accepted', existingId)
+      toastAlert.success('Matched', 'The form was matched to the existing registry record, now one of your jobseekers.')
+      openRecord(existingId)
+    } catch (error) {
+      toastAlert.error('Not saved', error instanceof Error ? error.message : 'Could not update the form.')
+    } finally {
+      isSaving.value = false
+    }
+  }
+
   async function setStatus(status: 'rejected' | 'pending') {
     const row = submission.value
     if (!row || isSaving.value) return
@@ -190,7 +210,7 @@ export function useRegistrationSubmissionReview() {
     isPending,
     duplicateMatch,
     isCheckingDuplicates,
-    blockedMessage,
+    elsewhereTowns,
     referredPrograms,
     documentsSubmitted,
     assessedByName,
@@ -203,6 +223,7 @@ export function useRegistrationSubmissionReview() {
     isSaving,
     acceptAsNew,
     acceptAsExisting,
+    acceptAsRegisteredElsewhere,
     reject: () => setStatus('rejected'),
     reopen: () => setStatus('pending'),
     openRecord,

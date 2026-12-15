@@ -54,9 +54,10 @@ function normalizeApplicantEmploymentPayload<T extends Record<string, any>>(payl
 }
 
 /** The signed-in account is a Municipal PESO with a town (core.current_municipality, migration 125) */
-async function isMunicipalPesoSession(): Promise<boolean> {
+/** The signed-in Municipal PESO's town as the database keys it (core.current_municipality); null for anyone else */
+async function currentMunicipalityKey(): Promise<string | null> {
   const { data, error } = await (supabase.schema('core') as any).rpc('current_municipality')
-  return !error && typeof data === 'string' && data.length > 0
+  return !error && typeof data === 'string' && data.length > 0 ? data : null
 }
 
 export const applicantEntryService = {
@@ -301,12 +302,12 @@ export const applicantEntryService = {
       return results
     }
 
-    // GIP, SPES and TUPAD belong to whoever entered the jobseeker (migrations 152, 155, 156): a town's own
-    // jobseekers join the town's programs, everyone else's join Provincial PESO's. A Municipal PESO's referral of
-    // someone it did not enter is endorsed to Provincial PESO by the database instead.
-    const isMunicipal = await isMunicipalPesoSession()
-    const isTownEntered = applicant.entered_by === 'municipal_peso'
-    if (isMunicipal !== isTownEntered) {
+    // GIP, SPES and TUPAD belong to the office that entered the jobseeker (migrations 152, 155, 156, 171): a
+    // Municipal PESO's own entries join its programs, Provincial PESO's and self sign-ups join Provincial PESO's.
+    // A referral of someone another office entered is endorsed to Provincial PESO by the database instead.
+    const myTown = await currentMunicipalityKey()
+    const isMine = myTown ? applicant.entered_by_office === myTown : applicant.entered_by !== 'municipal_peso'
+    if (!isMine) {
       return results
     }
 
@@ -404,8 +405,8 @@ export const applicantEntryService = {
   },
 
   /**
-   * Towns where a jobseeker with this name (and birthdate) is registered outside the caller's own town.
-   * Municipal PESO only reads its town, so this catches duplicates it cannot see (migration 125).
+   * Home towns of registry records with this name (and birthdate) that the caller's office doesn't serve yet.
+   * A Municipal PESO only reads the jobseekers it serves, so this catches duplicates it cannot see (125, 171).
    */
   async findRegisteredElsewhere(firstName: string, surname: string, dateOfBirth?: string): Promise<string[]> {
     const { data, error } = await (supabase.schema('applicants') as any).rpc('find_registered_elsewhere', {
@@ -415,6 +416,21 @@ export const applicantEntryService = {
     })
     if (error) throw new Error(error.message || 'Failed to check the registry.')
     return ((data ?? []) as { municipality: string | null }[]).map((row) => row.municipality || 'another town')
+  },
+
+  /**
+   * The jobseeker came to this Municipal PESO but is already in the registry: with the same name and birthdate as
+   * exactly one record, the office serves that record from now on (migration 171). Its id, or null when there is
+   * no single match.
+   */
+  async serveRegisteredApplicant(firstName: string, surname: string, dateOfBirth: string): Promise<string | null> {
+    const { data, error } = await (supabase.schema('applicants') as any).rpc('serve_registered_applicant', {
+      p_first_name: firstName.trim(),
+      p_surname: surname.trim(),
+      p_date_of_birth: dateOfBirth.split('T')[0],
+    })
+    if (error) throw new Error(error.message || 'Failed to add the jobseeker to your office.')
+    return typeof data === 'string' ? data : null
   },
 
   /**

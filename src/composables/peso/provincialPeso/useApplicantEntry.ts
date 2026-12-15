@@ -348,7 +348,7 @@ export function useApplicantEntry() {
 
   return {
     openRegistrationLinks,
-    // Municipal PESO: own town only (the database scopes the rows), no deletes
+    // Municipal PESO: the jobseekers it serves (the database scopes the rows, 171), no deletes
     canDelete,
     isMunicipal,
     municipality,

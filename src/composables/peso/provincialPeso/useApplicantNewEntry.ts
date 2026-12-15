@@ -32,7 +32,7 @@ import {
   calculateAgeFromDateString,
 } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
-import { isSamePlace, outsideTownMessage, registeredElsewhereMessage } from '@/helpers/peso/pesoScopeHelper'
+import { registeredElsewhereMessage } from '@/helpers/peso/pesoScopeHelper'
 import type { RegistrationPayload } from '@/types/peso/registrationLink'
 
 export interface PsgcLocationEntity {
@@ -128,8 +128,6 @@ export interface UseApplicantNewEntryOptions {
    * fields, no registry look-ups (the office checks duplicates when it reviews the form), and `onSubmit` sends it.
    */
   publicForm?: {
-    /** A Municipal PESO's link takes its own residents only (read at submit: the link loads after the form) */
-    requiredTown?: () => string | null | undefined
     onSubmit: (payload: RegistrationPayload) => Promise<void>
   }
 }
@@ -149,7 +147,7 @@ export function toRegistrationPayload(payload: ApplicantInsert): RegistrationPay
 
 export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const router = useRouter()
-  const { pesoRoute, isMunicipal, municipality: ownTown } = usePesoScope()
+  const { pesoRoute, isMunicipal } = usePesoScope()
   const store = useApplicantEntryStore()
   const toastAlert = useToastAlert()
   const { isSubmitting: storeSubmitting } = storeToRefs(store)
@@ -950,12 +948,13 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     if (options?.publicForm) return await submitPublicForm(payload, options.publicForm)
 
     // Check if applicant already exists in applicants.applicants
-    const match = await store.checkApplicantDuplicate({
+    const duplicateQuery = {
       firstName: payload.first_name,
       surname: payload.surname,
       middleName: payload.middle_name || undefined,
       dateOfBirth: payload.date_of_birth,
-    })
+    }
+    const match = await store.checkApplicantDuplicate(duplicateQuery)
 
     if (match) {
       pendingPayload.value = payload
@@ -964,16 +963,22 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       return null
     }
 
-    // Municipal PESO encodes its own town's jobseekers only, and must not re-encode another town's
+    // A Municipal PESO serves anyone who comes to its office (migration 171). Someone already in the registry that
+    // it doesn't serve yet is taken on, then shown like any other match, so no second record is made.
     if (isMunicipal.value) {
-      if (!isSamePlace((payload.address as { municipality?: string } | null)?.municipality, ownTown.value)) {
-        toastAlert.error('Outside your municipality', outsideTownMessage(ownTown.value))
-        currentStep.value = 1
-        return null
-      }
       const towns = await store.findRegisteredElsewhere(payload.first_name, payload.surname, payload.date_of_birth)
       if (towns.length > 0) {
-        toastAlert.error('Already registered', registeredElsewhereMessage(towns))
+        const servedId = await store
+          .serveRegisteredApplicant(payload.first_name, payload.surname, payload.date_of_birth)
+          .catch(() => null)
+        const served = servedId ? await store.checkApplicantDuplicate(duplicateQuery) : null
+        if (!served) {
+          toastAlert.error('Already registered', registeredElsewhereMessage(towns))
+          return null
+        }
+        pendingPayload.value = payload
+        duplicateMatch.value = served
+        isDuplicateModalOpen.value = true
         return null
       }
     }
@@ -981,20 +986,11 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     return await executeSubmission(payload)
   }
 
-  /** The registration link form: town check, then the page sends it (the database checks again) */
+  /** The registration link form: the page sends it (the database checks it again) */
   const submitPublicForm = async (
     payload: ApplicantInsert,
     publicForm: NonNullable<UseApplicantNewEntryOptions['publicForm']>,
   ) => {
-    const town = (payload.address as { municipality?: string } | null)?.municipality
-    const requiredTown = publicForm.requiredTown?.()
-    if (requiredTown && !isSamePlace(town, requiredTown)) {
-      currentStep.value = 1
-      reportErrors({
-        city: `This link is only for residents of ${requiredTown}. Pick ${requiredTown}, or ask your own town's PESO office for its link.`,
-      })
-      return null
-    }
     isPublicSubmitting.value = true
     try {
       await publicForm.onSubmit(toRegistrationPayload(payload))

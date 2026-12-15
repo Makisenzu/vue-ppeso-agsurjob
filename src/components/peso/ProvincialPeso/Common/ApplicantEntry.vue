@@ -105,7 +105,7 @@ const {
           Applicant Registry
         </h1>
         <p class="text-sm text-muted-foreground">
-          All registered jobseekers {{ isMunicipal ? `in ${municipality || 'your municipality'}` : 'across Agusan del Sur' }}.
+          {{ isMunicipal ? `Jobseekers of ${municipality || 'your municipality'} and everyone your office served.` : 'All registered jobseekers across Agusan del Sur.' }}
         </p>
       </div>
 
@@ -263,10 +263,7 @@ const {
         </div>
 
         <!-- ─── Search & Multi-Filter Bar ─── -->
-        <div
-          class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"
-          :class="isMunicipal ? 'lg:grid-cols-6' : 'lg:grid-cols-7'"
-        >
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
           <!-- Search input -->
           <div class="sm:col-span-2 relative">
             <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -284,8 +281,8 @@ const {
             </button>
           </div>
 
-          <!-- Municipality Filter (Municipal PESO sees its own town only) -->
-          <div v-if="!isMunicipal">
+          <!-- Municipality Filter: the home towns of the jobseekers the office sees (a Municipal PESO serves every town, 171) -->
+          <div>
             <SearchSelect
               :model-value="selectedMunicipalityFilter"
               :options="municipalityFilterOptions"

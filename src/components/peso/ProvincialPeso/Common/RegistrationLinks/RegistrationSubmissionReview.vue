@@ -19,7 +19,7 @@ const {
   isPending,
   duplicateMatch,
   isCheckingDuplicates,
-  blockedMessage,
+  elsewhereTowns,
   referredPrograms,
   documentsSubmitted,
   assessedByName,
@@ -32,6 +32,7 @@ const {
   isSaving,
   acceptAsNew,
   acceptAsExisting,
+  acceptAsRegisteredElsewhere,
   reject,
   reopen,
   openRecord,
@@ -113,10 +114,18 @@ const {
           <template v-else>
             <!-- Already in the registry? -->
             <Skeleton v-if="isCheckingDuplicates" class="h-24 w-full rounded-xl" />
-            <Alert v-else-if="blockedMessage" class="border-destructive/40 bg-destructive/10 *:[svg]:text-destructive">
+            <Alert v-else-if="elsewhereTowns" class="border-warning/40 bg-warning/10 *:[svg]:text-warning">
               <AlertTriangle />
-              <AlertTitle>Registered in another town</AlertTitle>
-              <AlertDescription>{{ blockedMessage }}</AlertDescription>
+              <AlertTitle>Already in the registry</AlertTitle>
+              <AlertDescription class="flex flex-col gap-2">
+                <p>Registered by another office ({{ elsewhereTowns }}). Using that record adds them to your jobseekers.</p>
+                <div class="flex flex-wrap gap-2">
+                  <Button size="sm" class="cursor-pointer" :disabled="isSaving" @click="acceptAsRegisteredElsewhere">
+                    <Link2 class="size-4 shrink-0" />
+                    Same Person: Use This Record
+                  </Button>
+                </div>
+              </AlertDescription>
             </Alert>
             <Alert v-else-if="duplicateMatch" class="border-warning/40 bg-warning/10 *:[svg]:text-warning">
               <AlertTriangle />
@@ -210,7 +219,7 @@ const {
             </Card>
 
             <div class="flex flex-col gap-2">
-              <Button class="cursor-pointer" :disabled="isSaving || !!blockedMessage" @click="acceptAsNew">
+              <Button class="cursor-pointer" :disabled="isSaving || !!elsewhereTowns" @click="acceptAsNew">
                 <Loader2 v-if="isSaving" class="size-4 shrink-0 animate-spin" />
                 <UserPlus v-else-if="duplicateMatch" class="size-4 shrink-0" />
                 <CheckCircle2 v-else class="size-4 shrink-0" />
