@@ -529,6 +529,31 @@ export const pesoRoutes: RouteRecordRaw[] = [
             component: () => import('@/components/peso/ProvincialPeso/Common/ApplicantNewEntry.vue'),
             meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'New Entry' },
           },
+          // Registration links (migration 170): jobseekers without an account send the NSRP form; the office reviews it
+          {
+            path: 'links',
+            meta: { breadcrumb: 'Registration Links', breadcrumbTo: { name: 'provincial-peso-entry-links' } },
+            children: [
+              {
+                path: '',
+                name: 'provincial-peso-entry-links',
+                component: () => import('@/components/peso/ProvincialPeso/Common/RegistrationLinks/RegistrationLinks.vue'),
+                meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+              },
+              {
+                path: 'forms',
+                name: 'provincial-peso-entry-links-forms',
+                component: () => import('@/components/peso/ProvincialPeso/Common/RegistrationLinks/RegistrationSubmissions.vue'),
+                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Submitted Forms' },
+              },
+              {
+                path: 'forms/:submissionId',
+                name: 'provincial-peso-entry-links-form',
+                component: () => import('@/components/peso/ProvincialPeso/Common/RegistrationLinks/RegistrationSubmissionReview.vue'),
+                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Review' },
+              },
+            ],
+          },
           {
             path: ':id',
             name: 'provincial-peso-entry-details',
@@ -605,6 +630,31 @@ export const pesoRoutes: RouteRecordRaw[] = [
             name: 'municipal-peso-entry-new',
             component: () => import('@/components/peso/ProvincialPeso/Common/ApplicantNewEntry.vue'),
             meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'New Entry' },
+          },
+          // Registration links (migration 170): jobseekers without an account send the NSRP form; the office reviews it
+          {
+            path: 'links',
+            meta: { breadcrumb: 'Registration Links', breadcrumbTo: { name: 'municipal-peso-entry-links' } },
+            children: [
+              {
+                path: '',
+                name: 'municipal-peso-entry-links',
+                component: () => import('@/components/peso/ProvincialPeso/Common/RegistrationLinks/RegistrationLinks.vue'),
+                meta: { breadcrumb: false, requiresAuth: true, role: 'municipal_peso' },
+              },
+              {
+                path: 'forms',
+                name: 'municipal-peso-entry-links-forms',
+                component: () => import('@/components/peso/ProvincialPeso/Common/RegistrationLinks/RegistrationSubmissions.vue'),
+                meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Submitted Forms' },
+              },
+              {
+                path: 'forms/:submissionId',
+                name: 'municipal-peso-entry-links-form',
+                component: () => import('@/components/peso/ProvincialPeso/Common/RegistrationLinks/RegistrationSubmissionReview.vue'),
+                meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Review' },
+              },
+            ],
           },
           {
             path: ':id',

@@ -49,6 +49,7 @@ const registryItems: MunicipalPesoSidebarItem[] = [
     to: { name: 'municipal-peso-entry' },
     icon: UsersRound,
     activeFor: ['municipal-peso-entry-new', 'municipal-peso-entry-details'],
+    activePrefix: 'municipal-peso-entry-',
   },
   { title: 'Skill Tagging', to: { name: 'municipal-peso-skills-repository' }, icon: Tags },
   { title: 'Recommended Trainings', to: { name: 'municipal-peso-training-recommendations' }, icon: GraduationCap },

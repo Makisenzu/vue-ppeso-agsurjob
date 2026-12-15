@@ -66,6 +66,11 @@ export function useApplicantEntry() {
     router.push({ name: pesoRoute('provincial-peso-entry-new') })
   }
 
+  // Jobseekers without an account register through the office's links (migration 170)
+  const openRegistrationLinks = () => {
+    router.push({ name: pesoRoute('provincial-peso-entry-links') })
+  }
+
 
   // ─── Server-Side Filtering & Pagination ───
   // Filters run in Postgres; `applicants` only ever holds the current page.
@@ -342,6 +347,7 @@ export function useApplicantEntry() {
   ]
 
   return {
+    openRegistrationLinks,
     // Municipal PESO: own town only (the database scopes the rows), no deletes
     canDelete,
     isMunicipal,

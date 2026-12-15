@@ -4,6 +4,7 @@ import {
   Download,
   Eye,
   Filter,
+  Link2,
   Loader2,
   MapPin,
   Minus,
@@ -60,6 +61,7 @@ const {
   pageSize,
   openDetails,
   openAddApplicant,
+  openRegistrationLinks,
   resetFilters,
   refreshApplicants,
   exportCsv,
@@ -116,6 +118,15 @@ const {
         >
           <UserPlus class="h-3.5 w-3.5" />
           <span>New Applicant</span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          class="gap-1.5 text-xs cursor-pointer shadow-xs"
+          @click="openRegistrationLinks"
+        >
+          <Link2 class="h-3.5 w-3.5" />
+          <span>Registration Links</span>
         </Button>
         <Button
           variant="outline"
