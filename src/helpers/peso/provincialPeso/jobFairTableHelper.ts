@@ -9,7 +9,7 @@ export interface RowActionHandlers {
   /** Left out when the signed-in user may not edit / delete the row */
   onEdit?: () => void
   onDelete?: () => void
-  /** Where the buttons sit in the cell; defaults to the right edge */
+  /** Where the buttons sit in the cell; centered like every table column (CLAUDE.md) */
   align?: 'end' | 'center'
 }
 
@@ -17,7 +17,7 @@ export interface RowActionHandlers {
  * Renders the inline View / Edit / Delete icon buttons shared by the
  * job fair, participant and vacancy data tables.
  */
-export function renderRowActions({ onView, viewLabel = 'View', onEdit, onDelete, align = 'end' }: RowActionHandlers) {
+export function renderRowActions({ onView, viewLabel = 'View', onEdit, onDelete, align = 'center' }: RowActionHandlers) {
   const iconButton = (label: string, icon: typeof Eye, onClick: () => void, extraClass = '') =>
     h(
       Button,
