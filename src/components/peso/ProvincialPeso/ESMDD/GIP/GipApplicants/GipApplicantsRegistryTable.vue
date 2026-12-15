@@ -313,9 +313,7 @@ const { isTownOffice } = useTownScope()
                     </Avatar>
                     <div class="flex min-w-0 flex-col">
                       <span class="truncate text-sm font-medium">{{ applicant.fullName }}</span>
-                      <span class="text-xs text-muted-foreground">
-                        {{ applicant.gender }} · <span class="font-mono">{{ applicant.code }}</span>
-                      </span>
+                      <span class="text-xs text-muted-foreground">{{ applicant.gender }}</span>
                     </div>
                   </div>
                 </TableCell>
