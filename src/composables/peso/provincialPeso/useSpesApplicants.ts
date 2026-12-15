@@ -29,6 +29,7 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import { SPES_APPLICANT_STATUSES, type SpesFormPageQuery, type SpesFormRow } from '@/types/peso/provincialPeso/spes'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useTownScope } from '@/composables/peso/useTownScope'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 /** SPES applicants are the submitted SPES forms (`applicants.spes_form`). */
 export function useSpesApplicants() {
@@ -60,7 +61,7 @@ export function useSpesApplicants() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
 
@@ -83,9 +84,9 @@ export function useSpesApplicants() {
     {
       id: 'name',
       accessorFn: (row) => formatSpesFormName(row),
-      header: sortableHeader('Applicant'),
+      header: leftAligned(sortableHeader('Applicant')),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-[180px] space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[180px] space-y-0.5' }, [
           h('div', { class: 'font-medium' }, formatSpesFormName(row.original)),
           row.original.email_address
             ? h('div', { class: 'text-xs text-muted-foreground' }, row.original.email_address)
@@ -110,7 +111,7 @@ export function useSpesApplicants() {
       accessorFn: (row) => getSpesEducationSummary(row),
       header: 'Education',
       enableSorting: false,
-      cell: ({ getValue }) => h('div', { class: 'max-w-[240px] truncate text-sm' }, getValue() as string),
+      cell: ({ getValue }) => h('div', { class: 'mx-auto max-w-[240px] truncate text-sm' }, getValue() as string),
     },
     {
       id: 'documents',
@@ -142,7 +143,7 @@ export function useSpesApplicants() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       // Edit opens the review card (status, remarks, documents); it links on to the full form editor
       cell: ({ row }) =>

@@ -31,6 +31,7 @@ import {
 } from '@/helpers/peso/provincialPeso/tupadHelper'
 import { TUPAD_STATUSES, type TupadMember, type TupadStatus } from '@/types/peso/provincialPeso/tupad'
 import { useTownScope } from '@/composables/peso/useTownScope'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const daysSchema = z.coerce
   .number({ invalid_type_error: 'Enter the number of days.' })
@@ -104,7 +105,7 @@ export function useTupadBatchDetails() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
 
@@ -130,8 +131,8 @@ export function useTupadBatchDetails() {
     {
       id: 'name',
       accessorFn: (row) => formatTupadMemberName(row),
-      header: sortableHeader('Beneficiary'),
-      cell: ({ row }) => h('div', { class: 'min-w-[180px] font-medium' }, formatTupadMemberName(row.original)),
+      header: leftAligned(sortableHeader('Beneficiary')),
+      cell: ({ row }) => h('div', { class: 'text-left min-w-[180px] font-medium' }, formatTupadMemberName(row.original)),
     },
     {
       id: 'age',
@@ -181,14 +182,14 @@ export function useTupadBatchDetails() {
       accessorKey: 'remarks',
       header: 'Remarks',
       enableSorting: false,
-      cell: ({ row }) => h('div', { class: 'max-w-[240px] truncate text-sm' }, row.original.remarks || '—'),
+      cell: ({ row }) => h('div', { class: 'mx-auto max-w-[240px] truncate text-sm' }, row.original.remarks || '—'),
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'flex items-center justify-end gap-1' }, [
+        h('div', { class: 'flex items-center justify-center gap-1' }, [
           iconButton('View daily attachments', Eye, () => openMemberDetails(row.original)),
           iconButton('Edit', Pencil, () => openEditMember(row.original)),
           iconButton(

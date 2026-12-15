@@ -25,6 +25,7 @@ import {
 import type { SavedGipAppointmentRecord } from '@/types/peso/provincialPeso/gipAppointmentRecord'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const AUDIT_TABLE = 'esmdd.gip_appointment_records'
 const PAGE_SIZE = 10
@@ -285,7 +286,7 @@ export function useGipAppointmentRecords() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })],
       )
 
@@ -317,9 +318,9 @@ export function useGipAppointmentRecords() {
     {
       id: 'interns',
       accessorFn: (row) => row.intern_count,
-      header: sortableHeader('Interns'),
+      header: leftAligned(sortableHeader('Interns')),
       cell: ({ row }) =>
-        h('div', { class: 'grid gap-0.5' }, [
+        h('div', { class: 'text-left grid gap-0.5' }, [
           h('span', { class: 'text-sm font-medium' }, `${row.original.intern_count} intern${row.original.intern_count === 1 ? '' : 's'}`),
           h('span', { class: 'max-w-[280px] truncate text-xs text-muted-foreground', title: row.original.entries.map((e) => e.name).join('; ') }, recordNames(row.original)),
         ]),
@@ -349,12 +350,12 @@ export function useGipAppointmentRecords() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) => {
         const a = recordActions(row.original)
         const busy = generatingId.value !== null
-        return h('div', { class: 'flex items-center justify-end gap-1' }, [
+        return h('div', { class: 'flex items-center justify-center gap-1' }, [
           iconButton(a.view.label, a.view.icon, a.view.onSelect),
           iconButton(a.download.label, a.download.icon, a.download.onSelect, '', busy),
           iconButton(a.print.label, a.print.icon, a.print.onSelect, '', busy),

@@ -15,6 +15,7 @@ import type { SkillsTraining } from '@/types/peso/provincialPeso/skillsTraining'
 import { LANDING_MUNICIPALITIES } from '@/types/common/siteContent'
 import { matchesGeographicLabel } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 /**
  * Skills Training → Trainings Conducted: the data table of trainings (DESIGN.md §13.1: select column, bulk
@@ -139,9 +140,9 @@ export function useSkillsTrainings() {
     selectColumn<SkillsTraining>((training) => training.title),
     {
       id: 'training',
-      header: 'Training',
+      header: leftAligned('Training'),
       cell: ({ row }) =>
-        h('div', { class: 'grid gap-0.5' }, [
+        h('div', { class: 'text-left grid gap-0.5' }, [
           h('span', { class: 'max-w-[320px] truncate text-sm font-medium', title: row.original.title }, row.original.title),
           h(
             'span',
@@ -170,24 +171,24 @@ export function useSkillsTrainings() {
     },
     {
       id: 'participants',
-      header: () => h('div', { class: 'text-right' }, 'Participants'),
-      cell: ({ row }) => h('div', { class: 'text-right text-sm tabular-nums' }, row.original.participant_count.toLocaleString()),
+      header: () => h('div', { class: 'text-center' }, 'Participants'),
+      cell: ({ row }) => h('div', { class: 'text-center text-sm tabular-nums' }, row.original.participant_count.toLocaleString()),
     },
     {
       id: 'employed',
-      header: () => h('div', { class: 'text-right' }, 'Employed'),
+      header: () => h('div', { class: 'text-center' }, 'Employed'),
       cell: ({ row }) =>
-        h('div', { class: 'text-right text-sm tabular-nums' }, [
+        h('div', { class: 'text-center text-sm tabular-nums' }, [
           row.original.employed_count.toLocaleString(),
           h('span', { class: 'ml-1.5 text-xs text-muted-foreground' }, formatPlacementRate(row.original)),
         ]),
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       cell: ({ row }) => {
         const a = rowActions(row.original)
-        return h('div', { class: 'flex items-center justify-end gap-1' }, [
+        return h('div', { class: 'flex items-center justify-center gap-1' }, [
           rowActionButton(a.view.label, a.view.icon, a.view.onSelect),
           rowActionButton(a.edit.label, a.edit.icon, a.edit.onSelect),
           rowActionButton(a.remove.label, a.remove.icon, a.remove.onSelect, 'text-destructive hover:bg-destructive/10 hover:text-destructive', isDeletingTrainings.value),

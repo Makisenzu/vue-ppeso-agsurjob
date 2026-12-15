@@ -49,6 +49,7 @@ import {
 import { normalizeStatusRemarks, refineStatusRemarks, requiresStatusRemarks } from '@/helpers/common/statusRemarksHelper'
 import { useStatusRemarks } from '@/composables/common/useStatusRemarks'
 import { useTownScope } from '@/composables/peso/useTownScope'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const reviewSchema = toTypedSchema(
   z
@@ -159,7 +160,7 @@ export function useTupadApplicants() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => label
       )
 
@@ -193,9 +194,9 @@ export function useTupadApplicants() {
     {
       id: 'name',
       accessorFn: (row) => formatTupadApplicantName(row),
-      header: sortableHeader('Applicant'),
+      header: leftAligned(sortableHeader('Applicant')),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-[180px] space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[180px] space-y-0.5' }, [
           h('div', { class: 'font-medium' }, formatTupadApplicantName(row.original)),
           row.original.applicant?.contact_numbers?.[0]
             ? h('div', { class: 'text-xs text-muted-foreground' }, row.original.applicant.contact_numbers[0])
@@ -219,7 +220,7 @@ export function useTupadApplicants() {
       accessorKey: 'dependent_name',
       header: 'Dependent',
       enableSorting: false,
-      cell: ({ row }) => h('div', { class: 'max-w-[200px] truncate text-sm' }, row.original.dependent_name || '—'),
+      cell: ({ row }) => h('div', { class: 'mx-auto max-w-[200px] truncate text-sm' }, row.original.dependent_name || '—'),
     },
     {
       id: 'documents',
@@ -242,10 +243,10 @@ export function useTupadApplicants() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'flex items-center justify-end gap-1' }, [
+        h('div', { class: 'flex items-center justify-center gap-1' }, [
           h(
             Button,
             {

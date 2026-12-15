@@ -100,7 +100,7 @@ export function useGipInternAccomplishments(intern: Ref<GipInternRecord | null>)
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
 
@@ -159,7 +159,7 @@ export function useGipInternAccomplishments(intern: Ref<GipInternRecord | null>)
       accessorFn: (row) => row.term.assignedOffice,
       header: 'Office',
       enableSorting: false,
-      cell: ({ getValue }) => h('div', { class: 'max-w-[220px] truncate text-sm', title: String(getValue()) }, String(getValue())),
+      cell: ({ getValue }) => h('div', { class: 'mx-auto max-w-[220px] truncate text-sm', title: String(getValue()) }, String(getValue())),
     },
     {
       id: 'period',
@@ -173,7 +173,7 @@ export function useGipInternAccomplishments(intern: Ref<GipInternRecord | null>)
       accessorFn: (row) => row.reportCount,
       header: sortableHeader('Reports'),
       cell: ({ row }) =>
-        h('div', { class: 'flex items-center gap-2 text-sm tabular-nums' }, [
+        h('div', { class: 'flex items-center justify-center gap-2 text-sm tabular-nums' }, [
           String(row.original.reportCount),
           row.original.pendingCount
             ? h(Badge, { variant: 'outline', class: GIP_ACCOMPLISHMENT_BADGE_CLASS.Submitted }, () => `${row.original.pendingCount} to review`)
@@ -182,10 +182,10 @@ export function useGipInternAccomplishments(intern: Ref<GipInternRecord | null>)
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'flex justify-end' }, [
+        h('div', { class: 'flex justify-center' }, [
           h(
             Button,
             { variant: 'ghost', size: 'sm', class: 'cursor-pointer', onClick: () => openTerm(row.original.id) },
@@ -417,7 +417,7 @@ export function useGipInternAccomplishments(intern: Ref<GipInternRecord | null>)
       header: 'Status',
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'grid gap-1' }, [
+        h('div', { class: 'grid justify-items-center gap-1' }, [
           h(Badge, { variant: 'outline', class: `w-fit ${GIP_ACCOMPLISHMENT_BADGE_CLASS[row.original.status]}` }, () => row.original.status),
           row.original.status === 'Returned' && row.original.review_remarks
             ? h('span', { class: 'max-w-[200px] truncate text-xs text-warning', title: row.original.review_remarks }, row.original.review_remarks)
@@ -432,13 +432,13 @@ export function useGipInternAccomplishments(intern: Ref<GipInternRecord | null>)
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) => {
         const a = reportActions(row.original)
         const busy = generatingId.value !== null
         const reviewing = reviewingId.value !== null
-        return h('div', { class: 'flex items-center justify-end gap-1' }, [
+        return h('div', { class: 'flex items-center justify-center gap-1' }, [
           iconButton(a.view.label, a.view.icon, a.view.onSelect),
           iconButton(a.download.label, a.download.icon, a.download.onSelect, '', busy),
           iconButton(a.print.label, a.print.icon, a.print.onSelect, '', busy),

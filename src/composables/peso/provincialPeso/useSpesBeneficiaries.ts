@@ -25,6 +25,7 @@ import {
 } from '@/helpers/peso/provincialPeso/spesHelper'
 import type { SpesAppointmentDisplayStatus, SpesAppointmentEntry } from '@/types/peso/provincialPeso/spes'
 import { SPES_COMPLETION_REPORTS, type SpesCompletionReportType } from '@/types/common/spesForm'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const DISPLAY_STATUS_OPTIONS: SpesAppointmentDisplayStatus[] = [
   'Active',
@@ -79,7 +80,7 @@ export function useSpesBeneficiaries() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
 
@@ -109,10 +110,10 @@ export function useSpesBeneficiaries() {
     {
       id: 'name',
       accessorFn: (row) => formatSpesFormName(row.beneficiary.spes_form),
-      header: sortableHeader('Beneficiary'),
+      header: leftAligned(sortableHeader('Beneficiary')),
       cell: ({ row }) => {
         const form = row.original.beneficiary.spes_form
-        return h('div', { class: 'min-w-[180px] space-y-0.5' }, [
+        return h('div', { class: 'text-left min-w-[180px] space-y-0.5' }, [
           h('div', { class: 'font-medium' }, formatSpesFormName(form)),
           h('div', { class: 'font-mono text-xs text-muted-foreground' }, row.original.appointment_code),
         ])
@@ -133,7 +134,7 @@ export function useSpesBeneficiaries() {
       accessorFn: (row) => row.assigned_municipality,
       header: sortableHeader('Assignment'),
       cell: ({ row }) =>
-        h('div', { class: 'max-w-[240px] space-y-0.5' }, [
+        h('div', { class: 'mx-auto max-w-[240px] space-y-0.5' }, [
           h('div', { class: 'truncate text-sm' }, row.original.assigned_municipality),
           row.original.assigned_barangay
             ? h('div', { class: 'truncate text-xs text-muted-foreground' }, `Brgy. ${row.original.assigned_barangay}`)
@@ -181,10 +182,10 @@ export function useSpesBeneficiaries() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'flex items-center justify-end gap-1' }, [
+        h('div', { class: 'flex items-center justify-center gap-1' }, [
           iconButton('Appointment history', History, () => openHistoryDialog(row.original.spes_id)),
           iconButton('DTR & accomplishment report', FileCheck, () => openReportsDialog(row.original)),
           iconButton('Edit appointment', Pencil, () => openEditAppointmentDialog(row.original)),

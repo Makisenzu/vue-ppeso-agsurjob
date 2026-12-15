@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useDebounceFn } from '@vueuse/core'
 import type {
+  Column,
   ColumnDef,
   ColumnFiltersState,
   ExpandedState,
@@ -19,6 +20,7 @@ import {
   useVueTable,
 } from '@tanstack/vue-table'
 import { ArrowUpDown, FileCheck, FileX } from '@lucide/vue'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { useSystemDirectoryStore } from '@/stores/admin/systemDirectoryStore'
@@ -99,7 +101,7 @@ export function useSystemDirectory(actionTemplateRef?: Component) {
     },
     {
       accessorKey: 'firstname',
-      header: ({ column }) => {
+      header: leftAligned(({ column }: { column: Column<DirectoryProfileRow, unknown> }) => {
         return h(
           Button,
           {
@@ -108,14 +110,14 @@ export function useSystemDirectory(actionTemplateRef?: Component) {
           },
           () => ['Name / Entity', h(ArrowUpDown, { class: 'ml-2 h-4 w-4' })]
         )
-      },
+      }),
       cell: ({ row }) => {
         const p = row.original
         const fullName = `${p.firstname || ''} ${p.middlename ? p.middlename + ' ' : ''}${p.lastname || ''}`.trim()
         const companyName = p.companyDetails?.company_name
 
         if (p.category === 'company' && companyName) {
-          return h('div', { class: 'space-y-0.5' }, [
+          return h('div', { class: 'space-y-0.5 text-left' }, [
             h('div', { class: 'font-semibold text-foreground flex items-center gap-1.5' }, [
               companyName,
             ]),
@@ -123,7 +125,7 @@ export function useSystemDirectory(actionTemplateRef?: Component) {
           ])
         }
 
-        return h('div', { class: 'flex items-center gap-1.5 font-medium' }, [
+        return h('div', { class: 'flex items-center gap-1.5 text-left font-medium' }, [
           fullName || 'N/A',
         ])
       },

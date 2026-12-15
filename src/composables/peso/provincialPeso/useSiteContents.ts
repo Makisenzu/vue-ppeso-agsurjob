@@ -23,6 +23,7 @@ import {
 } from '@/helpers/peso/provincialPeso/siteContentManagerHelper'
 import { getSiteContentDisplayName } from '@/helpers/common/siteContentHelper'
 import type { SiteContentListItem, SiteContentState } from '@/types/common/siteContent'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const STATE_OPTIONS: SiteContentState[] = ['Live', 'Scheduled', 'Draft', 'Expired', 'Archived']
 
@@ -38,7 +39,7 @@ export function useSiteContents() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
 
@@ -65,9 +66,9 @@ export function useSiteContents() {
       id: 'title',
       // Searchable by whatever text the slide has; media-only slides match "Photo-only slide" / "Video-only slide"
       accessorFn: (row) => [row.title, row.eyebrow, row.description].filter(Boolean).join(' ') || getSiteContentDisplayName(row),
-      header: sortableHeader('Content'),
+      header: leftAligned(sortableHeader('Content')),
       cell: ({ row }) =>
-        h('div', { class: 'flex min-w-[260px] items-center gap-3' }, [
+        h('div', { class: 'text-left flex min-w-[260px] items-center gap-3' }, [
           row.original.image_url && row.original.media_type === 'video'
             ? // First frame as the thumbnail, with a badge so videos stand out from photos
               h('div', { class: 'relative h-12 w-20 shrink-0', title: 'Background video' }, [
@@ -123,7 +124,7 @@ export function useSiteContents() {
       cell: ({ row }) => {
         const labels = [row.original.primary_label, row.original.secondary_label].filter(Boolean) as string[]
         return labels.length
-          ? h('div', { class: 'flex flex-wrap gap-1' }, labels.map((label) => h(Badge, { variant: 'outline', class: 'font-normal' }, () => label)))
+          ? h('div', { class: 'flex flex-wrap justify-center gap-1' }, labels.map((label) => h(Badge, { variant: 'outline', class: 'font-normal' }, () => label)))
           : h('span', { class: 'text-sm text-muted-foreground' }, '—')
       },
     },
@@ -145,7 +146,7 @@ export function useSiteContents() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
         renderRowActions(getRowActionHandlers(row.original)),

@@ -24,6 +24,7 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import { NATURE_OF_WORK_OPTIONS, type JobFairVacancyDetails } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAccess'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 export function useParticipantVacancies() {
   const { pesoRoute } = usePesoScope()
@@ -91,8 +92,8 @@ export function useParticipantVacancies() {
   const columns: ColumnDef<JobFairVacancyDetails>[] = [
     {
       accessorKey: 'position_title',
-      header: 'Position',
-      cell: ({ row }) => h('div', { class: 'min-w-[200px] font-medium' }, row.original.position_title),
+      header: leftAligned('Position'),
+      cell: ({ row }) => h('div', { class: 'text-left min-w-[200px] font-medium' }, row.original.position_title),
     },
     {
       accessorKey: 'salary',

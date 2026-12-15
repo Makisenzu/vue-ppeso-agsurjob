@@ -35,6 +35,7 @@ import type {
   SkillsTrainingParticipant,
 } from '@/types/peso/provincialPeso/skillsTraining'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const todayIso = () => format(new Date(), 'yyyy-MM-dd')
 
@@ -177,9 +178,9 @@ export function useSkillsTrainingDetails() {
     selectColumn<SkillsTrainingParticipant>((participant) => participant.full_name),
     {
       id: 'participant',
-      header: 'Participant',
+      header: leftAligned('Participant'),
       cell: ({ row }) =>
-        h('div', { class: 'grid gap-0.5' }, [
+        h('div', { class: 'text-left grid gap-0.5' }, [
           h('span', { class: 'text-sm font-medium' }, row.original.full_name),
           h('span', { class: 'text-xs text-muted-foreground' }, row.original.municipality ?? '—'),
         ]),
@@ -201,7 +202,7 @@ export function useSkillsTrainingDetails() {
       header: 'Employer',
       cell: ({ row }) =>
         row.original.employer_name
-          ? h('div', { class: 'grid gap-0.5' }, [
+          ? h('div', { class: 'grid justify-items-center gap-0.5' }, [
               h('span', { class: 'block max-w-[220px] truncate text-sm', title: row.original.employer_name }, row.original.employer_name),
               row.original.date_hired
                 ? h('span', { class: 'text-xs text-muted-foreground' }, `Hired on ${formatDisplayDateInWords(row.original.date_hired)}`)
@@ -211,10 +212,10 @@ export function useSkillsTrainingDetails() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       cell: ({ row }) => {
         const a = rowActions(row.original)
-        return h('div', { class: 'flex items-center justify-end gap-1' }, [
+        return h('div', { class: 'flex items-center justify-center gap-1' }, [
           rowActionButton(a.status.label, a.status.icon, a.status.onSelect),
           rowActionButton(a.remove.label, a.remove.icon, a.remove.onSelect, 'text-destructive hover:bg-destructive/10 hover:text-destructive', isRemovingParticipants.value),
         ])

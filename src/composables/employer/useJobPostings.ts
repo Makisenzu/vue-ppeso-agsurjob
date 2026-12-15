@@ -31,6 +31,7 @@ import {
 } from '@/helpers/employer/jobPostingHelper'
 import type { JobVacancyStatus } from '@/types/peso/provincialPeso/jobFair'
 import type { JobPostingListRow, JobPostingStatusFilter } from '@/types/employer/jobPosting'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 /** Up to 3 skill names, then "+N" */
 function summarizeSkills(row: JobPostingListRow): string {
@@ -173,9 +174,9 @@ export function useJobPostings() {
     },
     {
       id: 'position',
-      header: 'Position',
+      header: leftAligned('Position'),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-0 max-w-xs' }, [
+        h('div', { class: 'text-left min-w-0 max-w-xs' }, [
           h('p', { class: 'truncate text-sm font-medium' }, row.original.position_title),
           h(
             'p',
@@ -237,9 +238,9 @@ export function useJobPostings() {
       id: 'actions',
       enableSorting: false,
       enableHiding: false,
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       cell: ({ row }) =>
-        h('div', { class: 'flex justify-end' }, [
+        h('div', { class: 'flex justify-center' }, [
           h(DropdownMenu, null, () => [
             h(DropdownMenuTrigger, { asChild: true }, () =>
               h(

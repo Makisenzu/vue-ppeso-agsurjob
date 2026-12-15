@@ -20,7 +20,7 @@ export function selectColumn<T>(label: (row: T) => string): ColumnDef<T> {
       }),
     cell: ({ row }) =>
       // Rows may be clickable: a checkbox click never opens the row
-      h('div', { class: 'flex', onClick: (event: MouseEvent) => event.stopPropagation() }, [
+      h('div', { class: 'flex justify-center', onClick: (event: MouseEvent) => event.stopPropagation() }, [
         h(Checkbox, {
           modelValue: row.getIsSelected(),
           'onUpdate:modelValue': (value: boolean | 'indeterminate') => row.toggleSelected(value === true),

@@ -27,6 +27,7 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import { JOB_FAIR_APPLICANT_STATUSES, type JobFairAttendee } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAccess'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const PAGE_SIZE = 10
 
@@ -117,9 +118,9 @@ export function useJobFairAttendees() {
     {
       id: 'applicant',
       accessorFn: (row) => (row.applicant ? formatRegistryName(row.applicant) : ''),
-      header: 'Applicant',
+      header: leftAligned('Applicant'),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-[200px] space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[200px] space-y-0.5' }, [
           h('div', { class: 'font-medium' }, row.original.applicant ? formatRegistryName(row.original.applicant) : 'Unknown applicant'),
           row.original.applicant?.sex ? h('div', { class: 'text-xs text-muted-foreground' }, row.original.applicant.sex) : null,
         ]),
@@ -153,14 +154,14 @@ export function useJobFairAttendees() {
       header: 'Remarks',
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'max-w-[220px] truncate text-sm text-muted-foreground' }, row.original.remarks || '—'),
+        h('div', { class: 'mx-auto max-w-[220px] truncate text-sm text-muted-foreground' }, row.original.remarks || '—'),
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'flex items-center justify-end gap-1' }, [
+        h('div', { class: 'flex items-center justify-center gap-1' }, [
           renderStatusToggle(row.original),
           renderRowActions(getRowActionHandlers(row.original)),
         ]),

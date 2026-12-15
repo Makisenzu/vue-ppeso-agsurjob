@@ -28,6 +28,7 @@ import { hasValidCoordinates } from '@/helpers/common/mapboxHelpers'
 import { EMPLOYER_CATEGORIES, type JobFairParticipantWithCount } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAccess'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 export function useJobFairParticipants() {
   const { pesoRoute } = usePesoScope()
@@ -115,9 +116,9 @@ export function useJobFairParticipants() {
   const columns: ColumnDef<JobFairParticipantWithCount>[] = [
     {
       accessorKey: 'business_name',
-      header: 'Employer',
+      header: leftAligned('Employer'),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-[200px] space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[200px] space-y-0.5' }, [
           h(
             'button',
             {
@@ -192,7 +193,7 @@ export function useJobFairParticipants() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
         renderRowActions(getRowActionHandlers(row.original)),

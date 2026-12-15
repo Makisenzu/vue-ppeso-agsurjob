@@ -10,6 +10,7 @@ import { useSkillsDemandStore } from '@/stores/peso/provincialPeso/skillsDemandS
 import { rowActionButton } from '@/composables/peso/provincialPeso/useSkillsTrainingTable'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 import type { SkillsDemandVacancyMatch, SkillsDemandVacancySkill } from '@/types/peso/provincialPeso/skillsTraining'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 /**
  * Skills Demand → By Skill with a job vacancy picked: the vacancy's required skills, each with the vacancy's
@@ -136,28 +137,28 @@ export function useSkillsDemandVacancy() {
   })
 
   // ─── Table (read-only counts: no select column, DESIGN.md §13.1 rule 8) ───
-  const rightHeader = (label: string) => () => h('div', { class: 'text-right' }, label)
+  const centerHeader = (label: string) => () => h('div', { class: 'text-center' }, label)
 
   const columns: ColumnDef<SkillsDemandVacancySkill>[] = [
     {
       id: 'skill',
-      header: 'Skill',
+      header: leftAligned('Skill'),
       cell: ({ row }) =>
-        h('div', { class: 'grid gap-0.5' }, [
+        h('div', { class: 'text-left grid gap-0.5' }, [
           h('span', { class: 'max-w-[280px] truncate text-sm font-medium', title: row.original.skill_name }, row.original.skill_name),
           h('span', { class: 'text-xs text-muted-foreground' }, row.original.category),
         ]),
     },
     {
       id: 'demand',
-      header: rightHeader('Demand'),
-      cell: ({ row }) => h('div', { class: 'text-right text-sm tabular-nums' }, row.original.demand.toLocaleString()),
+      header: centerHeader('Demand'),
+      cell: ({ row }) => h('div', { class: 'text-center text-sm tabular-nums' }, row.original.demand.toLocaleString()),
     },
     {
       id: 'supply',
-      header: rightHeader('Supply (where needed)'),
+      header: centerHeader('Supply (where needed)'),
       cell: ({ row }) =>
-        h('div', { class: 'grid justify-items-end gap-0.5' }, [
+        h('div', { class: 'grid justify-items-center gap-0.5' }, [
           h('span', { class: 'text-sm tabular-nums' }, supplyTotal(row.original).toLocaleString()),
           h(
             'span',
@@ -173,22 +174,22 @@ export function useSkillsDemandVacancy() {
     },
     {
       id: 'surplus',
-      header: rightHeader('Surplus'),
+      header: centerHeader('Surplus'),
       cell: ({ row }) =>
         row.original.gap > 0
-          ? h('div', { class: 'text-right text-sm font-semibold text-destructive tabular-nums' }, `Short ${row.original.gap.toLocaleString()}`)
+          ? h('div', { class: 'text-center text-sm font-semibold text-destructive tabular-nums' }, `Short ${row.original.gap.toLocaleString()}`)
           : h(
               'div',
-              { class: `text-right text-sm tabular-nums ${row.original.surplus > 0 ? 'font-semibold' : 'text-muted-foreground'}` },
+              { class: `text-center text-sm tabular-nums ${row.original.surplus > 0 ? 'font-semibold' : 'text-muted-foreground'}` },
               row.original.surplus.toLocaleString(),
             ),
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       cell: ({ row }) => {
         const action = viewAction(row.original)
-        return h('div', { class: 'flex items-center justify-end gap-1' }, [rowActionButton(action.label, action.icon, action.onSelect)])
+        return h('div', { class: 'flex items-center justify-center gap-1' }, [rowActionButton(action.label, action.icon, action.onSelect)])
       },
     },
   ]

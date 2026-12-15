@@ -20,6 +20,7 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import type { HotsWithDetails } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAccess'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const PAGE_SIZE = 10
 
@@ -79,9 +80,9 @@ export function useJobFairHots() {
     {
       id: 'applicant',
       accessorFn: (row) => formatHireName(row),
-      header: 'Applicant',
+      header: leftAligned('Applicant'),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-[200px] space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[200px] space-y-0.5' }, [
           h('div', { class: 'flex flex-wrap items-center gap-2' }, [
             h('span', { class: 'font-medium' }, formatHireName(row.original)),
             row.original.applicant_id
@@ -118,11 +119,11 @@ export function useJobFairHots() {
       header: 'Remarks',
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'max-w-[220px] truncate text-sm text-muted-foreground' }, row.original.remarks || '—'),
+        h('div', { class: 'mx-auto max-w-[220px] truncate text-sm text-muted-foreground' }, row.original.remarks || '—'),
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
         renderRowActions(getRowActionHandlers(row.original)),

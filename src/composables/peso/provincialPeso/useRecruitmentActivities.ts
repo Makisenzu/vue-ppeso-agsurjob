@@ -30,6 +30,7 @@ import {
   type RecruitmentActivityListItem,
 } from '@/types/peso/provincialPeso/recruitmentActivity'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 export function useRecruitmentActivities() {
   const { pesoRoute } = usePesoScope()
@@ -48,7 +49,7 @@ export function useRecruitmentActivities() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
 
@@ -70,9 +71,9 @@ export function useRecruitmentActivities() {
   const columns: ColumnDef<RecruitmentActivityListItem>[] = [
     {
       accessorKey: 'agency_name',
-      header: sortableHeader('Agency'),
+      header: leftAligned(sortableHeader('Agency')),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-[200px] space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[200px] space-y-0.5' }, [
           h(
             'button',
             {
@@ -143,7 +144,7 @@ export function useRecruitmentActivities() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
         renderRowActions(getRowActionHandlers(row.original)),

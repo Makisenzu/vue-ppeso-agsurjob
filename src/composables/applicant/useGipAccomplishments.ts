@@ -80,7 +80,7 @@ export function useGipAccomplishments() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
 
@@ -92,7 +92,7 @@ export function useGipAccomplishments() {
       accessorFn: (row) => row.appointment.term_number,
       header: sortableHeader('Term'),
       cell: ({ row }) =>
-        h('div', { class: 'flex items-center gap-2' }, [
+        h('div', { class: 'flex items-center justify-center gap-2' }, [
           h('span', { class: 'font-medium' }, `Term ${row.original.appointment.term_number}`),
           row.original.id === activeAppointment.value?.id
             ? h(Badge, { variant: 'secondary', class: 'text-xs' }, () => 'Current')
@@ -111,7 +111,7 @@ export function useGipAccomplishments() {
       accessorFn: (row) => row.appointment.assigned_office,
       header: 'Office',
       enableSorting: false,
-      cell: ({ getValue }) => h('div', { class: 'max-w-[220px] truncate text-sm', title: String(getValue()) }, String(getValue())),
+      cell: ({ getValue }) => h('div', { class: 'mx-auto max-w-[220px] truncate text-sm', title: String(getValue()) }, String(getValue())),
     },
     {
       id: 'period',
@@ -143,10 +143,10 @@ export function useGipAccomplishments() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'flex justify-end' }, [
+        h('div', { class: 'flex justify-center' }, [
           h(
             Button,
             { variant: 'ghost', size: 'sm', class: 'cursor-pointer', onClick: () => openTerm(row.original.id) },
@@ -270,7 +270,7 @@ export function useGipAccomplishments() {
       header: 'Status',
       enableSorting: false,
       cell: ({ row }) =>
-        h('div', { class: 'grid gap-1' }, [
+        h('div', { class: 'grid justify-items-center gap-1' }, [
           h(Badge, { variant: 'outline', class: `w-fit ${data.badgeClass[row.original.status]}` }, () => row.original.status),
           row.original.status === 'Returned' && row.original.review_remarks
             ? h('span', { class: 'max-w-[220px] truncate text-xs text-warning', title: row.original.review_remarks }, row.original.review_remarks)
@@ -286,12 +286,12 @@ export function useGipAccomplishments() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) => {
         const a = reportActions(row.original)
         const busy = generating.value !== null
-        return h('div', { class: 'flex items-center justify-end gap-1' }, [
+        return h('div', { class: 'flex items-center justify-center gap-1' }, [
           iconButton(a.open.label, a.open.icon, a.open.onSelect),
           iconButton(a.download.label, a.download.icon, a.download.onSelect, '', busy),
           iconButton(a.print.label, a.print.icon, a.print.onSelect, '', busy),

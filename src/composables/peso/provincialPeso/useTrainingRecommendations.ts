@@ -12,6 +12,7 @@ import { rowActionButton } from '@/composables/peso/provincialPeso/useSkillsTrai
 import { SKILLS_TRAINING_PAGE_SIZE } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 import type { TrainingRecommendation, TrainingRecommendationAction } from '@/types/peso/provincialPeso/skillsTraining'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const PERIOD_OPTIONS = [
   { value: '6M', label: 'Last 6 Months' },
@@ -144,9 +145,9 @@ export function useTrainingRecommendations() {
     return parts.join(' · ')
   }
 
-  const rightHeader = (label: string) => () => h('div', { class: 'text-right' }, label)
-  const stack = (main: string, sub: string, mainClass = '', alignEnd = true) =>
-    h('div', { class: ['grid gap-0.5', alignEnd && 'justify-items-end'] }, [
+  const centerHeader = (label: string) => () => h('div', { class: 'text-center' }, label)
+  const stack = (main: string, sub: string, mainClass = '') =>
+    h('div', { class: 'grid justify-items-center gap-0.5' }, [
       h('span', { class: ['text-sm tabular-nums', mainClass] }, main),
       sub ? h('span', { class: 'max-w-[220px] truncate text-xs text-muted-foreground tabular-nums', title: sub }, sub) : null,
     ])
@@ -154,16 +155,16 @@ export function useTrainingRecommendations() {
   const columns = computed<ColumnDef<TrainingRecommendation>[]>(() => [
     {
       id: 'skill',
-      header: 'Skill',
+      header: leftAligned('Skill'),
       cell: ({ row }) =>
-        h('div', { class: 'grid gap-0.5' }, [
+        h('div', { class: 'grid gap-0.5 text-left' }, [
           h('span', { class: 'max-w-[240px] truncate text-sm font-medium', title: row.original.skill_name }, row.original.skill_name),
           h('span', { class: 'text-xs text-muted-foreground' }, row.original.category),
         ]),
     },
     {
       id: 'demand',
-      header: rightHeader('Demand'),
+      header: centerHeader('Demand'),
       cell: ({ row }) =>
         stack(
           row.original.demand.toLocaleString(),
@@ -172,18 +173,18 @@ export function useTrainingRecommendations() {
     },
     {
       id: 'supply',
-      header: rightHeader('Supply'),
+      header: centerHeader('Supply'),
       cell: ({ row }) => stack(row.original.supply.toLocaleString(), ''),
     },
     {
       id: 'gap',
-      header: rightHeader('Gap'),
+      header: centerHeader('Gap'),
       cell: ({ row }) =>
         stack(row.original.gap.toLocaleString(), isMunicipal.value ? '' : placesText(row.original), row.original.gap > 0 ? 'font-semibold text-destructive' : 'text-muted-foreground'),
     },
     {
       id: 'need',
-      header: rightHeader('Trainees Needed'),
+      header: centerHeader('Trainees Needed'),
       cell: ({ row }) => stack(row.original.need.toLocaleString(), needDetail(row.original), row.original.need > 0 ? 'text-base font-bold' : 'text-muted-foreground'),
     },
     {
@@ -201,9 +202,9 @@ export function useTrainingRecommendations() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       cell: ({ row }) =>
-        h('div', { class: 'flex items-center justify-end gap-1' }, [
+        h('div', { class: 'flex items-center justify-center gap-1' }, [
           canPlan(row.original) ? rowActionButton('Plan this training', CalendarPlus, () => planTraining(row.original)) : null,
           isProvincial.value ? rowActionButton('View skill details', Eye, () => viewSkill(row.original)) : null,
         ]),

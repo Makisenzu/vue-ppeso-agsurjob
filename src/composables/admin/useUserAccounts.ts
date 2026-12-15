@@ -2,6 +2,7 @@ import { computed, ref, onMounted, h, watch, type Component } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDebounceFn } from '@vueuse/core'
 import type {
+  Column,
   ColumnDef,
   ColumnFiltersState,
   ExpandedState,
@@ -34,6 +35,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 export function useUserAccounts(actionTemplateRef?: Component) {
   const store = useUserAccountsStore()
@@ -152,7 +154,7 @@ export function useUserAccounts(actionTemplateRef?: Component) {
     },
     {
       accessorKey: 'firstname',
-      header: ({ column }) => {
+      header: leftAligned(({ column }: { column: Column<ProfileRow, unknown> }) => {
         return h(
           Button,
           {
@@ -161,11 +163,11 @@ export function useUserAccounts(actionTemplateRef?: Component) {
           },
           () => ['Full Name', h(ArrowUpDown, { class: 'ml-2 h-4 w-4' })]
         )
-      },
+      }),
       cell: ({ row }) => {
         const p = row.original
         const fullName = `${p.firstname || ''} ${p.middlename ? p.middlename + ' ' : ''}${p.lastname || ''}`.trim()
-        return h('div', { class: 'font-medium' }, fullName || 'N/A')
+        return h('div', { class: 'text-left font-medium' }, fullName || 'N/A')
       },
     },
     {

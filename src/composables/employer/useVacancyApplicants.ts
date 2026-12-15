@@ -18,6 +18,7 @@ import { formatJobPostingDate, getJobPostingStatusLabel } from '@/helpers/employ
 import { JOB_APPLICATION_STAGE_BADGE_CLASS, getJobApplicationStageLabel } from '@/helpers/common/jobVacancyApplicationHelper'
 import { FIT_BAND_BADGE_CLASS, FIT_BAND_LABEL, formatFitShort } from '@/helpers/common/jobVacancyFitHelper'
 import type { ApplicantStageFilter, VacancyApplicantRow } from '@/types/employer/jobApplicant'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 /** Applicants of one job posting: step counts and the server-paged list; Review opens the applicant's page */
 export function useVacancyApplicants() {
@@ -140,9 +141,9 @@ export function useVacancyApplicants() {
   const columns: ColumnDef<VacancyApplicantRow>[] = [
     {
       id: 'applicant',
-      header: 'Applicant',
+      header: leftAligned('Applicant'),
       cell: ({ row }) =>
-        h('div', { class: 'flex min-w-0 max-w-xs items-center gap-3' }, [
+        h('div', { class: 'text-left flex min-w-0 max-w-xs items-center gap-3' }, [
           h(Avatar, { class: 'size-8 shrink-0 border' }, () => [
             row.original.avatar_path
               ? h(AvatarImage, {
@@ -176,7 +177,7 @@ export function useVacancyApplicants() {
         const { fit_band: band, fit_met_count: met, fit_required_count: required, fit_unknown_count: unknown } = row.original
         if (!band) return h('span', { class: 'text-sm text-muted-foreground' }, '—')
         const short = formatFitShort(met, required)
-        return h('div', { class: 'flex flex-col items-start gap-0.5' }, [
+        return h('div', { class: 'flex flex-col items-center gap-0.5' }, [
           h(Badge, { variant: 'outline', class: FIT_BAND_BADGE_CLASS[band] }, () => FIT_BAND_LABEL[band]),
           short
             ? h(
@@ -203,9 +204,9 @@ export function useVacancyApplicants() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       cell: ({ row }) =>
-        h('div', { class: 'flex items-center justify-end gap-1' }, [
+        h('div', { class: 'flex items-center justify-center gap-1' }, [
           h(
             Button,
             {

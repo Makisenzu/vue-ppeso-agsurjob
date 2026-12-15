@@ -12,6 +12,7 @@ import { getNewsPostState, getNewsPostStateBadgeClass, newsArticleRoute } from '
 import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import type { NewsPostItem } from '@/types/common/siteContent'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 /** "News & Updates" panel of Site Contents: every post, with add / edit pages and single or bulk delete. */
 export function useNewsPosts() {
@@ -66,9 +67,9 @@ export function useNewsPosts() {
     },
     {
       accessorKey: 'title',
-      header: 'Title',
+      header: leftAligned('Title'),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-[220px] max-w-md space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[220px] max-w-md space-y-0.5' }, [
           h('div', { class: 'truncate font-medium' }, row.original.title),
           row.original.summary ? h('div', { class: 'line-clamp-1 text-xs text-muted-foreground' }, row.original.summary) : null,
         ]),

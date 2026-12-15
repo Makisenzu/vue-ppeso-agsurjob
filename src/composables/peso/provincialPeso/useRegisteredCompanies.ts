@@ -30,6 +30,7 @@ import {
 } from '@/helpers/peso/provincialPeso/registeredCompanyHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import type { RegisteredCompanyListItem } from '@/types/peso/provincialPeso/registeredCompany'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 /** Company accounts that signed up through the system (Provincial PESO); Review opens the review sheet. */
 export function useRegisteredCompanies() {
@@ -47,7 +48,7 @@ export function useRegisteredCompanies() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
 
@@ -77,11 +78,11 @@ export function useRegisteredCompanies() {
           .filter(Boolean)
           .join(' ')
       },
-      header: sortableHeader('Company'),
+      header: leftAligned(sortableHeader('Company')),
       sortingFn: (a, b) => getCompanyDisplayName(a.original).localeCompare(getCompanyDisplayName(b.original)),
       cell: ({ row }) => {
         const tradeName = getCompanyEstablishment(row.original)?.trade_name
-        return h('div', { class: 'min-w-[200px] space-y-0.5' }, [
+        return h('div', { class: 'text-left min-w-[200px] space-y-0.5' }, [
           h('div', { class: 'font-medium' }, getCompanyDisplayName(row.original)),
           tradeName ? h('div', { class: 'text-xs text-muted-foreground' }, tradeName) : null,
         ])
@@ -99,14 +100,14 @@ export function useRegisteredCompanies() {
       accessorFn: (row) => getCompanyEstablishment(row)?.industry_line ?? '',
       header: 'Industry',
       enableSorting: false,
-      cell: ({ getValue }) => h('div', { class: 'max-w-[180px] truncate text-sm' }, String(getValue() || '—')),
+      cell: ({ getValue }) => h('div', { class: 'mx-auto max-w-[180px] truncate text-sm' }, String(getValue() || '—')),
     },
     {
       id: 'location',
       accessorFn: getCompanyLocation,
       header: 'Location',
       enableSorting: false,
-      cell: ({ getValue }) => h('div', { class: 'max-w-[200px] truncate text-sm' }, String(getValue() || '—')),
+      cell: ({ getValue }) => h('div', { class: 'mx-auto max-w-[200px] truncate text-sm' }, String(getValue() || '—')),
     },
     {
       id: 'contact',
@@ -114,7 +115,7 @@ export function useRegisteredCompanies() {
       enableSorting: false,
       cell: ({ row }) =>
         h('div', { class: 'space-y-0.5 text-sm' }, [
-          h('div', { class: 'max-w-[200px] truncate' }, row.original.company_email || '—'),
+          h('div', { class: 'mx-auto max-w-[200px] truncate' }, row.original.company_email || '—'),
           row.original.company_contact
             ? h('div', { class: 'text-xs text-muted-foreground' }, row.original.company_contact)
             : null,

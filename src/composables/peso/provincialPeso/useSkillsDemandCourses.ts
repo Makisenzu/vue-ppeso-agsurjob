@@ -12,6 +12,7 @@ import { rowActionButton } from '@/composables/peso/provincialPeso/useSkillsTrai
 import { LANDING_MUNICIPALITIES } from '@/types/common/siteContent'
 import { COURSE_LEVEL_LABEL, SKILLS_TRAINING_PAGE_SIZE, courseLevelLabel as levelLabel } from '@/helpers/peso/provincialPeso/skillsTrainingHelper'
 import type { SkillsDemandCourseLevel, SkillsDemandCourseRow } from '@/types/peso/provincialPeso/skillsTraining'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const SUPPLY_OPTIONS = [
   { value: 'UNEMPLOYED', label: 'Unemployed Jobseekers' },
@@ -91,34 +92,34 @@ export function useSkillsDemandCourses() {
 
   // ─── Table ───
   // Read-only counts, so no select column or bulk delete (DESIGN.md §13.1 rule 8).
-  const numberCell = (value: number, extraClass = '') => h('div', { class: `text-right text-sm tabular-nums ${extraClass}` }, value.toLocaleString())
-  const rightHeader = (label: string) => () => h('div', { class: 'text-right' }, label)
+  const numberCell = (value: number, extraClass = '') => h('div', { class: `text-center text-sm tabular-nums ${extraClass}` }, value.toLocaleString())
+  const centerHeader = (label: string) => () => h('div', { class: 'text-center' }, label)
 
   const columns: ColumnDef<SkillsDemandCourseRow>[] = [
     {
       id: 'course',
-      header: 'Course',
+      header: leftAligned('Course'),
       cell: ({ row }) =>
-        h('div', { class: 'grid gap-0.5' }, [
+        h('div', { class: 'text-left grid gap-0.5' }, [
           h('span', { class: 'max-w-[280px] truncate text-sm font-medium', title: row.original.course }, row.original.course),
           h('span', { class: 'text-xs text-muted-foreground' }, levelLabel(row.original)),
         ]),
     },
     {
       id: 'demand',
-      header: rightHeader('Demand'),
+      header: centerHeader('Demand'),
       cell: ({ row }) =>
-        h('div', { class: 'grid justify-items-end gap-0.5' }, [
+        h('div', { class: 'grid justify-items-center gap-0.5' }, [
           h('span', { class: 'text-sm tabular-nums' }, row.original.demand_slots.toLocaleString()),
           h('span', { class: 'text-xs text-muted-foreground tabular-nums' }, `${row.original.vacancies} vacanc${row.original.vacancies === 1 ? 'y' : 'ies'}`),
         ]),
     },
     {
       id: 'supply',
-      header: rightHeader('Supply (Agusan del Sur)'),
+      header: centerHeader('Supply (Agusan del Sur)'),
       cell: ({ row }) => {
         const picked = pickedCount(row.original)
-        return h('div', { class: 'grid justify-items-end gap-0.5' }, [
+        return h('div', { class: 'grid justify-items-center gap-0.5' }, [
           h('span', { class: 'text-sm tabular-nums' }, row.original.applicants.toLocaleString()),
           picked !== null
             ? h('span', { class: 'text-xs text-muted-foreground tabular-nums' }, `${picked.toLocaleString()} in ${filters.value.municipality}`)
@@ -128,15 +129,15 @@ export function useSkillsDemandCourses() {
     },
     {
       id: 'gap',
-      header: rightHeader('Gap (where needed)'),
+      header: centerHeader('Gap (where needed)'),
       cell: ({ row }) => numberCell(row.original.gap, row.original.gap > 0 ? 'font-semibold text-destructive' : 'text-muted-foreground'),
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       cell: ({ row }) => {
         const a = rowActions(row.original)
-        return h('div', { class: 'flex items-center justify-end gap-1' }, [rowActionButton(a.view.label, a.view.icon, a.view.onSelect)])
+        return h('div', { class: 'flex items-center justify-center gap-1' }, [rowActionButton(a.view.label, a.view.icon, a.view.onSelect)])
       },
     },
   ]

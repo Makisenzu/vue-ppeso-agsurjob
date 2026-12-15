@@ -20,6 +20,7 @@ import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/help
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { TUPAD_BATCH_STATUSES, type TupadBatchWithCount } from '@/types/peso/provincialPeso/tupad'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 /** TUPAD dashboard — the list of batches (step 1 of the process) and the applicant pool summary. */
 export function useTupadBatches() {
@@ -42,7 +43,7 @@ export function useTupadBatches() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
       )
 
@@ -64,8 +65,8 @@ export function useTupadBatches() {
   const columns: ColumnDef<TupadBatchWithCount>[] = [
     {
       accessorKey: 'edl_number',
-      header: sortableHeader('EDL Number'),
-      cell: ({ row }) => h('div', { class: 'font-medium whitespace-nowrap' }, row.original.edl_number),
+      header: leftAligned(sortableHeader('EDL Number')),
+      cell: ({ row }) => h('div', { class: 'text-left font-medium whitespace-nowrap' }, row.original.edl_number),
     },
     {
       id: 'period',
@@ -92,7 +93,7 @@ export function useTupadBatches() {
     },
     {
       id: 'actions',
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       enableSorting: false,
       cell: ({ row }) =>
         renderRowActions(getRowActionHandlers(row.original)),

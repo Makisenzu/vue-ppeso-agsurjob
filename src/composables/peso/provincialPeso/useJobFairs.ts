@@ -22,6 +22,7 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import type { JobFairWithCounts } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { isSamePlace } from '@/helpers/peso/pesoScopeHelper'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 export function useJobFairs() {
   const { pesoRoute, isMunicipal, municipality } = usePesoScope()
@@ -62,9 +63,9 @@ export function useJobFairs() {
   const columns: ColumnDef<JobFairWithCounts>[] = [
     {
       accessorKey: 'title',
-      header: 'Job Fair',
+      header: leftAligned('Job Fair'),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-[200px] space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[200px] space-y-0.5' }, [
           h('div', { class: 'font-medium' }, row.original.title),
           row.original.description
             ? h('div', { class: 'line-clamp-1 text-xs text-muted-foreground' }, row.original.description)

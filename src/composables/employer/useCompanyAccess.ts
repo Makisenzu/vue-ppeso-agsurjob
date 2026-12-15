@@ -23,6 +23,7 @@ import {
   type CompanyMemberAccount,
   type InviteMemberFormValues,
 } from '@/types/employer/companyAccess'
+import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 interface MemberRow {
   member: CompanyMemberAccount
@@ -56,7 +57,7 @@ export function useCompanyAccess() {
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
         Button,
-        { variant: 'ghost', class: '-ml-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
+        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
         () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })],
       )
 
@@ -97,9 +98,9 @@ export function useCompanyAccess() {
     {
       id: 'name',
       accessorFn: (row) => row.name,
-      header: sortableHeader('Name'),
+      header: leftAligned(sortableHeader('Name')),
       cell: ({ row }) =>
-        h('div', { class: 'min-w-0' }, [
+        h('div', { class: 'text-left min-w-0' }, [
           h('p', { class: 'truncate text-sm font-medium' }, row.original.name),
           row.original.email ? h('p', { class: 'truncate text-xs text-muted-foreground' }, row.original.email) : null,
         ]),
@@ -120,9 +121,9 @@ export function useCompanyAccess() {
       id: 'actions',
       enableSorting: false,
       enableHiding: false,
-      header: () => h('div', { class: 'text-right' }, 'Actions'),
+      header: () => h('div', { class: 'text-center' }, 'Actions'),
       cell: ({ row }) =>
-        h('div', { class: 'flex justify-end' }, [
+        h('div', { class: 'flex justify-center' }, [
           h(
             Button,
             {
