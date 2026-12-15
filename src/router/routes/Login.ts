@@ -65,6 +65,19 @@ export const loginRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    // A PESO office's registration link (migration 170): the NSRP form for jobseekers without an account,
+    // in its own plain layout (no landing navigation)
+    path: '/register',
+    component: () => import('@/layouts/RegistrationLinkLayout.vue'),
+    children: [
+      {
+        path: ':token',
+        name: 'link-registration',
+        component: () => import('@/views/landing/LinkRegistration.vue')
+      },
+    ]
+  },
+  {
     path: '/privacy',
     name: 'privacy-notice',
     component: () => import('@/views/landing/PrivacyNotice.vue')
