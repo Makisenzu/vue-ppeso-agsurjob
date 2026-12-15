@@ -163,13 +163,13 @@ const { form, title: formTitle, isSaving } = serviceForm
           <Table v-else>
             <TableHeader>
               <TableRow>
-                <TableHead class="pl-4">Name</TableHead>
+                <TableHead class="pl-4 text-left">Name</TableHead>
                 <TableHead class="text-center">Category</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow v-for="demonstrator in service.demonstrators" :key="demonstrator.id">
-                <TableCell class="pl-4 font-medium">
+                <TableCell class="pl-4 text-left font-medium">
                   <span class="flex items-center gap-2">
                     <span class="truncate">{{ demonstrator.full_name }}</span>
                     <Badge v-if="!demonstrator.is_active" variant="outline" class="shrink-0 text-muted-foreground">Inactive</Badge>

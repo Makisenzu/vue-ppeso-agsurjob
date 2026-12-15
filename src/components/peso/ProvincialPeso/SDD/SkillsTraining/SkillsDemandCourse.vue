@@ -136,11 +136,11 @@ const {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Municipality</TableHead>
-                    <TableHead class="text-right">Demand</TableHead>
-                    <TableHead class="text-right">Supply</TableHead>
-                    <TableHead class="text-right">Surplus</TableHead>
-                    <TableHead class="text-right">Status</TableHead>
+                    <TableHead class="text-left">Municipality</TableHead>
+                    <TableHead class="text-center">Demand</TableHead>
+                    <TableHead class="text-center">Supply</TableHead>
+                    <TableHead class="text-center">Surplus</TableHead>
+                    <TableHead class="text-center">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -151,18 +151,18 @@ const {
                     :data-state="supplierMunicipality === place.place ? 'selected' : undefined"
                     @click="showPlaceSuppliers(place)"
                   >
-                    <TableCell class="font-medium">{{ place.place }}</TableCell>
-                    <TableCell class="text-right tabular-nums">
+                    <TableCell class="text-left font-medium">{{ place.place }}</TableCell>
+                    <TableCell class="text-center tabular-nums">
                       {{ place.demand.toLocaleString() }}
                       <span v-if="place.vacancies" class="ml-1 text-xs text-muted-foreground">
                         ({{ place.vacancies }} vacanc{{ place.vacancies === 1 ? 'y' : 'ies' }})
                       </span>
                     </TableCell>
-                    <TableCell class="text-right tabular-nums">{{ place.supply.toLocaleString() }}</TableCell>
-                    <TableCell :class="['text-right tabular-nums', place.surplus > 0 ? 'font-semibold text-success' : 'text-muted-foreground']">
+                    <TableCell class="text-center tabular-nums">{{ place.supply.toLocaleString() }}</TableCell>
+                    <TableCell :class="['text-center tabular-nums', place.surplus > 0 ? 'font-semibold text-success' : 'text-muted-foreground']">
                       {{ place.surplus.toLocaleString() }}
                     </TableCell>
-                    <TableCell class="text-right">
+                    <TableCell class="text-center">
                       <Badge
                         variant="outline"
                         :class="[
@@ -228,26 +228,26 @@ const {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Last Name</TableHead>
-                    <TableHead>First Name</TableHead>
-                    <TableHead>Middle Name</TableHead>
+                    <TableHead class="text-left">Last Name</TableHead>
+                    <TableHead class="text-left">First Name</TableHead>
+                    <TableHead class="text-left">Middle Name</TableHead>
                     <TableHead>Contact</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Municipality</TableHead>
-                    <TableHead class="text-right">Actions</TableHead>
+                    <TableHead class="text-center">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   <TableRow v-for="person in suppliers" :key="person.applicant_id" class="cursor-pointer" @click="openNsrp(person.applicant_id)">
-                    <TableCell class="font-medium">{{ person.surname }}</TableCell>
-                    <TableCell>{{ [person.first_name, person.suffix].filter(Boolean).join(' ') }}</TableCell>
-                    <TableCell>{{ person.middle_name ?? '—' }}</TableCell>
+                    <TableCell class="text-left font-medium">{{ person.surname }}</TableCell>
+                    <TableCell class="text-left">{{ [person.first_name, person.suffix].filter(Boolean).join(' ') }}</TableCell>
+                    <TableCell class="text-left">{{ person.middle_name ?? '—' }}</TableCell>
                     <TableCell class="whitespace-nowrap tabular-nums">{{ person.contact_number ?? '—' }}</TableCell>
                     <TableCell>
-                      <span class="block max-w-[240px] truncate" :title="person.email ?? undefined">{{ person.email ?? '—' }}</span>
+                      <span class="mx-auto block max-w-[240px] truncate" :title="person.email ?? undefined">{{ person.email ?? '—' }}</span>
                     </TableCell>
                     <TableCell>{{ person.municipality ?? '—' }}</TableCell>
-                    <TableCell class="text-right">
+                    <TableCell class="text-center">
                       <Button
                         variant="ghost"
                         size="icon"

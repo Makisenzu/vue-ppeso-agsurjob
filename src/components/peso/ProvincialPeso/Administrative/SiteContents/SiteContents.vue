@@ -32,18 +32,18 @@ const { rows: sectionRows, openSection, getSectionCard, getSectionSwipeActions }
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead class="pl-4">Section</TableHead>
+            <TableHead class="pl-4 text-left">Section</TableHead>
             <TableHead>Shown on</TableHead>
             <TableHead>Items</TableHead>
-            <TableHead class="pr-4 text-right"><span class="sr-only">Actions</span></TableHead>
+            <TableHead class="pr-4 text-center"><span class="sr-only">Actions</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow v-for="row in sectionRows" :key="row.id">
-            <TableCell class="pl-4 font-medium">{{ row.title }}</TableCell>
+            <TableCell class="pl-4 text-left font-medium">{{ row.title }}</TableCell>
             <TableCell class="text-muted-foreground">{{ row.shownOn }}</TableCell>
             <TableCell class="text-muted-foreground tabular-nums">{{ row.items }}</TableCell>
-            <TableCell class="pr-4 text-right">
+            <TableCell class="pr-4 text-center">
               <Button variant="outline" size="sm" @click="openSection(row.id)">Manage</Button>
             </TableCell>
           </TableRow>

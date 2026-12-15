@@ -118,7 +118,7 @@ const {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Title</TableHead>
+                <TableHead class="text-left">Title</TableHead>
                 <TableHead class="text-center">Categories</TableHead>
                 <TableHead class="text-center">Schedule</TableHead>
                 <TableHead class="text-center">Status</TableHead>
@@ -133,7 +133,7 @@ const {
               </template>
               <template v-else-if="rows.length">
                 <TableRow v-for="service in rows" :key="service.id" class="cursor-pointer" @click="openService(service)">
-                  <TableCell class="font-medium">
+                  <TableCell class="text-left font-medium">
                     <span class="block max-w-[260px] truncate" :title="service.title">{{ service.title }}</span>
                   </TableCell>
                   <TableCell class="text-center">{{ service.categories.join(', ') }}</TableCell>

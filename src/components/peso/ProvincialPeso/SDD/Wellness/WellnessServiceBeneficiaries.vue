@@ -138,7 +138,7 @@ const {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
+              <TableHead class="text-left">Name</TableHead>
               <TableHead class="text-center">Position</TableHead>
               <TableHead class="text-center">Availed</TableHead>
               <TableHead class="text-center">Age</TableHead>
@@ -146,7 +146,7 @@ const {
               <TableHead class="text-center">Disability</TableHead>
               <TableHead class="text-center">Ethnicity / Tribe</TableHead>
               <TableHead class="text-center">Contact Number</TableHead>
-              <TableHead>Address</TableHead>
+              <TableHead class="text-left">Address</TableHead>
               <TableHead class="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -158,7 +158,7 @@ const {
             </template>
             <template v-else-if="rows.length">
               <TableRow v-for="person in rows" :key="person.id">
-                <TableCell class="font-medium whitespace-nowrap">{{ name(person) }}</TableCell>
+                <TableCell class="text-left font-medium whitespace-nowrap">{{ name(person) }}</TableCell>
                 <TableCell class="text-center">
                   <span class="mx-auto block max-w-[180px] truncate" :title="person.position ?? undefined">{{ person.position || '—' }}</span>
                 </TableCell>
@@ -168,7 +168,7 @@ const {
                 <TableCell class="text-center">{{ person.disability || '—' }}</TableCell>
                 <TableCell class="text-center">{{ person.ethnicity || '—' }}</TableCell>
                 <TableCell class="text-center whitespace-nowrap tabular-nums">{{ person.contact_number || '—' }}</TableCell>
-                <TableCell>
+                <TableCell class="text-left">
                   <span class="block max-w-[280px] truncate" :title="address(person)">{{ address(person) }}</span>
                 </TableCell>
                 <TableCell class="text-center">

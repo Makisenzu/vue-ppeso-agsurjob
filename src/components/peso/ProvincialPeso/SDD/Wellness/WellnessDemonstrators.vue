@@ -149,7 +149,7 @@ const {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead class="text-left">Name</TableHead>
                 <TableHead class="text-center">Category</TableHead>
                 <TableHead class="text-center">Contact Number</TableHead>
                 <TableHead class="text-center">Services</TableHead>
@@ -164,7 +164,7 @@ const {
               </template>
               <template v-else-if="rows.length">
                 <TableRow v-for="demonstrator in rows" :key="demonstrator.id">
-                  <TableCell class="font-medium">
+                  <TableCell class="text-left font-medium">
                     <span class="block max-w-[260px] truncate" :title="demonstrator.full_name">{{ demonstrator.full_name }}</span>
                   </TableCell>
                   <TableCell class="text-center">
