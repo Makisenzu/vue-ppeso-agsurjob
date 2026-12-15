@@ -1,3 +1,4 @@
+import { otherTownNotes, townAreaLabel } from '@/helpers/peso/reports/otherTownRows'
 import { pesoReportService } from '@/services/peso/pesoReportService'
 import { buildComparisonAnalysis } from '@/helpers/peso/reportAnalysisHelper'
 import type { ReportDefinition, ReportResult } from '@/types/peso/reports'
@@ -14,7 +15,7 @@ export const applicantsBySexReport: ReportDefinition = {
     const rows = await pesoReportService.applicantsBySex(filters)
     const sum = (key: 'male' | 'female' | 'unspecified' | 'total') => rows.reduce((total, row) => total + row[key], 0)
     const unspecified = sum('unspecified')
-    const areaLabel = filters.municipality ? 'Barangay' : 'Municipality'
+    const areaLabel = townAreaLabel(filters.municipality, rows)
 
     return {
       columns: [
@@ -39,6 +40,7 @@ export const applicantsBySexReport: ReportDefinition = {
       ),
       notes: [
         'Applicants are counted on the date they were registered in the system.',
+        ...otherTownNotes(rows),
         ...(unspecified
           ? [`${unspecified.toLocaleString('en-PH')} applicant${unspecified === 1 ? ' has' : 's have'} no sex recorded and ${unspecified === 1 ? 'is' : 'are'} counted in Total only.`]
           : []),

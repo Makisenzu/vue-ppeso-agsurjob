@@ -1,3 +1,4 @@
+import { otherTownNotes, townAreaLabel } from '@/helpers/peso/reports/otherTownRows'
 import { pesoReportService } from '@/services/peso/pesoReportService'
 import { buildComparisonAnalysis } from '@/helpers/peso/reportAnalysisHelper'
 import type { ReportDefinition, ReportResult } from '@/types/peso/reports'
@@ -13,7 +14,7 @@ export const applicantsByEmploymentReport: ReportDefinition = {
   async generate(filters): Promise<ReportResult> {
     const rows = await pesoReportService.applicantsByEmployment(filters)
     const sum = (key: 'employed' | 'unemployed' | 'total') => rows.reduce((total, row) => total + row[key], 0)
-    const areaLabel = filters.municipality ? 'Barangay' : 'Municipality'
+    const areaLabel = townAreaLabel(filters.municipality, rows)
 
     return {
       columns: [
@@ -38,6 +39,7 @@ export const applicantsByEmploymentReport: ReportDefinition = {
       ),
       notes: [
         'Applicants are counted on the date they were registered in the system.',
+        ...otherTownNotes(rows),
         'Employed includes the self-employed. Applicants with no employment status are counted as unemployed.',
       ],
     }
