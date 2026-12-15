@@ -35,3 +35,12 @@ Rules:
 - When one is needed, keep it to a few plain words, and don't restate the town or office the page already names.
 - Keep what is new information: what a confirm dialog deletes or skips and that it can't be undone, what to do on an empty state, and definitions or notes under a report (how something is counted).
 - Don't add a `description` field to a data type (a report, a catalog entry, a card) just to fill a slot in the layout.
+
+## Table columns centered, name column left
+
+Every data table centers each column's header and its content together, so they line up; only the name column is left-aligned, header and content.
+
+Rules:
+- Center the header and every cell of a column (text, numbers, dates, badges, scores, checkboxes, Actions). Never a centered header over left content or the reverse.
+- `TableHead` / `TableCell` in `src/components/ui/table` center by default and `renderRowActions` centers its buttons. Flex content in a cell needs `justify-center` (a row) or `items-center` (a column), and a box with a max width needs `mx-auto`.
+- The main name column (the person, company or title that identifies the row, often with a second line under it) is left-aligned: `text-left` on its header and its cells; in TanStack column defs wrap the header in `leftAligned()` from `src/helpers/common/tableAlignHelper.ts`. Long free text (descriptions, notes, addresses) is left-aligned the same way.
