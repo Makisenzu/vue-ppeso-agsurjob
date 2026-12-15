@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowLeft, Info, RefreshCw, Search, X } from '@lucide/vue'
+import { ArrowLeft, Eye, Info, RefreshCw, Search, UserPlus, X } from '@lucide/vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -22,6 +22,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useGipPriorityApplicants } from '@/composables/peso/provincialPeso/useGipPriorityApplicants'
@@ -78,7 +79,7 @@ const kpis = computed(() => [
           <ArrowLeft class="size-4 shrink-0" />
           Back to Applicants
         </Button>
-        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">GIP Applicants Priority Ranking</h1>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Priority Ranking</h1>
         <p class="text-sm text-muted-foreground">
           Applicants ranked by their documents.
         </p>
@@ -204,10 +205,10 @@ const kpis = computed(() => [
               <TableRow class="bg-muted/40 hover:bg-muted/40">
                 <TableHead class="w-16 text-center">Rank</TableHead>
                 <TableHead class="min-w-50">Applicant</TableHead>
-                <TableHead>{{ isTownOffice ? 'Barangay & LPII' : 'Municipality & LPII' }}</TableHead>
-                <TableHead>Course</TableHead>
-                <TableHead class="w-40">Priority Score</TableHead>
-                <TableHead class="text-right">Actions</TableHead>
+                <TableHead class="text-center">{{ isTownOffice ? 'Barangay & LPII' : 'Municipality & LPII' }}</TableHead>
+                <TableHead class="text-center">Course</TableHead>
+                <TableHead class="w-40 text-center">Priority Score</TableHead>
+                <TableHead class="text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -224,10 +225,10 @@ const kpis = computed(() => [
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell><Skeleton class="h-4 w-24" /></TableCell>
-                  <TableCell><Skeleton class="h-4 w-32" /></TableCell>
-                  <TableCell><Skeleton class="h-4 w-28" /></TableCell>
-                  <TableCell><Skeleton class="ml-auto h-8 w-32" /></TableCell>
+                  <TableCell><Skeleton class="mx-auto h-4 w-24" /></TableCell>
+                  <TableCell><Skeleton class="mx-auto h-4 w-32" /></TableCell>
+                  <TableCell><Skeleton class="mx-auto h-4 w-28" /></TableCell>
+                  <TableCell><Skeleton class="mx-auto h-8 w-20" /></TableCell>
                 </TableRow>
               </template>
 
@@ -278,8 +279,8 @@ const kpis = computed(() => [
                     </div>
                   </TableCell>
 
-                  <TableCell>
-                    <div class="flex flex-col items-start gap-1">
+                  <TableCell class="text-center">
+                    <div class="flex flex-col items-center gap-1">
                       <span v-if="!isTownOffice" class="text-sm">{{ record.municipality }}</span>
                       <div class="flex items-center gap-1.5">
                         <Badge variant="outline" :class="LPII_CONFIG[record.lpiiTag]?.badgeClass">
@@ -290,12 +291,12 @@ const kpis = computed(() => [
                     </div>
                   </TableCell>
 
-                  <TableCell>
-                    <span class="block max-w-50 truncate text-sm" :title="record.course">{{ record.course }}</span>
+                  <TableCell class="text-center">
+                    <span class="mx-auto block max-w-50 truncate text-sm" :title="record.course">{{ record.course }}</span>
                   </TableCell>
 
                   <TableCell>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center justify-center gap-1.5">
                       <div class="flex w-full max-w-35 flex-col gap-1.5 p-1">
                         <span class="flex items-baseline justify-between text-sm">
                           <span :class="['tabular-nums', getScoreColorClass(record.totalPriorityScore)]">
@@ -340,15 +341,38 @@ const kpis = computed(() => [
                     </div>
                   </TableCell>
 
-                  <TableCell class="text-right">
-                    <div class="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="sm" class="cursor-pointer" @click="navigateToProfile(record)">
-                        Profile
-                      </Button>
-                      <Button size="sm" class="cursor-pointer" @click="navigateToDeploy(record)">
-                        Deploy
-                      </Button>
-                    </div>
+                  <TableCell class="text-center">
+                    <TooltipProvider>
+                      <div class="flex items-center justify-center gap-1">
+                        <Tooltip>
+                          <TooltipTrigger as-child>
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              class="cursor-pointer"
+                              :aria-label="`View the profile of ${record.fullName}`"
+                              @click="navigateToProfile(record)"
+                            >
+                              <Eye class="size-4 shrink-0" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Profile</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger as-child>
+                            <Button
+                              size="icon-sm"
+                              class="cursor-pointer"
+                              :aria-label="`Deploy ${record.fullName}`"
+                              @click="navigateToDeploy(record)"
+                            >
+                              <UserPlus class="size-4 shrink-0" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Deploy</TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TooltipProvider>
                   </TableCell>
                 </TableRow>
               </template>
