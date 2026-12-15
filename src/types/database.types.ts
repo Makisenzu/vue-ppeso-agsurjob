@@ -690,6 +690,134 @@ export type Database = {
           },
         ]
       }
+      registration_link_submissions: {
+        Row: {
+          applicant_id: string | null
+          barangay: string | null
+          contact_number: string | null
+          date_of_birth: string
+          first_name: string
+          id: string
+          link_id: string
+          middle_name: string | null
+          municipality: string | null
+          office_key: string
+          payload: Json
+          privacy_consent_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          search_text: string | null
+          sex: string | null
+          status: string
+          submitted_at: string
+          surname: string
+        }
+        ComputedFields: never
+        Insert: {
+          applicant_id?: string | null
+          barangay?: string | null
+          contact_number?: string | null
+          date_of_birth: string
+          first_name: string
+          id?: string
+          link_id: string
+          middle_name?: string | null
+          municipality?: string | null
+          office_key: string
+          payload: Json
+          privacy_consent_at: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          search_text?: string | null
+          sex?: string | null
+          status?: string
+          submitted_at?: string
+          surname: string
+        }
+        Update: {
+          applicant_id?: string | null
+          barangay?: string | null
+          contact_number?: string | null
+          date_of_birth?: string
+          first_name?: string
+          id?: string
+          link_id?: string
+          middle_name?: string | null
+          municipality?: string | null
+          office_key?: string
+          payload?: Json
+          privacy_consent_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          search_text?: string | null
+          sex?: string | null
+          status?: string
+          submitted_at?: string
+          surname?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registration_link_submissions_applicant_id_fkey"
+            columns: ["applicant_id"]
+            isOneToOne: false
+            referencedRelation: "applicants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registration_link_submissions_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "registration_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      registration_links: {
+        Row: {
+          closes_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          label: string
+          office_key: string
+          office_name: string
+          pending_count: number
+          submission_count: number
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          label: string
+          office_key?: string
+          office_name?: string
+          pending_count?: number
+          submission_count?: number
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          label?: string
+          office_key?: string
+          office_name?: string
+          pending_count?: number
+          submission_count?: number
+          token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sr_profiles: {
         Row: {
           applicant_id: string
