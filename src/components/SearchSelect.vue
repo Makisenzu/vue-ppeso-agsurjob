@@ -42,7 +42,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: SearchSelectValue): void }>()
 
-const { isShortList, allGroups, searchTerm, selectedOption, selectedKey, visibleGroups, hiddenCount, onSelect, onOpenChange } =
+const { isShortList, allGroups, searchTerm, selectedOption, selectedKey, visibleGroups, hiddenCount, triggerStyle, onSelect, onOpenChange } =
   useSearchSelect(props, emit)
 </script>
 
@@ -53,6 +53,7 @@ const { isShortList, allGroups, searchTerm, selectedOption, selectedKey, visible
       v-bind="$attrs"
       :size="size ?? 'default'"
       :class="cn('min-w-0', props.class)"
+      :style="triggerStyle"
     >
       <!-- SelectValue must be present: reka positions the open list against it, without it the list never shows -->
       <SelectValue as-child>
@@ -90,6 +91,7 @@ const { isShortList, allGroups, searchTerm, selectedOption, selectedKey, visible
   <Combobox
     v-else
     :class="props.class"
+    :style="triggerStyle"
     :model-value="selectedKey"
     v-model:search-term="searchTerm"
     :ignore-filter="true"
@@ -108,6 +110,7 @@ const { isShortList, allGroups, searchTerm, selectedOption, selectedKey, visible
             'border-input dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 flex w-fit min-w-0 items-center justify-between gap-1.5 rounded-md border bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-3 aria-invalid:ring-3 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-9 data-[size=sm]:h-8',
             props.class,
           )"
+          :style="triggerStyle"
         >
           <span class="flex min-w-0 flex-1 items-center gap-1.5 text-left" :class="!selectedOption && 'text-muted-foreground'">
             <slot v-if="selectedOption" name="icon" :option="selectedOption" />

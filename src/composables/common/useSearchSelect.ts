@@ -13,6 +13,7 @@ import type { SearchSelectOptionInput, SearchSelectValue } from '@/types/common/
 type SearchSelectProps = {
   modelValue?: SearchSelectValue | null
   options: readonly SearchSelectOptionInput[]
+  placeholder?: string
   limit?: number
 }
 type SearchSelectEmit = (e: 'update:modelValue', value: SearchSelectValue) => void
@@ -42,6 +43,15 @@ export function useSearchSelect(props: SearchSelectProps, emit: SearchSelectEmit
   /** Matches left out by the render limit */
   const hiddenCount = computed(() => Math.max(0, matches.value.length - (props.limit ?? SEARCH_SELECT_RENDER_LIMIT)))
 
+  /**
+   * A filter squeezed by a full-width search box beside it still shows its longest option
+   * ("All Types", not "All..."): the trigger is at least that wide, up to 13rem and never past its container.
+   */
+  const triggerStyle = computed(() => {
+    const longest = Math.max(props.placeholder?.length ?? 0, ...allOptions.value.map((option) => option.label.length))
+    return { minWidth: `min(calc(${longest}ch + 3rem), 13rem, 100%)` }
+  })
+
   /** Combobox items carry this key instead of the value: reka rejects '' and it unifies 1 / '1' */
   const selectedKey = computed(() => (selectedOption.value ? toSearchSelectKey(selectedOption.value.value) : undefined))
 
@@ -65,6 +75,7 @@ export function useSearchSelect(props: SearchSelectProps, emit: SearchSelectEmit
     selectedKey,
     visibleGroups,
     hiddenCount,
+    triggerStyle,
     onSelect,
     onOpenChange,
   }
