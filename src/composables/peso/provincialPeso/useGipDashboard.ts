@@ -74,6 +74,15 @@ export function useGipDashboard() {
     { id: 'female', label: 'Female Interns', value: overallFemaleInterns.value, hint: 'All years', onClick: undefined },
   ])
 
+  // ─── Provincial PESO: the same bento with both funds (PGAS and DOLE) ───
+  /** The four totals beside the PGAS chart: funds on top, sexes below */
+  const provincialStats = computed(() => [
+    { id: 'pgas', label: 'PGAS Interns', value: totalPgasYearly.value.total, hint: 'All years', onClick: () => navigateToDetails('pgas') },
+    { id: 'dole', label: 'DOLE Interns', value: totalDoleYearly.value.total, hint: 'All years', onClick: () => navigateToDetails('dole') },
+    { id: 'male', label: 'Male Interns', value: overallMaleInterns.value, hint: 'All years', onClick: undefined },
+    { id: 'female', label: 'Female Interns', value: overallFemaleInterns.value, hint: 'All years', onClick: undefined },
+  ])
+
   return {
     // Data & State
     pgasYearlyData,
@@ -97,6 +106,7 @@ export function useGipDashboard() {
     formatTickYear,
     formatTooltipLabel,
     townStats,
+    provincialStats,
 
     // Navigation & Actions
     navigateToDetails,
