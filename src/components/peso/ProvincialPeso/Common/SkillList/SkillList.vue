@@ -145,19 +145,19 @@ const {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead class="pl-4">Wording</TableHead>
+              <TableHead class="pl-4 text-left">Wording</TableHead>
               <TableHead>Typed in</TableHead>
-              <TableHead class="pr-4 text-right">Actions</TableHead>
+              <TableHead class="pr-4 text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow v-for="row in queue" :key="row.wording_key">
-              <TableCell class="max-w-80 pl-4">
+              <TableCell class="max-w-80 pl-4 text-left">
                 <p class="truncate font-medium" :title="row.example_text">{{ row.example_text }}</p>
               </TableCell>
               <TableCell class="text-muted-foreground">{{ usageLabel(row) }}</TableCell>
               <TableCell class="pr-4">
-                <div class="flex justify-end gap-2">
+                <div class="flex justify-center gap-2">
                   <Button type="button" variant="outline" size="sm" :disabled="isSaving" @click="openMapDialog(row)">
                     <Link2 class="size-4" /> Map to…
                   </Button>
@@ -245,7 +245,7 @@ const {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead class="pl-4">Skill</TableHead>
+              <TableHead class="pl-4 text-left">Skill</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Source</TableHead>
               <TableHead>Other wordings</TableHead>
@@ -254,14 +254,14 @@ const {
           </TableHeader>
           <TableBody>
             <TableRow v-for="skill in pagedSkills" :key="skill.id" :class="skill.is_active ? '' : 'bg-muted/30'">
-              <TableCell class="pl-4 align-top">
+              <TableCell class="pl-4 text-left align-top">
                 <p class="font-medium" :class="skill.is_active ? '' : 'text-muted-foreground'">{{ skill.name }}</p>
                 <p v-if="!skill.is_active" class="text-xs text-muted-foreground">Hidden from pickers</p>
               </TableCell>
               <TableCell class="align-top text-muted-foreground">{{ skill.category ?? '—' }}</TableCell>
               <TableCell class="align-top text-muted-foreground">{{ skillSourceLabel(skill) }}</TableCell>
               <TableCell class="min-w-72 align-top whitespace-normal">
-                <div class="flex flex-wrap items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 justify-center">
                   <Badge v-for="alias in skill.skill_aliases" :key="alias.id" variant="outline" class="gap-1 font-normal">
                     {{ alias.alias }}
                     <button

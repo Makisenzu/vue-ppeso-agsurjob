@@ -98,7 +98,7 @@ const {
         <Table>
           <TableHeader class="bg-muted/40">
             <TableRow>
-              <TableHead>Jobseeker</TableHead>
+              <TableHead class="text-left">Jobseeker</TableHead>
               <TableHead class="text-center">Barangay</TableHead>
               <TableHead class="text-center">Employment</TableHead>
               <TableHead class="text-center">Match</TableHead>
@@ -122,7 +122,7 @@ const {
 
             <template v-else>
               <TableRow v-for="row in rows" :key="row.applicant_id">
-                <TableCell class="max-w-64 py-3">
+                <TableCell class="max-w-64 py-3 text-left">
                   <span class="block truncate font-medium">{{ row.full_name }}</span>
                 </TableCell>
                 <TableCell class="py-3 text-center text-sm">{{ row.barangay ?? '—' }}</TableCell>

@@ -212,17 +212,17 @@ const {
           <Table>
             <TableHeader class="bg-muted/40">
               <TableRow>
-                <TableHead class="text-[11px] font-semibold h-8 py-1">Language / Dialect</TableHead>
+                <TableHead class="text-[11px] font-semibold h-8 py-1 text-left">Language / Dialect</TableHead>
                 <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-20">Read</TableHead>
                 <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-20">Write</TableHead>
                 <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-20">Speak</TableHead>
                 <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-20">Understand</TableHead>
-                <TableHead class="text-[11px] font-semibold h-8 py-1 text-right w-14">Action</TableHead>
+                <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-14">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow v-for="(lang, idx) in languageProficiencies" :key="idx">
-                <TableCell class="py-2 font-medium">{{ lang.language }}</TableCell>
+                <TableCell class="py-2 text-left font-medium">{{ lang.language }}</TableCell>
                 <TableCell class="py-2 text-center">
                   <input type="checkbox" v-model="lang.read" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
                 </TableCell>
@@ -235,7 +235,7 @@ const {
                 <TableCell class="py-2 text-center">
                   <input type="checkbox" v-model="lang.understand" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
                 </TableCell>
-                <TableCell class="py-2 text-right">
+                <TableCell class="py-2 text-center">
                   <Button
                     variant="ghost"
                     size="sm"

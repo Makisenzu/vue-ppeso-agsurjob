@@ -153,7 +153,7 @@ const {
           <Table>
             <TableHeader class="bg-muted/40">
               <TableRow>
-                <TableHead>Position</TableHead>
+                <TableHead class="text-left">Position</TableHead>
                 <TableHead class="text-center">Source</TableHead>
                 <TableHead class="text-center">Slots</TableHead>
                 <TableHead class="text-center">Supply</TableHead>
@@ -176,7 +176,7 @@ const {
 
               <template v-else>
                 <TableRow v-for="row in pagedRows" :key="row.row_id" class="align-top">
-                  <TableCell class="max-w-72 py-3">
+                  <TableCell class="max-w-72 py-3 text-left">
                     <div class="grid gap-0.5">
                       <span class="truncate font-medium">{{ row.position_title }}</span>
                       <Badge v-if="row.is_my_town" variant="outline" class="w-fit text-xs font-normal">My town</Badge>

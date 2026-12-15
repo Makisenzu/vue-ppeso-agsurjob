@@ -260,9 +260,9 @@ const {
           <Table v-if="activeTab === 'agusan'">
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
-                <TableHead>Municipality</TableHead>
-                <TableHead class="text-right">Barangays</TableHead>
-                <TableHead class="text-right">Applicants</TableHead>
+                <TableHead class="text-left">Municipality</TableHead>
+                <TableHead class="text-center">Barangays</TableHead>
+                <TableHead class="text-center">Applicants</TableHead>
                 <TableHead class="text-center">Lowland</TableHead>
                 <TableHead class="text-center">Upland</TableHead>
                 <TableHead class="text-center">Wetland</TableHead>
@@ -290,13 +290,13 @@ const {
                   ]"
                   @click="selectMunicipality(row.name)"
                 >
-                  <TableCell class="font-medium whitespace-nowrap">
+                  <TableCell class="text-left font-medium whitespace-nowrap">
                     {{ row.name }}
                   </TableCell>
-                  <TableCell class="text-right tabular-nums text-muted-foreground">
+                  <TableCell class="text-center tabular-nums text-muted-foreground">
                     {{ row.barangays }}
                   </TableCell>
-                  <TableCell class="text-right font-bold tabular-nums text-foreground">
+                  <TableCell class="text-center font-bold tabular-nums text-foreground">
                     {{ row.totalApplicants }}
                   </TableCell>
                   <TableCell class="text-center tabular-nums">
@@ -327,7 +327,7 @@ const {
                     <span v-else class="text-muted-foreground/60">—</span>
                   </TableCell>
                   <TableCell>
-                    <div class="flex flex-wrap items-center gap-1 max-w-50">
+                    <div class="mx-auto flex max-w-50 flex-wrap items-center justify-center gap-1">
                       <Badge
                         v-for="skill in row.topSkills.slice(0, 1)"
                         :key="skill.name"
@@ -392,9 +392,9 @@ const {
           <Table v-else>
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
-                <TableHead>Municipality / City</TableHead>
+                <TableHead class="text-left">Municipality / City</TableHead>
                 <TableHead>Province / Origin</TableHead>
-                <TableHead class="text-right">Applicants</TableHead>
+                <TableHead class="text-center">Applicants</TableHead>
                 <TableHead>Top Skill</TableHead>
                 <TableHead class="text-center">Action</TableHead>
               </TableRow>
@@ -419,7 +419,7 @@ const {
                   ]"
                   @click="selectMunicipality(row.name)"
                 >
-                  <TableCell class="font-medium whitespace-nowrap">
+                  <TableCell class="text-left font-medium whitespace-nowrap">
                     <div class="flex items-center gap-2">
                       <span class="font-semibold text-foreground">{{ row.name }}</span>
                       <Badge variant="outline" class="text-[9px] px-1.5 py-0 font-normal text-muted-foreground border-border/80">
@@ -432,11 +432,11 @@ const {
                       {{ row.province }}
                     </Badge>
                   </TableCell>
-                  <TableCell class="text-right font-bold tabular-nums text-foreground">
+                  <TableCell class="text-center font-bold tabular-nums text-foreground">
                     {{ row.totalApplicants }}
                   </TableCell>
                   <TableCell>
-                    <div class="flex flex-wrap items-center gap-1 max-w-60">
+                    <div class="mx-auto flex max-w-60 flex-wrap items-center justify-center gap-1">
                       <Badge
                         v-for="skill in row.topSkills.slice(0, 1)"
                         :key="skill.name"

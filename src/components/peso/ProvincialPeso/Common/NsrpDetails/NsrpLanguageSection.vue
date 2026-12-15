@@ -77,7 +77,7 @@ const {
           <Table>
             <TableHeader class="bg-muted/40">
               <TableRow>
-                <TableHead class="text-[10px] font-semibold h-7 py-1">Language / Dialect</TableHead>
+                <TableHead class="text-[10px] font-semibold h-7 py-1 text-left">Language / Dialect</TableHead>
                 <TableHead class="text-[10px] font-semibold h-7 py-1 text-center">Read</TableHead>
                 <TableHead class="text-[10px] font-semibold h-7 py-1 text-center">Write</TableHead>
                 <TableHead class="text-[10px] font-semibold h-7 py-1 text-center">Speak</TableHead>
@@ -90,7 +90,7 @@ const {
                 :key="idx"
                 class="text-xs"
               >
-                <TableCell class="py-1.5 font-medium">{{ lang.language }}</TableCell>
+                <TableCell class="py-1.5 text-left font-medium">{{ lang.language }}</TableCell>
                 <TableCell class="py-1.5 text-center">
                   <CheckCircle2 v-if="lang.read" class="h-3.5 w-3.5 text-emerald-500 mx-auto" />
                   <span v-else class="text-muted-foreground text-[10px]">-</span>
@@ -140,17 +140,17 @@ const {
           <Table>
             <TableHeader class="bg-muted/40">
               <TableRow>
-                <TableHead class="text-[10px] font-semibold h-7 py-1">Language</TableHead>
+                <TableHead class="text-[10px] font-semibold h-7 py-1 text-left">Language</TableHead>
                 <TableHead class="text-[10px] font-semibold h-7 py-1 text-center w-10">R</TableHead>
                 <TableHead class="text-[10px] font-semibold h-7 py-1 text-center w-10">W</TableHead>
                 <TableHead class="text-[10px] font-semibold h-7 py-1 text-center w-10">S</TableHead>
                 <TableHead class="text-[10px] font-semibold h-7 py-1 text-center w-10">U</TableHead>
-                <TableHead class="text-[10px] font-semibold h-7 py-1 text-right w-8"></TableHead>
+                <TableHead class="text-[10px] font-semibold h-7 py-1 text-center w-8"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow v-for="(lang, idx) in editLanguageProficiencies" :key="idx">
-                <TableCell class="py-1.5 font-medium text-xs">{{ lang.language }}</TableCell>
+                <TableCell class="py-1.5 text-left font-medium text-xs">{{ lang.language }}</TableCell>
                 <TableCell class="py-1.5 text-center">
                   <input type="checkbox" v-model="lang.read" class="h-3.5 w-3.5 rounded accent-primary text-primary cursor-pointer" />
                 </TableCell>
@@ -163,7 +163,7 @@ const {
                 <TableCell class="py-1.5 text-center">
                   <input type="checkbox" v-model="lang.understand" class="h-3.5 w-3.5 rounded accent-primary text-primary cursor-pointer" />
                 </TableCell>
-                <TableCell class="py-1.5 text-right">
+                <TableCell class="py-1.5 text-center">
                   <Button
                     variant="ghost"
                     size="sm"

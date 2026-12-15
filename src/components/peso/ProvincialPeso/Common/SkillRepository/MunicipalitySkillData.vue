@@ -129,7 +129,7 @@ const {
           <Table>
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
-                <TableHead class="pl-4">Skill</TableHead>
+                <TableHead class="pl-4 text-left">Skill</TableHead>
                 <TableHead class="hidden sm:table-cell">Source</TableHead>
                 <TableHead class="w-1/2 pr-4">Applicants</TableHead>
               </TableRow>
@@ -145,15 +145,15 @@ const {
                 @click="toggleSkillFilter(row.name)"
                 @keydown.enter.prevent="toggleSkillFilter(row.name)"
               >
-                <TableCell class="pl-4">
+                <TableCell class="pl-4 text-left">
                   <p :class="['text-sm', selectedSkill === row.name ? 'font-semibold' : 'font-medium']">{{ row.name }}</p>
                   <p class="text-xs text-muted-foreground sm:hidden">{{ row.sourceLabel }}</p>
                 </TableCell>
                 <TableCell class="hidden text-xs text-muted-foreground sm:table-cell">{{ row.sourceLabel }}</TableCell>
                 <TableCell class="pr-4">
-                  <div class="flex items-center gap-3">
+                  <div class="flex items-center gap-3 justify-center">
                     <Progress :model-value="row.barPercent" class="h-2 flex-1" />
-                    <span class="w-8 text-right text-sm font-semibold tabular-nums">{{ row.count }}</span>
+                    <span class="w-8 text-center text-sm font-semibold tabular-nums">{{ row.count }}</span>
                   </div>
                 </TableCell>
               </TableRow>
@@ -264,9 +264,9 @@ const {
           <Table>
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
-                <TableHead>Barangay</TableHead>
+                <TableHead class="text-left">Barangay</TableHead>
                 <TableHead class="text-center">LPII Classification</TableHead>
-                <TableHead class="text-right">Applicants</TableHead>
+                <TableHead class="text-center">Applicants</TableHead>
                 <TableHead>Top Skills</TableHead>
               </TableRow>
             </TableHeader>
@@ -279,7 +279,7 @@ const {
 
               <template v-else-if="filteredBarangays.length > 0">
                 <TableRow v-for="b in filteredBarangays" :key="b.name">
-                  <TableCell class="font-medium text-foreground">
+                  <TableCell class="text-left font-medium text-foreground">
                     {{ b.name }}
                   </TableCell>
                   <TableCell class="text-center">
@@ -290,11 +290,11 @@ const {
                       <span>{{ getLpiiBadgeProps(b.lpiiTag).label }}</span>
                     </Badge>
                   </TableCell>
-                  <TableCell class="text-right font-bold tabular-nums">
+                  <TableCell class="text-center font-bold tabular-nums">
                     {{ b.applicantsCount }}
                   </TableCell>
                   <TableCell>
-                    <div class="flex flex-wrap gap-1 max-w-50">
+                    <div class="mx-auto flex max-w-50 flex-wrap justify-center gap-1">
                       <Badge
                         v-for="s in b.topSkills"
                         :key="s.name"
@@ -353,7 +353,7 @@ const {
           <Table>
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
-                <TableHead>Applicant Name</TableHead>
+                <TableHead class="text-left">Applicant Name</TableHead>
                 <TableHead>Barangay</TableHead>
                 <TableHead>Skills</TableHead>
                 <TableHead class="text-center">Action</TableHead>
@@ -368,7 +368,7 @@ const {
 
               <template v-else-if="applicants.length > 0">
                 <TableRow v-for="app in applicants" :key="app.id" :class="isApplicantsLoading ? 'opacity-60' : ''">
-                  <TableCell>
+                  <TableCell class="text-left">
                     <div class="font-medium text-foreground text-xs leading-tight">
                       {{ app.fullName }}
                     </div>
@@ -387,7 +387,7 @@ const {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div class="flex flex-wrap gap-1 max-w-55">
+                    <div class="mx-auto flex max-w-55 flex-wrap justify-center gap-1">
                       <Badge
                         v-for="s in app.skillNames"
                         :key="s"

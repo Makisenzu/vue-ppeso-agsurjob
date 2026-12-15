@@ -144,12 +144,12 @@ const {
           <Table>
             <TableHeader class="bg-muted/40">
               <TableRow>
-                <TableHead>Endorsed</TableHead>
+                <TableHead class="text-left">Endorsed</TableHead>
                 <TableHead>For</TableHead>
                 <TableHead v-if="!isMunicipal">Municipality</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead class="text-right">Actions</TableHead>
+                <TableHead class="text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -167,7 +167,7 @@ const {
 
               <template v-else>
               <TableRow v-for="row in rows" :key="row.id" class="align-top">
-                <TableCell class="max-w-72 py-3">
+                <TableCell class="max-w-72 py-3 text-left">
                   <div class="grid gap-0.5">
                     <span class="truncate font-medium">{{ row.subject_name }}</span>
                     <span class="truncate text-xs text-muted-foreground">
@@ -189,8 +189,8 @@ const {
                   </span>
                   <span v-if="row.remarks" class="mt-1 block text-xs text-muted-foreground">{{ row.remarks }}</span>
                 </TableCell>
-                <TableCell class="py-3 text-right">
-                  <div class="flex items-center justify-end gap-1">
+                <TableCell class="py-3 text-center">
+                  <div class="flex items-center justify-center gap-1">
                     <Button v-if="canReview(row)" size="sm" class="h-8 cursor-pointer" @click="openReview(row, 'accepted')">
                       <Check class="size-4 shrink-0" />
                       Accept

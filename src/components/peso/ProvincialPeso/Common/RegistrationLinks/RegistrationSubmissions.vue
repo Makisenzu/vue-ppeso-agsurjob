@@ -76,7 +76,7 @@ const {
         <Table>
           <TableHeader>
             <TableRow class="bg-muted/40 hover:bg-muted/40">
-              <TableHead class="min-w-52 px-4">Jobseeker</TableHead>
+              <TableHead class="min-w-52 px-4 text-left">Jobseeker</TableHead>
               <TableHead class="text-center">Date of Birth</TableHead>
               <TableHead class="text-center">Address</TableHead>
               <TableHead class="text-center">Contact</TableHead>
@@ -110,7 +110,7 @@ const {
             </TableRow>
 
             <TableRow v-for="row in rows" v-else :key="row.id" class="cursor-pointer" @click="openForm(row)">
-              <TableCell class="px-4">
+              <TableCell class="px-4 text-left">
                 <div class="flex flex-col">
                   <span class="text-sm font-medium">{{ fullName(row) }}</span>
                   <span class="text-xs text-muted-foreground">{{ row.sex || '—' }}</span>
@@ -118,7 +118,7 @@ const {
               </TableCell>
               <TableCell class="text-center text-sm whitespace-nowrap">{{ formatDate(row.date_of_birth) }}</TableCell>
               <TableCell class="text-center text-sm">
-                <div class="flex flex-col">
+                <div class="flex flex-col items-center">
                   <span>{{ row.municipality || '—' }}</span>
                   <span v-if="row.barangay" class="text-xs text-muted-foreground">Brgy. {{ row.barangay }}</span>
                 </div>

@@ -413,7 +413,7 @@ const {
                     </template>
                   </Checkbox>
                 </TableHead>
-                <TableHead class="w-60 text-xs font-semibold">Applicant Profile</TableHead>
+                <TableHead class="w-60 text-left text-xs font-semibold">Applicant Profile</TableHead>
                 <TableHead class="text-center text-xs font-semibold">Sex & Age</TableHead>
                 <TableHead class="text-center text-xs font-semibold">Municipality</TableHead>
                 <TableHead class="text-center text-xs font-semibold">Programs & Categories</TableHead>
@@ -454,7 +454,7 @@ const {
                   </TableCell>
 
                   <!-- Applicant Profile -->
-                  <TableCell class="py-3">
+                  <TableCell class="py-3 text-left">
                     <div class="flex items-center gap-3">
                       <div class="flex flex-col min-w-0">
                         <span class="font-semibold text-xs sm:text-sm text-foreground truncate">
@@ -477,7 +477,7 @@ const {
                   <!-- Location -->
                   <TableCell class="py-3 text-center">
                     <div class="flex flex-col items-center text-xs">
-                      <span class="font-medium text-foreground flex items-center gap-1">
+                      <span class="font-medium text-foreground flex items-center gap-1 justify-center">
                         <MapPin class="h-3 w-3 text-muted-foreground shrink-0" />
                         {{ applicant.address.municipality }}
                       </span>

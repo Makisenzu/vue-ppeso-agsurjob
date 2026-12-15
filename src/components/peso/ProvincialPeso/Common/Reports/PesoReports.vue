@@ -84,7 +84,7 @@ const { search, groups, noMatches, reportRoute, periodLabel, getCard, getSwipeAc
             <Table>
               <TableHeader class="bg-muted/40">
                 <TableRow>
-                  <TableHead>Report</TableHead>
+                  <TableHead class="text-left">Report</TableHead>
                   <TableHead class="w-40 text-center">Period</TableHead>
                   <TableHead class="w-40 text-center">Actions</TableHead>
                 </TableRow>
@@ -94,7 +94,7 @@ const { search, groups, noMatches, reportRoute, periodLabel, getCard, getSwipeAc
                   <TableCell colspan="3" class="h-24 text-center text-sm text-muted-foreground">{{ group.emptyText }}</TableCell>
                 </TableRow>
                 <TableRow v-for="report in group.reports" v-else :key="report.id">
-                  <TableCell class="py-3 font-medium">{{ report.title }}</TableCell>
+                  <TableCell class="py-3 text-left font-medium">{{ report.title }}</TableCell>
                   <TableCell class="py-3 text-center text-sm text-muted-foreground">{{ periodLabel(report) }}</TableCell>
                   <TableCell class="py-3 text-center">
                     <Button variant="outline" size="sm" class="h-8 cursor-pointer" as-child>

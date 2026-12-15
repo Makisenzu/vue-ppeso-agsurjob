@@ -87,7 +87,7 @@ const {
         <Table>
           <TableHeader>
             <TableRow class="bg-muted/40 hover:bg-muted/40">
-              <TableHead class="min-w-56 px-4">Link</TableHead>
+              <TableHead class="min-w-56 px-4 text-left">Link</TableHead>
               <TableHead class="text-center">Status</TableHead>
               <TableHead class="text-center">For Review</TableHead>
               <TableHead class="text-center">Total Forms</TableHead>
@@ -97,7 +97,7 @@ const {
           <TableBody>
             <template v-if="isLoading && links.length === 0">
               <TableRow v-for="n in 4" :key="n">
-                <TableCell class="px-4"><Skeleton class="h-4 w-48" /></TableCell>
+                <TableCell class="px-4 text-left"><Skeleton class="h-4 w-48" /></TableCell>
                 <TableCell v-for="c in 3" :key="c"><Skeleton class="mx-auto h-4 w-12" /></TableCell>
                 <TableCell><Skeleton class="mx-auto h-8 w-40" /></TableCell>
               </TableRow>
@@ -120,7 +120,7 @@ const {
             </TableRow>
 
             <TableRow v-for="link in links" v-else :key="link.id">
-              <TableCell class="px-4">
+              <TableCell class="px-4 text-left">
                 <div class="flex flex-col">
                   <span class="text-sm font-medium">{{ link.label }}</span>
                   <span class="text-xs text-muted-foreground">{{ linkClosingLabel(link.closes_at) }}</span>
