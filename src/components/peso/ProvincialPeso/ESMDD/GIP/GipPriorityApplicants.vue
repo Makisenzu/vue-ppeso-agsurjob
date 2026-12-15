@@ -21,7 +21,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
@@ -50,7 +49,6 @@ const {
   getScoreColorClass,
   getScoreBreakdown,
   getCourseCode,
-  getInitials,
   LPII_CONFIG,
   getPriorityCard,
   getPrioritySwipeActions,
@@ -140,7 +138,7 @@ const kpis = computed(() => [
             <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               v-model="searchQuery"
-              :placeholder="isTownOffice ? 'Search name, course, barangay, code...' : 'Search name, course, municipality, code...'"
+              :placeholder="isTownOffice ? 'Search name, course, barangay...' : 'Search name, course, municipality...'"
               class="pr-9 pl-8"
               aria-label="Search priority applicants"
             />
@@ -211,12 +209,9 @@ const kpis = computed(() => [
                 <TableRow v-for="n in 5" :key="`skeleton-${n}`">
                   <TableCell><Skeleton class="mx-auto size-6 rounded-full" /></TableCell>
                   <TableCell>
-                    <div class="flex items-center gap-2.5">
-                      <Skeleton class="size-8 rounded-full" />
-                      <div class="space-y-1.5">
-                        <Skeleton class="h-4 w-32" />
-                        <Skeleton class="h-3 w-20" />
-                      </div>
+                    <div class="space-y-1.5">
+                      <Skeleton class="h-4 w-32" />
+                      <Skeleton class="h-3 w-20" />
                     </div>
                   </TableCell>
                   <TableCell><Skeleton class="mx-auto h-4 w-24" /></TableCell>
@@ -258,18 +253,11 @@ const kpis = computed(() => [
                   </TableCell>
 
                   <TableCell>
-                    <div class="flex items-center gap-2.5">
-                      <Avatar class="size-8 shrink-0 border">
-                        <AvatarFallback class="text-xs font-semibold">
-                          {{ getInitials(record.fullName) }}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div class="flex min-w-0 flex-col">
-                        <span class="truncate text-sm font-medium">{{ record.fullName }}</span>
-                        <span class="text-xs text-muted-foreground">
-                          <span class="font-mono">{{ record.code }}</span> · {{ record.gender }}<template v-if="record.age"> · {{ record.age }} y.o.</template>
-                        </span>
-                      </div>
+                    <div class="flex min-w-0 flex-col">
+                      <span class="truncate text-sm font-medium">{{ record.fullName }}</span>
+                      <span class="text-xs text-muted-foreground">
+                        {{ record.gender }}<template v-if="record.age"> · {{ record.age }} y.o.</template>
+                      </span>
                     </div>
                   </TableCell>
 
