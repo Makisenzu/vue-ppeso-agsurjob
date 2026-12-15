@@ -9,6 +9,7 @@ import { useGipStore } from '@/stores/peso/provincialPeso/gipStore'
 import { LPII_CONFIG, getInitials } from '@/helpers/peso/provincialPeso/gipHelper'
 import type { GipPriorityApplicantRecord } from '@/types/peso/provincialPeso/gip'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useReferenceListStore } from '@/stores/common/referenceListStore'
 
 export function useGipPriorityApplicants() {
   const { pesoRoute } = usePesoScope()
@@ -18,6 +19,18 @@ export function useGipPriorityApplicants() {
   // One page of the ranking at a time; the ranking, filters and totals run in the database (migration 164)
   const { priorityApplicants, priorityTotal, prioritySummary, isPriorityLoading } = storeToRefs(store)
   const { fetchPriorityApplicants, exportPriorityCsv } = store
+
+  // Course codes come from the course reference list (bounded, loaded once per session)
+  const referenceLists = useReferenceListStore()
+  const courseCodes = computed(() => {
+    const codes = new Map<string, string>()
+    for (const course of referenceLists.courses) {
+      if (course.abbreviation?.trim()) codes.set(course.name.trim().toLowerCase(), course.abbreviation.trim())
+    }
+    return codes
+  })
+  /** The course's code (e.g. BSIT), or the name as typed when the course has none */
+  const getCourseCode = (course: string) => courseCodes.value.get(course.trim().toLowerCase()) ?? course
 
   // ─── Filter & Pagination State ───
   const searchQuery = ref('')
@@ -121,6 +134,7 @@ export function useGipPriorityApplicants() {
   ]
 
   onMounted(async () => {
+    void referenceLists.loadReferenceLists()
     await loadPage()
   })
 
@@ -167,6 +181,7 @@ export function useGipPriorityApplicants() {
     getRankBadgeClass,
     getScoreColorClass,
     getScoreBreakdown,
+    getCourseCode,
     getInitials,
     LPII_CONFIG,
   }

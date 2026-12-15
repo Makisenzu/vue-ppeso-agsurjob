@@ -49,6 +49,7 @@ const {
   getRankBadgeClass,
   getScoreColorClass,
   getScoreBreakdown,
+  getCourseCode,
   getInitials,
   LPII_CONFIG,
   getPriorityCard,
@@ -285,7 +286,7 @@ const kpis = computed(() => [
                   </TableCell>
 
                   <TableCell class="text-center">
-                    <span class="mx-auto block max-w-50 truncate text-sm" :title="record.course">{{ record.course }}</span>
+                    <span class="mx-auto block max-w-50 truncate text-sm" :title="record.course">{{ getCourseCode(record.course) }}</span>
                   </TableCell>
 
                   <TableCell>
