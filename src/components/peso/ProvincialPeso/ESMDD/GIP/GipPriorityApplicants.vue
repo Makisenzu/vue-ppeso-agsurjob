@@ -197,7 +197,8 @@ const kpis = computed(() => [
               <TableRow class="bg-muted/40 hover:bg-muted/40">
                 <TableHead class="w-16 text-center">Rank</TableHead>
                 <TableHead class="min-w-50">Applicant</TableHead>
-                <TableHead class="text-center">{{ isTownOffice ? 'Barangay & LPII' : 'Municipality & LPII' }}</TableHead>
+                <TableHead class="text-center">{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
+                <TableHead class="text-center">LPII</TableHead>
                 <TableHead class="text-center">Course</TableHead>
                 <TableHead class="w-40 text-center">Priority Score</TableHead>
                 <TableHead class="text-center">Actions</TableHead>
@@ -215,6 +216,7 @@ const kpis = computed(() => [
                     </div>
                   </TableCell>
                   <TableCell><Skeleton class="mx-auto h-4 w-24" /></TableCell>
+                  <TableCell><Skeleton class="mx-auto h-5 w-16 rounded-full" /></TableCell>
                   <TableCell><Skeleton class="mx-auto h-4 w-32" /></TableCell>
                   <TableCell><Skeleton class="mx-auto h-4 w-28" /></TableCell>
                   <TableCell><Skeleton class="mx-auto h-8 w-20" /></TableCell>
@@ -223,7 +225,7 @@ const kpis = computed(() => [
 
               <!-- Empty -->
               <TableRow v-else-if="priorityTotal === 0" class="hover:bg-transparent">
-                <TableCell colspan="6" class="p-0 whitespace-normal">
+                <TableCell colspan="7" class="p-0 whitespace-normal">
                   <Empty class="py-10">
                     <EmptyHeader>
                       <EmptyTitle>No priority applicants found</EmptyTitle>
@@ -262,15 +264,16 @@ const kpis = computed(() => [
                   </TableCell>
 
                   <TableCell class="text-center">
-                    <div class="flex flex-col items-center gap-1">
+                    <div class="flex flex-col items-center">
                       <span v-if="!isTownOffice" class="text-sm">{{ record.municipality }}</span>
-                      <div class="flex items-center gap-1.5">
-                        <Badge variant="outline" :class="LPII_CONFIG[record.lpiiTag]?.badgeClass">
-                          {{ LPII_CONFIG[record.lpiiTag]?.label }}
-                        </Badge>
-                        <span class="truncate text-xs text-muted-foreground">{{ record.barangay }}</span>
-                      </div>
+                      <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ record.barangay }}</span>
                     </div>
+                  </TableCell>
+
+                  <TableCell class="text-center">
+                    <Badge variant="outline" :class="LPII_CONFIG[record.lpiiTag]?.badgeClass">
+                      {{ LPII_CONFIG[record.lpiiTag]?.label }}
+                    </Badge>
                   </TableCell>
 
                   <TableCell class="text-center">
