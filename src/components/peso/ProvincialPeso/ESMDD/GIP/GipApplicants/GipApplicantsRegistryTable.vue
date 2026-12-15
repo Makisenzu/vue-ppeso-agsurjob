@@ -114,6 +114,10 @@ const { isTownOffice } = useTownScope()
               <TooltipContent>Download this list (CSV)</TooltipContent>
             </Tooltip>
           </TooltipProvider>
+          <Button size="sm" class="cursor-pointer" @click="handleUploadBatchClick">
+            <UploadCloud class="size-4 shrink-0" />
+            Upload Batch
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -123,10 +127,6 @@ const { isTownOffice } = useTownScope()
           >
             <RefreshCw :class="['size-4 shrink-0', isLoading && 'animate-spin']" />
             {{ isLoading ? 'Refreshing...' : 'Refresh' }}
-          </Button>
-          <Button size="sm" class="cursor-pointer" @click="handleUploadBatchClick">
-            <UploadCloud class="size-4 shrink-0" />
-            Upload Batch
           </Button>
           <input
             :ref="setFileInputRef"
