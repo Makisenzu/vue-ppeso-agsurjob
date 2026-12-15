@@ -29,8 +29,8 @@ export function useLinkRegistration() {
   // Cloudflare Turnstile, the same widget as sign-in; the Edge Function checks the token
   const { isEnabled: isCaptchaEnabled, token: captchaToken, resetKey: captchaResetKey, reset: resetCaptcha } = useCaptcha()
 
-  /** A Municipal PESO's link is for its own town: its name, as the office account has it */
-  const requiredTown = computed(() => (link.value && !link.value.isProvincial ? link.value.officeName : null))
+  /** A Municipal PESO's town, as its account has it: the address starts there (anyone may pick another town) */
+  const officeTown = computed(() => (link.value && !link.value.isProvincial ? link.value.officeName : null))
 
   async function sendForm(payload: RegistrationPayload) {
     sendError.value = null
@@ -64,7 +64,7 @@ export function useLinkRegistration() {
   }
 
   const page = useApplicantNewEntryPage({
-    publicForm: { requiredTown: () => requiredTown.value, onSubmit: sendForm },
+    publicForm: { onSubmit: sendForm },
   })
 
   // Phones show the open step and a progress bar instead of the full step list
@@ -73,7 +73,7 @@ export function useLinkRegistration() {
 
   // A town's link: start the address on that town
   watch(
-    [requiredTown, page.psgcCities],
+    [officeTown, page.psgcCities],
     ([town, cities]) => {
       if (!town || page.selectedCity.value) return
       const match = (cities as { code: string; name: string }[]).find((city) => isSamePlace(city.name, town))
@@ -118,7 +118,6 @@ export function useLinkRegistration() {
     isCaptchaEnabled,
     captchaToken,
     captchaResetKey,
-    requiredTown,
     registerAnother,
     currentStepTitle,
     progressPercent,

@@ -49,7 +49,6 @@ const SUBMIT_ERRORS: Record<string, [number, string]> = {
   link_closed: [410, 'This registration link is closed. Ask the PESO office for a new link.'],
   rate_limited: [429, 'Too many forms were sent through this link in the last hour. Please try again later.'],
   already_submitted: [409, 'A form with this name and birthdate is already waiting for review. The PESO office will contact you.'],
-  outside_town: [422, 'This link is only for residents of the town of the PESO office that shared it. Pick your town, or ask your own town’s PESO office for its link.'],
   invalid_form: [422, 'Some required details are missing or invalid: name, birthdate, town, barangay and contact number.'],
 }
 

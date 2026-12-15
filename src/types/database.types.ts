@@ -264,6 +264,7 @@ export type Database = {
           employment_status: string | null
           employment_type: string | null
           entered_by: string
+          entered_by_office: string | null
           first_name: string
           former_ofw_country: string | null
           former_ofw_return_date: string | null
@@ -325,6 +326,7 @@ export type Database = {
           employment_status?: string | null
           employment_type?: string | null
           entered_by?: string
+          entered_by_office?: string | null
           first_name: string
           former_ofw_country?: string | null
           former_ofw_return_date?: string | null
@@ -379,6 +381,7 @@ export type Database = {
           employment_status?: string | null
           employment_type?: string | null
           entered_by?: string
+          entered_by_office?: string | null
           first_name?: string
           former_ofw_country?: string | null
           former_ofw_return_date?: string | null
@@ -1111,6 +1114,7 @@ export type Database = {
           employment_status: string | null
           employment_type: string | null
           entered_by: string
+          entered_by_office: string | null
           first_name: string
           former_ofw_country: string | null
           former_ofw_return_date: string | null
