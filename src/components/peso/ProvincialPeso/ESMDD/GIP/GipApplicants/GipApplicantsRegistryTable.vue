@@ -2,7 +2,6 @@
 // GipApplicants.vue — registry table: filters, bulk actions, rows (mobile cards / desktop table) and pagination
 import SearchSelect from '@/components/SearchSelect.vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -39,8 +38,6 @@ const {
   toggleSelectAll,
   toggleSelectApplicant,
   clearSelection,
-  getInitials,
-  getApplicantAvatar,
   getApplicantDocuments,
   resetFilters,
   openApplicantDetails,
@@ -223,16 +220,7 @@ const { isTownOffice } = useTownScope()
         @toggle="(applicant, value) => toggleSelectApplicant(applicant.id, value)"
         @toggle-all="toggleSelectAll"
       >
-        <template #default="{ item: applicant, card }">
-          <Avatar class="size-9 shrink-0 border">
-            <AvatarImage
-              v-if="getApplicantAvatar(applicant)"
-              :src="getApplicantAvatar(applicant)!"
-              :alt="applicant.fullName"
-              class="object-cover"
-            />
-            <AvatarFallback class="text-xs font-semibold">{{ getInitials(applicant.fullName) }}</AvatarFallback>
-          </Avatar>
+        <template #default="{ card }">
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-medium">{{ card.title }}</p>
             <p class="truncate text-xs text-muted-foreground">{{ card.subtitle }}</p>
@@ -285,12 +273,9 @@ const { isTownOffice } = useTownScope()
               <TableRow v-for="n in 5" :key="`skeleton-${n}`">
                 <TableCell class="px-4"><Skeleton class="mx-auto size-4" /></TableCell>
                 <TableCell>
-                  <div class="flex items-center gap-2.5">
-                    <Skeleton class="size-8 rounded-full" />
-                    <div class="space-y-1.5">
-                      <Skeleton class="h-4 w-32" />
-                      <Skeleton class="h-3 w-20" />
-                    </div>
+                  <div class="space-y-1.5">
+                    <Skeleton class="h-4 w-32" />
+                    <Skeleton class="h-3 w-20" />
                   </div>
                 </TableCell>
                 <TableCell v-for="c in 5" :key="c"><Skeleton class="h-4 w-20" /></TableCell>
@@ -313,22 +298,9 @@ const { isTownOffice } = useTownScope()
                 </TableCell>
 
                 <TableCell>
-                  <div class="flex items-center gap-2.5">
-                    <Avatar class="size-8 border">
-                      <AvatarImage
-                        v-if="getApplicantAvatar(applicant)"
-                        :src="getApplicantAvatar(applicant)!"
-                        :alt="applicant.fullName"
-                        class="object-cover"
-                      />
-                      <AvatarFallback class="text-xs font-semibold">
-                        {{ getInitials(applicant.fullName) }}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div class="flex min-w-0 flex-col">
-                      <span class="truncate text-sm font-medium">{{ applicant.fullName }}</span>
-                      <span class="text-xs text-muted-foreground">{{ applicant.gender }}</span>
-                    </div>
+                  <div class="flex min-w-0 flex-col">
+                    <span class="truncate text-sm font-medium">{{ applicant.fullName }}</span>
+                    <span class="text-xs text-muted-foreground">{{ applicant.gender }}</span>
                   </div>
                 </TableCell>
 
