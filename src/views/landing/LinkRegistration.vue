@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, CheckCircle2, Link2Off, Loader2, Send } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, CheckCircle2, Link2Off, Loader2, Phone, Send, UserPlus } from '@lucide/vue'
 import CaptchaWidget from '@/components/CaptchaWidget.vue'
 import NewEntryStepper from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryStepper.vue'
 import NewEntryPersonalStep from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryPersonalStep.vue'
@@ -22,6 +22,8 @@ const {
   isLoadingLink,
   linkError,
   isSubmitted,
+  sent,
+  officeLabel,
   sendError,
   consent,
   website,
@@ -61,21 +63,70 @@ const { steps, currentStep, nextStep, prevStep, handleSubmit, isFormSubmitting }
         <EmptyHeader>
           <EmptyMedia variant="icon"><Link2Off /></EmptyMedia>
           <EmptyTitle>This link is closed</EmptyTitle>
-          <EmptyDescription>Ask {{ link.officeName }} for a new link, or register at their office.</EmptyDescription>
+          <EmptyDescription>Ask {{ officeLabel }} for a new link, or register at their office.</EmptyDescription>
         </EmptyHeader>
       </Empty>
 
-      <Empty v-else-if="isSubmitted" class="border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon"><CheckCircle2 class="text-success" /></EmptyMedia>
-          <EmptyTitle>Form sent</EmptyTitle>
-          <EmptyDescription>
-            {{ link.officeName }} will review it and add you to the jobseeker registry. They may call the contact
-            number you gave.
-          </EmptyDescription>
-        </EmptyHeader>
-        <Button variant="outline" class="cursor-pointer" @click="registerAnother">Register another person</Button>
-      </Empty>
+      <section
+        v-else-if="isSubmitted"
+        class="mx-auto flex w-full max-w-lg flex-col items-center gap-6 py-2 text-center sm:gap-8 sm:py-8"
+        aria-live="polite"
+      >
+        <div class="flex size-16 items-center justify-center rounded-full bg-success/10 ring-8 ring-success/5 sm:size-20">
+          <CheckCircle2 class="size-8 text-success sm:size-10" />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h1 class="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+            {{ sent?.firstName ? `Thank you, ${sent.firstName}!` : 'Form sent' }}
+          </h1>
+          <p class="text-pretty text-muted-foreground">Your registration was sent to {{ officeLabel }}.</p>
+        </div>
+
+        <Card class="w-full gap-0 py-0 text-left">
+          <CardContent class="p-0">
+            <h2 class="border-b px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:px-5">
+              What happens next
+            </h2>
+            <ol class="divide-y">
+              <li class="flex gap-3 px-4 py-4 sm:px-5">
+                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">1</span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-sm font-medium">{{ officeLabel }} reviews your form</span>
+                  <span class="text-sm text-muted-foreground">Staff check your details before adding you to the registry.</span>
+                </div>
+              </li>
+              <li class="flex gap-3 px-4 py-4 sm:px-5">
+                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">2</span>
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <span class="text-sm font-medium">They may call you</span>
+                  <span v-if="sent?.contactNumber" class="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Phone class="size-3.5 shrink-0" />
+                    <span class="font-mono tabular-nums">{{ sent.contactNumber }}</span>
+                  </span>
+                  <span v-else class="text-sm text-muted-foreground">On the contact number you gave.</span>
+                </div>
+              </li>
+              <li class="flex gap-3 px-4 py-4 sm:px-5">
+                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">3</span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-sm font-medium">You join the jobseeker registry</span>
+                  <span class="text-sm text-muted-foreground">The office can then refer you to job openings and programs.</span>
+                </div>
+              </li>
+            </ol>
+          </CardContent>
+        </Card>
+
+        <p class="text-pretty text-xs text-muted-foreground">
+          Gave a wrong detail? Tell {{ officeLabel }} when they call, or visit their office.
+        </p>
+
+        <Button variant="outline" class="h-11 w-full cursor-pointer sm:h-9 sm:w-auto" @click="registerAnother">
+          <UserPlus class="size-4 shrink-0" />
+          Register another person
+        </Button>
+      </section>
 
       <div v-else class="flex flex-col gap-4 sm:gap-6">
         <header>

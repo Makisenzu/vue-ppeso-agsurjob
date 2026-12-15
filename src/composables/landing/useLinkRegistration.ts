@@ -31,6 +31,14 @@ export function useLinkRegistration() {
 
   /** A Municipal PESO's town, as its account has it: the address starts there (anyone may pick another town) */
   const officeTown = computed(() => (link.value && !link.value.isProvincial ? link.value.officeName : null))
+  /** The office in words: a Municipal PESO's link carries only its town ("San Francisco" → "San Francisco PESO") */
+  const officeLabel = computed(() => {
+    if (!link.value || link.value.isProvincial) return 'Provincial PESO'
+    const name = link.value.officeName.trim()
+    return /\bpeso\b/i.test(name) ? name : `${name} PESO`
+  })
+  /** Who was just registered, for the confirmation (the form is reset for the next person) */
+  const sent = ref<{ firstName: string; contactNumber: string | null } | null>(null)
 
   async function sendForm(payload: RegistrationPayload) {
     sendError.value = null
@@ -54,6 +62,10 @@ export function useLinkRegistration() {
         consent: consent.value,
         website: website.value,
       })
+      sent.value = {
+        firstName: payload.first_name?.trim() || '',
+        contactNumber: payload.contact_numbers?.find((n) => n?.trim())?.trim() ?? null,
+      }
       isSubmitted.value = true
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (error) {
@@ -101,6 +113,7 @@ export function useLinkRegistration() {
     website.value = ''
     sendError.value = null
     isSubmitted.value = false
+    sent.value = null
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -112,6 +125,8 @@ export function useLinkRegistration() {
     isLoadingLink,
     linkError,
     isSubmitted,
+    sent,
+    officeLabel,
     sendError,
     consent,
     website,
