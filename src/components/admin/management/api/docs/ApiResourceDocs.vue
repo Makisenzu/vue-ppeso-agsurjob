@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ChevronDown } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -7,7 +9,7 @@ import ApiCodeBlock from './ApiCodeBlock.vue'
 import ApiCodeLanguagePicker from './ApiCodeLanguagePicker.vue'
 import { useApiResourceDocs } from '@/composables/admin/useApiResourceDocs'
 
-const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage, isLoading, notFound } = useApiResourceDocs()
+const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage, isLoading, notFound, notShared } = useApiResourceDocs()
 </script>
 
 <template>
@@ -19,8 +21,8 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
 
   <Empty v-else-if="notFound || !header" class="border">
     <EmptyHeader>
-      <EmptyTitle>Resource not found</EmptyTitle>
-      <EmptyDescription>No table by this name.</EmptyDescription>
+      <EmptyTitle>{{ notShared ? 'Not shared with this key' : 'Resource not found' }}</EmptyTitle>
+      <EmptyDescription>{{ notShared ? 'Grant it on the key to add it to these docs.' : 'No table by this name.' }}</EmptyDescription>
     </EmptyHeader>
   </Empty>
 
@@ -77,43 +79,48 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
         <ApiCodeLanguagePicker :model-value="codeLanguage" :options="codeLanguages" @update:model-value="setCodeLanguage" />
       </div>
 
-      <div v-for="endpoint in endpoints" :id="endpoint.id" :key="endpoint.id" class="flex scroll-mt-6 flex-col gap-3 rounded-lg border bg-card p-4">
-        <div class="flex min-w-0 flex-wrap items-center gap-2">
+      <Collapsible v-for="endpoint in endpoints" :id="endpoint.id" :key="endpoint.id" class="group scroll-mt-6 rounded-lg border bg-card">
+        <CollapsibleTrigger
+          class="flex w-full min-w-0 items-center gap-2 rounded-lg p-4 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <Badge variant="outline" class="font-mono" :class="endpoint.methodClass">{{ endpoint.method }}</Badge>
-          <code class="break-all font-mono text-sm">{{ endpoint.path }}</code>
-        </div>
-        <p class="text-sm">
-          <span class="font-semibold">{{ endpoint.summary }}.</span>
-          <span class="text-muted-foreground"> {{ endpoint.description }}</span>
-        </p>
+          <code class="min-w-0 flex-1 break-all font-mono text-sm">{{ endpoint.path }}</code>
+          <ChevronDown class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+        </CollapsibleTrigger>
+        <CollapsibleContent class="flex flex-col gap-3 px-4 pb-4">
+          <p class="text-sm">
+            <span class="font-semibold">{{ endpoint.summary }}.</span>
+            <span class="text-muted-foreground"> {{ endpoint.description }}</span>
+          </p>
 
-        <div v-if="endpoint.parameters.length" class="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead class="text-left">Parameter</TableHead>
-                <TableHead class="text-center">Type</TableHead>
-                <TableHead class="text-left">Use</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="parameter in endpoint.parameters" :key="`${parameter.in}-${parameter.name}`">
-                <TableCell class="text-left font-mono text-xs">
-                  {{ parameter.name }}<span v-if="parameter.required" class="text-destructive">*</span>
-                </TableCell>
-                <TableCell class="text-center font-mono text-xs text-muted-foreground">{{ parameter.type }}</TableCell>
-                <TableCell class="text-left text-xs">{{ parameter.description }}</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
+          <div v-if="endpoint.parameters.length" class="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="text-left">Parameter</TableHead>
+                  <TableHead class="text-center">Type</TableHead>
+                  <TableHead class="text-left">Use</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="parameter in endpoint.parameters" :key="`${parameter.in}-${parameter.name}`">
+                  <TableCell class="text-left font-mono text-xs">
+                    {{ parameter.name }}<span v-if="parameter.required" class="text-destructive">*</span>
+                  </TableCell>
+                  <TableCell class="text-center font-mono text-xs text-muted-foreground">{{ parameter.type }}</TableCell>
+                  <TableCell class="text-left text-xs">{{ parameter.description }}</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
 
-        <ApiCodeBlock v-if="endpoint.requestBody" :code="endpoint.requestBody" label="Body" />
-        <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          <ApiCodeBlock :code="endpoint.examples[codeLanguage]" label="Request" />
-          <ApiCodeBlock :code="endpoint.response" :label="`Response ${endpoint.responseStatus}`" />
-        </div>
-      </div>
+          <ApiCodeBlock v-if="endpoint.requestBody" :code="endpoint.requestBody" label="Body" />
+          <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <ApiCodeBlock :code="endpoint.examples[codeLanguage]" label="Request" />
+            <ApiCodeBlock :code="endpoint.response" :label="`Response ${endpoint.responseStatus}`" />
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </section>
   </article>
 </template>

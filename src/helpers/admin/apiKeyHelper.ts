@@ -1,4 +1,4 @@
-import type { ApiEndpoint, ApiKeyRow, ApiKeyStatus, ApiMethod, ApiPermission, ApiResource } from '@/types/admin/apiKeys'
+import type { ApiEndpoint, ApiKeyRow, ApiKeyStatus, ApiMethod, ApiPermission, ApiResource, ApiScopedResource } from '@/types/admin/apiKeys'
 
 /** Base address of the public-api Edge Function (migration 151): every route is under the API version, /v1 */
 export const API_BASE_URL = `${String(import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, '')}/functions/v1/public-api/v1`
@@ -12,12 +12,13 @@ export function allowedMethods(resource: ApiResource): ApiMethod[] {
   return resource.primary_key ? ['GET', 'POST', 'PATCH', 'DELETE'] : ['GET', 'POST']
 }
 
-/** Every route the API offers for one table */
-export function endpointsFor(resource: ApiResource): ApiEndpoint[] {
+/** The routes the API offers for one table; `methods` narrows them to what a key was granted */
+export function endpointsFor(resource: ApiResource, methods: readonly ApiMethod[] = allowedMethods(resource)): ApiEndpoint[] {
   const path = `/${resource.schema_name}/${resource.table_name}`
   const byId = `${path}/{${resource.primary_key}}`
   const endpoints: ApiEndpoint[] = []
   for (const method of allowedMethods(resource)) {
+    if (!methods.includes(method)) continue
     if (method === 'GET') {
       endpoints.push({ method, path, summary: 'List rows' })
       if (resource.primary_key) endpoints.push({ method, path: byId, summary: 'Get one row' })
@@ -27,6 +28,27 @@ export function endpointsFor(resource: ApiResource): ApiEndpoint[] {
     if (method === 'DELETE') endpoints.push({ method, path: byId, summary: 'Delete one row' })
   }
   return endpoints
+}
+
+/**
+ * The tables a set of grants reaches, each with its granted methods, in catalog order.
+ * With no grants (null) every table and every method it allows: the full reference admins see.
+ */
+export function scopeCatalog(resources: ApiResource[], permissions: ApiPermission[] | null): ApiScopedResource[] {
+  if (!permissions) return resources.map((resource) => ({ resource, methods: allowedMethods(resource) }))
+  const granted = new Map<string, Set<ApiMethod>>()
+  for (const permission of permissions) {
+    const key = resourceKey(permission.schema, permission.table)
+    granted.set(key, (granted.get(key) ?? new Set()).add(permission.method))
+  }
+  const scoped: ApiScopedResource[] = []
+  for (const resource of resources) {
+    const methods = granted.get(resourceKey(resource.schema_name, resource.table_name))
+    if (!methods) continue
+    const allowed = allowedMethods(resource).filter((method) => methods.has(method))
+    if (allowed.length) scoped.push({ resource, methods: allowed })
+  }
+  return scoped
 }
 
 export function getApiKeyStatus(key: Pick<ApiKeyRow, 'revoked_at' | 'expires_at'>): ApiKeyStatus {

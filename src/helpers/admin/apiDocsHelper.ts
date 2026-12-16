@@ -1,5 +1,14 @@
 import { API_BASE_URL, endpointsFor } from '@/helpers/admin/apiKeyHelper'
-import type { ApiCodeLanguage, ApiColumn, ApiEndpoint, ApiEndpointDoc, ApiParameter, ApiResource } from '@/types/admin/apiKeys'
+import type {
+  ApiCodeLanguage,
+  ApiColumn,
+  ApiEndpoint,
+  ApiEndpointDoc,
+  ApiMethod,
+  ApiParameter,
+  ApiResource,
+  ApiScopedResource,
+} from '@/types/admin/apiKeys'
 
 /** What each schema holds (DATABASE.md §2) */
 export const API_SCHEMA_DESCRIPTIONS: Record<string, string> = {
@@ -183,14 +192,14 @@ function describe(endpoint: ApiEndpoint): string {
   }
 }
 
-/** Full reference for every endpoint of one table */
-export function endpointDocsFor(resource: ApiResource): ApiEndpointDoc[] {
+/** Full reference for the endpoints of one table: all it allows, or only the granted `methods` */
+export function endpointDocsFor(resource: ApiResource, methods?: readonly ApiMethod[]): ApiEndpointDoc[] {
   const pk = resource.primary_key
   const pkColumn = resource.column_details.find((column) => column.name === pk)
   const row = sampleRow(resource)
   const idValue = pkColumn ? sampleValue(pkColumn) : 1
 
-  return endpointsFor(resource).map((endpoint) => {
+  return endpointsFor(resource, methods).map((endpoint) => {
     const byId = endpoint.path.includes('{')
     const url = `${API_BASE_URL}${byId ? endpoint.path.replace(/\{[^}]+\}/, String(idValue)) : endpoint.path}${
       endpoint.method === 'GET' && !byId ? '?limit=10' : ''
@@ -227,10 +236,43 @@ export function endpointDocsFor(resource: ApiResource): ApiEndpointDoc[] {
   })
 }
 
-/** The quick-start call shown on the docs home */
-export function quickStartExamples(): Record<ApiCodeLanguage, string> {
-  return snippets('GET', `${API_BASE_URL}/public/municipalities?limit=5`, null)
+/** The table the guide's examples use: the first one that can be listed, so a key's docs show a call it may make */
+export function exampleResource(scoped: ApiScopedResource[]): ApiResource | null {
+  return scoped.find((item) => item.methods.includes('GET'))?.resource ?? null
 }
 
-export const API_ERROR_EXAMPLE = toJson({ error: 'This key may not GET esmdd.tupad.' })
+const examplePath = (resource: ApiResource | null) =>
+  resource ? `/${resource.schema_name}/${resource.table_name}` : '/public/municipalities'
+
+/** The quick-start call shown on the docs home */
+export function quickStartExamples(resource: ApiResource | null): Record<ApiCodeLanguage, string> {
+  return snippets('GET', `${API_BASE_URL}${examplePath(resource)}?limit=5`, null)
+}
+
+/** The list call shown under "Filters and paging" */
+export function listExample(resource: ApiResource | null): string {
+  const order = resource?.column_details.some((column) => column.name === 'created_at') ? 'created_at' : resource?.primary_key
+  return `GET ${examplePath(resource)}?${order ? `order=${order}.desc&` : ''}limit=100`
+}
+
+/** An error body, named after a table the reader's key has, so the docs don't mention other tables */
+export function errorExample(resource: ApiResource | null): string {
+  const table = resource ? `${resource.schema_name}.${resource.table_name}` : 'public.municipalities'
+  return toJson({ error: `This key may not DELETE ${table}.` })
+}
+
+/** One table's fields as the reference shows them: type, whether POST must send it, notes */
+export function fieldDocsFor(resource: ApiResource) {
+  return resource.column_details.map((column) => ({
+    name: column.name,
+    type: displayType(column),
+    rawType: column.type,
+    isPrimaryKey: column.name === resource.primary_key,
+    // On create: Required, Optional, or Auto (filled in by the system)
+    usage: column.generated ? 'Auto' : isRequiredOnInsert(column) ? 'Required' : 'Optional',
+    notes: [column.description, column.enum_values?.length ? `One of: ${column.enum_values.join(', ')}` : null]
+      .filter(Boolean)
+      .join(' · '),
+  }))
+}
 export const API_LIST_RESPONSE_EXAMPLE = toJson({ data: [{ id: 1, name: 'string' }], count: 120, limit: 50, offset: 0 })

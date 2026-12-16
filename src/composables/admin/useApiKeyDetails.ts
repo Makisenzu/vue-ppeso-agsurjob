@@ -2,6 +2,7 @@ import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 import { useToastAlert } from '@/composables/common/useToastAlert'
+import { useApiDocsDownload } from '@/composables/admin/useApiDocsDownload'
 import { apiKeyService } from '@/services/admin/apiKeyService'
 import { toSafeErrorMessage } from '@/helpers/common/safeErrorMessage'
 import { formatDisplayDate, formatDisplayDateTime } from '@/helpers/common/dateFormatHelper'
@@ -23,6 +24,7 @@ export function useApiKeyDetails() {
   const route = useRoute()
   const toastAlert = useToastAlert()
   const keyId = computed(() => String(route.params.id ?? ''))
+  const { isDownloading, downloadDocs } = useApiDocsDownload()
 
   const key = ref<ApiKeyRow | null>(null)
   const catalogStore = useApiCatalogStore()
@@ -147,5 +149,7 @@ export function useApiKeyDetails() {
     resetPermissions,
     savePermissions,
     revoke,
+    isDownloading,
+    downloadDocs,
   }
 }

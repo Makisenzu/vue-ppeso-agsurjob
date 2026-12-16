@@ -19,6 +19,7 @@ const {
   quickStart,
   routes,
   listParameters,
+  listExample,
   listResponseExample,
   errorExample,
   statusCodes,
@@ -116,7 +117,7 @@ const {
           </TableBody>
         </Table>
       </div>
-      <ApiCodeBlock code="GET /esmdd/tupad?status=Approved&order=created_at.desc&limit=100" label="Example" />
+      <ApiCodeBlock :code="listExample" label="Example" />
       <ApiCodeBlock :code="listResponseExample" label="Response" />
     </section>
 

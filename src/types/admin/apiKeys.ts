@@ -41,6 +41,12 @@ export interface ApiResource {
   description: string | null
 }
 
+/** A table as one key's documentation shows it: only the methods granted to that key */
+export interface ApiScopedResource {
+  resource: ApiResource
+  methods: ApiMethod[]
+}
+
 /** One endpoint a key may call */
 export interface ApiPermission {
   schema: string

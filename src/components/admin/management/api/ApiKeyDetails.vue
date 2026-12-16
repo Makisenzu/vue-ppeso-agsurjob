@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2 } from '@lucide/vue'
+import { Download, Loader2 } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -32,6 +32,8 @@ const {
   resetPermissions,
   savePermissions,
   revoke,
+  isDownloading,
+  downloadDocs,
 } = useApiKeyDetails()
 </script>
 
@@ -59,23 +61,36 @@ const {
           </div>
           <p class="font-mono text-sm text-muted-foreground">{{ details.maskedKey }}</p>
         </div>
-        <AlertDialog v-if="!details.revoked_at">
-          <AlertDialogTrigger as-child>
-            <Button variant="destructive" :disabled="isSaving">Revoke key</Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Revoke this key?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Every call with it is refused from now on. This can't be undone: the system will need a new key.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction class="bg-destructive text-white hover:bg-destructive/90" @click="revoke">Revoke key</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <div class="flex flex-wrap gap-2">
+          <Button
+            v-if="details.isEditable"
+            variant="outline"
+            :disabled="isDownloading || isDirty || !details.permission_count"
+            :title="isDirty ? 'Save the endpoints first' : undefined"
+            @click="downloadDocs(details.id)"
+          >
+            <Loader2 v-if="isDownloading" class="size-4 animate-spin" />
+            <Download v-else class="size-4" />
+            Download docs
+          </Button>
+          <AlertDialog v-if="!details.revoked_at">
+            <AlertDialogTrigger as-child>
+              <Button variant="destructive" :disabled="isSaving">Revoke key</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Revoke this key?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Every call with it is refused from now on. This can't be undone: the system will need a new key.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction class="bg-destructive text-white hover:bg-destructive/90" @click="revoke">Revoke key</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border bg-card p-4 sm:grid-cols-4">

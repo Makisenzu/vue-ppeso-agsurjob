@@ -4,34 +4,44 @@ import { useApiCatalogStore } from '@/stores/admin/apiCatalogStore'
 import { API_BASE_URL, endpointsFor } from '@/helpers/admin/apiKeyHelper'
 import {
   API_CODE_LANGUAGES,
-  API_ERROR_EXAMPLE,
   API_LIST_PARAMETERS,
   API_LIST_RESPONSE_EXAMPLE,
   API_SCHEMA_DESCRIPTIONS,
   API_STATUS_CODES,
+  errorExample,
+  exampleResource,
+  listExample,
   quickStartExamples,
 } from '@/helpers/admin/apiDocsHelper'
 import { useCopyText } from '@/composables/admin/useCopyText'
+import type { ApiMethod } from '@/types/admin/apiKeys'
 
-/** The docs home: the guide, and an index of every resource. */
+const ROUTES: { method: ApiMethod; path: string; summary: string }[] = [
+  { method: 'GET', path: '/{schema}/{table}', summary: 'List rows' },
+  { method: 'GET', path: '/{schema}/{table}/{id}', summary: 'Get one row' },
+  { method: 'POST', path: '/{schema}/{table}', summary: 'Create rows' },
+  { method: 'PATCH', path: '/{schema}/{table}/{id}', summary: 'Update one row' },
+  { method: 'DELETE', path: '/{schema}/{table}/{id}', summary: 'Delete one row' },
+]
+
+/** The docs home: the guide, and an index of the resources in scope (all, or one key's). */
 export function useApiDocsOverview() {
   const catalogStore = useApiCatalogStore()
-  const { resources, isLoading, codeLanguage } = storeToRefs(catalogStore)
+  const { scopedResources, isLoading, isScopeLoading, codeLanguage } = storeToRefs(catalogStore)
   const { isCopied: isBaseUrlCopied, copy } = useCopyText()
 
-  const quickStart = quickStartExamples()
+  const example = computed(() => exampleResource(scopedResources.value))
+  const quickStart = computed(() => quickStartExamples(example.value))
 
-  const routes = [
-    { method: 'GET', path: '/{schema}/{table}', summary: 'List rows' },
-    { method: 'GET', path: '/{schema}/{table}/{id}', summary: 'Get one row' },
-    { method: 'POST', path: '/{schema}/{table}', summary: 'Create rows' },
-    { method: 'PATCH', path: '/{schema}/{table}/{id}', summary: 'Update one row' },
-    { method: 'DELETE', path: '/{schema}/{table}/{id}', summary: 'Delete one row' },
-  ]
+  // Only the kinds of call the scope includes
+  const routes = computed(() => {
+    const methods = new Set(scopedResources.value.flatMap((item) => item.methods))
+    return ROUTES.filter((route) => methods.has(route.method))
+  })
 
   const resourceGroups = computed(() => {
     const bySchema = new Map<string, { table: string; hasPersonalData: boolean; readOnly: boolean; to: object }[]>()
-    for (const resource of resources.value) {
+    for (const { resource } of scopedResources.value) {
       const list = bySchema.get(resource.schema_name) ?? []
       list.push({
         table: resource.table_name,
@@ -49,8 +59,8 @@ export function useApiDocsOverview() {
   })
 
   const totals = computed(() => ({
-    tables: resources.value.length,
-    endpoints: resources.value.reduce((sum, resource) => sum + endpointsFor(resource).length, 0),
+    tables: scopedResources.value.length,
+    endpoints: scopedResources.value.reduce((sum, item) => sum + endpointsFor(item.resource, item.methods).length, 0),
   }))
 
   function setCodeLanguage(value: string) {
@@ -71,11 +81,12 @@ export function useApiDocsOverview() {
     quickStart,
     routes,
     listParameters: API_LIST_PARAMETERS,
+    listExample: computed(() => listExample(example.value)),
     listResponseExample: API_LIST_RESPONSE_EXAMPLE,
-    errorExample: API_ERROR_EXAMPLE,
+    errorExample: computed(() => errorExample(example.value)),
     statusCodes: API_STATUS_CODES,
     resourceGroups,
     totals,
-    isLoading,
+    isLoading: computed(() => isLoading.value || isScopeLoading.value),
   }
 }
