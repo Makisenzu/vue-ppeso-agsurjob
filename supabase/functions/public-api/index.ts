@@ -188,7 +188,7 @@ async function handle(
 }
 
 /**
- * Endpoints that are not one table's rows: each is allowed by, and logged and audited as, a GET on its table.
+ * Endpoints that are not one table's rows: each is allowed by, and logged and audited as, its method on its table.
  * The docs list them in src/helpers/admin/apiCustomEndpoints.ts and openapi.ts: keep the three in step.
  */
 interface CustomRoute {
@@ -196,7 +196,7 @@ interface CustomRoute {
   method: Method
   schema: string
   table: string
-  handle: (admin: SupabaseClient, url: URL) => Promise<{ status: number; body: unknown; rows: number }>
+  handle: (admin: SupabaseClient, url: URL, req: Request) => Promise<{ status: number; body: unknown; rows: number }>
 }
 
 const LOCATION_PARAMS = new Set(['province', 'municipality', 'barangay', 'limit', 'offset'])
@@ -230,6 +230,25 @@ const CUSTOM_ROUTES: CustomRoute[] = [
       if (error) throw new HttpError(400, error.message)
       const body = data as { data: unknown[]; count: number; limit: number; offset: number }
       return { status: 200, body, rows: body.data?.length ?? 0 }
+    },
+  },
+  {
+    // POST /v1/applicants/register (migration 178): adds one applicant unless the same person (date of birth,
+    // surname, first name, middle name when both have one) is already in the registry. One call instead of GET + POST.
+    path: 'applicants/register',
+    method: 'POST',
+    schema: 'applicants',
+    table: 'applicants',
+    async handle(admin, _url, req) {
+      const row = await readBody(req)
+      if (!row || typeof row !== 'object' || Array.isArray(row)) throw new HttpError(400, 'Send one applicant as a JSON object.')
+      const { data, error } = await admin.schema('applicants').rpc('api_register_applicant', { p_row: row })
+      if (error) throw new HttpError(400, error.message)
+      const result = data as { status: 'created' | 'duplicate'; id?: string }
+      if (result.status === 'duplicate') {
+        return { status: 409, body: { error: 'This applicant is already in the registry.', duplicate: true }, rows: 0 }
+      }
+      return { status: 201, body: { id: result.id }, rows: 1 }
     },
   },
 ]
@@ -316,7 +335,7 @@ Deno.serve(async (req: Request) => {
     if (decision.status !== 'ok') throw new HttpError(403, `This key may not ${method} ${schema}.${tableName}.`)
     if (resource.read_only && method !== 'GET') throw new HttpError(403, 'This table is read-only through the API.')
 
-    const result = custom ? await custom.handle(admin, url) : await handle(admin, req, url, resource, method, id)
+    const result = custom ? await custom.handle(admin, url, req) : await handle(admin, req, url, resource, method, id)
     status = result.status
     rows = result.rows
     return json(result.body, result.status)

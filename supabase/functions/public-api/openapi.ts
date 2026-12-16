@@ -238,6 +238,28 @@ export function buildOpenApiSpec(options: {
       }
     }
 
+    // POST /applicants/register (178): see CUSTOM_ROUTES in index.ts
+    if (key === 'applicants.applicants' && methods.includes('POST')) {
+      paths['/applicants/register'] = {
+        post: {
+          tags: [name],
+          operationId: 'register_applicant',
+          summary: 'Register an applicant (skips duplicates)',
+          description:
+            'Adds one applicant unless the same person is already in the registry: same date of birth, surname and first name, and the same middle name when both have one (case, spacing and accents ignored). One call instead of a GET then a POST.',
+          requestBody: { required: true, content: { 'application/json': { schema: ref(name) } } },
+          responses: {
+            '201': {
+              description: 'Added',
+              content: { 'application/json': { schema: { type: 'object', properties: { id: { type: 'string' } } } } },
+            },
+            '409': errorResponse('Already in the registry'),
+            ...COMMON_ERRORS,
+          },
+        },
+      }
+    }
+
     if (methods.includes('POST')) {
       paths[listPath] ??= {}
       paths[listPath].post = {

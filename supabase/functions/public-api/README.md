@@ -31,6 +31,7 @@ the API version, `/v1`; a breaking change would get `/v2` next to it.
 | `DELETE` | `/v1/{schema}/{table}/{id}`   | Delete one row                                    |
 | `GET`    | `/v1/openapi.json`            | OpenAPI 3.1 spec of only what the calling key may do |
 | `GET`    | `/v1/applicants/by-location`  | Applicants by `province`, `municipality`, `barangay` (at least one; plus `limit`, `offset`). Needs `GET` on `applicants.applicants` |
+| `POST`   | `/v1/applicants/register`     | One applicant, unless the same person (birthdate, surname, first name, middle name when both have one) is already there: `201 { id }` or `409`. Needs `POST` on `applicants.applicants` (migration 178) |
 
 List parameters: `limit` (1–1000, default 50), `offset`, `order=column.asc|desc`, `select=col1,col2`, and any
 `column=value` as an equals filter. Unknown columns are refused.
