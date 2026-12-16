@@ -1,4 +1,5 @@
 import { API_BASE_URL, endpointsFor } from '@/helpers/admin/apiKeyHelper'
+import { API_CUSTOM_ENDPOINTS } from '@/helpers/admin/apiCustomEndpoints'
 import type {
   ApiCodeLanguage,
   ApiColumn,
@@ -198,8 +199,24 @@ export function endpointDocsFor(resource: ApiResource, methods?: readonly ApiMet
   const pkColumn = resource.column_details.find((column) => column.name === pk)
   const row = sampleRow(resource)
   const idValue = pkColumn ? sampleValue(pkColumn) : 1
+  const customs = API_CUSTOM_ENDPOINTS.filter(
+    (custom) => custom.schema === resource.schema_name && custom.table === resource.table_name
+  )
 
   return endpointsFor(resource, methods).map((endpoint) => {
+    const custom = customs.find((item) => item.path === endpoint.path && item.method === endpoint.method)
+    if (custom) {
+      return {
+        ...endpoint,
+        id: `${custom.method}-${custom.path.split('/').pop()}`.toLowerCase(),
+        description: custom.description,
+        parameters: [KEY_HEADER, ...custom.parameters],
+        requestBody: null,
+        response: toJson({ data: [row], count: 1, limit: 10, offset: 0 }),
+        responseStatus: 200,
+        examples: snippets(custom.method, `${API_BASE_URL}${custom.path}?${custom.exampleQuery}`, null),
+      }
+    }
     const byId = endpoint.path.includes('{')
     const url = `${API_BASE_URL}${byId ? endpoint.path.replace(/\{[^}]+\}/, String(idValue)) : endpoint.path}${
       endpoint.method === 'GET' && !byId ? '?limit=10' : ''

@@ -7,7 +7,7 @@ ticked for it under **Admin → API** (migration `151_api_keys.sql`).
 ## Deploy
 
 ```bash
-supabase db push                                   # migrations 151 and 172
+supabase db push                                   # migrations 151, 172 and 173
 supabase functions deploy public-api --no-verify-jwt
 ```
 
@@ -30,9 +30,15 @@ the API version, `/v1`; a breaking change would get `/v2` next to it.
 | `PATCH`  | `/v1/{schema}/{table}/{id}`   | Update one row with a JSON object                 |
 | `DELETE` | `/v1/{schema}/{table}/{id}`   | Delete one row                                    |
 | `GET`    | `/v1/openapi.json`            | OpenAPI 3.1 spec of only what the calling key may do |
+| `GET`    | `/v1/applicants/by-location`  | Applicants by `province`, `municipality`, `barangay` (at least one; plus `limit`, `offset`). Needs `GET` on `applicants.applicants` |
 
 List parameters: `limit` (1–1000, default 50), `offset`, `order=column.asc|desc`, `select=col1,col2`, and any
 `column=value` as an equals filter. Unknown columns are refused.
+
+`/v1/applicants/by-location` matches the address's province, town and barangay through the indexed
+`province_key`, `municipality_key` and `barangay_key` columns (migration 173), so case, spacing and "City of"
+don't matter. Each extra route is listed in `CUSTOM_ROUTES` (index.ts), `openapi.ts` and
+`src/helpers/admin/apiCustomEndpoints.ts`.
 
 Tables without a single-column primary key have no `/{id}` routes. The audit trail, privacy consents and data
 subject requests are read-only.

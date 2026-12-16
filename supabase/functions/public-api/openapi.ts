@@ -198,6 +198,46 @@ export function buildOpenApiSpec(options: {
       }
     }
 
+    // GET /applicants/by-location (173): see CUSTOM_ROUTES in index.ts
+    if (key === 'applicants.applicants' && methods.includes('GET')) {
+      const text = (param: string, description: string) => ({ name: param, in: 'query', description, schema: { type: 'string' } })
+      paths['/applicants/by-location'] = {
+        get: {
+          tags: [name],
+          operationId: 'list_applicants_by_location',
+          summary: 'List applicants by location',
+          description:
+            'Applicants whose address is in the given province, municipality and barangay. Send at least one. Names match regardless of case, spacing or "City of". Newest first.',
+          parameters: [
+            text('province', 'e.g. Agusan del Sur'),
+            text('municipality', 'City or municipality, e.g. San Francisco'),
+            text('barangay', 'e.g. Poblacion'),
+            { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: MAX_LIMIT, default: 50 } },
+            { name: 'offset', in: 'query', schema: { type: 'integer', minimum: 0, default: 0 } },
+          ],
+          responses: {
+            '200': {
+              description: 'A page of applicants and the total count',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      data: { type: 'array', items: ref(name) },
+                      count: { type: 'integer' },
+                      limit: { type: 'integer' },
+                      offset: { type: 'integer' },
+                    },
+                  },
+                },
+              },
+            },
+            ...COMMON_ERRORS,
+          },
+        },
+      }
+    }
+
     if (methods.includes('POST')) {
       paths[listPath] ??= {}
       paths[listPath].post = {

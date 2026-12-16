@@ -1,3 +1,4 @@
+import { customEndpointsFor } from '@/helpers/admin/apiCustomEndpoints'
 import type { ApiEndpoint, ApiKeyRow, ApiKeyStatus, ApiMethod, ApiPermission, ApiResource, ApiScopedResource } from '@/types/admin/apiKeys'
 
 /** Base address of the public-api Edge Function (migration 151): every route is under the API version, /v1 */
@@ -26,6 +27,9 @@ export function endpointsFor(resource: ApiResource, methods: readonly ApiMethod[
     if (method === 'POST') endpoints.push({ method, path, summary: 'Create rows' })
     if (method === 'PATCH') endpoints.push({ method, path: byId, summary: 'Update one row' })
     if (method === 'DELETE') endpoints.push({ method, path: byId, summary: 'Delete one row' })
+  }
+  for (const custom of customEndpointsFor(resource, methods)) {
+    endpoints.push({ method: custom.method, path: custom.path, summary: custom.summary })
   }
   return endpoints
 }

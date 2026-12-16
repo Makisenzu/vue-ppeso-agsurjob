@@ -10,6 +10,8 @@
 //   PATCH  /public-api/v1/{schema}/{table}/{id}   update one row with a JSON object
 //   DELETE /public-api/v1/{schema}/{table}/{id}   delete one row
 //   GET    /public-api/v1/openapi.json            OpenAPI 3.1 spec of only what the calling key may do (172)
+//   GET    /public-api/v1/applicants/by-location  applicants by ?province=&municipality=&barangay= (173);
+//                                                 needs GET on applicants.applicants
 //
 // Access:      Header `x-api-key: agsur_…`. The key's SHA-256 is checked by system.authorize_api_request.
 //              Deploy with --no-verify-jwt: callers send an API key, not a Supabase session.
@@ -164,6 +166,53 @@ async function handle(
   return { status: 200, body: { deleted: id }, rows: 1 }
 }
 
+/**
+ * Endpoints that are not one table's rows: each is allowed by, and logged and audited as, a GET on its table.
+ * The docs list them in src/helpers/admin/apiCustomEndpoints.ts and openapi.ts: keep the three in step.
+ */
+interface CustomRoute {
+  path: string
+  method: Method
+  schema: string
+  table: string
+  handle: (admin: SupabaseClient, url: URL) => Promise<{ status: number; body: unknown; rows: number }>
+}
+
+const LOCATION_PARAMS = new Set(['province', 'municipality', 'barangay', 'limit', 'offset'])
+
+const CUSTOM_ROUTES: CustomRoute[] = [
+  {
+    // GET /v1/applicants/by-location?province=&municipality=&barangay=&limit=&offset= (migration 173)
+    path: 'applicants/by-location',
+    method: 'GET',
+    schema: 'applicants',
+    table: 'applicants',
+    async handle(admin, url) {
+      for (const name of url.searchParams.keys()) {
+        if (!LOCATION_PARAMS.has(name)) throw new HttpError(400, `Unknown parameter: ${name}`)
+      }
+      const text = (name: string) => url.searchParams.get(name)?.trim() || null
+      const filters = { province: text('province'), municipality: text('municipality'), barangay: text('barangay') }
+      if (!filters.province && !filters.municipality && !filters.barangay) {
+        throw new HttpError(400, 'Filter by at least one of province, municipality or barangay.')
+      }
+      const limit = Math.min(Math.max(Number(url.searchParams.get('limit') ?? 50) || 50, 1), MAX_LIMIT)
+      const offset = Math.max(Number(url.searchParams.get('offset') ?? 0) || 0, 0)
+
+      const { data, error } = await admin.schema('applicants').rpc('api_applicants_by_location', {
+        p_province: filters.province,
+        p_municipality: filters.municipality,
+        p_barangay: filters.barangay,
+        p_limit: limit,
+        p_offset: offset,
+      })
+      if (error) throw new HttpError(400, error.message)
+      const body = data as { data: unknown[]; count: number; limit: number; offset: number }
+      return { status: 200, body, rows: body.data?.length ?? 0 }
+    },
+  },
+]
+
 serve(async (req: Request) => {
   const json = (body: unknown, status: number) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -180,7 +229,8 @@ serve(async (req: Request) => {
   const start = parts.indexOf('public-api')
   const [version = '', ...route] = start >= 0 ? parts.slice(start + 1) : parts
   const isOpenApi = route.length === 1 && route[0] === OPENAPI_PATH
-  const [schema = '', tableName = '', rawId, ...extra] = isOpenApi ? [] : route
+  const custom = CUSTOM_ROUTES.find((item) => item.path === route.join('/')) ?? null
+  const [schema = '', tableName = '', rawId, ...extra] = isOpenApi ? [] : custom ? [custom.schema, custom.table] : route
   const id = rawId === undefined ? null : decodeURIComponent(rawId)
 
   let keyId: string | null = null
@@ -217,6 +267,8 @@ serve(async (req: Request) => {
       return json(spec, 200)
     }
 
+    if (custom && method !== custom.method) throw new HttpError(405, `Use ${custom.method} /${API_VERSION}/${custom.path}.`)
+
     if (!IDENTIFIER.test(schema) || !IDENTIFIER.test(tableName) || extra.length) {
       throw new HttpError(404, `Use /${API_VERSION}/{schema}/{table} or /${API_VERSION}/{schema}/{table}/{id}.`)
     }
@@ -238,7 +290,7 @@ serve(async (req: Request) => {
     if (decision.status !== 'ok') throw new HttpError(403, `This key may not ${method} ${schema}.${tableName}.`)
     if (resource.read_only && method !== 'GET') throw new HttpError(403, 'This table is read-only through the API.')
 
-    const result = await handle(admin, req, url, resource, method, id)
+    const result = custom ? await custom.handle(admin, url) : await handle(admin, req, url, resource, method, id)
     status = result.status
     rows = result.rows
     return json(result.body, result.status)
