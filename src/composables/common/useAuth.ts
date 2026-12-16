@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { authService } from '@/services/common/authService'
+import { clearUserScopedCache } from '@/helpers/common/persistentCache'
 import { useAuthStore } from '@/stores/common/auth'
 import { toast } from 'sonner'
 import { storeToRefs } from 'pinia'
@@ -33,22 +34,18 @@ export function useAuth() {
   const profileUsername = computed(() => username.value || '')
 
   const handleSignOut = async () => {
+    // Keeps the shell's name and verified badge as they are until the login page loads,
+    // instead of flashing the signed-out fallbacks ("User", "Pending")
+    authStore.beginSignOut()
     try {
       await authService.logout()
-      // proactively clear local auth state to avoid a race with the router guard
-      try {
-        // clear session/user and other session data
-        // use $patch to ensure reactive store values are updated
-        authStore.$patch({ session: null, user: null })
-        authStore.clearSessionData()
-      } catch (e) {
-        // non-fatal
-      }
-
+      // Cached user data survives a page load, so it goes now (the SIGNED_OUT handler clears it too)
+      clearUserScopedCache()
       // Full page load (not a router push) so every Pinia store holding staff/applicant
       // records is discarded — the next person on a shared PC starts from a clean slate.
       window.location.replace(router.resolve({ name: 'login' }).href)
     } catch (error: any) {
+      authStore.cancelSignOut()
       toast.error(error.message || 'Error signing out')
     }
   }

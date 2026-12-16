@@ -43,6 +43,12 @@ export const useAuthStore = defineStore('auth', () => {
   const isInitialized = ref(false)
   const isAuthListenerBound = ref(false)
   const isAccountInactive = ref(false)
+  /**
+   * Set while the user signs out. A full page load to the login page follows, which discards every store, so
+   * the profile shown in the shell (name, verified badge) is left as is until then instead of flashing the
+   * signed-out fallbacks ("User", "Pending").
+   */
+  const isSigningOut = ref(false)
 
   // ─── Computed ───
   const isAuthenticated = computed(() => !!session.value)
@@ -157,7 +163,22 @@ export const useAuthStore = defineStore('auth', () => {
     clearUserScopedCache()
   }
 
+  function beginSignOut() {
+    isSigningOut.value = true
+  }
+
+  /** A sign-out failed: the session is still there, so the store behaves normally again */
+  function cancelSignOut() {
+    isSigningOut.value = false
+  }
+
   async function syncSessionData(currentSession: Session | null, forceHydrate = false) {
+    // Signing out: only the cached user data goes now; the page load to the login page drops the rest
+    if (isSigningOut.value && !currentSession) {
+      clearUserScopedCache()
+      return
+    }
+
     session.value = currentSession
     user.value = currentSession?.user ?? null
 
@@ -234,6 +255,7 @@ export const useAuthStore = defineStore('auth', () => {
     isHydrating,
     isInitialized,
     isAccountInactive,
+    isSigningOut,
     // Computed
     isAuthenticated,
     userEmail,
@@ -252,6 +274,8 @@ export const useAuthStore = defineStore('auth', () => {
     fetchProfile,
     hydrateUserData,
     clearSessionData,
+    beginSignOut,
+    cancelSignOut,
   }
 
 })
