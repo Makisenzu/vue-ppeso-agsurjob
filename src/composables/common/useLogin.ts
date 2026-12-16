@@ -49,6 +49,8 @@ export function useLogin() {
   }
   const authStore = useAuthStore()
   const handleLogin = async () => {
+  // Enter pressed again while a login is under way
+  if (isLoading.value) return
   loginError.value = ''
 
   if (!emailOrUsername.value.trim()) {

@@ -57,7 +57,7 @@ const { agsurlogo,
       </CardAction>
     </CardHeader>
     <CardContent>
-      <form @submit.prevent="handleLogin">
+      <form id="login-form" @submit.prevent="handleLogin">
         <div class="grid w-full items-center gap-4">
           <div class="flex flex-col space-y-1.5">
             <Label for="email">Email</Label>
@@ -92,8 +92,10 @@ const { agsurlogo,
       </form>
     </CardContent>
     <CardFooter class="flex flex-col gap-2">
+      <!-- The form's submit button (linked by form="login-form"), so Enter in a field logs in -->
       <Button
-        @click="handleLogin"
+        type="submit"
+        form="login-form"
         class="w-full bg-(--button)"
         :disabled="isLoading || !isCaptchaReady"
       >
