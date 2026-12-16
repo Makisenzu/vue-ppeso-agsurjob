@@ -1,7 +1,7 @@
 import type { ApiEndpoint, ApiKeyRow, ApiKeyStatus, ApiMethod, ApiPermission, ApiResource } from '@/types/admin/apiKeys'
 
-/** Base address of the public-api Edge Function (migration 151) */
-export const API_BASE_URL = `${String(import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, '')}/functions/v1/public-api`
+/** Base address of the public-api Edge Function (migration 151): every route is under the API version, /v1 */
+export const API_BASE_URL = `${String(import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, '')}/functions/v1/public-api/v1`
 
 export const resourceKey = (schema: string, table: string) => `${schema}.${table}`
 export const permissionKey = (schema: string, table: string, method: ApiMethod) => `${schema}.${table}:${method}`

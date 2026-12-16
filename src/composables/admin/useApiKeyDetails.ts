@@ -59,7 +59,12 @@ export function useApiKeyDetails() {
   const logRows = computed(() =>
     logs.value.map((log) => ({
       ...log,
-      endpoint: log.schema_name ? `/${log.schema_name}/${log.table_name}${log.record_id ? `/${log.record_id}` : ''}` : '—',
+      // The OpenAPI spec is logged with no schema and the table 'openapi.json'
+      endpoint: log.schema_name
+        ? `/${log.schema_name}/${log.table_name}${log.record_id ? `/${log.record_id}` : ''}`
+        : log.table_name
+          ? `/${log.table_name}`
+          : '—',
       methodClass: getApiMethodBadgeClass(log.method),
       statusClass: getHttpStatusClass(log.status),
       calledAt: formatDisplayDateTime(log.created_at),

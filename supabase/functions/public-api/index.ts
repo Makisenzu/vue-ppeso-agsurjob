@@ -3,11 +3,13 @@
 // Description: The portal's data API for outside systems (migration 151). Every table in the app schemas
 //              is an endpoint; an API key reaches only the tables and methods an admin granted it.
 //
-//   GET    /public-api/{schema}/{table}           list (?limit=50&offset=0&order=col.desc&select=a,b&col=value)
-//   GET    /public-api/{schema}/{table}/{id}      one row
-//   POST   /public-api/{schema}/{table}           insert a JSON object or array of objects
-//   PATCH  /public-api/{schema}/{table}/{id}      update one row with a JSON object
-//   DELETE /public-api/{schema}/{table}/{id}      delete one row
+//   Every route is under the API version, /v1:
+//   GET    /public-api/v1/{schema}/{table}        list (?limit=50&offset=0&order=col.desc&select=a,b&col=value)
+//   GET    /public-api/v1/{schema}/{table}/{id}   one row
+//   POST   /public-api/v1/{schema}/{table}        insert a JSON object or array of objects
+//   PATCH  /public-api/v1/{schema}/{table}/{id}   update one row with a JSON object
+//   DELETE /public-api/v1/{schema}/{table}/{id}   delete one row
+//   GET    /public-api/v1/openapi.json            OpenAPI 3.1 spec of only what the calling key may do (172)
 //
 // Access:      Header `x-api-key: agsur_…`. The key's SHA-256 is checked by system.authorize_api_request.
 //              Deploy with --no-verify-jwt: callers send an API key, not a Supabase session.
@@ -17,6 +19,7 @@
 
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.39.8'
+import { buildOpenApiSpec, type CatalogResource, type Grant } from './openapi.ts'
 
 const KEY_PATTERN = /^agsur_[0-9a-f]{8}_[0-9a-f]{48}$/
 const IDENTIFIER = /^[a-z_][a-z0-9_]*$/
@@ -26,13 +29,11 @@ const RESERVED_PARAMS = new Set(['limit', 'offset', 'order', 'select'])
 const MAX_LIMIT = 1000
 const MAX_BODY_BYTES = 1_000_000
 
-interface Resource {
-  schema_name: string
-  table_name: string
-  primary_key: string | null
-  columns: string[]
-  read_only: boolean
-}
+/** The one API version; a breaking change gets /v2 next to it */
+const API_VERSION = 'v1'
+const OPENAPI_PATH = 'openapi.json'
+
+type Resource = CatalogResource
 
 class HttpError extends Error {
   constructor(public status: number, message: string) {
@@ -96,9 +97,9 @@ async function handle(
 
   if (id !== null && !pk) throw new HttpError(400, 'This table has no single-column key: use the list endpoint.')
   if ((method === 'PATCH' || method === 'DELETE') && id === null) {
-    throw new HttpError(400, `${method} needs a record id: /{schema}/{table}/{id}`)
+    throw new HttpError(400, `${method} needs a record id: /${API_VERSION}/{schema}/{table}/{id}`)
   }
-  if (method === 'POST' && id !== null) throw new HttpError(400, 'POST goes to /{schema}/{table}, without an id.')
+  if (method === 'POST' && id !== null) throw new HttpError(400, `POST goes to /${API_VERSION}/{schema}/{table}, without an id.`)
 
   if (method === 'GET') {
     const select = url.searchParams.get('select')
@@ -174,10 +175,12 @@ serve(async (req: Request) => {
 
   const url = new URL(req.url)
   const method = req.method.toUpperCase() as Method
-  // The path after the function name: /public-api/{schema}/{table}/{id?}
+  // The path after the function name: /public-api/v1/{schema}/{table}/{id?}
   const parts = url.pathname.split('/').filter(Boolean)
   const start = parts.indexOf('public-api')
-  const [schema = '', tableName = '', rawId, ...extra] = start >= 0 ? parts.slice(start + 1) : parts
+  const [version = '', ...route] = start >= 0 ? parts.slice(start + 1) : parts
+  const isOpenApi = route.length === 1 && route[0] === OPENAPI_PATH
+  const [schema = '', tableName = '', rawId, ...extra] = isOpenApi ? [] : route
   const id = rawId === undefined ? null : decodeURIComponent(rawId)
 
   let keyId: string | null = null
@@ -190,8 +193,32 @@ serve(async (req: Request) => {
     const apiKey = req.headers.get('x-api-key') ?? ''
     if (!KEY_PATTERN.test(apiKey)) throw new HttpError(401, 'Send a valid API key in the x-api-key header.')
 
+    if (version !== API_VERSION) {
+      throw new HttpError(404, `Every route starts with the API version: /${API_VERSION}/{schema}/{table}`)
+    }
+
+    if (isOpenApi) {
+      if (method !== 'GET') throw new HttpError(405, 'Method not allowed.')
+      const { data: grants, error: grantsError } = await admin.schema('system').rpc('api_key_grants', {
+        p_key_hash: await sha256Hex(apiKey),
+      })
+      if (grantsError) throw new HttpError(500, 'The key could not be checked.')
+      const decision = grants as { status: string; key_id?: string; name?: string; permissions?: Grant[] }
+      keyId = decision.key_id ?? null
+      if (decision.status !== 'ok') throw new HttpError(401, 'This API key is invalid, expired or revoked.')
+
+      const spec = buildOpenApiSpec({
+        serverUrl: `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/public-api/${API_VERSION}`,
+        keyName: decision.name ?? 'this key',
+        resources: await loadCatalog(admin),
+        grants: decision.permissions ?? [],
+      })
+      status = 200
+      return json(spec, 200)
+    }
+
     if (!IDENTIFIER.test(schema) || !IDENTIFIER.test(tableName) || extra.length) {
-      throw new HttpError(404, 'Use /{schema}/{table} or /{schema}/{table}/{id}.')
+      throw new HttpError(404, `Use /${API_VERSION}/{schema}/{table} or /${API_VERSION}/{schema}/{table}/{id}.`)
     }
 
     const { data: auth, error: authError } = await admin.schema('system').rpc('authorize_api_request', {
@@ -229,7 +256,8 @@ serve(async (req: Request) => {
         p_key_id: keyId,
         p_method: method,
         p_schema: schema || null,
-        p_table: tableName || null,
+        // The spec has no table: it is logged as table 'openapi.json' with no schema
+        p_table: isOpenApi ? OPENAPI_PATH : tableName || null,
         p_record_id: id,
         p_status: status,
         p_row_count: rows,

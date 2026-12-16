@@ -7,7 +7,7 @@ ticked for it under **Admin → API** (migration `151_api_keys.sql`).
 ## Deploy
 
 ```bash
-supabase db push                                   # migration 151
+supabase db push                                   # migrations 151 and 172
 supabase functions deploy public-api --no-verify-jwt
 ```
 
@@ -19,15 +19,17 @@ table privileges in it (it does for the schemas the app already uses).
 
 ## Calls
 
-Send the key in `x-api-key`, from a server only (the function sends no CORS headers).
+Send the key in `x-api-key`, from a server only (the function sends no CORS headers). Every route starts with
+the API version, `/v1`; a breaking change would get `/v2` next to it.
 
-| Method   | Path                          | Does                                   |
-| -------- | ----------------------------- | -------------------------------------- |
-| `GET`    | `/{schema}/{table}`           | List rows                              |
-| `GET`    | `/{schema}/{table}/{id}`      | One row by its primary key             |
-| `POST`   | `/{schema}/{table}`           | Insert a JSON object or array          |
-| `PATCH`  | `/{schema}/{table}/{id}`      | Update one row with a JSON object      |
-| `DELETE` | `/{schema}/{table}/{id}`      | Delete one row                         |
+| Method   | Path                          | Does                                              |
+| -------- | ----------------------------- | ------------------------------------------------- |
+| `GET`    | `/v1/{schema}/{table}`        | List rows                                         |
+| `GET`    | `/v1/{schema}/{table}/{id}`   | One row by its primary key                        |
+| `POST`   | `/v1/{schema}/{table}`        | Insert a JSON object or array                     |
+| `PATCH`  | `/v1/{schema}/{table}/{id}`   | Update one row with a JSON object                 |
+| `DELETE` | `/v1/{schema}/{table}/{id}`   | Delete one row                                    |
+| `GET`    | `/v1/openapi.json`            | OpenAPI 3.1 spec of only what the calling key may do |
 
 List parameters: `limit` (1–1000, default 50), `offset`, `order=column.asc|desc`, `select=col1,col2`, and any
 `column=value` as an equals filter. Unknown columns are refused.
@@ -36,9 +38,21 @@ Tables without a single-column primary key have no `/{id}` routes. The audit tra
 subject requests are read-only.
 
 ```bash
-curl "https://<project>.supabase.co/functions/v1/public-api/esmdd/tupad?limit=10" \
+curl "https://<project>.supabase.co/functions/v1/public-api/v1/esmdd/tupad?limit=10" \
   -H "x-api-key: agsur_xxxxxxxx_..."
 ```
+
+## Documentation for a partner
+
+A partner gets docs for its own key only, never the full catalog:
+
+- **Admin → API → Documentation**, pick the key under *Docs for*: the pages show only its tables and methods.
+  **Download docs** (there, or on the key's page) saves one self-contained HTML file to send them. The key
+  itself is never in it.
+- `GET /v1/openapi.json` with their key returns the same scope as an OpenAPI spec (`system.api_key_grants`,
+  migration 172), for Postman, Swagger UI or a client generator.
+
+Granting the key more endpoints grows both; re-download the HTML after a change.
 
 ## Logging and privacy
 
