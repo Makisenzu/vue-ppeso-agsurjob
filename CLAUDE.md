@@ -44,3 +44,13 @@ Rules:
 - Center the header and every cell of a column (text, numbers, dates, badges, scores, checkboxes, Actions). Never a centered header over left content or the reverse.
 - `TableHead` / `TableCell` in `src/components/ui/table` center by default and `renderRowActions` centers its buttons. Flex content in a cell needs `justify-center` (a row) or `items-center` (a column), and a box with a max width needs `mx-auto`.
 - The main name column (the person, company or title that identifies the row, often with a second line under it) is left-aligned: `text-left` on its header and its cells; in TanStack column defs wrap the header in `leftAligned()` from `src/helpers/common/tableAlignHelper.ts`. Long free text (descriptions, notes, addresses) is left-aligned the same way.
+
+## Redeploy Edge Functions after changing them
+
+A change to an Edge Function is not done until it is deployed: the user doesn't want to redeploy by hand.
+
+Rules:
+- After changing anything under `supabase/functions/<name>/` (the API in `public-api` included), deploy that function once the change is finished and checked, without asking: `npx supabase functions deploy <name>`, adding `--no-verify-jwt` for the functions called without a Supabase session: `public-api` and `registration-link`. `process-ocr` and `invite-company-member` keep JWT checks (no flag).
+- Deploy once at the end of the change, not after every edit, so a half-done function never goes live.
+- Report the deploy result. If it fails, say so with the error; don't claim the change is live.
+- A function change that needs a new migration: say which migration must be run first, since deploying doesn't apply it.
