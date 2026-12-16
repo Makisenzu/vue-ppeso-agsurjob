@@ -19,7 +19,6 @@
 // Secrets:     SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (set by Supabase)
 // ==============================================================================
 
-import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.39.8'
 import { buildOpenApiSpec, type CatalogResource, type Grant } from './openapi.ts'
 
@@ -48,17 +47,39 @@ async function sha256Hex(value: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-// The catalog changes only with migrations: keep it for a minute per instance
+// The catalog changes only with migrations: keep it for 5 minutes per instance. Concurrent requests on a cold
+// instance share one load instead of each reading pg_catalog.
+const CATALOG_TTL_MS = 5 * 60_000
 let catalogCache: { at: number; resources: Map<string, Resource> } | null = null
+let catalogLoad: Promise<Map<string, Resource>> | null = null
 
-async function loadCatalog(admin: SupabaseClient): Promise<Map<string, Resource>> {
-  if (catalogCache && Date.now() - catalogCache.at < 60_000) return catalogCache.resources
-  const { data, error } = await admin.schema('system').rpc('api_resource_catalog')
-  if (error) throw new HttpError(500, 'The API catalog is unavailable.')
-  const resources = new Map<string, Resource>()
-  for (const row of (data ?? []) as Resource[]) resources.set(`${row.schema_name}.${row.table_name}`, row)
-  catalogCache = { at: Date.now(), resources }
-  return resources
+function loadCatalog(admin: SupabaseClient): Promise<Map<string, Resource>> {
+  if (catalogCache && Date.now() - catalogCache.at < CATALOG_TTL_MS) return Promise.resolve(catalogCache.resources)
+  catalogLoad ??= (async () => {
+    try {
+      const { data, error } = await admin.schema('system').rpc('api_resource_catalog')
+      if (error) throw new HttpError(500, 'The API catalog is unavailable.')
+      const resources = new Map<string, Resource>()
+      for (const row of (data ?? []) as Resource[]) resources.set(`${row.schema_name}.${row.table_name}`, row)
+      catalogCache = { at: Date.now(), resources }
+      return resources
+    } finally {
+      catalogLoad = null
+    }
+  })()
+  return catalogLoad
+}
+
+// One client per instance: its HTTP connections are reused across requests
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
+const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+const adminClient = SUPABASE_URL && SERVICE_KEY ? createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } }) : null
+
+/** Runs work after the response is sent (the instance stays up until it finishes); awaits it where unsupported */
+declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined
+function afterResponse(work: Promise<unknown>): Promise<unknown> | void {
+  if (typeof EdgeRuntime !== 'undefined' && EdgeRuntime?.waitUntil) return EdgeRuntime.waitUntil(work)
+  return work
 }
 
 function checkColumns(resource: Resource, names: string[]) {
@@ -213,14 +234,13 @@ const CUSTOM_ROUTES: CustomRoute[] = [
   },
 ]
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   const json = (body: unknown, status: number) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
-  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  if (!supabaseUrl || !serviceKey) return json({ error: 'The API is not set up yet.' }, 500)
-  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } })
+  if (!adminClient) return json({ error: 'The API is not set up yet.' }, 500)
+  const admin = adminClient
+  const supabaseUrl = SUPABASE_URL
 
   const url = new URL(req.url)
   const method = req.method.toUpperCase() as Method
@@ -249,9 +269,11 @@ serve(async (req: Request) => {
 
     if (isOpenApi) {
       if (method !== 'GET') throw new HttpError(405, 'Method not allowed.')
-      const { data: grants, error: grantsError } = await admin.schema('system').rpc('api_key_grants', {
-        p_key_hash: await sha256Hex(apiKey),
-      })
+      // The key check and the (usually cached) catalog in parallel
+      const [{ data: grants, error: grantsError }, resources] = await Promise.all([
+        admin.schema('system').rpc('api_key_grants', { p_key_hash: await sha256Hex(apiKey) }),
+        loadCatalog(admin),
+      ])
       if (grantsError) throw new HttpError(500, 'The key could not be checked.')
       const decision = grants as { status: string; key_id?: string; name?: string; permissions?: Grant[] }
       keyId = decision.key_id ?? null
@@ -260,7 +282,7 @@ serve(async (req: Request) => {
       const spec = buildOpenApiSpec({
         serverUrl: `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/public-api/${API_VERSION}`,
         keyName: decision.name ?? 'this key',
-        resources: await loadCatalog(admin),
+        resources,
         grants: decision.permissions ?? [],
       })
       status = 200
@@ -273,19 +295,23 @@ serve(async (req: Request) => {
       throw new HttpError(404, `Use /${API_VERSION}/{schema}/{table} or /${API_VERSION}/{schema}/{table}/{id}.`)
     }
 
-    const { data: auth, error: authError } = await admin.schema('system').rpc('authorize_api_request', {
-      p_key_hash: await sha256Hex(apiKey),
-      p_schema: schema,
-      p_table: tableName,
-      p_method: method,
-    })
+    // The key check and the (usually cached) catalog in parallel
+    const [{ data: auth, error: authError }, catalog] = await Promise.all([
+      admin.schema('system').rpc('authorize_api_request', {
+        p_key_hash: await sha256Hex(apiKey),
+        p_schema: schema,
+        p_table: tableName,
+        p_method: method,
+      }),
+      loadCatalog(admin),
+    ])
     if (authError) throw new HttpError(500, 'The key could not be checked.')
     const decision = auth as { status: string; key_id?: string }
     keyId = decision.key_id ?? null
     // Unknown keys are not logged: there is no key to attach the row to
     if (decision.status === 'invalid') throw new HttpError(401, 'This API key is invalid, expired or revoked.')
 
-    const resource = (await loadCatalog(admin)).get(`${schema}.${tableName}`)
+    const resource = catalog.get(`${schema}.${tableName}`)
     if (!resource) throw new HttpError(404, 'No such endpoint.')
     if (decision.status !== 'ok') throw new HttpError(403, `This key may not ${method} ${schema}.${tableName}.`)
     if (resource.read_only && method !== 'GET') throw new HttpError(403, 'This table is read-only through the API.')
@@ -304,17 +330,24 @@ serve(async (req: Request) => {
     return json({ error: 'Something went wrong.' }, 500)
   } finally {
     if (keyId) {
-      const { error } = await admin.schema('system').rpc('log_api_request', {
-        p_key_id: keyId,
-        p_method: method,
-        p_schema: schema || null,
-        // The spec has no table: it is logged as table 'openapi.json' with no schema
-        p_table: isOpenApi ? OPENAPI_PATH : tableName || null,
-        p_record_id: id,
-        p_status: status,
-        p_row_count: rows,
-      })
-      if (error) console.error('public-api log failed:', error.message)
+      // The log (and the personal-data audit row) is written after the response goes out, not before it
+      const log = admin
+        .schema('system')
+        .rpc('log_api_request', {
+          p_key_id: keyId,
+          p_method: method,
+          p_schema: schema || null,
+          // The spec has no table: it is logged as table 'openapi.json' with no schema
+          p_table: isOpenApi ? OPENAPI_PATH : tableName || null,
+          p_record_id: id,
+          p_status: status,
+          p_row_count: rows,
+        })
+        .then(({ error }) => {
+          if (error) console.error('public-api log failed:', error.message)
+        })
+      const pending = afterResponse(log)
+      if (pending) await pending
     }
   }
 })

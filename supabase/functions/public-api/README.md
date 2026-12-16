@@ -60,6 +60,18 @@ A partner gets docs for its own key only, never the full catalog:
 
 Granting the key more endpoints grows both; re-download the HTML after a change.
 
+## Speed
+
+- One Supabase client per instance; the table catalog is cached 5 minutes per instance and loaded once even
+  when cold requests arrive together. The key check and the catalog load run in parallel.
+- The request log (and the personal-data audit row) is written after the response is sent
+  (`EdgeRuntime.waitUntil`), so it adds no time to a call.
+- A key's `last_used_at` is written at most once a minute (migration 175), not on every call.
+- `/v1/applicants/by-location` counts from the location indexes and turns only the returned page into JSON
+  (migration 176).
+- List filters (`?column=value`) and `order` on a column without an index scan the table: index any column a
+  partner filters or sorts on.
+
 ## Logging and privacy
 
 Every call with a known key goes to `system.api_request_logs` (key, method, table, record id, status, row count;
