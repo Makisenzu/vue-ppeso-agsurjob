@@ -206,15 +206,17 @@ export function endpointDocsFor(resource: ApiResource, methods?: readonly ApiMet
   return endpointsFor(resource, methods).map((endpoint) => {
     const custom = customs.find((item) => item.path === endpoint.path && item.method === endpoint.method)
     if (custom) {
+      const body = custom.sendsRow ? toJson(row) : null
+      const query = custom.exampleQuery ? `?${custom.exampleQuery}` : ''
       return {
         ...endpoint,
         id: `${custom.method}-${custom.path.split('/').pop()}`.toLowerCase(),
         description: custom.description,
         parameters: [KEY_HEADER, ...custom.parameters],
-        requestBody: null,
-        response: toJson({ data: [row], count: 1, limit: 10, offset: 0 }),
-        responseStatus: 200,
-        examples: snippets(custom.method, `${API_BASE_URL}${custom.path}?${custom.exampleQuery}`, null),
+        requestBody: body,
+        response: toJson(custom.exampleResponse ?? { data: [row], count: 1, limit: 10, offset: 0 }),
+        responseStatus: custom.responseStatus ?? 200,
+        examples: snippets(custom.method, `${API_BASE_URL}${custom.path}${query}`, body),
       }
     }
     const byId = endpoint.path.includes('{')

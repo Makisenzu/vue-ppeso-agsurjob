@@ -13,8 +13,14 @@ export interface ApiCustomEndpoint {
   summary: string
   description: string
   parameters: ApiParameter[]
-  /** Query string of the docs' example call */
+  /** Query string of the docs' example call ('' for none) */
   exampleQuery: string
+  /** POST: the docs show a sample row of the table as the body */
+  sendsRow?: boolean
+  /** The docs' example answer; default a page of rows */
+  exampleResponse?: unknown
+  /** Default 200 */
+  responseStatus?: number
 }
 
 export const API_CUSTOM_ENDPOINTS: ApiCustomEndpoint[] = [
@@ -34,6 +40,20 @@ export const API_CUSTOM_ENDPOINTS: ApiCustomEndpoint[] = [
       { name: 'offset', in: 'query', type: 'integer', required: false, description: 'Rows to skip (default 0)' },
     ],
     exampleQuery: 'province=Agusan%20del%20Sur&municipality=San%20Francisco&barangay=Poblacion&limit=10',
+  },
+  {
+    schema: 'applicants',
+    table: 'applicants',
+    method: 'POST',
+    path: '/applicants/register',
+    summary: 'Register an applicant (skips duplicates)',
+    description:
+      'Adds one applicant unless the same person is already in the registry: same date of birth, surname and first name, and the same middle name when both have one (case, spacing and accents ignored). Answers 409 for a duplicate. One call instead of a GET then a POST.',
+    parameters: [],
+    exampleQuery: '',
+    sendsRow: true,
+    exampleResponse: { id: '3f6c2a9e-1b4d-4c8a-9e2f-7a5b6c4d3e21' },
+    responseStatus: 201,
   },
 ]
 
