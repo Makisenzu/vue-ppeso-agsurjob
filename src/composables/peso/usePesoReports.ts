@@ -38,6 +38,16 @@ export function usePesoReports() {
     params: { reportId: report.id },
   })
 
+  // Each group's table folds away; all start closed, and a search opens every group so its matches show
+  const opened = ref<Set<string>>(new Set())
+  const isGroupOpen = (id: string) => !!term.value || opened.value.has(id)
+  function setGroupOpen(id: string, open: boolean) {
+    const next = new Set(opened.value)
+    if (open) next.add(id)
+    else next.delete(id)
+    opened.value = next
+  }
+
   const periodLabel = (report: ReportDefinition) => (report.usesDateRange === false ? 'As of today' : 'Date range')
 
   // Mobile cards (DESIGN.md 13.2): swipe left to generate
@@ -51,6 +61,8 @@ export function usePesoReports() {
     groups,
     noMatches: computed(() => !!term.value && groups.value.length === 0),
     reportRoute,
+    isGroupOpen,
+    setGroupOpen,
     periodLabel,
     getCard,
     getSwipeActions,
