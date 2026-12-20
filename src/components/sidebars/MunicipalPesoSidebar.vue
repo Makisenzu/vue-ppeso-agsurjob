@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Home, ChevronRight, ChevronUp, UserRound } from '@lucide/vue'
+import { ChevronRight, ChevronUp, UserRound } from '@lucide/vue'
 
 import {
   Sidebar,
@@ -125,14 +125,6 @@ const {
           <SidebarGroupLabel>{{ townLabel }}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton as-child :tooltip="'Home'">
-                  <AppLink :to="{ name: 'login' }" @click="collapseSidebar">
-                    <Home />
-                    <span>Home</span>
-                  </AppLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
               <SidebarMenuItem v-for="item in generalItems" :key="item.title">
                 <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
                   <AppLink :to="item.to" @click="collapseSidebar">
