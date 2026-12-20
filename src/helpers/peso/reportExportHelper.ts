@@ -264,7 +264,7 @@ function drawPdfAnalysis(doc: import('jspdf').jsPDF, analysis: NonNullable<Repor
 
   reserve(30)
   doc.setFont('helvetica', 'bold')
-  doc.text(`Applicants per ${analysis.areaLabel.toLowerCase()}`, margin, y)
+  doc.text(analysis.chartTitle, margin, y)
   doc.setFont('helvetica', 'normal')
   let legendX = margin + width
   for (const series of [...analysis.series].reverse()) {

@@ -39,6 +39,8 @@ interface ComparisonOptions {
   lowestRate: string
   /** How a count of the focus series reads in a sentence, e.g. 'unemployed applicants' */
   focusNoun: string
+  /** What is counted, plural: 'applicants' when left out ('employers', 'vacancy slots') */
+  countNoun?: string
 }
 
 /**
@@ -49,6 +51,7 @@ interface ComparisonOptions {
 export function buildComparisonAnalysis(bars: ReportBar[], options: ComparisonOptions): ReportAnalysis | null {
   const total = bars.reduce((sum, bar) => sum + bar.total, 0)
   if (!total) return null
+  const noun = options.countNoun ?? 'applicants'
 
   const a = bars.reduce((sum, bar) => sum + bar.a, 0)
   const b = bars.reduce((sum, bar) => sum + bar.b, 0)
@@ -56,7 +59,7 @@ export function buildComparisonAnalysis(bars: ReportBar[], options: ComparisonOp
   const focusOf = (bar: ReportBar) => (options.focus === 'a' ? bar.a : bar.b)
 
   const findings = [
-    `${formatShare(a, total)} are ${options.a.label.toLowerCase()} and ${formatShare(b, total)} are ${options.b.label.toLowerCase()} (${count(total)} applicants).`,
+    `${formatShare(a, total)} are ${options.a.label.toLowerCase()} and ${formatShare(b, total)} are ${options.b.label.toLowerCase()} (${count(total)} ${noun}).`,
   ]
 
   // Named areas only: "Barangay not set" isn't a place to compare
@@ -88,12 +91,13 @@ export function buildComparisonAnalysis(bars: ReportBar[], options: ComparisonOp
       { key: 'b', label: options.b.label },
     ],
     highlights: [
-      { label: 'Total applicants', value: count(total), detail: `${count(bars.length)} ${areaNoun(options.areaLabel, bars.length)}` },
+      { label: `Total ${noun}`, value: count(total), detail: `${count(bars.length)} ${areaNoun(options.areaLabel, bars.length)}` },
       { label: options.a.label, value: formatShare(a, total), detail: `${count(a)} of ${count(total)}` },
       { label: options.b.label, value: formatShare(b, total), detail: `${count(b)} of ${count(total)}` },
     ],
     findings: focusTotal ? findings : findings.slice(0, 1),
     bars,
     areaLabel: options.areaLabel,
+    chartTitle: `${noun.charAt(0).toUpperCase()}${noun.slice(1)} per ${options.areaLabel.toLowerCase()}`,
   }
 }

@@ -37,7 +37,7 @@ const swatch = { a: 'bg-chart-report-a', b: 'bg-chart-report-b' } as const
       <!-- Horizontal grouped bars, one group per area; the exact numbers are in the table below -->
       <figure class="space-y-3">
         <figcaption class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-sm font-medium text-foreground">Applicants per {{ analysis.areaLabel.toLowerCase() }}</span>
+          <span class="text-sm font-medium text-foreground">{{ analysis.chartTitle }}</span>
           <span class="flex gap-4 text-xs text-muted-foreground">
             <span v-for="series in analysis.series" :key="series.key" class="flex items-center gap-1.5">
               <span class="size-2.5 shrink-0 rounded-[2px]" :class="swatch[series.key]" />

@@ -3,7 +3,7 @@
 export type ReportAudience = 'provincial_peso' | 'municipal_peso'
 
 /** The catalog's tables: one per kind of record a report counts. Add an id here and a row in REPORT_GROUPS */
-export type ReportGroupId = 'applicants' | 'employers'
+export type ReportGroupId = 'applicants' | 'employers' | 'placement'
 
 export interface ReportGroup {
   id: ReportGroupId
@@ -71,6 +71,8 @@ export interface ReportAnalysis {
   bars: ReportBar[]
   /** What one bar group is, e.g. 'Municipality' */
   areaLabel: string
+  /** The chart's caption, e.g. 'Applicants per municipality' */
+  chartTitle: string
 }
 
 export interface ReportDefinition {
