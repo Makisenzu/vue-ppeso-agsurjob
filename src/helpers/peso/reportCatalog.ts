@@ -1,6 +1,22 @@
 import type { ReportAudience, ReportDefinition, ReportGroup } from '@/types/peso/reports'
 import { applicantsBySexReport } from '@/helpers/peso/reports/applicantsBySexReport'
 import { applicantsByEmploymentReport } from '@/helpers/peso/reports/applicantsByEmploymentReport'
+import { applicantsByAgeReport } from '@/helpers/peso/reports/applicantsByAgeReport'
+import { applicantsByEducationReport } from '@/helpers/peso/reports/applicantsByEducationReport'
+import { applicantsBySectorReport } from '@/helpers/peso/reports/applicantsBySectorReport'
+import { unemployedByReasonReport } from '@/helpers/peso/reports/unemployedByReasonReport'
+import { unemployedByDurationReport } from '@/helpers/peso/reports/unemployedByDurationReport'
+import { registrationTrendReport } from '@/helpers/peso/reports/registrationTrendReport'
+import { preferredOccupationsReport } from '@/helpers/peso/reports/preferredOccupationsReport'
+import { employersByIndustryReport } from '@/helpers/peso/reports/employersByIndustryReport'
+import { employersBySizeReport } from '@/helpers/peso/reports/employersBySizeReport'
+import { vacanciesSolicitedReport } from '@/helpers/peso/reports/vacanciesSolicitedReport'
+import { inDemandPositionsReport } from '@/helpers/peso/reports/inDemandPositionsReport'
+import { hardToFillVacanciesReport } from '@/helpers/peso/reports/hardToFillVacanciesReport'
+import { employerActivityReport } from '@/helpers/peso/reports/employerActivityReport'
+import { pesoPerformanceReport } from '@/helpers/peso/reports/pesoPerformanceReport'
+import { supplyDemandReport } from '@/helpers/peso/reports/supplyDemandReport'
+import { jobFairResultsReport } from '@/helpers/peso/reports/jobFairResultsReport'
 
 /**
  * Every report the PESO Reports page can generate, in the order listed. Add one entry per report (one file in
@@ -17,9 +33,29 @@ import { applicantsByEmploymentReport } from '@/helpers/peso/reports/applicantsB
 export const REPORT_GROUPS: readonly ReportGroup[] = [
   { id: 'applicants', title: 'Applicant Reports', emptyText: 'No applicant reports yet.' },
   { id: 'employers', title: 'Employer Reports', emptyText: 'No employer reports yet.' },
+  { id: 'placement', title: 'Placement Reports', emptyText: 'No placement reports yet.' },
 ]
 
-export const REPORT_CATALOG: readonly ReportDefinition[] = [applicantsBySexReport, applicantsByEmploymentReport]
+export const REPORT_CATALOG: readonly ReportDefinition[] = [
+  applicantsBySexReport,
+  applicantsByEmploymentReport,
+  applicantsByAgeReport,
+  applicantsByEducationReport,
+  applicantsBySectorReport,
+  unemployedByReasonReport,
+  unemployedByDurationReport,
+  registrationTrendReport,
+  preferredOccupationsReport,
+  employersByIndustryReport,
+  employersBySizeReport,
+  vacanciesSolicitedReport,
+  inDemandPositionsReport,
+  hardToFillVacanciesReport,
+  employerActivityReport,
+  pesoPerformanceReport,
+  supplyDemandReport,
+  jobFairResultsReport,
+]
 
 /** The reports an office may generate */
 export function reportsFor(role: ReportAudience): ReportDefinition[] {
