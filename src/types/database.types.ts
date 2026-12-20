@@ -45,6 +45,36 @@ export type Database = {
         }
         Relationships: []
       }
+      applicant_offices: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          applicant_id: string
+          office_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          applicant_id: string
+          office_key: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          applicant_id?: string
+          office_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applicant_offices_applicant_id_fkey"
+            columns: ["applicant_id"]
+            isOneToOne: false
+            referencedRelation: "applicants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       applicant_requirement_media: {
         Row: {
           alt_text: string | null
@@ -250,6 +280,7 @@ export type Database = {
           age: number | null
           assessed_by_name: string | null
           assessment_date: string | null
+          barangay_key: string | null
           civil_status: string | null
           contact_numbers: string[] | null
           created_at: string | null
@@ -270,6 +301,7 @@ export type Database = {
           former_ofw_return_date: string | null
           has_disability: boolean | null
           height_ft: number | null
+          highest_education: string | null
           household_id_4ps: string | null
           id: string
           is_4ps_beneficiary: boolean | null
@@ -287,6 +319,7 @@ export type Database = {
           preferred_occupations: string[] | null
           preferred_overseas_locations: string[] | null
           profile_id: string | null
+          province_key: string | null
           referred_programs: string[] | null
           religion: string | null
           search_text: string | null
@@ -312,6 +345,7 @@ export type Database = {
           age?: number | null
           assessed_by_name?: string | null
           assessment_date?: string | null
+          barangay_key?: string | null
           civil_status?: string | null
           contact_numbers?: string[] | null
           created_at?: string | null
@@ -332,6 +366,7 @@ export type Database = {
           former_ofw_return_date?: string | null
           has_disability?: boolean | null
           height_ft?: number | null
+          highest_education?: string | null
           household_id_4ps?: string | null
           id?: string
           is_4ps_beneficiary?: boolean | null
@@ -349,6 +384,7 @@ export type Database = {
           preferred_occupations?: string[] | null
           preferred_overseas_locations?: string[] | null
           profile_id?: string | null
+          province_key?: string | null
           referred_programs?: string[] | null
           religion?: string | null
           search_text?: string | null
@@ -367,6 +403,7 @@ export type Database = {
           age?: number | null
           assessed_by_name?: string | null
           assessment_date?: string | null
+          barangay_key?: string | null
           civil_status?: string | null
           contact_numbers?: string[] | null
           created_at?: string | null
@@ -387,6 +424,7 @@ export type Database = {
           former_ofw_return_date?: string | null
           has_disability?: boolean | null
           height_ft?: number | null
+          highest_education?: string | null
           household_id_4ps?: string | null
           id?: string
           is_4ps_beneficiary?: boolean | null
@@ -404,6 +442,7 @@ export type Database = {
           preferred_occupations?: string[] | null
           preferred_overseas_locations?: string[] | null
           profile_id?: string | null
+          province_key?: string | null
           referred_programs?: string[] | null
           religion?: string | null
           search_text?: string | null
@@ -438,6 +477,134 @@ export type Database = {
           educational_background?: Json | null
           id?: string
           religion?: string | null
+        }
+        Relationships: []
+      }
+      registration_link_submissions: {
+        Row: {
+          applicant_id: string | null
+          barangay: string | null
+          contact_number: string | null
+          date_of_birth: string
+          first_name: string
+          id: string
+          link_id: string
+          middle_name: string | null
+          municipality: string | null
+          office_key: string
+          payload: NonNullable<Json>
+          privacy_consent_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          search_text: string | null
+          sex: string | null
+          status: string
+          submitted_at: string
+          surname: string
+        }
+        ComputedFields: never
+        Insert: {
+          applicant_id?: string | null
+          barangay?: string | null
+          contact_number?: string | null
+          date_of_birth: string
+          first_name: string
+          id?: string
+          link_id: string
+          middle_name?: string | null
+          municipality?: string | null
+          office_key: string
+          payload: NonNullable<Json>
+          privacy_consent_at: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          search_text?: never
+          sex?: string | null
+          status?: string
+          submitted_at?: string
+          surname: string
+        }
+        Update: {
+          applicant_id?: string | null
+          barangay?: string | null
+          contact_number?: string | null
+          date_of_birth?: string
+          first_name?: string
+          id?: string
+          link_id?: string
+          middle_name?: string | null
+          municipality?: string | null
+          office_key?: string
+          payload?: NonNullable<Json>
+          privacy_consent_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          search_text?: never
+          sex?: string | null
+          status?: string
+          submitted_at?: string
+          surname?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registration_link_submissions_applicant_id_fkey"
+            columns: ["applicant_id"]
+            isOneToOne: false
+            referencedRelation: "applicants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registration_link_submissions_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "registration_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      registration_links: {
+        Row: {
+          closes_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          label: string
+          office_key: string
+          office_name: string
+          pending_count: number
+          submission_count: number
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          label: string
+          office_key?: string
+          office_name?: string
+          pending_count?: number
+          submission_count?: number
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          label?: string
+          office_key?: string
+          office_name?: string
+          pending_count?: number
+          submission_count?: number
+          token?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -693,134 +860,6 @@ export type Database = {
           },
         ]
       }
-      registration_link_submissions: {
-        Row: {
-          applicant_id: string | null
-          barangay: string | null
-          contact_number: string | null
-          date_of_birth: string
-          first_name: string
-          id: string
-          link_id: string
-          middle_name: string | null
-          municipality: string | null
-          office_key: string
-          payload: Json
-          privacy_consent_at: string
-          reviewed_at: string | null
-          reviewed_by: string | null
-          search_text: string | null
-          sex: string | null
-          status: string
-          submitted_at: string
-          surname: string
-        }
-        ComputedFields: never
-        Insert: {
-          applicant_id?: string | null
-          barangay?: string | null
-          contact_number?: string | null
-          date_of_birth: string
-          first_name: string
-          id?: string
-          link_id: string
-          middle_name?: string | null
-          municipality?: string | null
-          office_key: string
-          payload: Json
-          privacy_consent_at: string
-          reviewed_at?: string | null
-          reviewed_by?: string | null
-          search_text?: string | null
-          sex?: string | null
-          status?: string
-          submitted_at?: string
-          surname: string
-        }
-        Update: {
-          applicant_id?: string | null
-          barangay?: string | null
-          contact_number?: string | null
-          date_of_birth?: string
-          first_name?: string
-          id?: string
-          link_id?: string
-          middle_name?: string | null
-          municipality?: string | null
-          office_key?: string
-          payload?: Json
-          privacy_consent_at?: string
-          reviewed_at?: string | null
-          reviewed_by?: string | null
-          search_text?: string | null
-          sex?: string | null
-          status?: string
-          submitted_at?: string
-          surname?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "registration_link_submissions_applicant_id_fkey"
-            columns: ["applicant_id"]
-            isOneToOne: false
-            referencedRelation: "applicants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "registration_link_submissions_link_id_fkey"
-            columns: ["link_id"]
-            isOneToOne: false
-            referencedRelation: "registration_links"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      registration_links: {
-        Row: {
-          closes_at: string | null
-          created_at: string
-          created_by: string | null
-          id: string
-          is_active: boolean
-          label: string
-          office_key: string
-          office_name: string
-          pending_count: number
-          submission_count: number
-          token: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          closes_at?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          label: string
-          office_key?: string
-          office_name?: string
-          pending_count?: number
-          submission_count?: number
-          token?: string
-          updated_at?: string
-        }
-        Update: {
-          closes_at?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          label?: string
-          office_key?: string
-          office_name?: string
-          pending_count?: number
-          submission_count?: number
-          token?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       sr_profiles: {
         Row: {
           applicant_id: string
@@ -907,6 +946,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      api_applicants_by_location: {
+        Args: {
+          p_barangay?: string
+          p_limit?: number
+          p_municipality?: string
+          p_offset?: number
+          p_province?: string
+        }
+        Returns: Json
+      }
+      api_register_applicant: { Args: { p_row: Json }; Returns: Json }
+      applicant_barangay: { Args: { p_address: Json }; Returns: string }
       applicant_entered_by_my_town: {
         Args: { p_applicant_id: string }
         Returns: boolean
@@ -973,6 +1024,7 @@ export type Database = {
         Args: { p_profile_id: string }
         Returns: boolean
       }
+      highest_education_level: { Args: { p_background: Json }; Returns: string }
       in_my_municipality: { Args: { p_address: Json }; Returns: boolean }
       is_verified_account: {
         Args: Record<PropertyKey, never>
@@ -1077,6 +1129,16 @@ export type Database = {
         Args: { p_applicant_id: string }
         Returns: undefined
       }
+      registration_link_public: {
+        Args: { p_token: string }
+        Returns: {
+          is_open: boolean
+          is_provincial: boolean
+          label: string
+          office_name: string
+        }[]
+      }
+      registry_name_key: { Args: { p_value: string }; Returns: string }
       registry_search_text: {
         Args: {
           a: Omit<
@@ -1085,6 +1147,146 @@ export type Database = {
           >
         }
         Returns: string
+      }
+      report_applicant_base: {
+        Args: { p_from: string; p_municipality: string; p_to: string }
+        Returns: {
+          age_years: number
+          area_key: string
+          area_label: string
+          area_order: number
+          has_disability: boolean
+          highest_education: string
+          is_4ps: boolean
+          is_employed: boolean
+          is_former_ofw: boolean
+          is_ofw: boolean
+          months_looking: number
+          preferred_occupations: string[]
+          registered_month: string
+          unemployed_reason: string
+        }[]
+      }
+      report_applicants_by_age: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          age_15_24: number
+          age_25_34: number
+          age_35_44: number
+          age_45_54: number
+          age_55_64: number
+          age_65_up: number
+          area: string
+          total: number
+          unspecified: number
+        }[]
+      }
+      report_applicants_by_education: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          area: string
+          college: number
+          elementary: number
+          post_graduate: number
+          secondary: number
+          senior_high: number
+          tech_voc: number
+          total: number
+          unspecified: number
+        }[]
+      }
+      report_applicants_by_employment: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          area: string
+          employed: number
+          total: number
+          unemployed: number
+        }[]
+      }
+      report_applicants_by_sector: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          area: string
+          former_ofw: number
+          four_ps: number
+          ofw: number
+          pwd: number
+          total: number
+        }[]
+      }
+      report_applicants_by_sex: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          area: string
+          female: number
+          male: number
+          total: number
+          unspecified: number
+        }[]
+      }
+      report_area_key: {
+        Args: { p_barangay: string; p_home: string; p_town: string }
+        Returns: string
+      }
+      report_area_label: {
+        Args: { p_barangay: string; p_home: string; p_town: string }
+        Returns: string
+      }
+      report_area_order: {
+        Args: { p_barangay: string; p_home: string; p_town: string }
+        Returns: number
+      }
+      report_barangay: { Args: { p_address: Json }; Returns: string }
+      report_check_period: {
+        Args: { p_from: string; p_to: string }
+        Returns: undefined
+      }
+      report_preferred_occupations: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          jobseekers: number
+          occupation: string
+          unemployed: number
+        }[]
+      }
+      report_registration_trend: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          employed: number
+          month: string
+          total: number
+          unemployed: number
+        }[]
+      }
+      report_town: { Args: { p_municipality: string }; Returns: string }
+      report_unemployed_by_duration: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          area: string
+          months_1_3: number
+          months_4_6: number
+          months_7_11: number
+          total: number
+          under_1: number
+          unspecified: number
+          year_up: number
+        }[]
+      }
+      report_unemployed_by_reason: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          area: string
+          family: number
+          finished_contract: number
+          fresh_graduate: number
+          laid_off: number
+          other: number
+          resigned: number
+          retired: number
+          total: number
+          unspecified: number
+        }[]
       }
       search_applicant_registry: {
         Args: {
@@ -1100,6 +1302,7 @@ export type Database = {
           age: number | null
           assessed_by_name: string | null
           assessment_date: string | null
+          barangay_key: string | null
           civil_status: string | null
           contact_numbers: string[] | null
           created_at: string | null
@@ -1120,6 +1323,7 @@ export type Database = {
           former_ofw_return_date: string | null
           has_disability: boolean | null
           height_ft: number | null
+          highest_education: string | null
           household_id_4ps: string | null
           id: string
           is_4ps_beneficiary: boolean | null
@@ -1137,6 +1341,7 @@ export type Database = {
           preferred_occupations: string[] | null
           preferred_overseas_locations: string[] | null
           profile_id: string | null
+          province_key: string | null
           referred_programs: string[] | null
           religion: string | null
           search_text: string | null
@@ -1156,6 +1361,14 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      serve_registered_applicant: {
+        Args: {
+          p_date_of_birth: string
+          p_first_name: string
+          p_surname: string
+        }
+        Returns: string
       }
       skill_repository_applicants: {
         Args: {
@@ -1228,6 +1441,10 @@ export type Database = {
       sr_skill_counts: {
         Args: { p_applicant_ids: string[]; p_limit?: number }
         Returns: Json
+      }
+      submit_registration_link: {
+        Args: { p_payload: Json; p_token: string }
+        Returns: string
       }
     }
     Enums: {
@@ -2562,6 +2779,48 @@ export type Database = {
       remove_company_members: {
         Args: { p_member_ids: number[] }
         Returns: number
+      }
+      report_employer_activity: {
+        Args: { p_from?: string; p_municipality?: string; p_to?: string }
+        Returns: {
+          active: number
+          area: string
+          inactive: number
+          total: number
+        }[]
+      }
+      report_employers_by_industry: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          industry: string
+          private: number
+          public: number
+          total: number
+        }[]
+      }
+      report_employers_by_size: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          area: string
+          large: number
+          medium: number
+          micro: number
+          small: number
+          total: number
+          unspecified: number
+        }[]
+      }
+      report_establishment_base: {
+        Args: { p_from: string; p_municipality: string; p_to: string }
+        Returns: {
+          area_key: string
+          area_label: string
+          area_order: number
+          establishment_id: string
+          industry: string
+          is_private: boolean
+          workforce: string
+        }[]
       }
       review_company_verification: {
         Args: {
@@ -5515,6 +5774,88 @@ export type Database = {
         Args: { p_job_vacancy_id: string; p_skills: Json }
         Returns: undefined
       }
+      report_hard_to_fill_vacancies: {
+        Args: { p_from?: string; p_municipality?: string; p_to?: string }
+        Returns: {
+          area: string
+          days_30_59: number
+          days_60_89: number
+          days_90_up: number
+          no_applicants: number
+          postings: number
+          slots: number
+          under_30: number
+        }[]
+      }
+      report_in_demand_positions: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          employers: number
+          pay: string
+          position_title: string
+          postings: number
+          slots: number
+        }[]
+      }
+      report_job_fair_results: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          attended: number
+          employers: number
+          held_on: string
+          hired_on_the_spot: number
+          job_fair: string
+          registered: number
+          slots: number
+          town: string
+        }[]
+      }
+      report_peso_performance: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          applied: number
+          area: string
+          placed: number
+          registered: number
+          slots: number
+        }[]
+      }
+      report_supply_demand: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          jobseekers: number
+          occupation: string
+          slots: number
+        }[]
+      }
+      report_vacancies_solicited: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          area: string
+          employers: number
+          open_slots: number
+          postings: number
+          pwd_slots: number
+          slots: number
+        }[]
+      }
+      report_vacancy_base: {
+        Args: { p_from: string; p_municipality: string; p_to: string }
+        Returns: {
+          accepts_pwd: boolean
+          area_key: string
+          area_label: string
+          area_order: number
+          establishment_id: string
+          is_open: boolean
+          salary_amount: number
+          salary_rate: string
+          slots: number
+          title: string
+          title_key: string
+          vacancy_id: string
+        }[]
+      }
       save_gip_accomplishment: {
         Args: {
           p_activities: Json
@@ -7567,6 +7908,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      api_key_grants: { Args: { p_key_hash: string }; Returns: Json }
       api_resource_catalog: {
         Args: Record<PropertyKey, never>
         Returns: {
