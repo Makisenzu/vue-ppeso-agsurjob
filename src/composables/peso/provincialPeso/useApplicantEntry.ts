@@ -20,12 +20,19 @@ import type {
   ApplicantStatsSummary,
 } from '@/types/peso/provincialPeso/applicantEntry'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { normalizePlace } from '@/helpers/peso/pesoScopeHelper'
 
 export function useApplicantEntry() {
   const router = useRouter()
   const store = useApplicantEntryStore()
   const toastAlert = useToastAlert()
-  const { pesoRoute, isProvincial: canDelete, isMunicipal, municipality } = usePesoScope()
+  const { pesoRoute, isProvincial, isMunicipal, municipality } = usePesoScope()
+
+  // Provincial PESO deletes any record; a Municipal PESO only the ones its office entered (migration 179)
+  const myOfficeKey = computed(() => normalizePlace(municipality.value))
+  const canDelete = computed(() => isProvincial.value || myOfficeKey.value !== '')
+  const canDeleteApplicant = (applicant: ApplicantEntryRecord) =>
+    isProvincial.value || (myOfficeKey.value !== '' && applicant.enteredByOffice === myOfficeKey.value)
 
   const {
     applicants,
@@ -269,18 +276,21 @@ export function useApplicantEntry() {
   const isBulkDeleteDialogOpen = ref(false)
   const isBulkDeleting = ref(false)
 
+  // Selection is for bulk delete, so only the rows this account may delete can be selected
+  const selectableApplicants = computed(() => paginatedApplicants.value.filter(canDeleteApplicant))
+
   const isAllSelected = computed(() => {
-    if (paginatedApplicants.value.length === 0) return false
-    return paginatedApplicants.value.every((a) => selectedApplicantIds.value.includes(a.id))
+    if (selectableApplicants.value.length === 0) return false
+    return selectableApplicants.value.every((a) => selectedApplicantIds.value.includes(a.id))
   })
 
   const isIndeterminate = computed(() => {
     if (isAllSelected.value) return false
-    return paginatedApplicants.value.some((a) => selectedApplicantIds.value.includes(a.id))
+    return selectableApplicants.value.some((a) => selectedApplicantIds.value.includes(a.id))
   })
 
   const toggleSelectAll = (checked?: boolean | 'indeterminate') => {
-    const pageIds = paginatedApplicants.value.map((a) => a.id)
+    const pageIds = selectableApplicants.value.map((a) => a.id)
     if (pageIds.length === 0) return
 
     const shouldSelect = typeof checked === 'boolean' ? checked : !isAllSelected.value
@@ -294,6 +304,8 @@ export function useApplicantEntry() {
   const toggleSelectApplicant = (id: string, checked?: boolean | 'indeterminate') => {
     const shouldAdd = typeof checked === 'boolean' ? checked : !selectedApplicantIds.value.includes(id)
     if (shouldAdd) {
+      const applicant = paginatedApplicants.value.find((a) => a.id === id)
+      if (!applicant || !canDeleteApplicant(applicant)) return
       if (!selectedApplicantIds.value.includes(id)) {
         selectedApplicantIds.value = [...selectedApplicantIds.value, id]
       }
@@ -340,7 +352,7 @@ export function useApplicantEntry() {
 
   /** Delete first (outer edge). Neither collapses the card: delete is confirmed, details is not destructive. */
   const getApplicantSwipeActions = (applicant: ApplicantEntryRecord): SwipeAction[] => [
-    ...(canDelete.value
+    ...(canDeleteApplicant(applicant)
       ? [{ id: 'delete', label: 'Delete', icon: Trash2, dismiss: false, onSelect: () => promptDeleteApplicant(applicant) }]
       : []),
     { id: 'view', label: 'Details', icon: Eye, dismiss: false, onSelect: () => openDetails(applicant) },
@@ -350,6 +362,7 @@ export function useApplicantEntry() {
     openRegistrationLinks,
     // Municipal PESO: the jobseekers it serves (the database scopes the rows, 171), no deletes
     canDelete,
+    canDeleteApplicant,
     isMunicipal,
     municipality,
     getApplicantCard,

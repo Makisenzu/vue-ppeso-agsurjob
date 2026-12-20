@@ -90,6 +90,7 @@ const {
   getApplicantCard,
   getApplicantSwipeActions,
   canDelete,
+  canDeleteApplicant,
   isMunicipal,
   municipality,
 } = useApplicantEntry()
@@ -448,6 +449,7 @@ const {
                   <TableCell class="py-3 px-4 text-center" @click.stop>
                     <Checkbox
                       :model-value="selectedApplicantIds.includes(applicant.id)"
+                      :disabled="!canDeleteApplicant(applicant)"
                       :aria-label="'Select ' + applicant.fullName"
                       @update:model-value="(val) => toggleSelectApplicant(applicant.id, val)"
                     />
@@ -511,7 +513,7 @@ const {
                         <span>Details</span>
                       </Button>
                       <Button
-                        v-if="canDelete"
+                        v-if="canDeleteApplicant(applicant)"
                         variant="ghost"
                         size="sm"
                         class="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
@@ -640,7 +642,7 @@ const {
           </div>
 
           <p class="text-muted-foreground leading-relaxed">
-            Delete <strong class="text-foreground">{{ applicantToDelete.fullName }}</strong>? Their GIP and SPES referrals go too. Those with a GIP/SPES deployment or a user account can't be deleted. This can't be undone.
+            Delete <strong class="text-foreground">{{ applicantToDelete.fullName }}</strong> and their GIP/SPES referrals? This can't be undone.
           </p>
         </div>
 
@@ -680,7 +682,7 @@ const {
             <span>Delete Selected Applicants</span>
           </DialogTitle>
           <DialogDescription class="text-xs leading-relaxed">
-            Delete <strong class="text-foreground">{{ selectedApplicantIds.length }}</strong> record{{ selectedApplicantIds.length > 1 ? 's' : '' }}? Their GIP and SPES referrals go too. Those with a GIP/SPES deployment or a user account are skipped. This can't be undone.
+            Delete <strong class="text-foreground">{{ selectedApplicantIds.length }}</strong> record{{ selectedApplicantIds.length > 1 ? 's' : '' }} and their GIP/SPES referrals? Ones with a deployment or user account are skipped. This can't be undone.
           </DialogDescription>
         </DialogHeader>
 

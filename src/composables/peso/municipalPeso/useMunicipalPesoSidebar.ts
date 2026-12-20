@@ -6,7 +6,6 @@ import {
   BookMarked,
   BriefcaseBusiness,
   FileBarChart,
-  GraduationCap,
   Hammer,
   IdCardLanyard,
   LayoutDashboard,
@@ -52,7 +51,6 @@ const registryItems: MunicipalPesoSidebarItem[] = [
     activePrefix: 'municipal-peso-entry-',
   },
   { title: 'Skill Tagging', to: { name: 'municipal-peso-skills-repository' }, icon: Tags },
-  { title: 'Recommended Trainings', to: { name: 'municipal-peso-training-recommendations' }, icon: GraduationCap },
 ]
 
 // The town's own programs (migrations 148, 156): Provincial PESO never sees these records
@@ -77,6 +75,7 @@ const standaloneItems: MunicipalPesoSidebarItem[] = [
     to: { name: 'municipal-peso-skills-training' },
     icon: SportShoe,
     activePrefix: 'municipal-peso-skills-training',
+    activeFor: ['municipal-peso-training-recommendations'],
   },
   {
     title: 'Free Wellness Services',

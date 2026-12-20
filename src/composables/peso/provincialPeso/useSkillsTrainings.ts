@@ -222,7 +222,7 @@ export function useSkillsTrainings() {
     ]
   }
 
-  const goToRecommendations = () => router.push({ name: 'provincial-peso-training-recommendations' })
+  const goToRecommendations = () => router.push({ name: pesoRoute('provincial-peso-training-recommendations') })
 
   return {
     trainings,

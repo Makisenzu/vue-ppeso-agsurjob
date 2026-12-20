@@ -67,6 +67,8 @@ export type ApplicantEntrySource = 'provincial_peso' | 'municipal_peso' | 'appli
 export interface ApplicantEntryRecord {
   id: string
   enteredBy: ApplicantEntrySource
+  /** The Municipal PESO that entered them, normalized town (applicants.entered_by_office, migration 171) */
+  enteredByOffice: string | null
   profileId: string | null
   firstName: string
   middleName: string | null

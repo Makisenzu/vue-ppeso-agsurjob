@@ -188,6 +188,7 @@ export function mapToApplicantEntryRecord(row: ApplicantRow): ApplicantEntryReco
   return {
     id: row.id,
     enteredBy: (row.entered_by || 'provincial_peso') as ApplicantEntrySource,
+    enteredByOffice: row.entered_by_office ?? null,
     profileId: row.profile_id,
     firstName: row.first_name || '',
     middleName: row.middle_name,
