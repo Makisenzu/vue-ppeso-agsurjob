@@ -13,6 +13,7 @@ const {
   stats,
   topStats,
   bottomStats,
+  showEndorsements,
   groupBars,
   topSkills,
   topSkillMax,
@@ -138,7 +139,7 @@ const {
                 </tbody>
               </table>
             </div>
-            <Button variant="outline" size="sm" class="w-full cursor-pointer" as-child>
+            <Button v-if="showEndorsements" variant="outline" size="sm" class="w-full cursor-pointer" as-child>
               <AppLink :to="{ name: 'municipal-peso-endorsements' }">
                 <Send class="size-4 shrink-0" />
                 Endorsements
@@ -150,7 +151,7 @@ const {
         <Card
           v-for="stat in bottomStats"
           :key="stat.id"
-          :class="['gap-0', stat.onClick && 'cursor-pointer transition-colors hover:bg-muted/50']"
+          :class="['gap-0', stat.onClick && 'cursor-pointer transition-colors hover:bg-muted/50', bottomStats.length === 1 && 'col-span-2']"
           @click="stat.onClick?.()"
         >
           <CardHeader>

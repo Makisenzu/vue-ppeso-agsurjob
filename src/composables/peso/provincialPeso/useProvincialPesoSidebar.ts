@@ -1,4 +1,5 @@
 import type { Component } from 'vue'
+import { ENDORSEMENTS_ENABLED } from '@/helpers/common/featureFlags'
 import { useRoute } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
 import {
@@ -70,8 +71,10 @@ const standaloneItems: ProvincialPesoSidebarItem[] = [
 ]
 
 const companyItems: ProvincialPesoSidebarItem[] = [
-  // Jobseekers and companies the Municipal PESOs endorsed (migration 125)
-  { title: 'Endorsements', to: { name: 'provincial-peso-endorsements' }, icon: Send },
+  // Jobseekers and companies the Municipal PESOs endorsed (migration 125); off for now (featureFlags.ts)
+  ...(ENDORSEMENTS_ENABLED
+    ? [{ title: 'Endorsements', to: { name: 'provincial-peso-endorsements' }, icon: Send }]
+    : []),
   { title: 'Reports', to: { name: 'provincial-peso-reports' }, icon: FileBarChart },
   { title: 'Publications', to: { name: 'provincial-peso-publications' }, icon: Newspaper },
   { title: 'Organizational Chart', to: { name: 'provincial-peso-organizational-chart' }, icon: File },

@@ -1,5 +1,6 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ENDORSEMENTS_ENABLED } from '@/helpers/common/featureFlags'
 import type { RouteLocationRaw } from 'vue-router'
 import { municipalDashboardService } from '@/services/peso/municipalPeso/municipalDashboardService'
 import type { MunicipalDashboard } from '@/types/peso/municipalPeso/dashboard'
@@ -62,7 +63,7 @@ export function useMunicipalDashboard() {
         label: 'Companies',
         value: companies.total,
         hint: `${companies.verified.toLocaleString()} verified · ${companies.pending.toLocaleString()} pending`,
-        to: { name: 'municipal-peso-endorsements' },
+        to: ENDORSEMENTS_ENABLED ? { name: 'municipal-peso-endorsements' } : undefined,
       },
       {
         id: 'endorsements',
@@ -93,7 +94,8 @@ export function useMunicipalDashboard() {
 
   /** Bento order: two totals, skills (2×2), groups (2×2), two totals */
   const topStats = computed(() => totalCards(['jobseekers', 'vacancies']))
-  const bottomStats = computed(() => totalCards(['companies', 'endorsements']))
+  // Endorsements are off for now (featureFlags.ts): their card and links hide, and Companies fills the row
+  const bottomStats = computed(() => totalCards(ENDORSEMENTS_ENABLED ? ['companies', 'endorsements'] : ['companies']))
 
   /** Jobseekers bar chart: each group's bar height as a share of the largest group */
   const groupBars = computed(() => {
@@ -112,6 +114,7 @@ export function useMunicipalDashboard() {
     stats,
     topStats,
     bottomStats,
+    showEndorsements: ENDORSEMENTS_ENABLED,
     groups,
     groupBars,
     topSkills,

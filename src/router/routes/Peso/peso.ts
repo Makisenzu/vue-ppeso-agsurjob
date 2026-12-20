@@ -1,4 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { ENDORSEMENTS_ENABLED } from '@/helpers/common/featureFlags'
 const ProvincialPesoLayout = () => import('@/layouts/ProvincialPesoLayout.vue')
 const MunicipalPesoLayout = () => import('@/layouts/MunicipalPesoLayout.vue')
 const PPESODashboard = () => import('@/components/peso/ProvincialPeso/PpesoHome.vue')
@@ -562,13 +563,17 @@ export const pesoRoutes: RouteRecordRaw[] = [
           },
         ],
       },
-      // ─── Endorsements from the Municipal PESOs (migration 125) ───
-      {
-        path: 'endorsements',
-        name: 'provincial-peso-endorsements',
-        component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
-        meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Endorsements' },
-      },
+      // ─── Endorsements from the Municipal PESOs (migration 125); off for now (featureFlags.ts) ───
+      ...(ENDORSEMENTS_ENABLED
+        ? [
+            {
+              path: 'endorsements',
+              name: 'provincial-peso-endorsements',
+              component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
+              meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Endorsements' },
+            },
+          ]
+        : []),
       // Reports catalog (reportCatalog.ts); each report opens its own generate page
       {
         path: 'reports',
@@ -704,12 +709,17 @@ export const pesoRoutes: RouteRecordRaw[] = [
           },
         ],
       },
-      {
-        path: 'endorsements',
-        name: 'municipal-peso-endorsements',
-        component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
-        meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Endorsements' },
-      },
+      // Endorsements; off for now (featureFlags.ts)
+      ...(ENDORSEMENTS_ENABLED
+        ? [
+            {
+              path: 'endorsements',
+              name: 'municipal-peso-endorsements',
+              component: () => import('@/components/peso/ProvincialPeso/Common/Endorsements/PesoEndorsements.vue'),
+              meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Endorsements' },
+            },
+          ]
+        : []),
       // Reports catalog (reportCatalog.ts); each report opens its own generate page
       {
         path: 'reports',
