@@ -303,6 +303,13 @@
   @apply text-primary;
 }
 
+/* Light mode only: the active item's label is light on its solid green (the rule above makes it near-black).
+   An open section header keeps the light highlight, so it keeps dark text. Dark mode is unchanged. */
+:root:not(.dark) [data-sidebar='menu-button'][data-active]:not([data-state='open']) span,
+:root:not(.dark) [data-sidebar='menu-sub-button'][data-active] span {
+  @apply text-sidebar-primary-foreground;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
