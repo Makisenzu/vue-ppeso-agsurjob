@@ -71,6 +71,9 @@ export function useMunicipalVacancyCandidates(vacancyId: Ref<string | null | und
   const bandLabel = (row: MunicipalVacancyCandidate) => (row.band ? FIT_BAND_LABEL[row.band] : '—')
   const bandClass = (row: MunicipalVacancyCandidate) => (row.band ? FIT_BAND_BADGE_CLASS[row.band] : '')
   const metText = (row: MunicipalVacancyCandidate) => formatFitShort(row.met_count, row.required_count) ?? '—'
+  /** Every requirement with its status, for the Requirements Met popover (as GIP's score breakdown) */
+  const criteriaFor = (row: MunicipalVacancyCandidate) => toFitCriterionViews(row.fit)
+  const criteriaAriaLabel = (row: MunicipalVacancyCandidate) => `View requirements met by ${row.full_name}`
   /** Requirements not or only partly met, by name ("Education, Skills") */
   const gapsText = (row: MunicipalVacancyCandidate) =>
     toFitGaps(toFitCriterionViews(row.fit))
@@ -106,6 +109,8 @@ export function useMunicipalVacancyCandidates(vacancyId: Ref<string | null | und
     bandLabel,
     bandClass,
     metText,
+    criteriaFor,
+    criteriaAriaLabel,
     gapsText,
     viewCandidate,
     getCard,

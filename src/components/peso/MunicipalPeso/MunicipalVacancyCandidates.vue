@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { toRef } from 'vue'
-import { AlertCircle, Eye, Search, X } from '@lucide/vue'
+import { AlertCircle, Eye, Info, Search, X } from '@lucide/vue'
+import JobVacancyFitCriteria from '@/components/JobVacancyFitCriteria.vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -8,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useMunicipalVacancyCandidates } from '@/composables/peso/municipalPeso/useMunicipalVacancyCandidates'
@@ -29,6 +31,8 @@ const {
   bandLabel,
   bandClass,
   metText,
+  criteriaFor,
+  criteriaAriaLabel,
   gapsText,
   viewCandidate,
   getCard,
@@ -134,8 +138,39 @@ const {
                   </div>
                 </TableCell>
                 <TableCell class="py-3 text-center text-sm tabular-nums">
-                  {{ metText(row) }}
-                  <span v-if="row.unknown_count > 0" class="block text-xs text-muted-foreground">{{ row.unknown_count }} to check</span>
+                  <div class="flex items-center justify-center gap-1">
+                    <div class="grid justify-items-center">
+                      {{ metText(row) }}
+                      <span v-if="row.unknown_count > 0" class="text-xs text-muted-foreground">{{ row.unknown_count }} to check</span>
+                    </div>
+                    <Popover>
+                      <PopoverTrigger as-child>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          class="size-7 shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
+                          :aria-label="criteriaAriaLabel(row)"
+                        >
+                          <Info class="size-4 shrink-0" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent class="w-80" align="end">
+                        <div class="grid gap-3">
+                          <div class="space-y-0.5">
+                            <h4 class="text-sm font-semibold">Requirements</h4>
+                            <p class="truncate text-xs text-muted-foreground">{{ row.full_name }}</p>
+                          </div>
+                          <div class="max-h-72 overflow-y-auto">
+                            <JobVacancyFitCriteria :criteria="criteriaFor(row)" />
+                          </div>
+                          <div class="flex items-center justify-between border-t pt-2 text-sm font-semibold">
+                            <span>Requirements Met</span>
+                            <span class="tabular-nums">{{ metText(row) }}</span>
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
                 </TableCell>
                 <TableCell class="max-w-56 py-3 text-center text-sm text-muted-foreground">{{ gapsText(row) }}</TableCell>
                 <TableCell class="py-3 text-center">
