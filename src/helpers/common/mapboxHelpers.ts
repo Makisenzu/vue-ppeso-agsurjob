@@ -127,9 +127,18 @@ export function buildLocationQuery(parts: Array<string | null | undefined>) {
 	return [...locationParts, 'Philippines'].join(', ')
 }
 
-export async function geocodeMapboxLocation(query: string, token: string) {
-	const normalizedQuery = query.trim()
-	if (!normalizedQuery || !token) return null
+export interface GeocodeOptions {
+	/** Prefer results near this point (a town center when looking up its barangays) */
+	proximity?: MapCoordinates
+	/** Mapbox feature types; defaults to place, locality, neighborhood, address */
+	types?: string
+}
+
+export async function geocodeMapboxLocation(query: string, token: string, options: GeocodeOptions = {}) {
+	const trimmedQuery = query.trim()
+	if (!trimmedQuery || !token) return null
+	// Different types can resolve the same text to a different place, so they are part of the cache key
+	const normalizedQuery = options.types ? `${trimmedQuery}|${options.types}` : trimmedQuery
 
 	if (geocodeCache.has(normalizedQuery)) {
 		return geocodeCache.get(normalizedQuery) ?? null
@@ -141,11 +150,14 @@ export async function geocodeMapboxLocation(query: string, token: string) {
 		return persistentCache
 	}
 
-	const endpoint = new URL(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(normalizedQuery)}.json`)
+	const endpoint = new URL(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(trimmedQuery)}.json`)
 	endpoint.searchParams.set('access_token', token)
 	endpoint.searchParams.set('limit', '1')
-	endpoint.searchParams.set('types', 'place,locality,neighborhood,address')
+	endpoint.searchParams.set('types', options.types ?? 'place,locality,neighborhood,address')
 	endpoint.searchParams.set('country', 'ph')
+	if (options.proximity) {
+		endpoint.searchParams.set('proximity', `${options.proximity.longitude},${options.proximity.latitude}`)
+	}
 
 	try {
 		const response = await fetch(endpoint.toString())
