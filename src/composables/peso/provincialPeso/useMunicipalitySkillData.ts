@@ -23,7 +23,8 @@ export function useMunicipalitySkillData(initialMunicipality?: string) {
     initialMunicipality ?? (municipality.value || decodeURIComponent(((route?.params?.id as string) ?? '').trim()))
 
   const municipalityName = ref(resolvedName)
-  const searchQuery = ref('')
+  // Skill Mapping's "View" opens this page searched by a barangay (?search=)
+  const searchQuery = ref(typeof route?.query?.search === 'string' ? route.query.search : '')
   const selectedCategory = ref<string>('All')
   const selectedSkill = ref<string>('')
   const selectedLpii = ref<LpiiCategory | 'ALL'>('ALL')
