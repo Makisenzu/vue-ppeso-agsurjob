@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   Leaf,
+  Map as MapIcon,
   MapPinned,
   Send,
   SportShoe,
@@ -52,6 +53,7 @@ const registryItems: MunicipalPesoSidebarItem[] = [
     activePrefix: 'municipal-peso-entry-',
   },
   { title: 'Skill Tagging', to: { name: 'municipal-peso-skills-repository' }, icon: Tags },
+  { title: 'Skill Mapping', to: { name: 'municipal-peso-skill-mapping' }, icon: MapIcon },
 ]
 
 // The town's own programs (migrations 148, 156): Provincial PESO never sees these records

@@ -676,6 +676,13 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Common/SkillRepository/MunicipalitySkillData.vue'),
         meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Skill Tagging' },
       },
+      // The town's barangays on a map: applicants, terrain and top skills per barangay
+      {
+        path: 'skill-mapping',
+        name: 'municipal-peso-skill-mapping',
+        component: () => import('@/components/peso/MunicipalPeso/SkillMapping/MunicipalSkillMapping.vue'),
+        meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Skill Mapping' },
+      },
       // The town's company openings and job fair vacancies against its jobseekers' skills (view only, 153)
       {
         path: 'vacancies',
