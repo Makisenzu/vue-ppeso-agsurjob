@@ -1,6 +1,7 @@
-import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref, type VNode } from 'vue'
+import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch, type VNode } from 'vue'
 import { useColorMode } from '@vueuse/core'
 import mapboxgl from 'mapbox-gl'
+import 'mapbox-gl/dist/mapbox-gl.css'
 import { Button } from '@/components/ui/button'
 import {
   AGUSAN_DEL_SUR_MUNICIPALITIES,
@@ -13,8 +14,20 @@ import {
 import { getLpiiBadgeProps, matchesGeographicLabel } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
 import type { BarangaySkillRow, LpiiCategory } from '@/types/peso/provincialPeso/skillRepository'
 
-export interface UseBarangaySkillMapOptions {
-  mapContainer: Ref<HTMLDivElement | null>
+/** BarangaySkillMap.vue's props */
+export interface BarangaySkillMapProps {
+  townName: string
+  barangayRows: BarangaySkillRow[]
+  selectedBarangay: string
+}
+
+/** BarangaySkillMap.vue's emits */
+export interface BarangaySkillMapEmit {
+  (e: 'select-barangay', name: string): void
+  (e: 'view-barangay', name: string): void
+}
+
+interface UseBarangaySkillMapOptions {
   townName: () => string
   barangayRows: () => BarangaySkillRow[]
   selectedBarangay: () => string
@@ -140,7 +153,16 @@ function renderPopupContent(row: BarangaySkillRow, approximate: boolean, onView:
  * coordinates, so each is looked up with the Mapbox geocoder near the town center; results are cached in
  * the browser for 30 days (mapboxHelpers), so the lookups happen once per barangay, not per visit.
  */
-export function useBarangaySkillMap(options: UseBarangaySkillMapOptions) {
+export function useBarangaySkillMap(props: BarangaySkillMapProps, emit: BarangaySkillMapEmit) {
+  const options: UseBarangaySkillMapOptions = {
+    townName: () => props.townName,
+    barangayRows: () => props.barangayRows,
+    selectedBarangay: () => props.selectedBarangay,
+    onSelectBarangay: (name) => emit('select-barangay', name),
+    onViewBarangay: (name) => emit('view-barangay', name),
+  }
+  // The map's element: BarangaySkillMap.vue's ref="mapContainer"
+  const mapContainer = useTemplateRef<HTMLDivElement>('mapContainer')
   const map = shallowRef<mapboxgl.Map | null>(null)
   const markerHandles = shallowRef<MarkerHandle[]>([])
   const positions = shallowRef(new Map<string, BarangayPosition>())
@@ -155,6 +177,17 @@ export function useBarangaySkillMap(options: UseBarangaySkillMapOptions) {
   const approximateCount = computed(
     () => options.barangayRows().filter((row) => positions.value.get(row.name)?.approximate).length
   )
+
+  /** Legend line for barangays the geocoder didn't find; '' when every one was found */
+  const approximateNote = computed(() => {
+    const count = approximateCount.value
+    if (count === 0) return ''
+    return `${count} ${count === 1 ? 'barangay is' : 'barangays are'} placed around the town center (location not found).`
+  })
+
+  const showLoading = computed(() => Boolean(mapboxToken) && !isReady.value)
+  const showLocating = computed(() => isReady.value && isLocating.value)
+  const showResetView = computed(() => Boolean(props.selectedBarangay))
 
   // A newer lookup (another town, a refresh) wins over a slower older one
   let locateSequence = 0
@@ -345,11 +378,11 @@ export function useBarangaySkillMap(options: UseBarangaySkillMapOptions) {
   watch(lightPreset, (preset) => map.value?.setConfigProperty(BASEMAP_IMPORT_ID, 'lightPreset', preset))
 
   function initializeMap() {
-    if (!options.mapContainer.value || map.value || !mapboxToken) return
+    if (!mapContainer.value || map.value || !mapboxToken) return
     mapboxgl.accessToken = mapboxToken
 
     const instance = new mapboxgl.Map({
-      container: options.mapContainer.value,
+      container: mapContainer.value,
       style: resolveMapboxStyle(MAP_STYLE),
       config: {
         [BASEMAP_IMPORT_ID]: {
@@ -388,5 +421,13 @@ export function useBarangaySkillMap(options: UseBarangaySkillMapOptions) {
     map.value = null
   })
 
-  return { mapboxToken, isReady, isLocating, approximateCount, resetView }
+  return {
+    mapboxToken,
+    terrains: BARANGAY_MAP_TERRAINS,
+    showLoading,
+    showLocating,
+    showResetView,
+    approximateNote,
+    resetView,
+  }
 }

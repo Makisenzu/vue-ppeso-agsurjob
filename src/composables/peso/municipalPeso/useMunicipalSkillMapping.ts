@@ -4,11 +4,23 @@ import { storeToRefs } from 'pinia'
 import { Eye, MapPin } from '@lucide/vue'
 import type { SwipeAction } from '@/components/SwipeRow.vue'
 import type { SwipeCard } from '@/types/common/swipeCard'
-import type { BarangaySkillRow } from '@/types/peso/provincialPeso/skillRepository'
+import type { BarangaySkillRow, SkillCountEntry } from '@/types/peso/provincialPeso/skillRepository'
 import { useSkillRepositoryStore } from '@/stores/peso/provincialPeso/skillRepositoryStore'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { toCountedFilterOptions } from '@/helpers/common/searchSelectHelper'
 import { getLpiiBadgeProps, normalizeText } from '@/helpers/peso/provincialPeso/skillRepositoryHelper'
+
+/** A barangay as the table shows it: labels and states worked out here, so the page only renders */
+export interface BarangayTableRow extends BarangaySkillRow {
+  terrainLabel: string
+  terrainClass: string
+  topSkill: SkillCountEntry | null
+  /** "+3 more" beside the top skill; '' when there is no other skill */
+  moreSkillsLabel: string
+  isSelected: boolean
+  /** View opens the barangay's applicants; nothing to open when it has none */
+  canView: boolean
+}
 
 /**
  * Skill Mapping (Municipal PESO): the town's barangays on a map and in a table, with applicants, terrain
@@ -41,8 +53,7 @@ export function useMunicipalSkillMapping() {
       uplandApplicants: d.uplandApplicants,
       wetlandApplicants: d.wetlandApplicants,
       uniqueSkills: d.uniqueSkillsCount,
-      barangays: d.barangayRows.length,
-      barangaysWithApplicants: d.barangayRows.filter((row) => row.applicantsCount > 0).length,
+      barangaysNote: `${d.barangayRows.filter((row) => row.applicantsCount > 0).length} of ${d.barangayRows.length} barangays`,
     }
   })
 
@@ -58,6 +69,30 @@ export function useMunicipalSkillMapping() {
       return normalizeText(row.name).includes(q) || row.allSkills.some((name) => normalizeText(name).includes(q))
     })
   })
+
+  const tableRows = computed<BarangayTableRow[]>(() =>
+    filteredBarangays.value.map((row) => {
+      const terrain = getLpiiBadgeProps(row.lpiiTag)
+      return {
+        ...row,
+        terrainLabel: terrain.label,
+        terrainClass: terrain.class,
+        topSkill: row.topSkills[0] ?? null,
+        moreSkillsLabel: row.allSkills.length > 1 ? `+${row.allSkills.length - 1} more` : '',
+        isSelected: row.name === selectedBarangay.value,
+        canView: row.applicantsCount > 0,
+      }
+    })
+  )
+
+  const barangayCountLabel = computed(() => `${filteredBarangays.value.length} Barangays`)
+
+  /** The loading row shows only before the first rows arrive; a refresh keeps the table */
+  const showLoadingRow = computed(() => isDetailLoading.value && filteredBarangays.value.length === 0)
+
+  const visibleError = computed(() => (isDetailLoading.value ? '' : error.value ?? ''))
+
+  const barangayKey = (row: BarangaySkillRow) => row.name
 
   const hasActiveFilters = computed(() => Boolean(searchQuery.value || selectedSkill.value || selectedBarangay.value))
 
@@ -85,6 +120,10 @@ export function useMunicipalSkillMapping() {
 
   function selectSkillFilter(name: string) {
     selectedSkill.value = selectedSkill.value === name ? '' : name
+  }
+
+  function clearSearch() {
+    searchQuery.value = ''
   }
 
   function clearFilters() {
@@ -124,8 +163,13 @@ export function useMunicipalSkillMapping() {
     municipality,
     detail,
     stats,
-    error,
+    visibleError,
     isLoading: isDetailLoading,
+    showLoadingRow,
+    tableRows,
+    barangayCountLabel,
+    barangayKey,
+    clearSearch,
     searchQuery,
     selectedSkill,
     selectedBarangay,
