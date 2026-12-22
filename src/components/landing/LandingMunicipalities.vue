@@ -24,7 +24,7 @@ const {
         <!-- Same two-line title as the about section, its second line in Times New Roman (DESIGN.md exception) -->
         <h2 id="municipalities-title" class="text-4xl leading-tight font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
           {{ titleLead }}
-          <span class="block font-['Times_New_Roman',Times,serif] font-normal tracking-normal text-primary italic">
+          <span class="block font-['Times_New_Roman',Times,serif] font-normal tracking-normal text-primary">
             {{ titleAccent }}
           </span>
         </h2>
