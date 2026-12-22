@@ -70,13 +70,47 @@ export interface ProgramCardRow {
 /** A card for the management page, with its photo resolved to a public URL. */
 export type ProgramCardItem = ProgramCardRow & { image_url: string | null }
 
-/** Cards of the landing gallery in display order; the table only holds their photos. */
-export const LANDING_PROGRAMS: { key: LandingProgram; label: string; name: string }[] = [
-  { key: 'tupad', label: 'TUPAD', name: 'Tulong Panghanapbuhay sa Ating Disadvantaged/Displaced Workers' },
-  { key: 'gip', label: 'Government Internship Program (GIP)', name: 'Government Internship Program' },
-  { key: 'fly_now_pay_later', label: 'Fly Now Pay Later', name: 'OFW Fly Now Pay Later Plan' },
-  { key: 'spes', label: 'SPES', name: 'Special Program for Employment of Students' },
-  { key: 'skills_training', label: 'Skills Training', name: 'Skills Training' },
+/**
+ * Cards of the landing gallery in display order; the table only holds their photos. Descriptions follow the
+ * programs' official definitions: DOLE (TUPAD, GIP, SPES), the PGAS Citizen's Charter 2026 (Fly Now Pay Later)
+ * and RA 8759 Sec. 5(d) (Skills Training).
+ */
+export const LANDING_PROGRAMS: { key: LandingProgram; label: string; name: string; description: string }[] = [
+  {
+    key: 'tupad',
+    label: 'TUPAD',
+    name: 'Tulong Panghanapbuhay sa Ating Disadvantaged/Displaced Workers',
+    description:
+      'A community-based package of assistance that provides emergency employment for displaced, underemployed and seasonal workers.',
+  },
+  {
+    key: 'gip',
+    label: 'Government Internship Program (GIP)',
+    name: 'Government Internship Program',
+    description:
+      'A DOLE program that serves as a training ground for young people, bridging the gap between youth and government employment by offering practical experience and financial support.',
+  },
+  {
+    key: 'fly_now_pay_later',
+    label: 'Fly Now Pay Later',
+    name: 'OFW Fly Now Pay Later Plan',
+    description:
+      'Assists bona fide Agusan del Sur residents who want to work abroad but are financially constrained to pay the processing fees and other documentary expenses.',
+  },
+  {
+    key: 'spes',
+    label: 'SPES',
+    name: 'Special Program for Employment of Students',
+    description:
+      'A youth employability program that provides short-term employment to underprivileged students, out-of-school youth, and dependents of displaced and would-be displaced workers.',
+  },
+  {
+    key: 'skills_training',
+    label: 'Skills Training',
+    name: 'Skills Training',
+    description:
+      'Employability enhancement trainings and seminars for job seekers, and for those who would like to change careers or enhance their employability.',
+  },
 ]
 
 // ─── Municipality logos (migration 050) ───

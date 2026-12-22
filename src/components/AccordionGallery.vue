@@ -5,6 +5,8 @@ import { computed, onMounted, onUnmounted, ref, watch, type CSSProperties, type 
 export interface AccordionGalleryItem {
   image: string;
   label?: string;
+  /** Shown under the label while the panel is open */
+  description?: string;
   link?: string;
   alt?: string;
 }
@@ -87,9 +89,14 @@ const prefersReduced =
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
 
+// Descriptions reach higher up the photo than a lone label, so their gradient starts higher and ends darker
+const overlayGradient = computed(() =>
+  props.items.some(item => item.description) ? { start: '25%', strength: '90%' } : { start: '45%', strength: '78%' }
+);
+
 const overlayBg = computed(
   () =>
-    `linear-gradient(180deg, transparent 45%, color-mix(in srgb, ${props.overlayColor} 78%, transparent) 100%), color-mix(in srgb, ${props.overlayColor} calc(var(--ag-dim, 0.35) * 100%), transparent)`
+    `linear-gradient(180deg, transparent ${overlayGradient.value.start}, color-mix(in srgb, ${props.overlayColor} ${overlayGradient.value.strength}, transparent) 100%), color-mix(in srgb, ${props.overlayColor} calc(var(--ag-dim, 0.35) * 100%), transparent)`
 );
 
 const rootStyle = computed<CSSProperties>(() => ({
@@ -163,6 +170,12 @@ const applyLayout = (animate: boolean) => {
 
   tl = timeline;
 };
+
+// Fixed at the open panel's text width (the media is 1.22x the open panel; 55px is the insets, bar and gap),
+// so the lines don't re-wrap while the panel grows
+const descriptionStyle = computed<CSSProperties>(() => ({
+  width: vertical.value ? undefined : 'calc(var(--ag-media-size, 320px) / 1.22 - 55px)'
+}));
 
 const measure = () => {
   const el = rootRef.value;
@@ -269,7 +282,7 @@ const handleKeyDown = (i: number, e: KeyboardEvent) => {
       role="listitem"
       tabindex="0"
       :aria-current="active === i ? 'true' : undefined"
-      :aria-label="item.label"
+      :aria-label="item.description ? `${item.label}. ${item.description}` : item.label"
     >
       <span class="absolute inset-0 rounded-[inherit] overflow-hidden">
         <span
@@ -297,7 +310,8 @@ const handleKeyDown = (i: number, e: KeyboardEvent) => {
       >
         <span
           :ref="(el: Element | ComponentPublicInstance | null) => setBarRef(el, i)"
-          class="flex-none opacity-0 rounded-[3px] w-0.75 h-6.5"
+          class="flex-none opacity-0 rounded-[3px] w-0.75"
+          :class="item.description ? 'self-stretch' : 'h-6.5'"
           :style="{
             background: accentColor,
             boxShadow: `0 0 12px color-mix(in srgb, ${accentColor} 60%, transparent)`
@@ -305,10 +319,17 @@ const handleKeyDown = (i: number, e: KeyboardEvent) => {
         />
         <span
           :ref="(el: Element | ComponentPublicInstance | null) => setTextRef(el, i)"
-          class="opacity-0 overflow-hidden font-semibold text-[clamp(1rem,1.4vw,1.4rem)] text-ellipsis tracking-[0.01em] whitespace-nowrap [text-shadow:0_2px_14px_rgba(0,0,0,0.55)]"
+          class="opacity-0 min-w-0 overflow-hidden [text-shadow:0_2px_14px_rgba(0,0,0,0.55)]"
           :style="{ color: textColor }"
         >
-          {{ item.label }}
+          <span
+            class="block overflow-hidden font-semibold text-[clamp(1rem,1.4vw,1.4rem)] text-ellipsis tracking-[0.01em] whitespace-nowrap"
+          >
+            {{ item.label }}
+          </span>
+          <span v-if="item.description" class="block mt-1 max-w-xl text-sm leading-relaxed" :style="descriptionStyle">
+            {{ item.description }}
+          </span>
         </span>
       </span>
     </component>

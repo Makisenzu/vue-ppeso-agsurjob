@@ -42,6 +42,8 @@ const { title, programs, isPhone, activeProgram, onCarouselChange } = useLanding
         <p class="text-center" aria-live="polite">
           <span class="block text-lg font-semibold text-foreground">{{ activeProgram.label }}</span>
           <span class="block text-sm text-muted-foreground">{{ activeProgram.name }}</span>
+          <!-- Four lines reserved, so the page below doesn't jump between programs -->
+          <span class="mt-2 block min-h-20 text-sm text-foreground">{{ activeProgram.description }}</span>
         </p>
       </div>
 

@@ -19,6 +19,7 @@ export function useLandingPrograms() {
     LANDING_PROGRAMS.map((program) => ({
       image: programImages.value[program.key] ?? NO_PHOTO,
       label: program.label,
+      description: program.description,
       alt: program.name,
     })),
   )
