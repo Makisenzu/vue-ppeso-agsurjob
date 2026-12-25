@@ -57,105 +57,102 @@ const {
     </Alert>
 
     <template v-else>
-      <!-- ─── Totals in one row on top, then top skills and jobseeker groups side by side ─── -->
-      <template v-if="isLoading && stats.length === 0">
-        <div :class="['grid gap-4', showEndorsements ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3']">
-          <Skeleton v-for="n in showEndorsements ? 4 : 3" :key="n" class="h-32 w-full rounded-xl" />
-        </div>
-        <div class="grid gap-4 lg:grid-cols-2">
-          <Skeleton class="h-80 w-full rounded-xl" />
-          <Skeleton class="h-80 w-full rounded-xl" />
-        </div>
-      </template>
-      <template v-else>
-        <div :class="['grid gap-4', showEndorsements ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3']">
-          <Card
-            v-for="stat in statCards"
-            :key="stat.id"
-            :class="['gap-0', stat.onClick && 'cursor-pointer transition-colors hover:bg-muted/50']"
-            @click="stat.onClick?.()"
-          >
-            <CardHeader>
-              <CardDescription>{{ stat.label }}</CardDescription>
-              <CardTitle class="text-3xl font-semibold tabular-nums">{{ stat.value.toLocaleString() }}</CardTitle>
-              <p class="text-xs text-muted-foreground">{{ stat.hint }}</p>
-            </CardHeader>
-          </Card>
-        </div>
+      <!-- ─── Totals in one row on top ─── -->
+      <div v-if="isLoading && stats.length === 0" :class="['grid gap-4', showEndorsements ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3']">
+        <Skeleton v-for="n in showEndorsements ? 4 : 3" :key="n" class="h-32 w-full rounded-xl" />
+      </div>
+      <div v-else :class="['grid gap-4', showEndorsements ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3']">
+        <Card
+          v-for="stat in statCards"
+          :key="stat.id"
+          :class="['gap-0', stat.onClick && 'cursor-pointer transition-colors hover:bg-muted/50']"
+          @click="stat.onClick?.()"
+        >
+          <CardHeader>
+            <CardDescription>{{ stat.label }}</CardDescription>
+            <CardTitle class="text-3xl font-semibold tabular-nums">{{ stat.value.toLocaleString() }}</CardTitle>
+            <p class="text-xs text-muted-foreground">{{ stat.hint }}</p>
+          </CardHeader>
+        </Card>
+      </div>
 
-        <div class="grid auto-rows-[minmax(20rem,auto)] gap-4 lg:grid-cols-2">
-          <!-- Most common skills -->
-          <Card>
-            <CardContent class="flex h-full min-h-0 flex-col gap-3">
-              <p class="text-sm font-semibold">Most common skills</p>
-              <p v-if="topSkills.length === 0" class="text-sm text-muted-foreground">
-                No skills recorded yet.
-              </p>
-              <ul v-else class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto">
-                <li v-for="skill in topSkills" :key="skill.name" class="grid gap-1">
-                  <div class="flex items-center justify-between gap-2 text-sm">
-                    <span class="truncate font-medium">{{ skill.name }}</span>
-                    <span class="tabular-nums text-muted-foreground">{{ skill.count.toLocaleString() }}</span>
-                  </div>
-                  <div class="h-2 overflow-hidden rounded-full bg-muted" role="presentation">
-                    <div class="h-full rounded-full bg-primary" :style="{ width: `${(skill.count / topSkillMax) * 100}%` }" />
-                  </div>
-                </li>
-              </ul>
-              <Button variant="link" size="sm" class="h-auto cursor-pointer self-start p-0" as-child>
-                <AppLink :to="{ name: 'municipal-peso-skills-repository' }">Open the skill repository</AppLink>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <!-- Jobseekers by group -->
-          <Card>
-            <CardContent class="flex h-full min-h-0 flex-col gap-3">
-              <p class="text-sm font-semibold">Jobseekers</p>
-              <!-- Bar chart: one series, so one hue and no legend; values sit on the bars -->
-              <div class="flex min-h-0 flex-1 flex-col">
-                <div class="relative flex min-h-0 flex-1 items-end gap-3 border-b border-border/60" role="img" :aria-label="groupBars.map((g) => `${g.label}: ${g.value}`).join(', ')">
-                  <div
-                    v-for="group in groupBars"
-                    :key="group.label"
-                    class="group/bar flex h-full flex-1 flex-col items-center justify-end gap-1"
-                    :title="`${group.label}: ${group.value.toLocaleString()}`"
-                  >
-                    <span class="text-xs font-medium tabular-nums">{{ group.value.toLocaleString() }}</span>
-                    <div
-                      class="w-full max-w-12 rounded-t-[4px] bg-primary transition-opacity group-hover/bar:opacity-80"
-                      :style="{ height: `${Math.max(group.percent, group.value > 0 ? 2 : 0)}%` }"
-                    />
-                  </div>
-                </div>
-                <div class="mt-1.5 flex gap-3">
-                  <span v-for="group in groupBars" :key="group.label" class="flex-1 truncate text-center text-xs text-muted-foreground">
-                    {{ group.label }}
-                  </span>
-                </div>
-                <table class="sr-only">
-                  <caption>Jobseekers by group</caption>
-                  <tbody>
-                    <tr v-for="group in groupBars" :key="group.label">
-                      <th scope="row">{{ group.label }}</th>
-                      <td>{{ group.value }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <Button v-if="showEndorsements" variant="outline" size="sm" class="w-full cursor-pointer" as-child>
-                <AppLink :to="{ name: 'municipal-peso-endorsements' }">
-                  <Send class="size-4 shrink-0" />
-                  Endorsements
-                </AppLink>
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </template>
-
-      <!-- ─── Line graph: registrations per barangay, by month ─── -->
+      <!-- ─── Line graph: registrations per barangay, by year, month and status ─── -->
       <MunicipalBarangayRegistrations ref="registrationsRef" />
+
+      <!-- ─── Top skills and jobseeker groups side by side ─── -->
+      <div v-if="isLoading && stats.length === 0" class="grid gap-4 lg:grid-cols-2">
+        <Skeleton class="h-80 w-full rounded-xl" />
+        <Skeleton class="h-80 w-full rounded-xl" />
+      </div>
+      <div v-else class="grid auto-rows-[minmax(20rem,auto)] gap-4 lg:grid-cols-2">
+        <!-- Most common skills -->
+        <Card>
+          <CardContent class="flex h-full min-h-0 flex-col gap-3">
+            <p class="text-sm font-semibold">Most common skills</p>
+            <p v-if="topSkills.length === 0" class="text-sm text-muted-foreground">
+              No skills recorded yet.
+            </p>
+            <ul v-else class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto">
+              <li v-for="skill in topSkills" :key="skill.name" class="grid gap-1">
+                <div class="flex items-center justify-between gap-2 text-sm">
+                  <span class="truncate font-medium">{{ skill.name }}</span>
+                  <span class="tabular-nums text-muted-foreground">{{ skill.count.toLocaleString() }}</span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-muted" role="presentation">
+                  <div class="h-full rounded-full bg-primary" :style="{ width: `${(skill.count / topSkillMax) * 100}%` }" />
+                </div>
+              </li>
+            </ul>
+            <Button variant="link" size="sm" class="h-auto cursor-pointer self-start p-0" as-child>
+              <AppLink :to="{ name: 'municipal-peso-skills-repository' }">Open the skill repository</AppLink>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <!-- Jobseekers by group -->
+        <Card>
+          <CardContent class="flex h-full min-h-0 flex-col gap-3">
+            <p class="text-sm font-semibold">Jobseekers</p>
+            <!-- Bar chart: one series, so one hue and no legend; values sit on the bars -->
+            <div class="flex min-h-0 flex-1 flex-col">
+              <div class="relative flex min-h-0 flex-1 items-end gap-3 border-b border-border/60" role="img" :aria-label="groupBars.map((g) => `${g.label}: ${g.value}`).join(', ')">
+                <div
+                  v-for="group in groupBars"
+                  :key="group.label"
+                  class="group/bar flex h-full flex-1 flex-col items-center justify-end gap-1"
+                  :title="`${group.label}: ${group.value.toLocaleString()}`"
+                >
+                  <span class="text-xs font-medium tabular-nums">{{ group.value.toLocaleString() }}</span>
+                  <div
+                    class="w-full max-w-12 rounded-t-[4px] bg-primary transition-opacity group-hover/bar:opacity-80"
+                    :style="{ height: `${Math.max(group.percent, group.value > 0 ? 2 : 0)}%` }"
+                  />
+                </div>
+              </div>
+              <div class="mt-1.5 flex gap-3">
+                <span v-for="group in groupBars" :key="group.label" class="flex-1 truncate text-center text-xs text-muted-foreground">
+                  {{ group.label }}
+                </span>
+              </div>
+              <table class="sr-only">
+                <caption>Jobseekers by group</caption>
+                <tbody>
+                  <tr v-for="group in groupBars" :key="group.label">
+                    <th scope="row">{{ group.label }}</th>
+                    <td>{{ group.value }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <Button v-if="showEndorsements" variant="outline" size="sm" class="w-full cursor-pointer" as-child>
+              <AppLink :to="{ name: 'municipal-peso-endorsements' }">
+                <Send class="size-4 shrink-0" />
+                Endorsements
+              </AppLink>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </template>
   </div>
 </template>
