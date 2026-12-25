@@ -17,6 +17,7 @@ export const adminRoutes: RouteRecordRaw[] = [
         path: 'dashboard',
         name: 'admin-dashboard',
         component: () => import('@/components/admin/AdminDashboard.vue'),
+        meta: { breadcrumb: 'Dashboard' },
       },
       {
         path: 'accounts',
