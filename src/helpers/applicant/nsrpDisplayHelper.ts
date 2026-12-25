@@ -29,6 +29,16 @@ export function joinNsrpList(items: readonly string[], extra = ''): string {
   return [...items, extra.trim()].filter(Boolean).join(', ')
 }
 
+/** Every skill on its own: the ticked ones plus the typed "others" (split at commas, semicolons and new lines), repeats dropped. */
+export function listNsrpSkills(items: readonly string[], extra = ''): string[] {
+  const byKey = new Map<string, string>()
+  for (const item of [...items, ...extra.split(/[,;\n]/)]) {
+    const skill = item.trim()
+    if (skill && !byKey.has(skill.toLowerCase())) byKey.set(skill.toLowerCase(), skill)
+  }
+  return [...byKey.values()]
+}
+
 /**
  * "Barangay, Municipality, Province" from the NSRP address JSON. Street and village stay off the
  * public profile; falls back to the profile's province when the address is empty.

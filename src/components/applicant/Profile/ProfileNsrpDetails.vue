@@ -11,6 +11,7 @@ import {
   formatNsrpDate,
   formatNsrpPeso,
   joinNsrpList,
+  listNsrpSkills,
 } from '@/helpers/applicant/nsrpDisplayHelper'
 import NsrpPersonalFields from '@/components/applicant/Profile/Nsrp/NsrpPersonalFields.vue'
 import NsrpEducationFields from '@/components/applicant/Profile/Nsrp/NsrpEducationFields.vue'
@@ -96,7 +97,7 @@ const preferenceItems = computed<DetailItem[]>(() => {
 })
 
 const languages = computed(() => details.value.language_proficiencies.filter((entry) => describeLanguageAbilities(entry)))
-const skills = computed(() => joinNsrpList(details.value.other_skills, details.value.other_skills_specified))
+const skills = computed(() => listNsrpSkills(details.value.other_skills, details.value.other_skills_specified))
 const hasNoWorkExperience = computed(() => Array.isArray(record.value?.work_experiences) && record.value.work_experiences.length === 0)
 
 const tile = 'min-w-0 rounded-lg bg-muted/40 px-3 py-2.5'
@@ -355,7 +356,11 @@ const empty = 'rounded-lg bg-muted/40 px-4 py-5 text-sm text-muted-foreground'
 
             <div class="space-y-3">
               <h3 class="text-sm font-semibold text-foreground">Skills</h3>
-              <p v-if="skills" class="text-sm leading-relaxed text-foreground">{{ skills }}</p>
+              <ul v-if="skills.length > 0" class="flex flex-wrap gap-2">
+                <li v-for="skill in skills" :key="skill" class="min-w-0 rounded-lg bg-muted/40 px-3 py-1.5 text-sm font-medium text-foreground break-words">
+                  {{ skill }}
+                </li>
+              </ul>
               <p v-else :class="empty">No skills added.</p>
             </div>
           </template>
