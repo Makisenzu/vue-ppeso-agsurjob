@@ -43,7 +43,6 @@ const {
   reachedStep,
   currentStepMeta,
   isLastStep,
-  attachedRequirements,
   progressSteps,
   goToStep,
   nextStep,
@@ -92,7 +91,7 @@ const INDICATOR_CLASS =
           <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">GIP Application</h1>
           <p class="text-sm text-pretty text-muted-foreground">
             <template v-if="hasApplied">Applied {{ appliedOn }}. {{ statusDescription }}</template>
-            <template v-else>Apply in three steps. Every requirement is a PDF of up to {{ attachmentMaxMb }} MB.</template>
+            <template v-else>Every requirement is a PDF of up to {{ attachmentMaxMb }} MB.</template>
           </p>
         </div>
         <Badge v-if="hasApplied && !isLoading" variant="outline" class="self-start" :class="STATUS_BADGE_CLASS[status]">
@@ -165,7 +164,6 @@ const INDICATOR_CLASS =
         <h2 class="text-lg font-semibold text-foreground">
           <span class="sm:hidden">{{ currentStep + 1 }}. </span>{{ currentStepMeta.title }}
         </h2>
-        <p class="text-sm text-muted-foreground">{{ currentStepMeta.description }}</p>
       </div>
 
       <!-- Step 1: details from the NSRP record -->
@@ -176,7 +174,7 @@ const INDICATOR_CLASS =
             <dd class="text-sm break-words text-foreground">{{ detail.value }}</dd>
           </div>
         </dl>
-        <p class="text-xs text-muted-foreground">Something wrong? Update your profile first; your NSRP form is generated from it.</p>
+        <p class="text-xs text-muted-foreground">Something wrong? Update your profile first.</p>
       </section>
 
       <!-- Step 2: attach the PDFs -->
@@ -223,8 +221,7 @@ const INDICATOR_CLASS =
             </li>
           </ul>
           <p class="text-xs text-muted-foreground">
-            {{ attachedRequirements.length }} of {{ requirements.length }} attached. PESO is notified when you submit, and
-            you can still replace a file until they review it.
+            You can still replace a file until PESO reviews it.
           </p>
         </div>
       </section>

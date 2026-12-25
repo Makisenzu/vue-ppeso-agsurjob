@@ -97,7 +97,6 @@ const checkRow =
           <FormControl>
             <Input v-bind="componentField" inputmode="numeric" placeholder="123-456-789-000" />
           </FormControl>
-          <FormDescription>Leave blank if you don't have one yet.</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -105,7 +104,6 @@ const checkRow =
 
     <NsrpFieldGroup
       title="Employment status"
-      description="Your current work situation."
       content-class="grid grid-cols-1 gap-4 sm:grid-cols-2"
       :flat="flat"
     >
@@ -179,7 +177,6 @@ const checkRow =
 
     <NsrpFieldGroup
       title="Special categories"
-      description="Used to match you with PESO programs. Leave off if they don't apply."
       content-class="divide-y"
       :flat="flat"
     >

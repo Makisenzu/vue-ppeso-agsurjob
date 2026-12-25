@@ -40,7 +40,6 @@ export function useApplicantNsrpEditor() {
   /** Saved values in form shape, for the read-only view (blank/'N/A' already normalised). */
   const details = computed(() => toCompletionValues(record.value))
   const incompleteSections = computed(() => getIncompleteSteps(record.value))
-  const isComplete = computed(() => incompleteSections.value.length === 0)
   const isIncomplete = (key: CompletionStepKey) => incompleteSections.value.includes(key)
 
   watch(
@@ -158,7 +157,6 @@ export function useApplicantNsrpEditor() {
     details,
     isLoading,
     isSubmitting,
-    isComplete,
     isIncomplete,
     startEdit,
     cancelEdit,

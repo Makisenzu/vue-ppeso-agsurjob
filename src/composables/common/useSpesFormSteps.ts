@@ -33,11 +33,11 @@ import { SKILL_OPTIONS } from '@/helpers/applicant/applicantCompletionHelper'
 const REQUIREMENTS_STEP = 4
 
 export const SPES_FORM_STEPS = [
-  { step: 1, title: 'Personal Information', description: 'Name, birth, contact & address' },
-  { step: 2, title: 'Parents / Guardian', description: "Father's and mother's details" },
-  { step: 3, title: 'Educational Background', description: 'Schools attended per level' },
-  { step: 4, title: 'Requirements & History', description: 'Documents, skills & past SPES' },
-  { step: 5, title: 'Review & Submit', description: 'Check the answers and submit' },
+  { step: 1, title: 'Personal Information' },
+  { step: 2, title: 'Parents / Guardian' },
+  { step: 3, title: 'Educational Background' },
+  { step: 4, title: 'Requirements & History' },
+  { step: 5, title: 'Review & Submit' },
 ] as const
 
 /**
@@ -46,7 +46,7 @@ export const SPES_FORM_STEPS = [
  * PESO staff entry page, which each add their own load/save logic.
  */
 /** Step 4 when the form leaves the documents to the application's own Requirements step. */
-const DETAILS_ONLY_STEP_4 = { step: 4, title: 'Skills & History', description: 'Skills & past SPES' } as const
+const DETAILS_ONLY_STEP_4 = { step: 4, title: 'Skills & History' } as const
 
 export function useSpesFormSteps(options: {
   /** Every checked documentary requirement needs an image / PDF (applicant self-service). */

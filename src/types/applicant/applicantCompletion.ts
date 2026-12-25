@@ -10,7 +10,6 @@ export type CompletionStepKey = 'personal' | 'education' | 'experience' | 'prefe
 export interface CompletionStepMeta {
   key: CompletionStepKey
   title: string
-  description: string
 }
 
 /** Personal fields the form asks for only when the record is missing them (normally set at signup). */

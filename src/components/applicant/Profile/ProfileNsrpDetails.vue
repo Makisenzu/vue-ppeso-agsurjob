@@ -25,7 +25,6 @@ const {
   details,
   isLoading,
   isSubmitting,
-  isComplete,
   isIncomplete,
   startEdit,
   cancelEdit,
@@ -108,15 +107,7 @@ const empty = 'rounded-lg bg-muted/40 px-4 py-5 text-sm text-muted-foreground'
 <template>
   <section aria-labelledby="nsrp-details-heading" class="space-y-4">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div class="space-y-1">
-        <h2 id="nsrp-details-heading" class="text-base font-semibold text-foreground">NSRP details</h2>
-        <p class="text-sm text-muted-foreground">
-          <template v-if="isComplete">
-            Keep your NSRP details up to date so programs and employers match you correctly.
-          </template>
-          <template v-else>Some sections of your NSRP record still need answers.</template>
-        </p>
-      </div>
+      <h2 id="nsrp-details-heading" class="text-base font-semibold text-foreground">NSRP details</h2>
 
       <div class="flex shrink-0 items-center gap-2">
         <Button
@@ -150,12 +141,9 @@ const empty = 'rounded-lg bg-muted/40 px-4 py-5 text-sm text-muted-foreground'
     <template v-else>
       <Card v-for="section in sections" :key="section.key" class="gap-0 py-0 shadow-none">
         <CardHeader class="gap-0.5 bg-muted/40 px-4 py-3.5 sm:px-5">
-          <CardTitle class="text-sm font-semibold">{{ section.title }}</CardTitle>
-          <CardDescription class="text-xs">
-            <span v-if="isIncomplete(section.key)" class="font-medium text-destructive">Needs answers. </span>
-            {{ section.description }}
-          </CardDescription>
-          <CardAction class="self-center">
+          <CardTitle class="self-center text-sm font-semibold">{{ section.title }}</CardTitle>
+          <CardDescription v-if="isIncomplete(section.key)" class="text-xs font-medium text-destructive">Needs answers.</CardDescription>
+          <CardAction class="self-center" :class="{ 'row-span-1': !isIncomplete(section.key) }">
             <Button
               v-if="editingSection !== section.key"
               variant="ghost"
@@ -187,7 +175,7 @@ const empty = 'rounded-lg bg-muted/40 px-4 py-5 text-sm text-muted-foreground'
             max-sm:px-4 max-sm:**:data-[slot=input]:h-11 max-sm:**:data-[slot=native-select]:h-11 max-sm:**:data-[slot=native-select]:text-base"
         >
           <form novalidate class="space-y-6" @submit.prevent="saveSection">
-            <NsrpPersonalFields v-if="section.key === 'personal'" flat about-description="Your basic personal details." />
+            <NsrpPersonalFields v-if="section.key === 'personal'" flat />
             <NsrpEducationFields v-else-if="section.key === 'education'" flat />
             <NsrpExperienceFields v-else-if="section.key === 'experience'" flat />
             <NsrpPreferenceFields v-else flat />

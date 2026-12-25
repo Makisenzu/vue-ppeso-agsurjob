@@ -47,9 +47,9 @@ const tupadApplicationCode = (id: string, createdAt: string | null | undefined) 
 
 /** Steps of applying; once applied, the page shows the progress tracker instead */
 export const TUPAD_WIZARD_STEPS = [
-  { key: 'details', title: 'Your details', description: 'Check your NSRP details and add your household income.' },
-  { key: 'requirements', title: 'Requirements', description: 'Attach a photo or PDF of each requirement.' },
-  { key: 'review', title: 'Review & submit', description: 'Check your details and files, then submit.' },
+  { key: 'details', title: 'Your details' },
+  { key: 'requirements', title: 'Requirements' },
+  { key: 'review', title: 'Review & submit' },
 ] as const
 
 const detailsSchema = toTypedSchema(
@@ -425,9 +425,6 @@ export function useTupadApplicationForm() {
 
   const previousStep = () => goToStep(currentStep.value - 1)
 
-  const attachedRequirements = computed(() =>
-    requirements.value.filter((doc) => doc.pendingFileName || doc.savedFileName)
-  )
 
   // ─── Progress tracker (after applying) ───
   const progressSteps = computed<GipProgressStep[]>(() => {
@@ -533,7 +530,6 @@ export function useTupadApplicationForm() {
     reachedStep,
     currentStepMeta,
     isLastStep,
-    attachedRequirements,
     progressSteps,
     goToStep,
     nextStep,

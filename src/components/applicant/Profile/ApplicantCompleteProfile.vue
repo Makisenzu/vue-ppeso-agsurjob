@@ -29,7 +29,6 @@ const {
   record,
   isLoading,
   isSubmitting,
-  displayName,
 } = useApplicantCompletion()
 </script>
 
@@ -47,8 +46,7 @@ const {
       <p class="text-xs font-medium text-muted-foreground">Step {{ currentStep + 1 }} of {{ steps.length }}</p>
       <h1 class="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Complete your NSRP profile</h1>
       <p class="text-sm text-muted-foreground">
-        Welcome, {{ displayName }}. PESO Agusan del Sur needs your full NSRP details before you can search jobs and
-        apply to programs. Your answers are saved after every step.
+        Finish this to search jobs and apply to programs. Your answers are saved after every step.
       </p>
     </header>
 
@@ -81,7 +79,6 @@ const {
 
     <div class="sm:hidden">
       <h2 class="text-base font-semibold text-foreground">{{ currentStepMeta.title }}</h2>
-      <p class="text-sm text-muted-foreground">{{ currentStepMeta.description }}</p>
     </div>
 
     <!-- Loading -->

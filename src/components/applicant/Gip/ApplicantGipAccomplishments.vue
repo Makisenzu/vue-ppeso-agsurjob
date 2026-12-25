@@ -65,7 +65,6 @@ const {
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex flex-col gap-1">
         <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Accomplishments</h1>
-        <p class="text-sm text-pretty text-muted-foreground">Your accomplishment reports, by appointment term.</p>
       </div>
       <Button v-if="canAddReport" class="cursor-pointer self-start sm:self-auto" @click="addAccomplishment">
         <Plus class="size-4" /> Add Accomplishment

@@ -44,7 +44,6 @@ const {
   nextStep,
   previousStep,
   requirements,
-  attachedRequirements,
   attachmentAccept,
   profileDocuments,
   canUpload,
@@ -103,8 +102,7 @@ const INDICATOR_CLASS =
           <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">SPES Application</h1>
           <p class="text-sm text-pretty text-muted-foreground">
             <template v-if="hasApplied">Applied {{ appliedOn }}. {{ statusDescription }}</template>
-            <template v-else-if="isReapplying">Apply again with your saved details.</template>
-            <template v-else>Apply in three steps. Every requirement is an image or PDF of up to 10 MB.</template>
+            <template v-else>Every requirement is an image or PDF of up to 10 MB.</template>
           </p>
         </div>
         <Badge v-if="hasApplied && !isLoading" variant="outline" class="self-start" :class="STATUS_BADGE_CLASS[statusLabel]">
@@ -177,7 +175,6 @@ const INDICATOR_CLASS =
         <h2 class="text-lg font-semibold text-foreground">
           <span class="sm:hidden">{{ currentStep + 1 }}. </span>{{ currentStepMeta.title }}
         </h2>
-        <p class="text-sm text-muted-foreground">{{ currentStepMeta.description }}</p>
       </div>
 
       <!-- Step 1: the SPES form — filled in once, then reused -->
@@ -241,8 +238,7 @@ const INDICATOR_CLASS =
             </li>
           </ul>
           <p class="text-xs text-muted-foreground">
-            {{ attachedRequirements.length }} of {{ requirements.length }} attached. PESO is notified when you submit, and
-            you can still replace a file until they review it.
+            You can still replace a file until PESO reviews it.
           </p>
         </div>
       </section>
@@ -324,8 +320,7 @@ const INDICATOR_CLASS =
       </ol>
 
       <!-- A new round once this one is over -->
-      <div v-if="canReapply" class="flex flex-col gap-3 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-muted-foreground">Apply again with your saved details.</p>
+      <div v-if="canReapply" class="border-y border-border py-4">
         <Button type="button" class="cursor-pointer" @click="startReapply">
           <RotateCcw class="size-4" /> Apply again
         </Button>

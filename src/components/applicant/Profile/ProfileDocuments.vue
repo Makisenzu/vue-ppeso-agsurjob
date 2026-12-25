@@ -9,7 +9,6 @@ import SwipeRow, { type SwipeAction } from '@/components/SwipeRow.vue'
 import {
   Empty,
   EmptyContent,
-  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
@@ -122,9 +121,6 @@ async function downloadFile(requirement: string) {
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h3 class="text-sm font-semibold text-foreground">Document Upload Progress</h3>
-        <p class="text-xs text-muted-foreground mt-0.5">
-          Please ensure all required documents are uploaded to verify your profile.
-        </p>
       </div>
     </div>
 
@@ -189,7 +185,7 @@ async function downloadFile(requirement: string) {
             <div>
               <h3 class="text-sm font-semibold text-foreground">Uploaded Requirements</h3>
               <p class="text-xs text-muted-foreground mt-0.5">
-                These are the requirements currently uploaded to your profile. Swipe a file to the left to view or download it.
+                Swipe a file to the left to view or download it.
               </p>
             </div>
             <div class="shrink-0 max-sm:[&_button]:w-full">
@@ -242,9 +238,6 @@ async function downloadFile(requirement: string) {
         </EmptyMedia>
       </EmptyHeader>
       <EmptyTitle>No requirements uploaded yet</EmptyTitle>
-      <EmptyDescription>
-        Get started by uploading your required documents.
-      </EmptyDescription>
       <EmptyContent>
         <ProfileDocsUpload/>
       </EmptyContent>

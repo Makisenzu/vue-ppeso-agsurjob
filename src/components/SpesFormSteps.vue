@@ -227,9 +227,6 @@ const onFormSubmit = () => (currentStep.value < steps.length ? nextStep() : emit
                 >
                   {{ s.title }}
                 </h3>
-                <p class="mt-1 text-xs" :class="currentStep === s.step ? 'text-foreground/80' : 'text-muted-foreground'">
-                  {{ s.description }}
-                </p>
               </div>
             </button>
           </div>

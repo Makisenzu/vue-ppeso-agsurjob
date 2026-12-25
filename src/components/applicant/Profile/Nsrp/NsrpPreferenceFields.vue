@@ -25,7 +25,6 @@ const checkRow =
   <div :class="flat ? 'space-y-8' : 'space-y-4 sm:space-y-6'">
     <NsrpFieldGroup
       title="Job preference"
-      description="Helps PESO and employers match you with openings."
       content-class="space-y-4"
       :flat="flat"
     >

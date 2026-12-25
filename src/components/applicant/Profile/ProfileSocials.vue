@@ -110,7 +110,7 @@ const Modal = computed(() => ({
       <component :is="Modal.Header">
         <component :is="Modal.Title">Social links</component>
         <component :is="Modal.Description">
-          Shown on your profile. Paste a link and we'll pick the platform for you.
+          Paste a link and we'll pick the platform for you.
         </component>
       </component>
 

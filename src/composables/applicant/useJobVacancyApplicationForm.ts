@@ -32,9 +32,9 @@ import type { GipProgressStep, GipRequirementRow } from '@/composables/applicant
 
 /** Steps of applying; once applied, the page shows the progress tracker instead */
 export const JOB_APPLICATION_WIZARD_STEPS = [
-  { key: 'details', title: 'Your details', description: 'Check the details the employer will see.' },
-  { key: 'requirements', title: 'Requirements', description: 'Attach a PDF of each requirement.' },
-  { key: 'review', title: 'Review & submit', description: 'Check your files, then submit.' },
+  { key: 'details', title: 'Your details' },
+  { key: 'requirements', title: 'Requirements' },
+  { key: 'review', title: 'Review & submit' },
 ] as const
 
 const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`
@@ -368,9 +368,6 @@ export function useJobVacancyApplicationForm() {
   /** Back from the first step returns to the job */
   const previousStep = () => (currentStep.value === 0 ? stopApplying() : goToStep(currentStep.value - 1))
 
-  const attachedRequirements = computed(() =>
-    requirements.value.filter((doc) => doc.pendingFileName || doc.savedFileName)
-  )
 
   // ─── Progress tracker (after applying) ───
   /** Submitted, then the employer's hiring steps for this vacancy (migration 089) */
@@ -439,7 +436,6 @@ export function useJobVacancyApplicationForm() {
     reachedStep,
     currentStepMeta,
     isLastStep,
-    attachedRequirements,
     progressSteps,
     goToStep,
     nextStep,

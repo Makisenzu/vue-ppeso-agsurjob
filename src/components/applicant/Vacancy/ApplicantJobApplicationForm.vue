@@ -48,7 +48,6 @@ const {
   reachedStep,
   currentStepMeta,
   isLastStep,
-  attachedRequirements,
   progressSteps,
   goToStep,
   nextStep,
@@ -246,7 +245,6 @@ const INDICATOR_CLASS =
           <h2 class="text-lg font-semibold text-foreground">
             <span class="sm:hidden">{{ currentStep + 1 }}. </span>{{ currentStepMeta.title }}
           </h2>
-          <p class="text-sm text-muted-foreground">{{ currentStepMeta.description }}</p>
         </div>
 
         <!-- Step 1: the applicant's profile details -->
@@ -296,8 +294,7 @@ const INDICATOR_CLASS =
             </li>
           </ul>
           <p class="text-xs text-muted-foreground">
-            {{ attachedRequirements.length }} of {{ requirements.length }} attached. You can change your files until the
-            employer reviews your application.
+            You can change your files until the employer reviews your application.
           </p>
         </section>
 

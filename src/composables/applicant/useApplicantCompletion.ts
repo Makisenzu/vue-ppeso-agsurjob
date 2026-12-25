@@ -142,6 +142,5 @@ export function useApplicantCompletion() {
     isLoading,
     isSubmitting,
     errorMessage,
-    displayName: computed(() => authStore.displayName),
   }
 }

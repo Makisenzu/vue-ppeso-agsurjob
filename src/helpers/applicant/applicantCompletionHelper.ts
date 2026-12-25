@@ -27,10 +27,10 @@ import { DATE_RULE_MESSAGES, birthdateIssue, isFutureDay } from '@/helpers/commo
 // ─── Steps ───
 
 export const COMPLETION_STEPS: CompletionStepMeta[] = [
-  { key: 'personal', title: 'Personal & Employment', description: 'Background, employment status, and special categories.' },
-  { key: 'education', title: 'Education & Training', description: 'Schools attended, vocational trainings, and eligibilities.' },
-  { key: 'experience', title: 'Work & Skills', description: 'Work experience, languages, and skills.' },
-  { key: 'preferences', title: 'Job Preference', description: 'The jobs and locations you are looking for.' },
+  { key: 'personal', title: 'Personal & Employment' },
+  { key: 'education', title: 'Education & Training' },
+  { key: 'experience', title: 'Work & Skills' },
+  { key: 'preferences', title: 'Job Preference' },
 ]
 
 // ─── Options (same values the PESO applicant entry form stores) ───

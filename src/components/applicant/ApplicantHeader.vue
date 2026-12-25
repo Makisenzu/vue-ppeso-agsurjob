@@ -161,7 +161,7 @@ const {
           <SheetContent side="top" class="max-h-dvh overflow-y-auto">
             <SheetHeader>
               <SheetTitle>AGSURJOBS</SheetTitle>
-              <SheetDescription>Applicant navigation</SheetDescription>
+              <SheetDescription class="sr-only">Applicant navigation</SheetDescription>
             </SheetHeader>
             <nav aria-label="Mobile" class="flex flex-col gap-1 px-4 pb-4">
               <template v-for="item in navItems" :key="item.title">

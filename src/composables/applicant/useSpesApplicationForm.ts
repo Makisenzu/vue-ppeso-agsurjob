@@ -35,9 +35,9 @@ import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 
 /** Steps of applying; once applied, the page shows the progress tracker instead (same as GIP_WIZARD_STEPS) */
 export const SPES_WIZARD_STEPS = [
-  { key: 'details', title: 'Your details', description: 'Your SPES form, saved for your future applications.' },
-  { key: 'requirements', title: 'Requirements', description: 'Attach an image or PDF of each requirement.' },
-  { key: 'review', title: 'Review & submit', description: 'Check your files, then submit your application.' },
+  { key: 'details', title: 'Your details' },
+  { key: 'requirements', title: 'Requirements' },
+  { key: 'review', title: 'Review & submit' },
 ] as const
 
 export const SPES_STATUS_DESCRIPTIONS: Record<string, string> = {
@@ -371,8 +371,6 @@ export function useSpesApplicationForm() {
     return valid
   }
 
-  /** Requirements with a file attached, for the review step */
-  const attachedRequirements = computed(() => requirements.value.filter((doc) => doc.pendingFileName || doc.savedFileName))
 
   watch(
     [profileDocuments, canUpload, () => myForm.value?.id],
@@ -565,7 +563,6 @@ export function useSpesApplicationForm() {
     previousStep,
     // requirements
     requirements,
-    attachedRequirements,
     attachmentAccept: SPES_ATTACHMENT_ACCEPT,
     profileDocuments,
     canUpload,

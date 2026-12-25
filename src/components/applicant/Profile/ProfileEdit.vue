@@ -105,7 +105,7 @@ onMounted(() => {
     <SheetContent class="sm:max-w-lg flex flex-col h-full p-0">
       <SheetHeader class="px-6 pt-6 pb-2 shrink-0">
         <SheetTitle>Edit Profile</SheetTitle>
-        <SheetDescription>
+        <SheetDescription class="sr-only">
           Update your personal information
         </SheetDescription>
       </SheetHeader>

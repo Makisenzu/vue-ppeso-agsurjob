@@ -146,7 +146,7 @@ const optional = '(optional)'
     <!-- Optional lists, laid out like the PESO applicant entry form: header + Add, empty state, entries -->
     <NsrpFieldGroup
       title="Technical / vocational training"
-      description="TESDA or other skills trainings and certifications. Each training needs its certificate uploaded. Up to 3. Skip if none."
+      description="Up to 3. Upload the certificate of each one."
       content-class="space-y-3"
       :flat="flat"
     >
@@ -242,7 +242,7 @@ const optional = '(optional)'
 
     <NsrpFieldGroup
       title="Eligibility / professional license"
-      description="Civil service eligibility or PRC board license. Each one needs its license or certificate uploaded. Up to 2. Skip if none."
+      description="Civil service or PRC, up to 2. Upload the certificate or license of each one."
       content-class="space-y-3"
       :flat="flat"
     >

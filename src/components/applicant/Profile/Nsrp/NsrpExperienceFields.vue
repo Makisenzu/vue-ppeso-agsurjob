@@ -58,7 +58,7 @@ const checkRow =
   <div :class="flat ? 'space-y-8' : 'space-y-4 sm:space-y-6'">
     <NsrpFieldGroup
       title="Work experience"
-      description="Your 3 most recent jobs, latest first. Skip if you haven't worked yet."
+      description="Your 3 most recent jobs, latest first."
       content-class="space-y-3"
       :flat="flat"
     >
@@ -162,7 +162,6 @@ const checkRow =
     <!-- Laid out like the PESO applicant entry form: type a language, Add, then tick abilities in the table -->
     <NsrpFieldGroup
       title="Language / dialect proficiency"
-      description="Tick what you can do in each language."
       content-class="space-y-3"
       :flat="flat"
     >
@@ -232,7 +231,7 @@ const checkRow =
 
     <NsrpFieldGroup
       title="Skills"
-      description="Select at least one skill you have, even without formal training."
+      description="Select at least one."
       content-class="space-y-4"
       :flat="flat"
     >
