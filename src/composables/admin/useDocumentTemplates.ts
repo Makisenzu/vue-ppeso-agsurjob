@@ -1,5 +1,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
+import { Download } from '@lucide/vue'
+import type { SwipeAction } from '@/components/SwipeRow.vue'
+import { toSwipeActions } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import { useDocumentTemplateStore } from '@/stores/admin/documentTemplateStore'
 import type { DocumentTemplateRow } from '@/types/admin/documentTemplate'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
@@ -36,6 +39,25 @@ export function useDocumentTemplates() {
   const formIsActive = ref<boolean>(true)
   const selectedFile = ref<File | null>(null)
   const fileInputRef = ref<HTMLInputElement | null>(null)
+
+  const clearFilters = () => {
+    searchQuery.value = ''
+    selectedCategory.value = 'all'
+    selectedTargetRole.value = 'all'
+  }
+
+  const roleLabel = (role?: string | null) => targetRoles.find((option) => option.value === role)?.label ?? role ?? 'All Users'
+  const getCard = (tmpl: DocumentTemplateRow) => ({
+    title: tmpl.title,
+    subtitle: [tmpl.category || 'General', roleLabel(tmpl.target_role), tmpl.is_active ? 'Active' : 'Inactive'].join(' · '),
+  })
+  const getSwipeActions = (tmpl: DocumentTemplateRow): SwipeAction[] => {
+    const actions = toSwipeActions({ onEdit: () => openEditModal(tmpl), onDelete: () => openDeleteModal(tmpl) })
+    if (tmpl.file_path) {
+      actions.push({ id: 'download', label: 'Download', icon: Download, dismiss: false, onSelect: () => void downloadTemplate(tmpl) })
+    }
+    return actions
+  }
 
   const categories = ['Requirements', 'Forms', 'Guidelines', 'Contracts', 'General']
   const targetRoles = [
@@ -261,6 +283,10 @@ export function useDocumentTemplates() {
     isDraggingOverPage,
     isDraggingOverModal,
     isFiltered,
+    clearFilters,
+    roleLabel,
+    getCard,
+    getSwipeActions,
     formTitle,
     formDescription,
     formCategory,

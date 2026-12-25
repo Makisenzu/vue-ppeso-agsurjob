@@ -71,6 +71,7 @@ export const adminRoutes: RouteRecordRaw[] = [
         path: 'document-templates',
         name: 'document-templates',
         component: () => import('@/components/admin/management/document/DocumentTemplates.vue'),
+        meta: { breadcrumb: 'Document Templates' },
       },
       {
         path: 'company',

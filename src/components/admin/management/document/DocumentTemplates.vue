@@ -1,48 +1,29 @@
 <script setup lang="ts">
-import {
-  FileText,
-  Upload,
-  Download,
-  Trash2,
-  Edit,
-  Plus,
-  Search,
-  Loader2,
-} from '@lucide/vue'
-
+import { AlertCircle, Download, Loader2, Plus, Search, SquarePen, Trash2, Upload, X } from '@lucide/vue'
+import SearchSelect from '@/components/SearchSelect.vue'
+import SwipeCardList from '@/components/SwipeCardList.vue'
 import { useDocumentTemplates } from '@/composables/admin/useDocumentTemplates'
 
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Switch } from '@/components/ui/switch'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
-import SearchSelect from '@/components/SearchSelect.vue'
 
 const {
   filteredTemplates,
@@ -60,6 +41,11 @@ const {
   isDraggingOverPage,
   isDraggingOverModal,
   isFiltered,
+  clearFilters,
+  roleLabel,
+  getCard,
+  getSwipeActions,
+  errorMessage,
   formTitle,
   formDescription,
   formCategory,
@@ -91,7 +77,7 @@ const {
 <template>
   <!-- Main View Container: Captures full page drag & drop -->
   <div 
-    class="relative w-full min-w-0 space-y-6 min-h-[80vh] transition-colors duration-200 rounded-xl p-2"
+    class="relative flex min-h-[80vh] flex-col gap-6 pb-12"
     @dragenter="handlePageDragEnter"
     @dragleave="handlePageDragLeave"
     @dragover="handlePageDragOver"
@@ -115,197 +101,160 @@ const {
             <Upload class="h-10 w-10" />
           </div>
           <h3 class="text-xl font-bold tracking-tight">Drop file to upload template</h3>
-          <p class="text-sm text-muted-foreground">Release your file anywhere to start creating a document template.</p>
         </div>
       </div>
     </Transition>
 
-    <!-- Header -->
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Document Templates</h1>
-        <p class="text-sm text-muted-foreground">
-          Upload and manage downloadable document templates for applicants, employers, and system users.
-        </p>
+        <p class="text-sm text-muted-foreground">Drop a file anywhere on this page to upload it.</p>
       </div>
-    </div>
-
-    <!-- Filters & Toolbar -->
-    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between py-4">
-      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto flex-1 max-w-4xl">
-        <div class="relative w-full sm:w-72">
-          <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            v-model="searchQuery"
-            type="search"
-            placeholder="Search templates or files..."
-            class="pl-8"
-          />
-        </div>
-
-        <!-- Category Filter -->
-        <SearchSelect
-          v-model="selectedCategory"
-          :options="[{ value: 'all', label: 'All Categories' }, ...categories]"
-          placeholder="Category"
-          class="w-full sm:w-40"
-        />
-
-        <!-- Role Filter -->
-        <SearchSelect
-          v-model="selectedTargetRole"
-          :options="targetRoles"
-          placeholder="Target Role"
-          class="w-full sm:w-40"
-        />
-      </div>
-
-      <Button @click="() => openCreateModal()">
-        <Plus class="h-4 w-4" />
-        <span class="hidden sm:inline ml-2">Upload Template</span>
+      <Button size="sm" class="cursor-pointer self-start sm:self-auto" @click="openCreateModal()">
+        <Plus class="size-4 shrink-0" />
+        Upload Template
       </Button>
     </div>
 
-    <!-- Standalone Empty / Search Results Component -->
-    <div v-if="!isLoading && filteredTemplates.length === 0">
-      <!-- Case A: No results due to search or filters -->
-      <Empty v-if="isFiltered" class="border-0 shadow-none">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Search class="h-6 w-6 text-muted-foreground" />
-          </EmptyMedia>
-          <EmptyTitle>No matching templates found</EmptyTitle>
-          <EmptyDescription>
-            No document templates matched your search query or filters. Try adjusting your search criteria or clear the filters.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+    <Alert v-if="errorMessage" variant="destructive">
+      <AlertCircle />
+      <AlertTitle>Something went wrong</AlertTitle>
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
 
-      <!-- Case B: System has zero templates -->
-      <Empty v-else class="border-0 shadow-none">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FileText class="h-6 w-6 text-muted-foreground" />
-          </EmptyMedia>
-          <EmptyTitle>No document templates available</EmptyTitle>
-          <EmptyDescription>
-            Drag and drop a file anywhere on this page, or click below to upload a template.
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent class="mt-4 flex justify-center">
-          <Button @click="() => openCreateModal()">
-            <Plus class="mr-2 h-4 w-4" />
-            Upload Template
-          </Button>
-        </EmptyContent>
-      </Empty>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="relative sm:col-span-2">
+        <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input v-model="searchQuery" placeholder="Search template or file..." class="pr-9 pl-8" aria-label="Search templates" />
+        <Button
+          v-if="searchQuery"
+          variant="ghost"
+          size="icon"
+          class="absolute top-1/2 right-1 size-7 -translate-y-1/2 cursor-pointer"
+          aria-label="Clear search"
+          @click="searchQuery = ''"
+        >
+          <X class="size-4 shrink-0" />
+        </Button>
+      </div>
+      <SearchSelect
+        v-model="selectedCategory"
+        :options="[{ value: 'all', label: 'All categories' }, ...categories]"
+        class="w-full"
+        aria-label="Filter by category"
+      />
+      <SearchSelect v-model="selectedTargetRole" :options="targetRoles" class="w-full" aria-label="Filter by users" />
     </div>
 
-    <!-- Templates Table -->
-    <div v-else class="rounded-md border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead class="text-left">Title</TableHead>
-            <TableHead class="text-left">Description</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Target Role</TableHead>
-            <TableHead>File</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Created At</TableHead>
-            <TableHead class="text-center">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="tmpl in filteredTemplates" :key="tmpl.id">
-            <TableCell class="text-left font-medium">
-              <span class="font-semibold">{{ tmpl.title }}</span>
-            </TableCell>
-            <TableCell class="text-left">
-              <span v-if="tmpl.description" class="text-xs text-muted-foreground line-clamp-2 max-w-48">
-                {{ tmpl.description }}
-              </span>
-              <span v-else class="text-xs text-muted-foreground italic">—</span>
-            </TableCell>
-            <TableCell>
-              <Badge variant="outline">{{ tmpl.category || 'General' }}</Badge>
-            </TableCell>
-            <TableCell class="capitalize">
-              {{ tmpl.target_role || 'All Users' }}
-            </TableCell>
-            
-            <TableCell>
-              <div v-if="tmpl.file_name" class="mx-auto max-w-50 space-y-0.5">
-                <div class="text-xs font-medium text-foreground truncate" :title="tmpl.file_name">
-                  {{ tmpl.file_name }}
-                </div>
-                <div class="flex items-center gap-1.5 text-[11px] text-muted-foreground justify-center">
-                  <span>{{ formatBytes(tmpl.file_size) }}</span>
-                  <span>•</span>
-                  <Badge variant="outline" class="px-1 py-0 text-[10px] font-mono uppercase h-4 leading-none">
-                    {{ getFileExtension(tmpl) }}
-                  </Badge>
-                </div>
-              </div>
-              <span v-else class="text-xs text-muted-foreground italic">No file</span>
-            </TableCell>
+    <Card class="gap-0 py-0">
+      <CardContent class="p-0">
+        <div class="flex items-center justify-between gap-2 border-b px-4 py-3 text-sm">
+          <span class="text-muted-foreground">{{ filteredTemplates.length }} template{{ filteredTemplates.length === 1 ? '' : 's' }}</span>
+          <Button v-if="isFiltered" variant="ghost" size="sm" class="h-7 cursor-pointer text-muted-foreground" @click="clearFilters">Clear filters</Button>
+        </div>
 
-            <TableCell>
-              <button @click="toggleStatus(tmpl)" class="cursor-pointer">
-                <Badge :variant="tmpl.is_active ? 'default' : 'secondary'">
-                  {{ tmpl.is_active ? 'Active' : 'Inactive' }}
-                </Badge>
-              </button>
-            </TableCell>
-            <TableCell class="text-xs text-muted-foreground whitespace-nowrap">
-              {{ formatDate(tmpl.created_at) }}
-            </TableCell>
-            <TableCell class="text-center">
-              <div class="flex items-center justify-center gap-1">
-                <Button
-                  v-if="tmpl.file_path"
-                  variant="ghost"
-                  size="icon"
-                  title="Download File"
-                  @click="downloadTemplate(tmpl)"
-                >
-                  <Download class="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  title="Edit Template"
-                  @click="openEditModal(tmpl)"
-                >
-                  <Edit class="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="text-destructive hover:text-destructive"
-                  title="Delete Template"
-                  @click="openDeleteModal(tmpl)"
-                >
-                  <Trash2 class="h-4 w-4" />
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </div>
+        <!-- Mobile: cards -->
+        <SwipeCardList
+          class="p-3 md:hidden"
+          :items="filteredTemplates"
+          :item-key="(tmpl) => tmpl.id"
+          :card="getCard"
+          :actions="getSwipeActions"
+          :loading="isLoading"
+        >
+          <template #empty>
+            <p class="py-8 text-center text-sm text-muted-foreground">{{ isFiltered ? 'No templates match the filters.' : 'No templates yet.' }}</p>
+          </template>
+        </SwipeCardList>
 
-    <!-- Create / Edit Dialog -->
-    <Dialog :open="isFormModalOpen" @update:open="isFormModalOpen = $event">
-      <DialogContent class="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{{ editingTemplate ? 'Edit Template' : 'Upload Document Template' }}</DialogTitle>
-          <DialogDescription>
-            {{ editingTemplate ? 'Update document template details or replace the attached file.' : 'Fill in template details and upload the file.' }}
-          </DialogDescription>
-        </DialogHeader>
+        <!-- Desktop: table -->
+        <div class="hidden overflow-x-auto md:block">
+          <Table>
+            <TableHeader class="bg-muted/40">
+              <TableRow>
+                <TableHead class="text-left">Template</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>For</TableHead>
+                <TableHead>File</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <template v-if="isLoading && filteredTemplates.length === 0">
+                <TableRow v-for="i in 5" :key="i">
+                  <TableCell colspan="7"><Skeleton class="h-8 w-full" /></TableCell>
+                </TableRow>
+              </template>
 
-        <form @submit.prevent="handleSaveTemplate" class="space-y-4 py-2">
+              <TableRow v-else-if="filteredTemplates.length === 0">
+                <TableCell colspan="7" class="h-32 text-center text-sm text-muted-foreground">
+                  {{ isFiltered ? 'No templates match the filters.' : 'No templates yet.' }}
+                </TableCell>
+              </TableRow>
+
+              <template v-else>
+                <TableRow v-for="tmpl in filteredTemplates" :key="tmpl.id">
+                  <TableCell class="max-w-72 py-3 text-left">
+                    <div class="grid gap-0.5">
+                      <span class="truncate font-medium">{{ tmpl.title }}</span>
+                      <span v-if="tmpl.description" class="truncate text-xs text-muted-foreground" :title="tmpl.description">{{ tmpl.description }}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell class="py-3"><Badge variant="outline">{{ tmpl.category || 'General' }}</Badge></TableCell>
+                  <TableCell class="py-3 text-sm">{{ roleLabel(tmpl.target_role) }}</TableCell>
+                  <TableCell class="py-3">
+                    <div v-if="tmpl.file_name" class="mx-auto grid max-w-48 gap-0.5">
+                      <span class="truncate text-sm" :title="tmpl.file_name">{{ tmpl.file_name }}</span>
+                      <span class="text-xs text-muted-foreground">{{ getFileExtension(tmpl) }} · {{ formatBytes(tmpl.file_size) }}</span>
+                    </div>
+                    <span v-else class="text-sm text-muted-foreground">No file</span>
+                  </TableCell>
+                  <TableCell class="py-3">
+                    <Switch
+                      :model-value="!!tmpl.is_active"
+                      :aria-label="`${tmpl.title} is active`"
+                      @update:model-value="toggleStatus(tmpl)"
+                    />
+                  </TableCell>
+                  <TableCell class="py-3 text-sm tabular-nums">{{ formatDate(tmpl.created_at) }}</TableCell>
+                  <TableCell class="py-3">
+                    <div class="flex items-center justify-center gap-1">
+                      <Button v-if="tmpl.file_path" variant="ghost" size="icon" class="size-8 cursor-pointer" title="Download" aria-label="Download" @click="downloadTemplate(tmpl)">
+                        <Download class="size-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" class="size-8 cursor-pointer" title="Edit" aria-label="Edit" @click="openEditModal(tmpl)">
+                        <SquarePen class="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        class="size-8 cursor-pointer text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        title="Delete"
+                        aria-label="Delete"
+                        @click="openDeleteModal(tmpl)"
+                      >
+                        <Trash2 class="size-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              </template>
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
+
+    <!-- Create / edit -->
+    <Sheet v-model:open="isFormModalOpen">
+      <SheetContent class="flex h-full flex-col p-0 sm:max-w-lg" :aria-describedby="undefined">
+        <form class="contents" @submit.prevent="handleSaveTemplate">
+          <SheetHeader class="shrink-0 px-6 pt-6 pb-2">
+            <SheetTitle>{{ editingTemplate ? 'Edit Template' : 'Upload Template' }}</SheetTitle>
+          </SheetHeader>
+          <div class="flex-1 space-y-4 overflow-y-auto px-6 py-4">
           <!-- Title -->
           <div class="space-y-2">
             <Label for="title">Title <span class="text-destructive">*</span></Label>
@@ -322,16 +271,16 @@ const {
           <div class="grid grid-cols-2 gap-4">
             <div class="space-y-2">
               <Label for="category">Category</Label>
-              <SearchSelect v-model="formCategory" :options="categories" placeholder="Select Category" id="category" />
+              <SearchSelect id="category" v-model="formCategory" :options="categories" class="w-full" />
             </div>
 
             <div class="space-y-2">
-              <Label for="target_role">Target Role</Label>
+              <Label for="target_role">For</Label>
               <SearchSelect
                 v-model="formTargetRole"
                 :options="targetRoles"
-                placeholder="Target Role"
                 id="target_role"
+                class="w-full"
               />
             </div>
           </div>
@@ -339,15 +288,14 @@ const {
           <!-- Active Status -->
           <div class="flex items-center justify-between rounded-lg border p-3">
             <div class="space-y-0.5">
-              <Label for="is_active" class="cursor-pointer">Active Status</Label>
+              <Label for="is_active" class="cursor-pointer">Active</Label>
               <p class="text-xs text-muted-foreground">
-                When active, this template will be visible and available for download.
+                Users can see and download it.
               </p>
             </div>
             <Switch
               id="is_active"
-              :checked="formIsActive"
-              @update:checked="formIsActive = $event"
+              v-model="formIsActive"
             />
           </div>
 
@@ -398,34 +346,34 @@ const {
             </div>
           </div>
 
-          <DialogFooter class="pt-4">
-            <Button type="button" variant="outline" @click="isFormModalOpen = false">Cancel</Button>
-            <Button type="submit" :disabled="isSubmitting">
-              <Loader2 v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" />
-              {{ editingTemplate ? 'Update Template' : 'Upload Template' }}
+          </div>
+          <SheetFooter class="shrink-0 flex-row justify-end gap-2 border-t px-6 py-4">
+            <Button type="button" variant="outline" class="cursor-pointer" @click="isFormModalOpen = false">Cancel</Button>
+            <Button type="submit" class="cursor-pointer" :disabled="isSubmitting || (!editingTemplate && !selectedFile)">
+              <Loader2 v-if="isSubmitting" class="size-4 animate-spin" />
+              {{ editingTemplate ? 'Save' : 'Upload' }}
             </Button>
-          </DialogFooter>
+          </SheetFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
 
-    <!-- Delete Confirmation Dialog -->
-    <Dialog :open="isDeleteModalOpen" @update:open="isDeleteModalOpen = $event">
-      <DialogContent class="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Delete Template</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete <span class="font-semibold text-foreground">{{ deletingTemplate?.title }}</span>? This will permanently remove the template and its stored file.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter class="pt-4">
-          <Button variant="outline" @click="isDeleteModalOpen = false">Cancel</Button>
-          <Button variant="destructive" :disabled="isSubmitting" @click="handleDeleteTemplate">
-            <Loader2 v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" />
+    <AlertDialog v-model:open="isDeleteModalOpen">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete this template?</AlertDialogTitle>
+          <AlertDialogDescription>
+            <strong class="font-medium text-foreground">{{ deletingTemplate?.title }}</strong> and its file will be permanently deleted.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel class="cursor-pointer" :disabled="isSubmitting">Cancel</AlertDialogCancel>
+          <Button variant="destructive" class="cursor-pointer" :disabled="isSubmitting" @click="handleDeleteTemplate">
+            <Loader2 v-if="isSubmitting" class="size-4 animate-spin" />
             Delete
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </div>
 </template>
