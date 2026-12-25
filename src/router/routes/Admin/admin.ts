@@ -75,7 +75,8 @@ export const adminRoutes: RouteRecordRaw[] = [
       {
         path: 'company',
         name: 'company',
-        component: () => import('@/components/admin/management/company/CompanyOverview.vue'),
+        component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanies.vue'),
+        meta: { breadcrumb: 'Registered Companies' },
       },
       {
         path: 'skill-list',
