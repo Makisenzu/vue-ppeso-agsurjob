@@ -4,8 +4,8 @@ import { authService } from '@/services/common/authService'
 import { useAuthStore } from '@/stores/common/auth'
 import { getDashboardRouteForRole } from '@/router'
 import { useCaptcha } from '@/composables/common/useCaptcha'
-import agsurlogo from '@/assets/images/agsur.png'
-import pesologo from '@/assets/images/pesologo.png'
+import agsurlogo from '@/assets/images/agsur-small.webp'
+import pesologo from '@/assets/images/pesologo-small.webp'
 
 import {
   Card,
@@ -69,12 +69,14 @@ export function useLogin() {
 
   isLoading.value = true
   try {
-    await authService.login({
+    const { user } = await authService.login({
       email: emailOrUsername.value.trim(),
       password: password.value,
       options: captcha.authOptions.value,
     })
-    await authStore.init(true)
+    // Signing in already loaded the account (the store's SIGNED_IN listener, which login waits for): load it
+    // again only if that failed
+    await authStore.init(authStore.profile?.id !== user.id)
     await router.push(getDashboardRouteForRole(authStore.userRole))
   } catch (error: any) {
     loginError.value = error?.message || 'Invalid email or password.'

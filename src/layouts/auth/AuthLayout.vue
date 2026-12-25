@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import Plasma from '@/components/Plasma.vue'
 import { RouterView } from 'vue-router'
 import { onMounted, onUnmounted } from 'vue'
 import { useColorMode } from '@vueuse/core'
@@ -28,30 +27,7 @@ function toggleTheme() {
 
 <template>
   <div class="relative min-h-dvh overflow-clip">
-    <!-- overflow-clip (not hidden): clips the background without becoming a scroll container, so sticky children stick to the viewport -->
-    <!-- Aurora Background -->
-    <!-- <Aurora
-      class="absolute inset-0"
-      :color-stops="['#4000f2', '#c00008', '#4000f2']"
-      :blend="0.5"
-      :amplitude="1.0"
-      :speed="1"
-    /> -->
-    <Plasma
-      class="absolute inset-0"
-      :colors="['#070074', '#a60000']"
-      :speed1="0.05"
-      :speed2="0.05"
-      :focal-length="0.8"
-      :bend1="1"
-      :bend2="0.5"
-      :dir2="1.0"
-      :rotation-deg="0"
-    />
-
-    <!-- Optional dark overlay -->
-    <div class="absolute inset-0 bg-black/10"></div>
-
+    <!-- overflow-clip (not hidden): doesn't become a scroll container, so sticky children stick to the viewport -->
     <!-- Auth Card (swapped via nested RouterView) -->
       <button 
         @click="toggleTheme" 

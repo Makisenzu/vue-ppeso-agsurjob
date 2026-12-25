@@ -2,8 +2,8 @@
 import CaptchaWidget from '@/components/CaptchaWidget.vue'
 import { useSignup } from '@/composables/common/useSignup'
 import { Check, ChevronRight, Loader2 } from '@lucide/vue'
-import agsurlogo from '@/assets/images/agsur.png'
-import pesologo from '@/assets/images/pesologo.png'
+import agsurlogo from '@/assets/images/agsur-small.webp'
+import pesologo from '@/assets/images/pesologo-small.webp'
 
 import {
   Card,
