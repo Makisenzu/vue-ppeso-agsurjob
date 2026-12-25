@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
-import type { DirectoryLocation, DirectoryPageQuery, DirectoryProfileRow, SubmittedDocument } from '@/types/admin/systemDirectory'
+import type { DirectoryListFilters, DirectoryLocation, DirectoryPageQuery, DirectoryProfileRow, SubmittedDocument } from '@/types/admin/systemDirectory'
+import { DIRECTORY_FILTER_DEFAULTS } from '@/helpers/admin/systemDirectoryHelper'
 import { systemDirectoryService } from '@/services/admin/systemDirectoryService'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 
@@ -31,14 +32,17 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
   const errorMessage = ref<string | null>(null)
 
   const selectedRecord = shallowRef<DirectoryProfileRow | null>(null)
-  const isDetailsOpen = ref<boolean>(false)
-  const isEditStatusOpen = ref<boolean>(false)
   const isEditDocStatusOpen = ref<boolean>(false)
   const selectedDocument = ref<SubmittedDocument | null>(null)
+
+  // Kept here so coming back from a record's page shows the same list
+  const filters = ref<DirectoryListFilters>({ ...DIRECTORY_FILTER_DEFAULTS })
+  const page = ref(1)
 
   let lastQuery: DirectoryPageQuery = { ...DEFAULT_DIRECTORY_QUERY }
   // Incremented per fetch so a slow response for an old page/filter can't overwrite a newer one
   let fetchSequence = 0
+  let selectSequence = 0
 
   /** Loads one page of the directory (the last query again when none is given). silent: no loading row. */
   const fetchRecords = async (query: DirectoryPageQuery = lastQuery, silent = false) => {
@@ -48,10 +52,10 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
     if (!silent) isLoading.value = true
 
     try {
-      const page = await systemDirectoryService.fetchDirectoryPage(lastQuery)
+      const result = await systemDirectoryService.fetchDirectoryPage(lastQuery)
       if (sequence !== fetchSequence) return
-      records.value = page.rows
-      totalCount.value = page.total
+      records.value = result.rows
+      totalCount.value = result.total
     } catch (err: any) {
       if (sequence !== fetchSequence) return
       const msg = err.message || 'Failed to load system directory records.'
@@ -76,36 +80,28 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
   }
 
   /** One account by id: from the page on screen, else read on its own (details page opened by URL) */
-  const loadRecordById = async (profileId: string): Promise<DirectoryProfileRow | null> => {
-    const onPage = records.value.find((record) => record.id === profileId)
-    if (onPage) return onPage
-    isLoading.value = true
+  const loadRecordById = async (profileId: string): Promise<void> => {
+    const sequence = ++selectSequence
+    selectedRecord.value = records.value.find((record) => record.id === profileId) ?? null
+    if (selectedRecord.value) return
     try {
-      return await systemDirectoryService.fetchDirectoryRecordById(profileId)
+      const record = await systemDirectoryService.fetchDirectoryRecordById(profileId)
+      if (sequence === selectSequence) selectedRecord.value = record
     } catch (err: any) {
       toastAlert.error('Error Loading Directory', err.message || 'Failed to load the directory record.')
-      return null
-    } finally {
-      isLoading.value = false
     }
   }
 
-  const openRecordDetails = (record: DirectoryProfileRow) => {
-    selectedRecord.value = record
-    isDetailsOpen.value = true
-  }
-
-  const closeRecordDetails = () => {
-    isDetailsOpen.value = false
-  }
-
-  const openEditStatusModal = (record: DirectoryProfileRow) => {
-    selectedRecord.value = record
-    isEditStatusOpen.value = true
-  }
-
-  const closeEditStatusModal = () => {
-    isEditStatusOpen.value = false
+  /** Re-reads the open record: approving a document can change its account and company status */
+  const reloadSelectedRecord = async () => {
+    const id = selectedRecord.value?.id
+    if (!id) return
+    try {
+      const record = await systemDirectoryService.fetchDirectoryRecordById(id)
+      if (record && selectedRecord.value?.id === id) selectedRecord.value = record
+    } catch (err) {
+      console.warn('[systemDirectoryStore] Failed to re-read the open record:', err)
+    }
   }
 
   const updateAccountStatus = async (profileId: string, newStatus: string, remarks?: string | null) => {
@@ -115,20 +111,14 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
       const updated = await systemDirectoryService.updateAccountStatus(profileId, newStatus, remarks)
 
       // 1. Immutable array update for TanStack Table
-      const target = records.value.find((item) => item.id === profileId)
-      if (target) {
-        target.status = updated.status
-        target.updated_at = updated.updated_at
-        records.value = [...records.value]
-      }
+      const changes = { status: updated.status, updated_at: updated.updated_at }
+      records.value = records.value.map((item) => (item.id === profileId ? { ...item, ...changes } : item))
 
-      // 2. Keep open details modal synchronized
+      // 2. Keep the open details page in step (a shallowRef only reacts to a new object)
       if (selectedRecord.value?.id === profileId) {
-        selectedRecord.value.status = updated.status
-        selectedRecord.value.updated_at = updated.updated_at
+        selectedRecord.value = { ...selectedRecord.value, ...changes }
       }
 
-      closeEditStatusModal()
       toastAlert.success('Account Status Updated', `Status changed to ${newStatus}.`)
     } catch (err: any) {
       const msg = err.message || 'Failed to update account status.'
@@ -145,13 +135,12 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
     toastAlert.info('Copied to Clipboard', 'User ID copied to clipboard.')
   }
 
-  const openEditDocumentStatusModal = (record: DirectoryProfileRow, document: SubmittedDocument) => {
-    selectedRecord.value = record
+  const openEditDocumentStatus = (document: SubmittedDocument) => {
     selectedDocument.value = document
     isEditDocStatusOpen.value = true
   }
 
-  const closeEditDocumentStatusModal = () => {
+  const closeEditDocumentStatus = () => {
     isEditDocStatusOpen.value = false
     selectedDocument.value = null
   }
@@ -185,7 +174,7 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
         }
       })
 
-      // 2. Synchronize active selectedRecord (Triggers Details Modal re-render)
+      // 2. Synchronize active selectedRecord (re-renders the details page)
       if (selectedRecord.value && selectedRecord.value.id === profileId) {
         const updatedSelectedDocs = (selectedRecord.value.documents || []).map((doc) => {
           if (doc.id === documentId) {
@@ -208,10 +197,10 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
         }
       }
 
-      // 4. Refetch the page in background to ensure all calculated statuses (e.g. account profile status or company verification status) are synced with DB
-      void fetchRecords(lastQuery, true)
+      // 4. Re-read the open record in the background to ensure all calculated statuses (e.g. account profile status or company verification status) are synced with DB
+      void reloadSelectedRecord()
 
-      closeEditDocumentStatusModal()
+      closeEditDocumentStatus()
       toastAlert.success('Document Status Updated', `File status changed to ${newStatus}.`)
     } catch (err: any) {
       const msg = err.message || 'Failed to update document status.'
@@ -241,19 +230,15 @@ export const useSystemDirectoryStore = defineStore('systemDirectory', () => {
     isSubmitting,
     errorMessage,
     selectedRecord,
-    isDetailsOpen,
-    isEditStatusOpen,
     isEditDocStatusOpen,
+    filters,
+    page,
     selectedDocument,
     fetchRecords,
     refreshRecords,
-    openRecordDetails,
-    closeRecordDetails,
-    openEditStatusModal,
-    closeEditStatusModal,
     updateAccountStatus,
-    openEditDocumentStatusModal,
-    closeEditDocumentStatusModal,
+    openEditDocumentStatus,
+    closeEditDocumentStatus,
     updateDocumentStatus,
     copyId,
     viewSubmittedFile,

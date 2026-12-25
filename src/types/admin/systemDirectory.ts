@@ -29,14 +29,17 @@ export type DirectoryProfileRow = Database['core']['Tables']['profiles']['Row'] 
   hasDocuments: boolean
 }
 
-export interface SystemDirectoryState {
-  records: DirectoryProfileRow[]
-  isLoading: boolean
-  isSubmitting: boolean
-  errorMessage: string | null
-  selectedRecord: DirectoryProfileRow | null
-  isDetailsOpen: boolean
-  isEditStatusOpen: boolean
+/** The Directory list's filters; 'all' = not filtered. sort is "column:asc|desc" */
+export interface DirectoryListFilters {
+  search: string
+  region: string
+  province: string
+  geographic: string
+  barangay: string
+  /** 'all' | 'yes' | 'no' */
+  files: string
+  status: string
+  sort: string
 }
 
 /** What System Directory asks the database for (core.admin_directory_page, migration 162) */
