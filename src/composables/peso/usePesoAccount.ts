@@ -10,12 +10,13 @@ import {
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 
 /**
- * PESO "Account" page (Provincial and Municipal): the signed-in staff member's own account (core.profiles),
+ * PESO "Account" page (Provincial, Municipal and Admin): the signed-in staff member's own account (core.profiles),
  * laid out like the employer Account page. Edits go through ProfileEdit; a Municipal PESO's town is locked there.
  */
 export function usePesoAccount() {
   const authStore = useAuthStore()
   const { isMunicipal, municipality } = usePesoScope()
+  const isAdmin = computed(() => authStore.userRole === 'admin')
 
   const profile = computed(() => authStore.profile)
 
@@ -30,7 +31,9 @@ export function usePesoAccount() {
   const location = computed(() => formatAccountAddress(profile.value))
   const joinedDate = computed(() => formatDisplayDate(authStore.user?.created_at))
 
-  const roleLabel = computed(() => (isMunicipal.value ? 'Municipal PESO' : 'Provincial PESO'))
+  const roleLabel = computed(() =>
+    isAdmin.value ? 'Admin' : isMunicipal.value ? 'Municipal PESO' : 'Provincial PESO'
+  )
 
   /** Rows of the Account Details card; empty values show as "—" */
   const accountDetails = computed(() => [
@@ -46,7 +49,13 @@ export function usePesoAccount() {
 
   /** The office this account works for, and what it covers */
   const office = computed(() =>
-    isMunicipal.value
+    isAdmin.value
+      ? {
+          name: 'System Administration',
+          coverage: 'All offices and accounts',
+          note: 'Full system access.',
+        }
+      : isMunicipal.value
       ? {
           name: municipality.value ? `${municipality.value} PESO` : 'Municipal PESO',
           coverage: municipality.value || 'Not set. Ask the system admin.',

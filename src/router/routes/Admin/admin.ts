@@ -20,6 +20,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         meta: { breadcrumb: 'Dashboard' },
       },
       {
+        path: 'account',
+        name: 'admin-account',
+        component: () => import('@/components/peso/Account/PesoAccount.vue'),
+        meta: { breadcrumb: 'Account' },
+      },
+      {
         path: 'accounts',
         meta: { breadcrumb: 'Accounts', breadcrumbTo: { name: 'accounts' } },
         children: [

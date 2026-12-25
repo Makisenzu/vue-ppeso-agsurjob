@@ -23,7 +23,7 @@ const {
 </script>
 
 <template>
-  <!-- Same layout as the employer Account page (EmployerAccount.vue); shared by Provincial and Municipal PESO -->
+  <!-- Same layout as the employer Account page (EmployerAccount.vue); shared by Provincial PESO, Municipal PESO and Admin -->
   <div class="mx-auto w-full min-w-0 max-w-7xl flex-1 px-0 sm:px-6 lg:px-8">
     <div class="mb-4 sm:mb-6">
       <CustomBreadcrumbs />
