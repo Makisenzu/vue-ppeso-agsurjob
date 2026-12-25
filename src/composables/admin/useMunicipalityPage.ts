@@ -14,7 +14,7 @@ export function useMunicipalityPage() {
     municipality,
     barangayRows,
     isLoading,
-    getCard: (row: BarangayRow) => ({ title: row.name, subtitle: `${row.lpiiTag} · ${row.users} users` }),
+    getCard: (row: BarangayRow) => ({ title: row.name, subtitle: `${row.users} users` }),
     refresh: () => loadData(undefined, { forceRefresh: true }),
   }
 }

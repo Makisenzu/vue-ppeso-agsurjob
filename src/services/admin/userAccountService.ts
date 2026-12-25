@@ -4,7 +4,6 @@ import { getOrSetPersistentCache, removePersistentCacheValue } from '@/helpers/c
 import type { Database } from '@/types/database.types'
 import { mediaService } from '@/services/common/mediaService'
 import { fileHelpers } from '@/helpers/common/fileHelpers'
-import { fetchAllPages } from '@/helpers/common/supabasePaging'
 import type {
   AccountPageQuery,
   AccountPageRow,
@@ -19,7 +18,6 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
 // Account counts per place (Geographic map / Municipality page); every account write below clears it
 const USER_ACCOUNTS_CACHE_KEY = 'admin:user-accounts:locations'
-const BARANGAY_LPII_CACHE_KEY = 'reference:barangay-lpii-tags'
 const USER_ACCOUNTS_CACHE_TTL_MS = 1000 * 60 * 15
 
 type ProfileInsert = Database['core']['Tables']['profiles']['Insert']
@@ -46,101 +44,22 @@ async function listFolderFiles(bucket: string, folder: string): Promise<string[]
   }
 }
 
-type BarangayLpiiRecord = { name?: string | null; lpii_tag?: Database['public']['Enums']['lpii_type'] | null }
-
-/** Every barangay's LPII tag (reference data, read once per session). */
-function fetchBarangayLpiiRecords(): Promise<BarangayLpiiRecord[]> {
-  return getOrSetPersistentCache(BARANGAY_LPII_CACHE_KEY, USER_ACCOUNTS_CACHE_TTL_MS, async () => {
-    const { data, error } = await fetchAllPages<BarangayLpiiRecord>(() =>
-      supabase.schema('public').from('barangays').select('name, lpii_tag').order('id')
-    )
-    if (error) console.error('Error fetching barangays:', error)
-    return data ?? []
-  })
-}
-
-function normalizeBarangayName(value?: string | null): string {
-  const normalized = value?.trim().toLowerCase() ?? ''
-  // Remove common barangay name suffixes/prefixes
-  return normalized
-    .replace(/\s+barangay$/i, '')
-    .replace(/^barangay\s+/i, '')
-    .replace(/\s+puroks?$/i, '')
-    .replace(/\s+sitio\s+/i, ' ')
-    .trim()
-}
-
-function levenshteinDistance(a: string, b: string): number {
-  const matrix: number[][] = Array(b.length + 1)
-    .fill(null)
-    .map(() => Array(a.length + 1).fill(0))
-
-  for (let i = 0; i <= a.length; i++) matrix[0][i] = i
-  for (let j = 0; j <= b.length; j++) matrix[j][0] = j
-
-  for (let j = 1; j <= b.length; j++) {
-    for (let i = 1; i <= a.length; i++) {
-      const indicator = a[i - 1] === b[j - 1] ? 0 : 1
-      matrix[j][i] = Math.min(
-        matrix[j][i - 1] + 1,
-        matrix[j - 1][i] + 1,
-        matrix[j - 1][i - 1] + indicator
-      )
-    }
-  }
-
-  return matrix[b.length][a.length]
-}
-
-function findBarangayTagByName(
-  barangayName: string,
-  barangayRecords: Array<{ name?: string | null; lpii_tag?: Database['public']['Enums']['lpii_type'] | null }>
-): Database['public']['Enums']['lpii_type'] | null {
-  if (!barangayName) return null
-  
-  const searchNormalized = normalizeBarangayName(barangayName)
-
-  // First try exact normalized match
-  for (const record of barangayRecords) {
-    if (normalizeBarangayName(record.name) === searchNormalized) {
-      return record.lpii_tag ?? null
-    }
-  }
-
-  // Second try similarity matching: check if normalized names contain each other or have high overlap
-  for (const record of barangayRecords) {
-    const recordNormalized = normalizeBarangayName(record.name)
-    if (
-      recordNormalized.includes(searchNormalized) ||
-      searchNormalized.includes(recordNormalized) ||
-      levenshteinDistance(searchNormalized, recordNormalized) <= 2
-    ) {
-      return record.lpii_tag ?? null
-    }
-  }
-
-  return null
-}
-
 export const userAccountService = {
   /**
    * One page of accounts for Admin › Accounts: search, filters, sort and paging run in the database
    * (core.admin_list_accounts, migration 161), so a visit reads one page instead of every account.
    */
   async fetchAccountPage(query: AccountPageQuery): Promise<{ rows: ProfileRow[]; total: number }> {
-    const [{ data, error }, barangayRecords] = await Promise.all([
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase.schema('core') as any).rpc('admin_list_accounts', {
-        p_search: query.search || null,
-        p_role: query.role || null,
-        p_status: query.status || null,
-        p_sort: query.sort,
-        p_desc: query.desc,
-        p_limit: query.pageSize,
-        p_offset: query.pageIndex * query.pageSize,
-      }),
-      fetchBarangayLpiiRecords(),
-    ])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.schema('core') as any).rpc('admin_list_accounts', {
+      p_search: query.search || null,
+      p_role: query.role || null,
+      p_status: query.status || null,
+      p_sort: query.sort,
+      p_desc: query.desc,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
     if (error) throw new Error(error.message || 'Failed to fetch accounts')
 
     const rows = (data ?? []) as AccountPageRow[]
@@ -149,7 +68,6 @@ export const userAccountService = {
         ...row.profile,
         email: row.email ?? null,
         avatarUrl: row.avatar_path ? mediaService.getPublicUrl(row.avatar_path) : null,
-        barangayLpiiTag: findBarangayTagByName(row.profile.barangay ?? '', barangayRecords),
       })),
       total: Number(rows[0]?.total_count ?? 0),
     }
@@ -189,11 +107,8 @@ export const userAccountService = {
     }
 
     return getOrSetPersistentCache(USER_ACCOUNTS_CACHE_KEY, USER_ACCOUNTS_CACHE_TTL_MS, async () => {
-      const [{ data, error }, barangayRecords] = await Promise.all([
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (supabase.schema('core') as any).rpc('admin_profile_locations'),
-        fetchBarangayLpiiRecords(),
-      ])
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase.schema('core') as any).rpc('admin_profile_locations')
       if (error) throw new Error(error.message || 'Failed to load account locations')
 
       return ((data ?? []) as ProfileLocationDbRow[]).map((row) => ({
@@ -202,7 +117,6 @@ export const userAccountService = {
         geographic: row.geographic,
         barangay: row.barangay,
         total: Number(row.total) || 0,
-        barangayLpiiTag: findBarangayTagByName(row.barangay ?? '', barangayRecords),
         samples: (row.samples ?? []).map((sample) => ({
           id: sample.id,
           firstname: sample.firstname,

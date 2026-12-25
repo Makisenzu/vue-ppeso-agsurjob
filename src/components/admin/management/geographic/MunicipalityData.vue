@@ -42,23 +42,21 @@ const { municipality, barangayRows, isLoading, getCard, refresh } = useMunicipal
             <TableHeader class="bg-muted/40">
               <TableRow>
                 <TableHead class="text-left">Barangay</TableHead>
-                <TableHead>LPII Tag</TableHead>
                 <TableHead>Users</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <template v-if="isLoading && !barangayRows.length">
                 <TableRow v-for="i in 5" :key="i">
-                  <TableCell colspan="3"><Skeleton class="h-8 w-full" /></TableCell>
+                  <TableCell colspan="2"><Skeleton class="h-8 w-full" /></TableCell>
                 </TableRow>
               </template>
               <TableRow v-else-if="!barangayRows.length">
-                <TableCell colspan="3" class="h-32 text-center text-sm text-muted-foreground">No barangays to show.</TableCell>
+                <TableCell colspan="2" class="h-32 text-center text-sm text-muted-foreground">No barangays to show.</TableCell>
               </TableRow>
               <template v-else>
                 <TableRow v-for="row in barangayRows" :key="row.name">
                   <TableCell class="py-3 text-left font-medium">{{ row.name }}</TableCell>
-                  <TableCell class="py-3 text-sm">{{ row.lpiiTag }}</TableCell>
                   <TableCell class="py-3 text-sm tabular-nums">{{ row.users }}</TableCell>
                 </TableRow>
               </template>

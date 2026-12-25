@@ -56,29 +56,23 @@ const {
                   <TableHead class="text-left">Municipality</TableHead>
                   <TableHead>Barangays</TableHead>
                   <TableHead>Users</TableHead>
-                  <TableHead>Lowland</TableHead>
-                  <TableHead>Upland</TableHead>
-                  <TableHead>Wetland</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <template v-if="isLoading">
                   <TableRow v-for="i in 5" :key="i">
-                    <TableCell colspan="7"><Skeleton class="h-8 w-full" /></TableCell>
+                    <TableCell colspan="4"><Skeleton class="h-8 w-full" /></TableCell>
                   </TableRow>
                 </template>
                 <TableRow v-else-if="!municipalityRows.length">
-                  <TableCell colspan="7" class="h-32 text-center text-sm text-muted-foreground">No municipalities to show.</TableCell>
+                  <TableCell colspan="4" class="h-32 text-center text-sm text-muted-foreground">No municipalities to show.</TableCell>
                 </TableRow>
                 <template v-else>
                   <TableRow v-for="row in municipalityRows" :key="row.name">
                     <TableCell class="text-left font-medium">{{ row.name }}</TableCell>
                     <TableCell class="tabular-nums">{{ row.barangays }}</TableCell>
                     <TableCell class="tabular-nums">{{ row.users }}</TableCell>
-                    <TableCell class="tabular-nums">{{ row.lowlandUsers }}</TableCell>
-                    <TableCell class="tabular-nums">{{ row.uplandUsers }}</TableCell>
-                    <TableCell class="tabular-nums">{{ row.wetlandUsers }}</TableCell>
                     <TableCell>
                       <Button variant="outline" size="sm" class="h-8 cursor-pointer" @click="viewMunicipality(row)">
                         <Eye class="size-4 shrink-0" />

@@ -85,9 +85,6 @@ interface MunicipalitySummaryRow {
 	name: string
 	users: number
 	barangays: number
-	lowlandUsers: number
-	uplandUsers: number
-	wetlandUsers: number
 }
 
 interface MunicipalityBarangayCount {
@@ -297,18 +294,11 @@ export function useGeographicMap(options: UseGeographicMapOptions = {}) {
 			.sort((left, right) => left.localeCompare(right))
 			.map((name) => {
 				const municipalityRecords = records.value.filter((record) => normalizeText(record.geographic) === normalizeText(name))
-				const usersTagged = (tag: string) => sumTotals(municipalityRecords.filter((record) => record.barangayLpiiTag === tag))
-				const lowlandUsers = usersTagged('LOWLAND')
-				const uplandUsers = usersTagged('UPLAND')
-				const wetlandUsers = usersTagged('WETLAND')
 
 				return {
 					name,
 					users: sumTotals(municipalityRecords),
 					barangays: barangayCountLookup.get(normalizeText(name)) ?? 0,
-					lowlandUsers,
-					uplandUsers,
-					wetlandUsers,
 				}
 			})
 
