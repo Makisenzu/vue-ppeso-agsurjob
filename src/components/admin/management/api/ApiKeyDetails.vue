@@ -155,9 +155,7 @@ const {
             </TableHeader>
             <TableBody>
               <TableRow v-for="log in logRows" :key="log.id">
-                <TableCell class="text-center">
-                  <Badge variant="outline" class="font-mono text-[10px]" :class="log.methodClass">{{ log.method }}</Badge>
-                </TableCell>
+                <TableCell class="text-center font-mono text-xs">{{ log.method }}</TableCell>
                 <TableCell class="max-w-xs truncate text-left font-mono text-xs">{{ log.endpoint }}</TableCell>
                 <TableCell class="text-center font-mono text-xs" :class="log.statusClass">{{ log.status }}</TableCell>
                 <TableCell class="text-center tabular-nums text-xs">{{ log.row_count ?? '—' }}</TableCell>

@@ -58,7 +58,7 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
               <TableCell class="text-left">
                 <div class="flex items-center gap-1.5">
                   <span class="font-mono text-xs font-medium">{{ field.name }}</span>
-                  <Badge v-if="field.isPrimaryKey" variant="outline" class="px-1 text-[10px]">PK</Badge>
+                  <span v-if="field.isPrimaryKey" class="text-xs text-muted-foreground">· Primary key</span>
                 </div>
               </TableCell>
               <TableCell class="text-center font-mono text-xs text-muted-foreground" :title="field.rawType">{{ field.type }}</TableCell>

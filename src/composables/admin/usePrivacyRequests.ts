@@ -41,7 +41,6 @@ export function usePrivacyRequests() {
       requester: request.requester_name || (request.profile_id ? 'Unnamed account' : 'Deleted account'),
       roleLabel: request.requester_role ? (ROLE_LABELS[request.requester_role] ?? request.requester_role) : null,
       filedOn: formatPrivacyDate(request.created_at),
-      badgeClass: getDataSubjectRequestStatusBadgeClass(request.status),
     }))
   )
 

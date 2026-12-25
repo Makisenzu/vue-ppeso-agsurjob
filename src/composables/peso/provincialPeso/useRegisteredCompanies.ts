@@ -13,6 +13,7 @@ import { ArrowUpDown, ClipboardCheck } from '@lucide/vue'
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useAuthStore } from '@/stores/common/auth'
 import { useRegisteredCompanyStore } from '@/stores/peso/provincialPeso/registeredCompanyStore'
 import { useRegisteredCompanyReviewStore } from '@/stores/peso/provincialPeso/registeredCompanyReviewStore'
 import {
@@ -68,6 +69,7 @@ export function useRegisteredCompanies() {
     { id: 'review', label: 'Review', icon: ClipboardCheck, onSelect: () => openReview(row) },
   ]
 
+  const authStore = useAuthStore()
   const columns: ColumnDef<RegisteredCompanyListItem>[] = [
     {
       id: 'company',
@@ -126,12 +128,15 @@ export function useRegisteredCompanies() {
       accessorFn: (row) => getCompanyStatusLabel(toReviewStatus(row.verification_status)),
       header: 'Company Status',
       filterFn: 'equalsString',
+      // The admin's tables show statuses as plain text; Provincial PESO keeps the badge
       cell: ({ row, getValue }) =>
-        h(
-          Badge,
-          { variant: 'outline', class: getReviewStatusBadgeClass(toReviewStatus(row.original.verification_status) ?? 'pending') },
-          () => String(getValue()),
-        ),
+        authStore.userRole === 'admin'
+          ? h('div', { class: 'text-sm' }, String(getValue()))
+          : h(
+              Badge,
+              { variant: 'outline', class: getReviewStatusBadgeClass(toReviewStatus(row.original.verification_status) ?? 'pending') },
+              () => String(getValue()),
+            ),
     },
     {
       accessorKey: 'created_at',

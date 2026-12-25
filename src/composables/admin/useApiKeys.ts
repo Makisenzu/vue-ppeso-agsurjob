@@ -5,7 +5,7 @@ import { useToastAlert } from '@/composables/common/useToastAlert'
 import { apiKeyService } from '@/services/admin/apiKeyService'
 import { toSafeErrorMessage } from '@/helpers/common/safeErrorMessage'
 import { formatDisplayDate, formatDisplayDateTime } from '@/helpers/common/dateFormatHelper'
-import { getApiKeyStatus, getApiKeyStatusBadgeClass } from '@/helpers/admin/apiKeyHelper'
+import { getApiKeyStatus } from '@/helpers/admin/apiKeyHelper'
 import type { ApiKeyRow } from '@/types/admin/apiKeys'
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : '')
@@ -24,7 +24,6 @@ export function useApiKeys() {
       return {
         ...key,
         status,
-        badgeClass: getApiKeyStatusBadgeClass(status),
         maskedKey: `agsur_${key.key_prefix}_••••`,
         createdOn: formatDisplayDate(key.created_at),
         expiresOn: formatDisplayDate(key.expires_at, 'Never'),

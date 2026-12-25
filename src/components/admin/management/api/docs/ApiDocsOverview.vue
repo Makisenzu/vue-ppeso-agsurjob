@@ -7,7 +7,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import ApiCodeBlock from './ApiCodeBlock.vue'
 import ApiCodeLanguagePicker from './ApiCodeLanguagePicker.vue'
 import { useApiDocsOverview } from '@/composables/admin/useApiDocsOverview'
-import { getApiMethodBadgeClass } from '@/helpers/admin/apiKeyHelper'
 
 const {
   baseUrl,
@@ -84,9 +83,7 @@ const {
           </TableHeader>
           <TableBody>
             <TableRow v-for="route in routes" :key="`${route.method} ${route.path}`">
-              <TableCell class="text-center">
-                <Badge variant="outline" class="font-mono text-[10px]" :class="getApiMethodBadgeClass(route.method)">{{ route.method }}</Badge>
-              </TableCell>
+              <TableCell class="text-center font-mono text-xs">{{ route.method }}</TableCell>
               <TableCell class="text-left font-mono text-xs">{{ route.path }}</TableCell>
               <TableCell class="text-left text-sm">{{ route.summary }}</TableCell>
             </TableRow>

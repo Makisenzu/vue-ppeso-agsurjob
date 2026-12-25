@@ -4,15 +4,14 @@ import SearchSelect from '@/components/SearchSelect.vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import TablePagination from '@/components/TablePagination.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSystemDirectory } from '@/composables/admin/useSystemDirectory'
-import { formatDate, getStatusBadgeClass } from '@/helpers/admin/systemDirectoryHelper'
-import { formatRoleLabel, getRoleBadgeClass } from '@/helpers/admin/userAccountsHelper'
+import { formatDate } from '@/helpers/admin/systemDirectoryHelper'
+import { formatRoleLabel, formatStatusLabel } from '@/helpers/admin/userAccountsHelper'
 
 const {
   pageSize,
@@ -146,13 +145,9 @@ const {
                       <span v-if="recordDetail(record)" class="truncate text-xs text-muted-foreground">{{ recordDetail(record) }}</span>
                     </div>
                   </TableCell>
-                  <TableCell class="py-3">
-                    <Badge variant="outline" :class="getRoleBadgeClass(record.role)">{{ formatRoleLabel(record.role) }}</Badge>
-                  </TableCell>
+                  <TableCell class="py-3 text-sm">{{ formatRoleLabel(record.role) }}</TableCell>
                   <TableCell :class="['py-3 text-sm', !record.documentCount && 'text-muted-foreground']">{{ filesLabel(record) }}</TableCell>
-                  <TableCell class="py-3">
-                    <Badge variant="outline" :class="['capitalize', getStatusBadgeClass(record.status)]">{{ record.status || 'Unknown' }}</Badge>
-                  </TableCell>
+                  <TableCell class="py-3 text-sm">{{ formatStatusLabel(record.status) }}</TableCell>
                   <TableCell class="py-3 text-sm">
                     <span class="mx-auto block max-w-56 truncate" :title="placeLabel(record)">{{ placeLabel(record) }}</span>
                   </TableCell>

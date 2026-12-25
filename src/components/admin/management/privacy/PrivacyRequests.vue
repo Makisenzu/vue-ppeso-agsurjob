@@ -89,7 +89,7 @@ const {
                   {{ row.requester }}<template v-if="row.roleLabel"> · {{ row.roleLabel }}</template> · {{ row.filedOn }}
                 </p>
               </div>
-              <Badge variant="outline" class="w-fit shrink-0" :class="row.badgeClass">{{ row.status }}</Badge>
+              <span class="shrink-0 text-sm">{{ row.status }}</span>
             </button>
           </li>
         </ul>

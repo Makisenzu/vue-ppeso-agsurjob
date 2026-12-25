@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { BookOpen, Plus } from '@lucide/vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -83,9 +82,7 @@ const { keyRows, isLoading, getCard, getSwipeActions } = useApiKeys()
               <TableRow v-for="row in keyRows" :key="row.id">
                 <TableCell class="text-left font-medium">{{ row.name }}</TableCell>
                 <TableCell class="text-center font-mono text-xs">{{ row.maskedKey }}</TableCell>
-                <TableCell class="text-center">
-                  <Badge variant="outline" :class="row.badgeClass">{{ row.status }}</Badge>
-                </TableCell>
+                <TableCell class="text-center text-sm">{{ row.status }}</TableCell>
                 <TableCell class="text-center tabular-nums">{{ row.permission_count }}</TableCell>
                 <TableCell class="text-center text-xs text-muted-foreground whitespace-nowrap">{{ row.lastUsed }}</TableCell>
                 <TableCell class="text-center text-xs text-muted-foreground whitespace-nowrap">{{ row.expiresOn }}</TableCell>

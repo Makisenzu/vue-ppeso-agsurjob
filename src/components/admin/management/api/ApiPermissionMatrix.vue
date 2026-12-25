@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { toRef } from 'vue'
 import { Search } from '@lucide/vue'
-import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -9,7 +8,6 @@ import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useApiPermissionMatrix } from '@/composables/admin/useApiPermissionMatrix'
-import { getApiMethodBadgeClass } from '@/helpers/admin/apiKeyHelper'
 import type { ApiResource } from '@/types/admin/apiKeys'
 
 const props = defineProps<{
@@ -66,7 +64,7 @@ const {
             <TableHead class="text-left">Table</TableHead>
             <TableHead v-for="method in methods" :key="method" class="text-center">
               <div class="flex flex-col items-center gap-1.5 py-1">
-                <Badge variant="outline" :class="getApiMethodBadgeClass(method)">{{ method }}</Badge>
+                <span>{{ method }}</span>
                 <Checkbox
                   :model-value="columnStates[method]"
                   :disabled="disabled || !rows.length"
@@ -86,10 +84,8 @@ const {
             <TableCell class="text-left">
               <div class="flex min-w-0 flex-wrap items-center gap-1.5">
                 <span class="font-mono text-xs">{{ row.name }}</span>
-                <Badge v-if="row.resource.has_personal_data" variant="outline" class="border-amber-500/40 text-[10px] text-amber-700 dark:text-amber-400">
-                  Personal data
-                </Badge>
-                <Badge v-if="row.resource.read_only" variant="secondary" class="text-[10px]">Read-only</Badge>
+                <span v-if="row.resource.has_personal_data" class="text-xs text-muted-foreground">· Personal data</span>
+                <span v-if="row.resource.read_only" class="text-xs text-muted-foreground">· Read-only</span>
               </div>
             </TableCell>
             <TableCell v-for="cell in row.cells" :key="cell.key" class="text-center">

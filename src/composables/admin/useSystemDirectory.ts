@@ -3,7 +3,7 @@ import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { usePagedList } from '@/composables/admin/usePagedList'
 import { DIRECTORY_FILTER_DEFAULTS } from '@/helpers/admin/systemDirectoryHelper'
-import { ACCOUNT_SORT_OPTIONS, ACCOUNT_STATUS_OPTIONS, formatRoleLabel, getAccountName } from '@/helpers/admin/userAccountsHelper'
+import { ACCOUNT_SORT_OPTIONS, ACCOUNT_STATUS_OPTIONS, formatRoleLabel, formatStatusLabel, getAccountName } from '@/helpers/admin/userAccountsHelper'
 import { toSwipeActions } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import { useSystemDirectoryStore } from '@/stores/admin/systemDirectoryStore'
 import type { DirectoryPageQuery, DirectoryProfileRow } from '@/types/admin/systemDirectory'
@@ -97,7 +97,7 @@ export function useSystemDirectory() {
   const placeLabel = (record: DirectoryProfileRow) => [record.geographic, record.province].filter(Boolean).join(', ') || '—'
   const getCard = (record: DirectoryProfileRow) => ({
     title: recordName(record),
-    subtitle: [formatRoleLabel(record.role), record.status, filesLabel(record)].filter(Boolean).join(' · '),
+    subtitle: [formatRoleLabel(record.role), formatStatusLabel(record.status), filesLabel(record)].filter(Boolean).join(' · '),
   })
   const getSwipeActions = (record: DirectoryProfileRow) => toSwipeActions({ onView: () => viewRecord(record) })
 

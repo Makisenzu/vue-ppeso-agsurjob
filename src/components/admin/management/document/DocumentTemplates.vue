@@ -14,7 +14,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -202,7 +201,7 @@ const {
                       <span v-if="tmpl.description" class="truncate text-xs text-muted-foreground" :title="tmpl.description">{{ tmpl.description }}</span>
                     </div>
                   </TableCell>
-                  <TableCell class="py-3"><Badge variant="outline">{{ tmpl.category || 'General' }}</Badge></TableCell>
+                  <TableCell class="py-3 text-sm">{{ tmpl.category || 'General' }}</TableCell>
                   <TableCell class="py-3 text-sm">{{ roleLabel(tmpl.target_role) }}</TableCell>
                   <TableCell class="py-3">
                     <div v-if="tmpl.file_name" class="mx-auto grid max-w-48 gap-0.5">

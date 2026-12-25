@@ -9,7 +9,6 @@ import { formatDisplayDate, formatDisplayDateTime } from '@/helpers/common/dateF
 import {
   getApiKeyStatus,
   getApiKeyStatusBadgeClass,
-  getApiMethodBadgeClass,
   getHttpStatusClass,
   permissionKey,
   toPermissionList,
@@ -67,7 +66,6 @@ export function useApiKeyDetails() {
         : log.table_name
           ? `/${log.table_name}`
           : '—',
-      methodClass: getApiMethodBadgeClass(log.method),
       statusClass: getHttpStatusClass(log.status),
       calledAt: formatDisplayDateTime(log.created_at),
     }))

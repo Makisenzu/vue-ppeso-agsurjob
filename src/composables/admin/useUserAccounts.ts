@@ -7,6 +7,7 @@ import {
   ACCOUNT_SORT_OPTIONS,
   ACCOUNT_STATUS_OPTIONS,
   formatRoleLabel,
+  formatStatusLabel,
   getAccountName,
 } from '@/helpers/admin/userAccountsHelper'
 import { toSwipeActions } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
@@ -56,7 +57,7 @@ export function useUserAccounts() {
   const accountName = (account: ProfileRow) => getAccountName(account) || account.email || 'No name'
   const getCard = (account: ProfileRow) => ({
     title: accountName(account),
-    subtitle: [formatRoleLabel(account.role), account.status, account.geographic].filter(Boolean).join(' · '),
+    subtitle: [formatRoleLabel(account.role), formatStatusLabel(account.status), account.geographic].filter(Boolean).join(' · '),
   })
   const getSwipeActions = (account: ProfileRow) => toSwipeActions({ onView: () => viewAccount(account) })
 

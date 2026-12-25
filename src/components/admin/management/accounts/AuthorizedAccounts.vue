@@ -4,15 +4,13 @@ import SearchSelect from '@/components/SearchSelect.vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import TablePagination from '@/components/TablePagination.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useUserAccounts } from '@/composables/admin/useUserAccounts'
-import { getStatusBadgeClass } from '@/helpers/admin/systemDirectoryHelper'
-import { formatDate, formatRoleLabel, getRoleBadgeClass } from '@/helpers/admin/userAccountsHelper'
+import { formatDate, formatRoleLabel, formatStatusLabel } from '@/helpers/admin/userAccountsHelper'
 
 const {
   pageSize,
@@ -138,12 +136,8 @@ const {
                     </div>
                   </TableCell>
                   <TableCell class="py-3 text-sm">{{ account.username || '—' }}</TableCell>
-                  <TableCell class="py-3">
-                    <Badge variant="outline" :class="getRoleBadgeClass(account.role)">{{ formatRoleLabel(account.role) }}</Badge>
-                  </TableCell>
-                  <TableCell class="py-3">
-                    <Badge variant="outline" :class="['capitalize', getStatusBadgeClass(account.status)]">{{ account.status || 'Unknown' }}</Badge>
-                  </TableCell>
+                  <TableCell class="py-3 text-sm">{{ formatRoleLabel(account.role) }}</TableCell>
+                  <TableCell class="py-3 text-sm">{{ formatStatusLabel(account.status) }}</TableCell>
                   <TableCell class="py-3 text-sm">{{ account.geographic || '—' }}</TableCell>
                   <TableCell class="py-3 text-sm tabular-nums">{{ formatDate(account.created_at) }}</TableCell>
                   <TableCell class="py-3">
