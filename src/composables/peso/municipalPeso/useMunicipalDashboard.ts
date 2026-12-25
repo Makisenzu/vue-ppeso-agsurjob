@@ -86,16 +86,15 @@ export function useMunicipalDashboard() {
     ]
   })
 
-  // ─── Totals as plain cards around the two 2×2 cards (clickable when the number has a page) ───
-  const totalCards = (ids: DashboardStat['id'][]) =>
+  /**
+   * The totals row (a card is clickable when its number has a page). Endorsements are off for now
+   * (featureFlags.ts): their card and links hide.
+   */
+  const statCards = computed(() =>
     stats.value
-      .filter((stat) => ids.includes(stat.id))
+      .filter((stat) => ENDORSEMENTS_ENABLED || stat.id !== 'endorsements')
       .map((stat) => ({ ...stat, onClick: stat.to ? () => router.push(stat.to!) : undefined }))
-
-  /** Bento order: two totals, skills (2×2), groups (2×2), two totals */
-  const topStats = computed(() => totalCards(['jobseekers', 'vacancies']))
-  // Endorsements are off for now (featureFlags.ts): their card and links hide, and Companies fills the row
-  const bottomStats = computed(() => totalCards(ENDORSEMENTS_ENABLED ? ['companies', 'endorsements'] : ['companies']))
+  )
 
   /** Jobseekers bar chart: each group's bar height as a share of the largest group */
   const groupBars = computed(() => {
@@ -112,8 +111,7 @@ export function useMunicipalDashboard() {
     loadError,
     hasNoTown,
     stats,
-    topStats,
-    bottomStats,
+    statCards,
     showEndorsements: ENDORSEMENTS_ENABLED,
     groups,
     groupBars,
