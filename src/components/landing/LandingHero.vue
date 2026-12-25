@@ -39,12 +39,12 @@ const {
 </script>
 
 <template>
-  <!-- Full-bleed band; slide content stays aligned with the header's max-w-7xl container -->
+  <!-- Full-bleed band; slide content stays aligned with the header's full-width gutters -->
   <section aria-label="Highlights" class="w-full bg-muted">
     <!-- Slides can be photo-only, so the page heading can't depend on a slide title -->
     <h1 class="sr-only">AGSURJOBS, the job portal of PESO Agusan del Sur</h1>
     <!-- Same footprint as a slide, so the page doesn't shift when the content arrives -->
-    <div v-if="isLoading" class="mx-auto flex min-h-[26rem] max-w-7xl items-center px-4 pt-10 pb-20 sm:min-h-[30rem] sm:px-6 sm:pt-16 sm:pb-24 lg:min-h-[32rem] lg:px-8" aria-busy="true">
+    <div v-if="isLoading" class="flex min-h-[26rem] w-full items-center px-4 pt-10 pb-20 sm:min-h-[30rem] sm:px-6 sm:pt-16 sm:pb-24 lg:min-h-[32rem] lg:px-8 xl:px-12 2xl:px-16" aria-busy="true">
       <div class="flex w-full max-w-2xl flex-col gap-4">
         <Skeleton class="h-4 w-48" />
         <Skeleton class="h-12 w-full max-w-xl" />
@@ -111,7 +111,7 @@ const {
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-linear-to-b from-transparent to-background" />
 
             <!-- Bottom padding leaves room for the controls floating over the slide -->
-            <div v-if="slide.hasText || !slide.backgroundImage" class="mx-auto flex min-h-[26rem] max-w-7xl items-center px-4 pt-10 pb-20 sm:min-h-[30rem] sm:px-6 sm:pt-16 sm:pb-24 lg:min-h-[32rem] lg:px-8">
+            <div v-if="slide.hasText || !slide.backgroundImage" class="flex min-h-[26rem] w-full items-center px-4 pt-10 pb-20 sm:min-h-[30rem] sm:px-6 sm:pt-16 sm:pb-24 lg:min-h-[32rem] lg:px-8 xl:px-12 2xl:px-16">
             <div v-if="slide.hasText" class="flex max-w-2xl flex-col gap-4">
               <p v-if="slide.eyebrow" class="text-sm font-semibold text-primary">{{ slide.eyebrow }}</p>
               <h2
@@ -146,7 +146,7 @@ const {
       </CarouselContent>
 
       <!-- Controls float over the slide's bottom edge so the photo covers the whole band -->
-      <div v-if="hasMultipleSlides" class="absolute inset-x-0 bottom-0 mx-auto flex max-w-7xl items-center justify-center gap-4 px-4 pb-6 sm:justify-between sm:px-6 sm:pb-8 lg:px-8">
+      <div v-if="hasMultipleSlides" class="absolute inset-x-0 bottom-0 flex items-center justify-center gap-4 px-4 pb-6 sm:justify-between sm:px-6 sm:pb-8 lg:px-8 xl:px-12 2xl:px-16">
         <div class="flex items-center gap-2" aria-label="Choose slide">
           <button
             v-for="(slide, index) in slides"
@@ -180,7 +180,7 @@ const {
             unfolds its word in place (P -> Public ESO), one at a time. Merged, the line grows a step and the initials are
             spaced out as P . E . S . O (an unfolded word's dot folds away) -->
     <div class="bg-background px-4 pt-10 pb-4 sm:px-6 sm:pt-14 sm:pb-6 lg:px-8">
-      <div class="mx-auto max-w-7xl text-center">
+      <div class="text-center">
         <SplitText
           v-if="officeNamePhase === 'reveal'"
           :text="officeName"

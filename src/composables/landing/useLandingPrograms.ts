@@ -25,7 +25,12 @@ export function useLandingPrograms() {
   )
 
   // Phones get a swipeable card stack (DepthCarousel); the accordion's panels are too narrow there
-  const isPhone = useBreakpoints(breakpointsTailwind).smaller('sm')
+  const breakpoints = useBreakpoints(breakpointsTailwind)
+  const isPhone = breakpoints.smaller('sm')
+
+  // The section spans the whole screen, so the panels get taller with it to keep the photos' proportions
+  const isWide = breakpoints.greaterOrEqual('2xl')
+  const galleryHeight = computed(() => (isWide.value ? 600 : 460))
 
   // DepthCarousel has no labels, so the front card's program is captioned under the stack
   const activeIndex = ref(0)
@@ -42,6 +47,7 @@ export function useLandingPrograms() {
     title: 'PESO Programs',
     programs,
     isPhone,
+    galleryHeight,
     activeProgram,
     onCarouselChange,
   }

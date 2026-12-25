@@ -35,8 +35,18 @@ export function useLandingMunicipalities() {
     logoItems.value.map(({ key, src, alt, label }) => ({ id: key, src, alt, label })),
   )
 
+  const breakpoints = useBreakpoints(breakpointsTailwind)
+
+  // The section spans the whole screen, so the spiral grows with its column on wide ones
+  const isWide = breakpoints.greaterOrEqual('2xl')
+  const spiral = computed(() =>
+    isWide.value
+      ? { cardSize: 150, radius: 290, verticalSpacing: 76 }
+      : { cardSize: 110, radius: 170, verticalSpacing: 60 },
+  )
+
   // ─── Phones: CircularGallery (ogl / WebGL) as a swipeable carousel ───
-  const isPhone = useBreakpoints(breakpointsTailwind).smaller('sm')
+  const isPhone = breakpoints.smaller('sm')
 
   // The gallery renders every frame and listens for swipes on the whole window, so it only exists
   // while its stage is on screen (with a margin so it is ready as it scrolls in)
@@ -89,6 +99,7 @@ export function useLandingMunicipalities() {
     description: 'Serving job seekers and employers in every town of Agusan del Sur.',
     municipalities: LANDING_MUNICIPALITIES,
     spiralItems,
+    spiral,
     isPhone,
     setGalleryStage,
     showGallery,

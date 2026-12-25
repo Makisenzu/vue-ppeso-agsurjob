@@ -26,7 +26,7 @@ const { navLinks, activeNavIndex, mobileOpen, isDark, isSignedIn, toggleTheme, c
 <template>
   <!-- Solid background + overflow-hidden: GoeyNav's blend-mode canvas would otherwise show as a box outside the header -->
   <header class="sticky top-0 z-40 w-full overflow-hidden border-b border-border bg-background">
-    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <div class="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
       <!-- Brand -->
       <AppLink to="/" class="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <!-- The wordmark has a light background, so dark mode shows the seal instead (same as ApplicantHeader) -->

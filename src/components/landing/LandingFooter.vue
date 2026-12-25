@@ -11,7 +11,7 @@ const { office, address, contacts, exploreLinks, programLinks, isSignedIn, logos
   <footer aria-labelledby="footer-title" class="border-t border-border bg-muted/40">
     <h2 id="footer-title" class="sr-only">Footer</h2>
 
-    <div class="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:px-8">
+    <div class="grid w-full gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:px-8 xl:px-12 2xl:px-16">
       <!-- Brand -->
       <div class="flex flex-col gap-6">
         <!-- Logo on the left, office name and address beside it -->
@@ -98,7 +98,7 @@ const { office, address, contacts, exploreLinks, programLinks, isSignedIn, logos
 
     <Separator />
 
-    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+    <div class="flex w-full flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
       <p>© {{ year }} Provincial Government of Agusan del Sur. All rights reserved.</p>
       <div class="flex items-center gap-4">
         <AppLink :to="{ name: 'privacy-notice' }" class="w-fit transition-colors hover:text-foreground">Privacy Notice</AppLink>
