@@ -264,7 +264,10 @@ const {
         </div>
 
         <!-- ─── Search & Multi-Filter Bar ─── -->
-        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
+        <div
+          class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"
+          :class="isMunicipal ? 'lg:grid-cols-6' : 'lg:grid-cols-7'"
+        >
           <!-- Search input -->
           <div class="sm:col-span-2 relative">
             <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -282,8 +285,8 @@ const {
             </button>
           </div>
 
-          <!-- Municipality Filter: the home towns of the jobseekers the office sees (a Municipal PESO serves every town, 171) -->
-          <div>
+          <!-- Municipality Filter: Provincial PESO only -->
+          <div v-if="!isMunicipal">
             <SearchSelect
               :model-value="selectedMunicipalityFilter"
               :options="municipalityFilterOptions"

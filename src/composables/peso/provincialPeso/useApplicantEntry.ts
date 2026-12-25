@@ -335,6 +335,8 @@ export function useApplicantEntry() {
   }
 
   onMounted(() => {
+    // A Municipal PESO has no Municipality filter, so one left by an earlier sign-in must not stay applied
+    if (isMunicipal.value) selectedMunicipalityFilter.value = 'ALL'
     // Filters and current page live in the store, so returning to the page shows the same view
     store.fetchApplicantsIfStale()
   })
