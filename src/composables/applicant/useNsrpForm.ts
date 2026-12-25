@@ -3,6 +3,7 @@ import { useFieldArray, useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { calculateAge, MIN_SIGNUP_AGE, todayIsoDate } from '@/helpers/common/signupHelper'
 import { useReferenceLists } from '@/composables/common/useReferenceLists'
+import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { minBirthdateIso, yearsAgoIso } from '@/helpers/common/dateRuleHelper'
 import {
   APPOINTMENT_STATUS_OPTIONS,
@@ -85,6 +86,11 @@ export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: R
     (item: string, checked: boolean | 'indeterminate') =>
       setFieldValue(name, toggleListValue(values.value[name], item, checked))
 
+  // The printed form has room for only so many entries (nsrpLimits)
+  const isTrainingsFull = computed(() => isNsrpListFull('trainings', trainingFields.value.length))
+  const isEligibilitiesFull = computed(() => isNsrpListFull('eligibilities', eligibilityFields.value.length))
+  const isWorkFull = computed(() => isNsrpListFull('workExperiences', workFields.value.length))
+
   /** Sets (or clears) the supporting document of a training / eligibility entry. */
   const setEntryDocument = (
     list: 'vocational_trainings' | 'eligibilities',
@@ -117,13 +123,22 @@ export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: R
     addEducation: () => pushEducation(createEducationEntry()),
     removeEducation,
     trainingFields,
-    addTraining: () => pushTraining(createTrainingEntry()),
+    isTrainingsFull,
+    addTraining: () => {
+      if (!isTrainingsFull.value) pushTraining(createTrainingEntry())
+    },
     removeTraining,
     eligibilityFields,
-    addEligibility: () => pushEligibility(createEligibilityEntry()),
+    isEligibilitiesFull,
+    addEligibility: () => {
+      if (!isEligibilitiesFull.value) pushEligibility(createEligibilityEntry())
+    },
     removeEligibility,
     workFields,
-    addWork: () => pushWork(createWorkEntry()),
+    isWorkFull,
+    addWork: () => {
+      if (!isWorkFull.value) pushWork(createWorkEntry())
+    },
     removeWork,
     languageFields,
     /** Adds a language row by name (PESO entry style); returns false for a blank or duplicate name. */

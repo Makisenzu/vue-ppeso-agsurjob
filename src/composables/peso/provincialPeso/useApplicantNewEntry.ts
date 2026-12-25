@@ -13,6 +13,7 @@ import { useToastAlert } from '@/composables/common/useToastAlert'
 import { usePsgc } from '@/composables/common/usePsgc'
 import { useReferenceLists } from '@/composables/common/useReferenceLists'
 import { birthdateIssue, isFutureDay, todayIso } from '@/helpers/common/dateRuleHelper'
+import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantEntryStore } from '@/stores/peso/provincialPeso/applicantEntryStore'
 import type {
   ApplicantInsert,
@@ -395,6 +396,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   ])
 
   const addWorkRow = () => {
+    if (isNsrpListFull('workExperiences', workExperiences.value.length)) return
     workExperiences.value.push({
       company_name: '',
       address: '',
@@ -414,6 +416,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const vocationalTrainings = ref<VocationalTrainingItem[]>([])
 
   const addVocationalRow = () => {
+    if (isNsrpListFull('trainings', vocationalTrainings.value.length)) return
     vocationalTrainings.value.push({
       course_training_title: '',
       duration: '',
@@ -431,6 +434,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const eligibilities = ref<EligibilityItem[]>([])
 
   const addEligibilityRow = () => {
+    if (isNsrpListFull('eligibilities', eligibilities.value.length)) return
     eligibilities.value.push({
       eligibility_title: '',
       rating: '',
@@ -499,6 +503,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const newOccupationTag = ref('')
 
   const addOccupation = () => {
+    if (isNsrpListFull('occupations', preferredOccupations.value.length)) return
     const o = newOccupationTag.value.trim()
     if (o && !preferredOccupations.value.includes(o)) {
       preferredOccupations.value.push(o)
@@ -514,6 +519,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const newLocalLocationTag = ref('')
 
   const addLocalLocation = () => {
+    if (isNsrpListFull('localLocations', preferredLocalLocations.value.length)) return
     const l = newLocalLocationTag.value.trim()
     if (l && !preferredLocalLocations.value.includes(l)) {
       preferredLocalLocations.value.push(l)
@@ -529,6 +535,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const newOverseasLocationTag = ref('')
 
   const addOverseasLocation = () => {
+    if (isNsrpListFull('overseasLocations', preferredOverseasLocations.value.length)) return
     const o = newOverseasLocationTag.value.trim()
     if (o && !preferredOverseasLocations.value.includes(o)) {
       preferredOverseasLocations.value.push(o)

@@ -35,7 +35,7 @@ const checkRow =
           <FormControl>
             <Input v-bind="componentField" placeholder="Office clerk, cashier, web developer" />
           </FormControl>
-          <FormDescription>Separate with commas.</FormDescription>
+          <FormDescription>Up to 3, separated with commas.</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -68,7 +68,7 @@ const checkRow =
           <FormControl>
             <Input v-bind="componentField" placeholder="Prosperidad, San Francisco, Butuan City" />
           </FormControl>
-          <FormDescription>Cities or municipalities, separated with commas.</FormDescription>
+          <FormDescription>Up to 3 cities or municipalities, separated with commas.</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -78,7 +78,7 @@ const checkRow =
           <FormControl>
             <Input v-bind="componentField" placeholder="Japan, Canada" />
           </FormControl>
-          <FormDescription>Countries, separated with commas.</FormDescription>
+          <FormDescription>Up to 3 countries, separated with commas.</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>

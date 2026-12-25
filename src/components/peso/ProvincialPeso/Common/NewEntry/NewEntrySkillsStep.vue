@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FileCheck, Languages, Plus, Trash2, X } from '@lucide/vue'
+import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
@@ -50,9 +51,9 @@ const {
         <div class="flex items-center justify-between">
           <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
             <FileCheck class="h-3.5 w-3.5 text-primary" />
-            Civil Service & Professional Board Eligibilities
+            Civil Service & Professional Board Eligibilities (max 2)
           </span>
-          <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" @click="addEligibilityRow">
+          <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('eligibilities', eligibilities.length)" @click="addEligibilityRow">
             <Plus class="h-3 w-3" />
             <span>Add Eligibility</span>
           </Button>

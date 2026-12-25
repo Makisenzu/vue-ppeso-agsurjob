@@ -13,6 +13,7 @@ import type {
   TrainingEntryForm,
   WorkEntryForm,
 } from '@/types/applicant/applicantCompletion'
+import { NSRP_LIMITS, nsrpLimitIssue, nsrpLimitMessage, type NsrpLimitKey } from '@/helpers/common/nsrpLimits'
 import { calculateAge, MIN_SIGNUP_AGE } from '@/helpers/common/signupHelper'
 import { NSRP_SKILL_OPTIONS } from '@/helpers/common/skillHelper'
 import {
@@ -358,8 +359,8 @@ const educationSchema = z.object({
   currently_in_school: z.boolean(),
   educational_background: z.array(educationEntrySchema).min(1, 'Add at least one school you attended.'),
   // Optional lists — added entries must still be filled in
-  vocational_trainings: z.array(trainingEntrySchema),
-  eligibilities: z.array(eligibilityEntrySchema),
+  vocational_trainings: z.array(trainingEntrySchema).max(NSRP_LIMITS.trainings, nsrpLimitMessage('trainings')),
+  eligibilities: z.array(eligibilityEntrySchema).max(NSRP_LIMITS.eligibilities, nsrpLimitMessage('eligibilities')),
 })
 
 const workEntrySchema = z.object({
@@ -383,7 +384,7 @@ const languageEntrySchema = z.object({
 const experienceSchema = z
   .object({
     // Optional, like trainings — an empty list means no work experience
-    work_experiences: z.array(workEntrySchema),
+    work_experiences: z.array(workEntrySchema).max(NSRP_LIMITS.workExperiences, nsrpLimitMessage('workExperiences')),
     language_proficiencies: z.array(languageEntrySchema),
     other_skills: z.array(z.string()),
     other_skills_specified: text(300),
@@ -399,10 +400,14 @@ const experienceSchema = z
     require(['other_skills'], values.other_skills.length > 0, 'Select at least one skill.')
   })
 
+/** A comma-separated answer that holds no more entries than the form has room for */
+const fitsNsrpList = (key: NsrpLimitKey) => (value: string) => !nsrpLimitIssue(key, splitCommaList(value).length)
+
 const preferencesSchema = z.object({
-  preferred_occupations: requiredText('Enter at least one occupation you are looking for.', 500),
-  preferred_local_locations: text(500),
-  preferred_overseas_locations: text(500),
+  preferred_occupations: requiredText('Enter at least one occupation you are looking for.', 500)
+    .refine(fitsNsrpList('occupations'), nsrpLimitMessage('occupations')),
+  preferred_local_locations: text(500).refine(fitsNsrpList('localLocations'), nsrpLimitMessage('localLocations')),
+  preferred_overseas_locations: text(500).refine(fitsNsrpList('overseasLocations'), nsrpLimitMessage('overseasLocations')),
   job_type_preference: z.array(z.string()).min(1, 'Select at least one job type.'),
 })
 

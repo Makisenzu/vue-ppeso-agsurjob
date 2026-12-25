@@ -25,9 +25,11 @@ const {
   addEducation,
   removeEducation,
   trainingFields,
+  isTrainingsFull,
   addTraining,
   removeTraining,
   eligibilityFields,
+  isEligibilitiesFull,
   addEligibility,
   removeEligibility,
   educationLevelOptions,
@@ -144,13 +146,14 @@ const optional = '(optional)'
     <!-- Optional lists, laid out like the PESO applicant entry form: header + Add, empty state, entries -->
     <NsrpFieldGroup
       title="Technical / vocational training"
-      description="TESDA or other skills trainings and certifications. Each training needs its certificate uploaded. Skip if none."
+      description="TESDA or other skills trainings and certifications. Each training needs its certificate uploaded. Up to 3. Skip if none."
       content-class="space-y-3"
       :flat="flat"
     >
       <template #action>
-        <Button type="button" variant="outline" size="sm" class="max-sm:h-10" @click="addTraining">Add training</Button>
+        <Button type="button" variant="outline" size="sm" class="max-sm:h-10" :disabled="isTrainingsFull" @click="addTraining">Add training</Button>
       </template>
+      <p v-if="listError('vocational_trainings')" data-list-error class="text-sm text-destructive">{{ listError('vocational_trainings') }}</p>
       <p
         v-if="trainingFields.length === 0"
         class="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground"
@@ -239,13 +242,14 @@ const optional = '(optional)'
 
     <NsrpFieldGroup
       title="Eligibility / professional license"
-      description="Civil service eligibility or PRC board license. Each one needs its license or certificate uploaded. Skip if none."
+      description="Civil service eligibility or PRC board license. Each one needs its license or certificate uploaded. Up to 2. Skip if none."
       content-class="space-y-3"
       :flat="flat"
     >
       <template #action>
-        <Button type="button" variant="outline" size="sm" class="max-sm:h-10" @click="addEligibility">Add eligibility</Button>
+        <Button type="button" variant="outline" size="sm" class="max-sm:h-10" :disabled="isEligibilitiesFull" @click="addEligibility">Add eligibility</Button>
       </template>
+      <p v-if="listError('eligibilities')" data-list-error class="text-sm text-destructive">{{ listError('eligibilities') }}</p>
       <p
         v-if="eligibilityFields.length === 0"
         class="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground"

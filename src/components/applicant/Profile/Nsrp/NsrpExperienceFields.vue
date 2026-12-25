@@ -20,6 +20,7 @@ const {
   values,
   listError,
   workFields,
+  isWorkFull,
   addWork,
   removeWork,
   languageFields,
@@ -57,13 +58,14 @@ const checkRow =
   <div :class="flat ? 'space-y-8' : 'space-y-4 sm:space-y-6'">
     <NsrpFieldGroup
       title="Work experience"
-      description="Start with your most recent job. Skip if you haven't worked yet."
+      description="Your 3 most recent jobs, latest first. Skip if you haven't worked yet."
       content-class="space-y-3"
       :flat="flat"
     >
       <template #action>
-        <Button type="button" variant="outline" size="sm" class="max-sm:h-10" @click="addWork">Add job</Button>
+        <Button type="button" variant="outline" size="sm" class="max-sm:h-10" :disabled="isWorkFull" @click="addWork">Add job</Button>
       </template>
+      <p v-if="listError('work_experiences')" data-list-error class="text-sm text-destructive">{{ listError('work_experiences') }}</p>
       <p
         v-if="workFields.length === 0"
         class="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground"

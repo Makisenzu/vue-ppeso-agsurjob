@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Award, Briefcase, Plus, Trash2 } from '@lucide/vue'
+import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
@@ -38,9 +39,9 @@ const {
         <div class="flex items-center justify-between">
           <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
             <Briefcase class="h-3.5 w-3.5 text-primary" />
-            Previous Work History
+            Previous Work History (max 3)
           </span>
-          <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" @click="addWorkRow">
+          <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('workExperiences', workExperiences.length)" @click="addWorkRow">
             <Plus class="h-3 w-3" />
             <span>Add Work Experience</span>
           </Button>
@@ -122,9 +123,9 @@ const {
         <div class="flex items-center justify-between">
           <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
             <Award class="h-3.5 w-3.5 text-primary" />
-            Technical / Vocational Trainings & Certifications (TESDA)
+            Technical / Vocational Trainings & Certifications (TESDA) (max 3)
           </span>
-          <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" @click="addVocationalRow">
+          <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('trainings', vocationalTrainings.length)" @click="addVocationalRow">
             <Plus class="h-3 w-3" />
             <span>Add Training</span>
           </Button>

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { FileText, Plus, X } from '@lucide/vue'
+import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
@@ -51,15 +52,16 @@ const {
     <CardContent class="p-5 space-y-6 text-xs">
       <!-- Preferred Occupations -->
       <div class="space-y-2">
-        <span class="font-semibold text-foreground text-xs block">Preferred Occupations</span>
+        <span class="font-semibold text-foreground text-xs block">Preferred Occupations (max 3)</span>
         <div class="flex items-center gap-2 max-w-sm">
           <Input
             v-model="newOccupationTag"
             placeholder="e.g. Accounting Clerk, Cashier, Driver"
             class="h-8 text-xs"
+            :disabled="isNsrpListFull('occupations', preferredOccupations.length)"
             @keyup.enter="addOccupation"
           />
-          <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" @click="addOccupation">
+          <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('occupations', preferredOccupations.length)" @click="addOccupation">
             <Plus class="h-3 w-3" />
             <span>Add</span>
           </Button>
@@ -87,15 +89,16 @@ const {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t">
         <!-- Local Locations -->
         <div class="space-y-2">
-          <span class="font-semibold text-foreground text-xs block">Preferred Local Locations</span>
+          <span class="font-semibold text-foreground text-xs block">Preferred Local Locations (max 3)</span>
           <div class="flex items-center gap-2">
             <Input
               v-model="newLocalLocationTag"
               placeholder="e.g. Bayugan City, Davao City"
               class="h-8 text-xs"
+              :disabled="isNsrpListFull('localLocations', preferredLocalLocations.length)"
               @keyup.enter="addLocalLocation"
             />
-            <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" @click="addLocalLocation">
+            <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('localLocations', preferredLocalLocations.length)" @click="addLocalLocation">
               <Plus class="h-3 w-3" />
               <span>Add</span>
             </Button>
@@ -121,15 +124,16 @@ const {
 
         <!-- Overseas Locations -->
         <div class="space-y-2">
-          <span class="font-semibold text-foreground text-xs block">Preferred Overseas Locations</span>
+          <span class="font-semibold text-foreground text-xs block">Preferred Overseas Locations (max 3)</span>
           <div class="flex items-center gap-2">
             <Input
               v-model="newOverseasLocationTag"
               placeholder="e.g. Japan, Canada, Saudi Arabia"
               class="h-8 text-xs"
+              :disabled="isNsrpListFull('overseasLocations', preferredOverseasLocations.length)"
               @keyup.enter="addOverseasLocation"
             />
-            <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" @click="addOverseasLocation">
+            <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('overseasLocations', preferredOverseasLocations.length)" @click="addOverseasLocation">
               <Plus class="h-3 w-3" />
               <span>Add</span>
             </Button>

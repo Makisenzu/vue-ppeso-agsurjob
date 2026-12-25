@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Briefcase, Building2, Loader2, MapPin, Pencil, Plus, Save, Trash2, X } from '@lucide/vue'
+import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
 
 const {
@@ -114,9 +115,9 @@ const {
         <div class="flex items-center justify-between">
           <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
             <Briefcase class="h-3.5 w-3.5 text-primary" />
-            Previous Work History
+            Previous Work History (max 3)
           </span>
-          <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" @click="addEditWorkRow">
+          <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('workExperiences', editWorkExperiences.length)" @click="addEditWorkRow">
             <Plus class="h-3 w-3" />
             <span>Add Work Experience</span>
           </Button>

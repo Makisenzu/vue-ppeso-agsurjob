@@ -8,6 +8,7 @@ import { usePsgc } from '@/composables/common/usePsgc'
 import { useProfileAvatar } from '@/composables/common/useProfileAvatar'
 import { useReferenceLists } from '@/composables/common/useReferenceLists'
 import { birthdateIssue, isFutureDay, minBirthdateIso, todayIso } from '@/helpers/common/dateRuleHelper'
+import { isNsrpListFull, nsrpLimitIssue } from '@/helpers/common/nsrpLimits'
 import type { ApplicantEntryRecord, ApplicantUpdate } from '@/types/peso/provincialPeso/applicantEntry'
 import type {
   EducationalBackgroundItem,
@@ -280,6 +281,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   const editWorkExperiences = ref<WorkExperienceItem[]>([])
 
   const addEditWorkRow = () => {
+    if (isNsrpListFull('workExperiences', editWorkExperiences.value.length)) return
     editWorkExperiences.value.push({
       company_name: '',
       address: '',
@@ -300,6 +302,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   const editVocationalTrainings = ref<VocationalTrainingItem[]>([])
 
   const addEditVocationalRow = () => {
+    if (isNsrpListFull('trainings', editVocationalTrainings.value.length)) return
     editVocationalTrainings.value.push({
       course_training_title: '',
       duration: '',
@@ -317,6 +320,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   const editEligibilities = ref<EligibilityItem[]>([])
 
   const addEditEligibilityRow = () => {
+    if (isNsrpListFull('eligibilities', editEligibilities.value.length)) return
     editEligibilities.value.push({
       eligibility_title: '',
       rating: '',
@@ -385,6 +389,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   const editJobTypePreference = ref<string[]>([])
 
   const addEditOccupation = () => {
+    if (isNsrpListFull('occupations', editPreferredOccupations.value.length)) return
     const o = editNewOccupationTag.value.trim()
     if (o && !editPreferredOccupations.value.includes(o)) {
       editPreferredOccupations.value.push(o)
@@ -397,6 +402,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   }
 
   const addEditLocalLocation = () => {
+    if (isNsrpListFull('localLocations', editPreferredLocalLocations.value.length)) return
     const l = editNewLocalLocationTag.value.trim()
     if (l && !editPreferredLocalLocations.value.includes(l)) {
       editPreferredLocalLocations.value.push(l)
@@ -409,6 +415,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   }
 
   const addEditOverseasLocation = () => {
+    if (isNsrpListFull('overseasLocations', editPreferredOverseasLocations.value.length)) return
     const o = editNewOverseasLocationTag.value.trim()
     if (o && !editPreferredOverseasLocations.value.includes(o)) {
       editPreferredOverseasLocations.value.push(o)
@@ -544,6 +551,26 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   // ─── VALIDATION: matching ApplicantNewEntry required fields ───
   // ═══════════════════════════════════════════════════════════════
 
+  /** Records saved before the limits can hold more entries than the printed form has room for */
+  function sectionLimitIssue(section: EditableSection): string | null {
+    switch (section) {
+      case 'workExperience':
+        return nsrpLimitIssue('workExperiences', editWorkExperiences.value.length)
+      case 'vocational':
+        return nsrpLimitIssue('trainings', editVocationalTrainings.value.length)
+      case 'eligibility':
+        return nsrpLimitIssue('eligibilities', editEligibilities.value.length)
+      case 'preferences':
+        return (
+          nsrpLimitIssue('occupations', editPreferredOccupations.value.length) ??
+          nsrpLimitIssue('localLocations', editPreferredLocalLocations.value.length) ??
+          nsrpLimitIssue('overseasLocations', editPreferredOverseasLocations.value.length)
+        )
+      default:
+        return null
+    }
+  }
+
   function validateSection(section: EditableSection): boolean {
     if (section === 'personal') {
       if (!editFirstName.value.trim()) {
@@ -582,6 +609,11 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
     }
     if (section === 'eligibility' && editEligibilities.value.some((el) => isFutureDay(el.date_of_examination))) {
       toastAlert.error('Validation Error', 'Date of examination cannot be in the future.')
+      return false
+    }
+    const limitIssue = sectionLimitIssue(section)
+    if (limitIssue) {
+      toastAlert.error('Validation Error', limitIssue)
       return false
     }
     return true
