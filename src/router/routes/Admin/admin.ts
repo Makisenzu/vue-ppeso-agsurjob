@@ -20,9 +20,27 @@ export const adminRoutes: RouteRecordRaw[] = [
       },
       {
         path: 'accounts',
-        name: 'accounts',
-        component: () => import('@/components/admin/management/accounts/AuthorizedAccounts.vue'),
-        meta: { breadcrumb: 'User Accounts' },
+        meta: { breadcrumb: 'Accounts', breadcrumbTo: { name: 'accounts' } },
+        children: [
+          {
+            path: '',
+            name: 'accounts',
+            component: () => import('@/components/admin/management/accounts/AuthorizedAccounts.vue'),
+            meta: { breadcrumb: false },
+          },
+          {
+            path: 'new',
+            name: 'account-new',
+            component: () => import('@/components/admin/management/accounts/AccountCreate.vue'),
+            meta: { breadcrumb: 'New Account' },
+          },
+          {
+            path: ':id',
+            name: 'account-details',
+            component: () => import('@/components/admin/management/accounts/AccountDetails.vue'),
+            meta: { breadcrumb: 'Details' },
+          },
+        ],
       },
       {
         path: 'directory',

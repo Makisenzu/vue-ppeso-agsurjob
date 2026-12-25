@@ -1,4 +1,47 @@
 import { formatDisplayDate, formatDisplayDateTime } from '@/helpers/common/dateFormatHelper'
+import type { AccountListFilters } from '@/types/admin/userAccounts'
+
+export const ACCOUNT_ROLE_OPTIONS = [
+  { value: 'applicant', label: 'Applicant' },
+  { value: 'company_owner', label: 'Company Owner' },
+  { value: 'company_member', label: 'Company Member' },
+  { value: 'municipal_peso', label: 'Municipal PESO' },
+  { value: 'provincial_peso', label: 'Provincial PESO' },
+  { value: 'dole', label: 'DOLE' },
+  { value: 'admin', label: 'Admin' },
+] as const
+
+export const ACCOUNT_STATUS_OPTIONS = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+] as const
+
+export const ACCOUNT_GENDER_OPTIONS = [
+  { value: 'woman', label: 'Woman' },
+  { value: 'man', label: 'Man' },
+  { value: 'non_binary', label: 'Non-binary' },
+  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
+  { value: 'different_identity', label: 'Different identity' },
+] as const
+
+export const ACCOUNT_FILTER_DEFAULTS: AccountListFilters = { search: '', role: 'all', status: 'all', sort: 'created_at:desc' }
+
+export const ACCOUNT_SORT_OPTIONS = [
+  { value: 'created_at:desc', label: 'Newest first' },
+  { value: 'created_at:asc', label: 'Oldest first' },
+  { value: 'firstname:asc', label: 'Name A–Z' },
+  { value: 'firstname:desc', label: 'Name Z–A' },
+] as const
+
+export const getAccountName = (account: {
+  firstname?: string | null
+  middlename?: string | null
+  lastname?: string | null
+}): string => [account.firstname, account.middlename, account.lastname].filter(Boolean).join(' ')
+
 export const formatDate = (dateString: string | null): string => {
   return formatDisplayDate(dateString, dateString || 'N/A')
 }
@@ -7,27 +50,6 @@ export const formatDateTime = (dateString: string | null): string => {
   return formatDisplayDateTime(dateString, dateString || 'Never')
 }
 
-export const getRoleBadgeVariant = (
-  role: string | null
-): 'destructive' | 'default' | 'secondary' | 'outline' => {
-  switch (role) {
-    case 'admin':
-      return 'destructive'
-    case 'company_owner':
-    case 'company_member':
-      return 'default'
-    case 'applicant':
-      return 'secondary'
-    case 'provincial_peso':
-      return 'outline'
-    case 'municipal_peso':
-      return 'outline'
-    case 'dole':
-      return 'outline'
-    default:
-      return 'outline'
-  }
-}
 export const getRoleBadgeClass = (role: string | null): string => {
   switch (role) {
     case 'provincial_peso':
@@ -48,35 +70,10 @@ export const getRoleBadgeClass = (role: string | null): string => {
   }
 }
 
-export const getStatusBadgeVariant = (
-  status: string | null
-): 'destructive' | 'default' | 'secondary' | 'outline' => {
-  switch (status) {
-    case 'active':
-    case 'approved':
-      return 'outline'
-    case 'pending':
-      return 'secondary'
-    case 'rejected':
-    case 'inactive':
-      return 'destructive'
-    default:
-      return 'outline'
-  }
-}
-
-export const getStatusBadgeClass = (status: string | null): string => {
-  switch (status) {
-    case 'active':
-    case 'approved':
-      return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800'
-    default:
-      return ''
-  }
-}
-
 export const formatRoleLabel = (role: string | null): string => {
   if (!role) return 'Unassigned'
+  const known = ACCOUNT_ROLE_OPTIONS.find((option) => option.value === role)
+  if (known) return known.label
   return role
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))

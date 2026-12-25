@@ -27,15 +27,12 @@ export interface CreateAccountPayload {
   is_4ps?: boolean
 }
 
-export interface UserAccountState {
-  profiles: ProfileRow[]
-  isLoading: boolean
-  isSubmitting: boolean
-  errorMessage: string | null
-  selectedProfile: ProfileRow | null
-  isDetailsOpen: boolean
-  isAddAccountOpen: boolean
-  isEditStatusOpen: boolean
+/** The Accounts list's filters; 'all' = not filtered. sort is "column:asc|desc" */
+export interface AccountListFilters {
+  search: string
+  role: string
+  status: string
+  sort: string
 }
 
 /** What Admin › Accounts asks the database for (core.admin_list_accounts, migration 161) */

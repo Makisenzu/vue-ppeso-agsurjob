@@ -155,6 +155,29 @@ export const userAccountService = {
     }
   },
 
+  /** One account (its page opened by URL). Its sign-in email comes from admin_list_accounts, searched by name. */
+  async fetchAccountById(profileId: string): Promise<ProfileRow | null> {
+    const { data: profile, error } = await supabase
+      .schema('core')
+      .from('profiles')
+      .select('*')
+      .eq('id', profileId)
+      .maybeSingle()
+    if (error) throw new Error(error.message || 'Failed to load the account')
+    if (!profile) return null
+
+    const { rows } = await this.fetchAccountPage({
+      search: [profile.firstname, profile.middlename, profile.lastname].filter((part) => part != null).join(' '),
+      role: profile.role ?? '',
+      status: '',
+      sort: 'created_at',
+      desc: true,
+      pageIndex: 0,
+      pageSize: 50,
+    })
+    return rows.find((row) => row.id === profileId) ?? profile
+  },
+
   /**
    * Accounts counted per region / province / town / barangay, with up to 4 recent accounts each for the
    * map's avatar markers (core.admin_profile_locations, migration 161). A few hundred rows however many

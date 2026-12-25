@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import type { AccountPageQuery, ProfileRow, CreateAccountPayload } from '@/types/admin/userAccounts'
+import type { AccountListFilters, AccountPageQuery, ProfileRow, CreateAccountPayload } from '@/types/admin/userAccounts'
+import { ACCOUNT_FILTER_DEFAULTS } from '@/helpers/admin/userAccountsHelper'
 import { userAccountService } from '@/services/admin/userAccountService'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 
@@ -25,14 +26,16 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
   const errorMessage = ref<string | null>(null)
 
   const selectedProfile = ref<ProfileRow | null>(null)
-  const isDetailsOpen = ref<boolean>(false)
-  const isAddAccountOpen = ref<boolean>(false)
-  const isEditStatusOpen = ref<boolean>(false)
   const isSavingPhoto = ref<boolean>(false)
+
+  // Kept here so coming back from an account's page shows the same list
+  const filters = ref<AccountListFilters>({ ...ACCOUNT_FILTER_DEFAULTS })
+  const page = ref(1)
 
   let lastQuery: AccountPageQuery = { ...DEFAULT_ACCOUNT_QUERY }
   // Incremented per fetch so a slow response for an old page/filter can't overwrite a newer one
   let fetchSequence = 0
+  let selectSequence = 0
 
   /** Loads one page of accounts (the last query again when none is given). silent: no loading row. */
   const fetchProfiles = async (query: AccountPageQuery = lastQuery, silent = false) => {
@@ -42,10 +45,10 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
     if (!silent) isLoading.value = true
 
     try {
-      const page = await userAccountService.fetchAccountPage(lastQuery)
+      const result = await userAccountService.fetchAccountPage(lastQuery)
       if (sequence !== fetchSequence) return
-      profiles.value = page.rows
-      totalCount.value = page.total
+      profiles.value = result.rows
+      totalCount.value = result.total
     } catch (err: any) {
       if (sequence !== fetchSequence) return
       const msg = err.message || 'Failed to load user account profiles.'
@@ -66,30 +69,17 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
     void fetchProfiles(lastQuery, true)
   }
 
-  const openProfileDetails = (profile: ProfileRow) => {
-    selectedProfile.value = profile
-    isDetailsOpen.value = true
-  }
-
-  const closeProfileDetails = () => {
-    isDetailsOpen.value = false
-  }
-
-  const openAddAccountSheet = () => {
-    isAddAccountOpen.value = true
-  }
-
-  const closeAddAccountSheet = () => {
-    isAddAccountOpen.value = false
-  }
-
-  const openEditStatusModal = (profile: ProfileRow) => {
-    selectedProfile.value = profile
-    isEditStatusOpen.value = true
-  }
-
-  const closeEditStatusModal = () => {
-    isEditStatusOpen.value = false
+  /** One account by id: from the page on screen, else read on its own (its page opened by URL) */
+  const loadProfileById = async (profileId: string): Promise<void> => {
+    const sequence = ++selectSequence
+    selectedProfile.value = profiles.value.find((p) => p.id === profileId) ?? null
+    if (selectedProfile.value) return
+    try {
+      const profile = await userAccountService.fetchAccountById(profileId)
+      if (sequence === selectSequence) selectedProfile.value = profile
+    } catch (err: any) {
+      toastAlert.error('Error Loading Account', err.message || 'Failed to load the account.')
+    }
   }
 
   const updateAccountStatus = async (profileId: string, newStatus: string, remarks?: string | null) => {
@@ -102,8 +92,6 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
         p.id === profileId ? { ...p, ...updated, status: updated.status } : p
       )
 
-      // Invalidate cached list so revisit/load stays fresh after mutation
-      // (service also removes the cache key after successful writes)
       if (selectedProfile.value?.id === profileId) {
         selectedProfile.value = {
           ...selectedProfile.value,
@@ -111,7 +99,6 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
           status: updated.status,
         }
       }
-      closeEditStatusModal()
       toastAlert.success('Account Status Updated', `Status successfully changed to ${newStatus}.`)
     } catch (err: any) {
       const msg = err.message || 'Failed to update account status.'
@@ -161,12 +148,12 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
     errorMessage.value = null
     try {
       const newProfile = await userAccountService.createProfile(payload)
-      closeAddAccountSheet()
       // Prepend newly created profile directly into the local state array
       profiles.value = [newProfile, ...profiles.value]
       totalCount.value += 1
       resyncPage()
       toastAlert.success('Account Created', `Account for ${payload.firstname} ${payload.lastname} created successfully.`)
+      return newProfile
     } catch (err: any) {
       const msg = err.message || 'Failed to create user account.'
       errorMessage.value = msg
@@ -178,26 +165,14 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
   }
 
   // ─── Delete account ───
-  /** Account waiting for the admin to confirm its deletion */
-  const accountToDelete = ref<ProfileRow | null>(null)
   const isDeleting = ref(false)
-
-  const requestDeleteAccount = (profile: ProfileRow) => {
-    accountToDelete.value = profile
-  }
-
-  const cancelDeleteAccount = () => {
-    if (!isDeleting.value) accountToDelete.value = null
-  }
 
   /** A tap on the hold-to-delete button: say how to confirm */
   const remindHoldToDelete = () => {
     toastAlert.info('Keep holding', 'Press and hold the button to delete this account.')
   }
 
-  const deleteAccount = async (): Promise<boolean> => {
-    const target = accountToDelete.value
-    if (!target) return false
+  const deleteAccount = async (target: ProfileRow): Promise<boolean> => {
     isDeleting.value = true
     try {
       const { filesLeft } = await userAccountService.deleteAccount(target.id)
@@ -206,10 +181,7 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
       resyncPage()
       if (selectedProfile.value?.id === target.id) {
         selectedProfile.value = null
-        isDetailsOpen.value = false
-        isEditStatusOpen.value = false
       }
-      accountToDelete.value = null
       const name = [target.firstname, target.lastname].filter(Boolean).join(' ') || target.email || 'The account'
       toastAlert.success('Account Deleted', `${name} and all its data have been deleted.`)
       if (filesLeft) toastAlert.info('Some files remain', 'A few uploaded files could not be removed from storage.')
@@ -234,26 +206,17 @@ export const useUserAccountsStore = defineStore('userAccounts', () => {
     isSubmitting,
     errorMessage,
     selectedProfile,
-    isDetailsOpen,
-    isAddAccountOpen,
-    isEditStatusOpen,
     isSavingPhoto,
+    filters,
+    page,
+    loadProfileById,
     setAccountPhoto,
     clearAccountPhoto,
     fetchProfiles,
     refreshProfiles,
-    openProfileDetails,
-    closeProfileDetails,
-    openAddAccountSheet,
-    closeAddAccountSheet,
-    openEditStatusModal,
-    closeEditStatusModal,
     updateAccountStatus,
     createAccount,
-    accountToDelete,
     isDeleting,
-    requestDeleteAccount,
-    cancelDeleteAccount,
     deleteAccount,
     remindHoldToDelete,
     copyId,
