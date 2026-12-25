@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Mail, Inbox, Search, Settings2, ChevronUp, ChevronRight, Phone, LayoutDashboard, SquareTerminal, BookOpenCheck, ShieldUser, FileText, UserRound, FolderKanban, MessageCircle, Star, Settings, Keyboard, Map, ShieldCheck, ListChecks, BookOpen, KeyRound} from '@lucide/vue'
+import { ChevronRight, ChevronUp, UserRound } from '@lucide/vue'
 
 import {
   Sidebar,
@@ -10,12 +10,11 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarHeader,
   SidebarFooter,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
-  useSidebar,
 } from '@/components/ui/sidebar'
 
 import {
@@ -25,62 +24,30 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-import { Avatar, AvatarFallback} from '@/components/ui/avatar' 
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useRoute } from 'vue-router'
-import { useAuth } from '@/composables/common/useAuth'
+import { useAdminSidebar } from '@/composables/admin/useAdminSidebar'
 
-const route = useRoute()
-
-const { state, isMobile } = useSidebar()
-const { displayName, userInitials, userEmail, isVerified, isLoading, handleSignOut } = useAuth()
-
-const auditLogItems = [
-  { title: 'System Activity', to: {name: 'admin-dashboard'}, icon: Inbox },
-  { title: 'User Access', to: {name: 'admin-dashboard'}, icon: Phone },
-  { title: 'Data Modifications', to: {name: 'admin-dashboard'}, icon: MessageCircle },
-]
-const platformSettingItems = [
-  { title: 'Security & Auth', to: {name: 'admin-dashboard'}, icon: Search },
-  { title: 'Documents & Upload', to: {name: 'admin-dashboard'}, icon: Mail },
-  { title: 'Maintenance & Alerts', to: {name: 'admin-dashboard'}, icon: Phone },
-  { title: 'PSGC Geographic Data', to: {name: 'admin-dashboard'}, icon: Star },
-  { title: 'General Setting', to: {name: 'admin-dashboard'}, icon: Settings },
-]
-const managementGroups = [
-  {
-    label: 'Users & Access',
-    items: [
-      { title: 'Accounts', to: {name: 'accounts'}, icon: ShieldUser },
-      { title: 'Privacy Requests', to: {name: 'privacy-requests'}, icon: ShieldCheck },
-    ],
-  },
-  {
-    label: 'Employers & Postings',
-    items: [
-      { title: 'Company Overview', to: {name: 'company'}, icon: FolderKanban },
-      { title: 'Posting Moderation', to: {name: 'posting'}, icon: Keyboard },
-    ],
-  },
-  {
-    label: 'Reference Data',
-    items: [
-      { title: 'Directory', to: {name: 'directory'}, icon: BookOpenCheck },
-      { title: 'Geographic Data', to: {name: 'geographic-data'}, icon: Map },
-      { title: 'Document Templates', to: {name: 'document-templates'}, icon: FileText },
-      { title: 'Skill List', to: {name: 'admin-skill-list'}, icon: ListChecks },
-    ],
-  },
-  {
-    label: 'API',
-    items: [
-      { title: 'Documentation', to: {name: 'admin-api-docs'}, icon: BookOpen },
-      { title: 'API Keys', to: {name: 'admin-api-keys'}, icon: KeyRound },
-    ],
-  },
-]
+const {
+  generalItems,
+  sections,
+  standaloneItems,
+  accountRoute,
+  avatarUrl,
+  state,
+  isMobile,
+  displayName,
+  userInitials,
+  userEmail,
+  isVerified,
+  isLoading,
+  isActive,
+  isSectionActive,
+  collapseSidebar,
+  handleSignOut,
+} = useAdminSidebar()
 </script>
 
 <template>
@@ -137,98 +104,91 @@ const managementGroups = [
     <template v-else>
       <SidebarHeader class="p-2 flex items-center w-full transition-all duration-200">
   
-        <div v-if="state === 'expanded'" class="w-full max-w-50 flex justify-start mr-auto p-2">
-          <img src="/src/assets/images/agsur-logo.png" alt="AGSURJOBS Logo" class="dark:hidden w-full h-auto object-contain">
-          <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="hidden dark:block size-8 object-contain">
+        <div v-if="state === 'expanded'" class="w-full flex items-center gap-2 mr-auto p-2">
+          <img src="/src/assets/images/agsur.png" alt="Province of Agusan del Sur seal" class="size-8 shrink-0 object-contain">
+          <img src="/src/assets/images/peso.png" alt="PESO logo" class="size-8 shrink-0 object-contain">
         </div>
         <div v-else class="flex items-center justify-center size-8 mx-auto overflow-hidden">
-          <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="size-full object-contain">
+          <img src="/src/assets/images/agsur.png" alt="Province of Agusan del Sur seal" class="size-full object-contain">
         </div>
 
       </SidebarHeader>
       
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>General</SidebarGroupLabel>
-          <SidebarMenuItem>
-              <SidebarMenuButton as-child :tooltip="'Dashboard'" :is-active="route.name === 'admin-dashboard'">
-                  <AppLink :to="{ name: 'admin-dashboard' }">
-                    <LayoutDashboard />
-                    <span>Dashboard</span>
-                  </AppLink>
-              </SidebarMenuButton>
-          </SidebarMenuItem>
-          
+          <SidebarGroupLabel>Administration</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <template v-for="group in managementGroups" :key="group.label">
-                <div class="my-1 h-px bg-sidebar-border" />
-                <SidebarGroupLabel>{{ group.label }}</SidebarGroupLabel>
-                <SidebarMenuItem v-for="item in group.items" :key="item.title">
-                  <SidebarMenuButton as-child :tooltip="item.title" :is-active="route.name === item.to.name">
-                    <AppLink :to="item.to">
-                      <component :is="item.icon" />
-                      <span>{{ item.title }}</span>
-                    </AppLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </template>
-
-              <div class="my-1 h-px bg-sidebar-border" />
-              <SidebarGroupLabel>Security</SidebarGroupLabel>
-              
-              <SidebarMenuItem>
-                <Collapsible as-child default-close class="group/collapsible">
-                  <div>
-                    <CollapsibleTrigger as-child>
-                      <SidebarMenuButton :tooltip="'My Activities'">
-                        <SquareTerminal />
-                        <span>Audit Logs</span>
-                        <ChevronRight class="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                      </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        <SidebarMenuSubItem v-for="subItem in auditLogItems" :key="subItem.title">
-                          <SidebarMenuSubButton as-child>
-                            <AppLink :to="subItem.to">
-                              <span>{{ subItem.title }}</span>
-                            </AppLink>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </div>
-                </Collapsible>
+              <SidebarMenuItem v-for="item in generalItems" :key="item.title">
+                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
+                  <AppLink :to="item.to" @click="collapseSidebar">
+                    <component :is="item.icon" />
+                    <span>{{ item.title }}</span>
+                  </AppLink>
+                </SidebarMenuButton>
               </SidebarMenuItem>
-
-              <SidebarMenuItem>
-                <Collapsible as-child default-close class="group/collapsible">
-                  <div>
-                    <CollapsibleTrigger as-child>
-                      <SidebarMenuButton :tooltip="'Support'">
-                        <Settings2 />
-                        <span>Settings</span>
-                        <ChevronRight class="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                      </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        <SidebarMenuSubItem v-for="subItem in platformSettingItems" :key="subItem.title">
-                          <SidebarMenuSubButton as-child>
-                            <AppLink :to="subItem.to">
-                              <span>{{ subItem.title }}</span>
-                            </AppLink>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </div>
-                </Collapsible>
-              </SidebarMenuItem>
-
             </SidebarMenu>
           </SidebarGroupContent>
+
+          <div class="my-1 h-px bg-sidebar-border" />
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <template v-for="section in sections" :key="section.title">
+                <!-- Expanded (and the mobile sheet): one collapsible button per section -->
+                <Collapsible
+                  v-if="state === 'expanded' || isMobile"
+                  as-child
+                  :default-open="isSectionActive(section)"
+                  class="group/collapsible"
+                >
+                  <SidebarMenuItem>
+                    <CollapsibleTrigger as-child>
+                      <SidebarMenuButton :tooltip="section.title" :is-active="isSectionActive(section)">
+                        <component :is="section.icon" />
+                        <span>{{ section.title }}</span>
+                        <ChevronRight class="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                      </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <SidebarMenuSub>
+                        <SidebarMenuSubItem v-for="item in section.items" :key="item.title">
+                          <SidebarMenuSubButton as-child :is-active="isActive(item)">
+                            <AppLink :to="item.to" @click="collapseSidebar">
+                              <component :is="item.icon" />
+                              <span>{{ item.title }}</span>
+                            </AppLink>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      </SidebarMenuSub>
+                    </CollapsibleContent>
+                  </SidebarMenuItem>
+                </Collapsible>
+
+                <!-- Collapsed to icons: sub-menus can't open, so every page keeps its own icon -->
+                <template v-else>
+                  <SidebarMenuItem v-for="item in section.items" :key="item.title">
+                    <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
+                      <AppLink :to="item.to" @click="collapseSidebar">
+                        <component :is="item.icon" />
+                        <span>{{ item.title }}</span>
+                      </AppLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </template>
+              </template>
+
+              <!-- Their own buttons beside the sections -->
+              <SidebarMenuItem v-for="item in standaloneItems" :key="item.title">
+                <SidebarMenuButton as-child :tooltip="item.title" :is-active="isActive(item)">
+                  <AppLink :to="item.to" @click="collapseSidebar">
+                    <component :is="item.icon" />
+                    <span>{{ item.title }}</span>
+                  </AppLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+
         </SidebarGroup>
       </SidebarContent>
 
@@ -242,6 +202,7 @@ const managementGroups = [
                   :class="state === 'collapsed' ? 'justify-center p-0' : 'justify-start px-2'"
                 >
                   <Avatar class="size-8 rounded-lg shrink-0">
+                    <AvatarImage v-if="avatarUrl" :src="avatarUrl" alt="" class="object-contain" />
                     <AvatarFallback class="rounded-lg">{{ userInitials }}</AvatarFallback>
                   </Avatar>
                   
@@ -270,6 +231,7 @@ const managementGroups = [
               >
                 <div class="flex items-center gap-2 px-2 py-1.5 text-sm font-normal">
                   <Avatar class="size-8 rounded-lg shrink-0">
+                    <AvatarImage v-if="avatarUrl" :src="avatarUrl" alt="" class="object-contain" />
                     <AvatarFallback class="rounded-lg">{{ userInitials }}</AvatarFallback>
                   </Avatar>
                   
@@ -290,9 +252,11 @@ const managementGroups = [
                 
                 <div class="my-1 h-px bg-sidebar-border" />
 
-                <DropdownMenuItem class="cursor-pointer gap-2">
-                  <UserRound class="size-4" />
-                  <span>Account</span>
+                <DropdownMenuItem as-child class="cursor-pointer gap-2">
+                  <AppLink :to="accountRoute" @click="collapseSidebar">
+                    <UserRound class="size-4" />
+                    <span>Account</span>
+                  </AppLink>
                 </DropdownMenuItem>
                 
                 <div class="my-1 h-px bg-sidebar-border" />
