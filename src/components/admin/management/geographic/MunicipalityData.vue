@@ -1,100 +1,71 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
-import { Eye } from '@lucide/vue'
-import { useRoute, useRouter } from 'vue-router'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ArrowLeft, RefreshCw } from '@lucide/vue'
+import SwipeCardList from '@/components/SwipeCardList.vue'
 import { Button } from '@/components/ui/button'
-import { useMunicipalityData } from '@/composables/admin/useMunicipalityData'
+import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useMunicipalityPage } from '@/composables/admin/useMunicipalityPage'
 
-const route = useRoute()
-const router = useRouter()
-const rawId = (route.params.id ?? '') as string
-const municipalityParam = decodeURIComponent(rawId)
-
-const { municipality, barangayRows, isLoading, loadData } = useMunicipalityData(municipalityParam)
-
-const showLoadingRow = computed(() => isLoading.value && barangayRows.value.length === 0)
-const tableRows = computed(() =>
-	barangayRows.value.map((row) => ({
-		barangay: row.name,
-		totalUsers: row.users,
-		lpiiTag: row.lpiiTag,
-		actionLabel: 'View',
-	}))
-)
-
-onMounted(() => {
-  void loadData()
-})
-
-function goBack() {
-  router.back()
-}
-
-function handleRefresh() {
-  void loadData(undefined, { forceRefresh: true })
-}
+const { municipality, barangayRows, isLoading, getCard, refresh } = useMunicipalityPage()
 </script>
 
 <template>
-	<div class="flex h-[calc(100vh-7.5rem)] flex-col gap-4">
-		<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-			<div class="space-y-1">
-				<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ municipality }}</h1>
-				<p class="text-sm text-muted-foreground">Barangays and user counts for this municipality.</p>
-			</div>
+  <div class="flex flex-col gap-6 pb-12">
+    <Button variant="ghost" size="sm" class="-ml-2 self-start" as-child>
+      <AppLink :to="{ name: 'geographic-data' }">
+        <ArrowLeft class="size-4" />
+        Back to Geographic Data
+      </AppLink>
+    </Button>
 
-			<div class="flex items-center gap-2">
-				<Button variant="ghost" @click="goBack">Back</Button>
-				<Button variant="outline" :disabled="isLoading" @click="handleRefresh">
-					Refresh
-				</Button>
-			</div>
-		</div>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ municipality }}</h1>
+      <Button variant="outline" size="sm" class="cursor-pointer self-start sm:self-auto" :disabled="isLoading" @click="refresh">
+        <RefreshCw :class="['size-4 shrink-0', isLoading && 'animate-spin']" />
+        Refresh
+      </Button>
+    </div>
 
-		<div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-background shadow-sm">
-			<div class="min-h-0 flex-1 overflow-auto">
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead class="text-left">Barangay</TableHead>
-							<TableHead class="text-center">LPII Tagging</TableHead>
-							<TableHead class="text-center">Total Users</TableHead>
-							<TableHead class="text-center">Actions</TableHead>
-						</TableRow>
-					</TableHeader>
+    <Card class="gap-0 py-0">
+      <CardContent class="p-0">
+        <div class="border-b px-4 py-3 text-sm text-muted-foreground">{{ barangayRows.length }} barangay{{ barangayRows.length === 1 ? '' : 's' }}</div>
 
-					<TableBody>
-						<template v-if="showLoadingRow">
-							<TableRow>
-								<TableCell colspan="4" class="h-24 text-center text-muted-foreground">
-									Loading barangay data...
-								</TableCell>
-							</TableRow>
-						</template>
+        <SwipeCardList class="p-3 md:hidden" :items="barangayRows" :item-key="(row) => row.name" :card="getCard" :loading="isLoading">
+          <template #empty>
+            <p class="py-8 text-center text-sm text-muted-foreground">No barangays to show.</p>
+          </template>
+        </SwipeCardList>
 
-						<template v-else-if="tableRows.length">
-							<TableRow v-for="row in tableRows" :key="row.barangay">
-								<TableCell class="text-left font-medium">{{ row.barangay }}</TableCell>
-								<TableCell class="text-center">{{ row.lpiiTag }}</TableCell>
-								<TableCell class="text-center">{{ row.totalUsers }}</TableCell>
-								<TableCell class="text-center">
-									<Button size="sm" variant="ghost" disabled>
-										<Eye class="h-4 w-4" />
-										<span class="ml-2">{{ row.actionLabel }}</span>
-									</Button>
-								</TableCell>
-							</TableRow>
-						</template>
-
-						<TableRow v-else>
-							<TableCell colspan="4" class="h-24 text-center text-muted-foreground">
-								No barangay data available.
-							</TableCell>
-						</TableRow>
-					</TableBody>
-				</Table>
-			</div>
-		</div>
-	</div>
+        <div class="hidden overflow-x-auto md:block">
+          <Table>
+            <TableHeader class="bg-muted/40">
+              <TableRow>
+                <TableHead class="text-left">Barangay</TableHead>
+                <TableHead>LPII Tag</TableHead>
+                <TableHead>Users</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <template v-if="isLoading && !barangayRows.length">
+                <TableRow v-for="i in 5" :key="i">
+                  <TableCell colspan="3"><Skeleton class="h-8 w-full" /></TableCell>
+                </TableRow>
+              </template>
+              <TableRow v-else-if="!barangayRows.length">
+                <TableCell colspan="3" class="h-32 text-center text-sm text-muted-foreground">No barangays to show.</TableCell>
+              </TableRow>
+              <template v-else>
+                <TableRow v-for="row in barangayRows" :key="row.name">
+                  <TableCell class="py-3 text-left font-medium">{{ row.name }}</TableCell>
+                  <TableCell class="py-3 text-sm">{{ row.lpiiTag }}</TableCell>
+                  <TableCell class="py-3 text-sm tabular-nums">{{ row.users }}</TableCell>
+                </TableRow>
+              </template>
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
 </template>

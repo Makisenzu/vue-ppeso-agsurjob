@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Eye, RefreshCw } from '@lucide/vue'
-
 import MapboxMap from './MapboxMap.vue'
-import { useGeographicMap } from '@/composables/admin/useGeographicMap'
-import { useRouter } from 'vue-router'
-
+import SwipeCardList from '@/components/SwipeCardList.vue'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useGeographicSummary } from '@/composables/admin/useGeographicSummary'
 
 const {
   municipalityRows,
@@ -14,90 +14,87 @@ const {
   refreshRecords,
   selectedProvince,
   selectedMunicipality,
-} = useGeographicMap()
-const router = useRouter()
-
-function gotoMunicipality(name: string) {
-  // navigate to details route for municipality
-  void router.push({ name: 'geographic-data-details', params: { id: encodeURIComponent(name) } })
-}
+  viewMunicipality,
+  getCard,
+  getSwipeActions,
+} = useGeographicSummary()
 </script>
 
 <template>
-  <div class="flex h-[calc(100vh-7.5rem)] flex-col gap-4">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div class="space-y-1">
-        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Geographic Data</h1>
-        <p class="text-sm text-muted-foreground">
-          View municipalities, barangay counts, and total users across Agusan del Sur.
-        </p>
-      </div>
-
-      <Button variant="outline" :disabled="isLoading" @click="refreshRecords">
-        <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': isLoading }" />
-        <span class="ml-2">Refresh</span>
+  <!-- From lg up the page fills the screen: the table scrolls beside the map -->
+  <div class="flex flex-col gap-6 pb-12 lg:h-[calc(100vh-7.5rem)] lg:pb-0">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Geographic Data</h1>
+      <Button variant="outline" size="sm" class="cursor-pointer self-start sm:self-auto" :disabled="isLoading" @click="refreshRecords">
+        <RefreshCw :class="['size-4 shrink-0', isLoading && 'animate-spin']" />
+        Refresh
       </Button>
     </div>
 
-    <div class="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-      <div class="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-background shadow-sm">
-        <div class="shrink-0 border-b px-4 py-3">
-          <h2 class="text-base font-semibold">Summary</h2>
-        </div>
+    <div class="grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <Card class="min-h-0 gap-0 overflow-hidden py-0">
+        <CardContent class="min-h-0 flex-1 overflow-auto p-0">
+          <SwipeCardList
+            class="p-3 md:hidden"
+            :items="municipalityRows"
+            :item-key="(row) => row.name"
+            :card="getCard"
+            :actions="getSwipeActions"
+            :loading="isLoading"
+            primary-tone="primary"
+            hint="Swipe left on a municipality to view it."
+          >
+            <template #empty>
+              <p class="py-8 text-center text-sm text-muted-foreground">No municipalities to show.</p>
+            </template>
+          </SwipeCardList>
 
-        <div class="min-h-0 flex-1 overflow-auto">
-          <Table>
-            <TableHeader class="sticky top-0 z-10 bg-background">
-              <TableRow>
-                <TableHead class="text-left">Municipality</TableHead>
-                <TableHead class="text-center">Barangays</TableHead>
-                <TableHead class="text-center">Total Users</TableHead>
-                <TableHead class="text-center">Lowland User</TableHead>
-                <TableHead class="text-center">Upland User</TableHead>
-                <TableHead class="text-center">Wetland User</TableHead>
-                <TableHead class="text-center">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-if="isLoading">
-                <TableCell colspan="7" class="h-24 text-center text-muted-foreground">
-                  Loading municipality data...
-                </TableCell>
-              </TableRow>
-
-              <template v-else-if="municipalityRows.length">
-                <TableRow v-for="row in municipalityRows" :key="row.name">
-                  <TableCell class="text-left font-medium">{{ row.name }}</TableCell>
-                  <TableCell class="text-center">{{ row.barangays }}</TableCell>
-                  <TableCell class="text-center">{{ row.users }}</TableCell>
-                  <TableCell class="text-center">{{ row.lowlandUsers }}</TableCell>
-                  <TableCell class="text-center">{{ row.uplandUsers }}</TableCell>
-                  <TableCell class="text-center">{{ row.wetlandUsers }}</TableCell>
-                  <TableCell class="text-center">
-                    <Button size="sm" variant="ghost" @click="gotoMunicipality(row.name)">
-                      <Eye class="h-4 w-4" />
-                      <span class="ml-2">View</span>
-                    </Button>
-                  </TableCell>
+          <div class="hidden md:block">
+            <Table>
+              <TableHeader class="sticky top-0 z-10 bg-muted">
+                <TableRow>
+                  <TableHead class="text-left">Municipality</TableHead>
+                  <TableHead>Barangays</TableHead>
+                  <TableHead>Users</TableHead>
+                  <TableHead>Lowland</TableHead>
+                  <TableHead>Upland</TableHead>
+                  <TableHead>Wetland</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
-              </template>
+              </TableHeader>
+              <TableBody>
+                <template v-if="isLoading">
+                  <TableRow v-for="i in 5" :key="i">
+                    <TableCell colspan="7"><Skeleton class="h-8 w-full" /></TableCell>
+                  </TableRow>
+                </template>
+                <TableRow v-else-if="!municipalityRows.length">
+                  <TableCell colspan="7" class="h-32 text-center text-sm text-muted-foreground">No municipalities to show.</TableCell>
+                </TableRow>
+                <template v-else>
+                  <TableRow v-for="row in municipalityRows" :key="row.name">
+                    <TableCell class="text-left font-medium">{{ row.name }}</TableCell>
+                    <TableCell class="tabular-nums">{{ row.barangays }}</TableCell>
+                    <TableCell class="tabular-nums">{{ row.users }}</TableCell>
+                    <TableCell class="tabular-nums">{{ row.lowlandUsers }}</TableCell>
+                    <TableCell class="tabular-nums">{{ row.uplandUsers }}</TableCell>
+                    <TableCell class="tabular-nums">{{ row.wetlandUsers }}</TableCell>
+                    <TableCell>
+                      <Button variant="outline" size="sm" class="h-8 cursor-pointer" @click="viewMunicipality(row)">
+                        <Eye class="size-4 shrink-0" />
+                        View
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                </template>
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
 
-              <TableRow v-else>
-                <TableCell colspan="7" class="h-24 text-center text-muted-foreground">
-                  No municipality data available.
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
-      </div>
-
-      <div class="min-h-0 w-full overflow-hidden">
-        <MapboxMap
-          height-class="h-full"
-          :selected-province="selectedProvince"
-          :selected-municipality="selectedMunicipality"
-        />
+      <div class="h-144 min-h-0 w-full overflow-hidden lg:h-auto">
+        <MapboxMap height-class="h-full" :selected-province="selectedProvince" :selected-municipality="selectedMunicipality" />
       </div>
     </div>
   </div>

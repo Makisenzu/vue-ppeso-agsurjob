@@ -157,7 +157,7 @@ export function useMunicipalityData(initialMunicipality?: string) {
     isLoading.value = true
     try {
       // Accounts counted per barangay in the database (migration 161), not every account
-      const locations = await userAccountService.fetchProfileLocations()
+      const locations = await userAccountService.fetchProfileLocations(options?.forceRefresh)
 
       let psgcBarangayNames: string[] = []
       let municipalityRecord: MunicipalityRow | null = null
