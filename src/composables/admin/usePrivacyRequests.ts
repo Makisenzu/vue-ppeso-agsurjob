@@ -45,8 +45,6 @@ export function usePrivacyRequests() {
     }))
   )
 
-  const pageCount = computed(() => Math.max(1, Math.ceil(total.value / store.pageSize)))
-
   // ─── Details sheet ───
   const note = ref('')
   const noteError = ref('')
@@ -106,7 +104,7 @@ export function usePrivacyRequests() {
     statusFilter,
     statusOptions,
     currentPage,
-    pageCount,
+    pageSize: store.pageSize,
     isDetailsOpen,
     selected,
     note,

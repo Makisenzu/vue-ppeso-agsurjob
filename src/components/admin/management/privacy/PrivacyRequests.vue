@@ -20,6 +20,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import SearchSelect from '@/components/SearchSelect.vue'
+import TablePagination from '@/components/TablePagination.vue'
+import { Card, CardContent } from '@/components/ui/card'
 import { usePrivacyRequests } from '@/composables/admin/usePrivacyRequests'
 
 const {
@@ -30,7 +32,7 @@ const {
   statusFilter,
   statusOptions,
   currentPage,
-  pageCount,
+  pageSize,
   isDetailsOpen,
   selected,
   note,
@@ -46,7 +48,7 @@ const {
 
 <template>
   <!-- A request queue, not a data table: requests are never deleted here, they prove each was handled -->
-  <div class="w-full min-w-0 space-y-6 p-2">
+  <div class="flex flex-col gap-6 pb-12">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex flex-col gap-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Privacy Requests</h1>
@@ -72,32 +74,28 @@ const {
       </EmptyHeader>
     </Empty>
 
-    <ul v-else class="flex flex-col divide-y rounded-lg border">
-      <li v-for="row in rows" :key="row.id">
-        <button
-          type="button"
-          class="flex w-full min-w-0 flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-          @click="openDetails(row)"
-        >
-          <div class="min-w-0">
-            <p class="text-sm font-medium">{{ row.typeLabel }}</p>
-            <p class="truncate text-xs text-muted-foreground">
-              {{ row.requester }}<template v-if="row.roleLabel"> · {{ row.roleLabel }}</template> · {{ row.filedOn }}
-            </p>
-          </div>
-          <Badge variant="outline" class="w-fit shrink-0" :class="row.badgeClass">{{ row.status }}</Badge>
-        </button>
-      </li>
-    </ul>
-
-    <div v-if="pageCount > 1" class="flex items-center justify-between gap-2">
-      <p class="text-sm text-muted-foreground">{{ total }} requests</p>
-      <div class="flex items-center gap-2">
-        <Button variant="outline" class="h-10" :disabled="currentPage <= 1 || isLoading" @click="goToPage(currentPage - 1)">Previous</Button>
-        <span class="text-sm tabular-nums text-muted-foreground">{{ currentPage }} / {{ pageCount }}</span>
-        <Button variant="outline" class="h-10" :disabled="currentPage >= pageCount || isLoading" @click="goToPage(currentPage + 1)">Next</Button>
-      </div>
-    </div>
+    <Card v-else class="gap-0 overflow-hidden py-0">
+      <CardContent class="p-0">
+        <ul class="flex flex-col divide-y">
+          <li v-for="row in rows" :key="row.id">
+            <button
+              type="button"
+              class="flex w-full min-w-0 flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              @click="openDetails(row)"
+            >
+              <div class="min-w-0">
+                <p class="text-sm font-medium">{{ row.typeLabel }}</p>
+                <p class="truncate text-xs text-muted-foreground">
+                  {{ row.requester }}<template v-if="row.roleLabel"> · {{ row.roleLabel }}</template> · {{ row.filedOn }}
+                </p>
+              </div>
+              <Badge variant="outline" class="w-fit shrink-0" :class="row.badgeClass">{{ row.status }}</Badge>
+            </button>
+          </li>
+        </ul>
+        <TablePagination :page="currentPage" :page-size="pageSize" :total="total" noun="requests" @update:page="goToPage" />
+      </CardContent>
+    </Card>
 
     <Sheet :open="isDetailsOpen" @update:open="setDetailsOpen">
       <SheetContent class="flex h-full flex-col p-0 sm:max-w-lg">
