@@ -4,8 +4,12 @@
  */
 const OTHER_TOWN_SUFFIX = ' (other town)'
 
+export function isOtherTownRow(row: { area: string }): boolean {
+  return row.area.endsWith(OTHER_TOWN_SUFFIX)
+}
+
 export function hasOtherTownRows(rows: { area: string }[]): boolean {
-  return rows.some((row) => row.area.endsWith(OTHER_TOWN_SUFFIX))
+  return rows.some(isOtherTownRow)
 }
 
 export function townAreaLabel(municipality: string | null | undefined, rows: { area: string }[]): string {

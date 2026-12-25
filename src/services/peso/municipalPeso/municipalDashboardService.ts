@@ -9,4 +9,17 @@ export const municipalDashboardService = {
     if (error) throw new Error(error.message || 'Failed to load the dashboard.')
     return (data ?? { municipality: null }) as MunicipalDashboard
   },
+
+  /** When the first jobseeker the office can see was registered (one row, read by index); null when none */
+  async fetchFirstRegistration(): Promise<string | null> {
+    const { data, error } = await supabase
+      .schema('applicants')
+      .from('applicants')
+      .select('created_at')
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle()
+    if (error) throw new Error(error.message || 'Failed to load the years.')
+    return data?.created_at ?? null
+  },
 }

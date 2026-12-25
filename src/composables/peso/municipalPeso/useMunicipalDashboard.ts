@@ -1,4 +1,4 @@
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { ENDORSEMENTS_ENABLED } from '@/helpers/common/featureFlags'
 import type { RouteLocationRaw } from 'vue-router'
@@ -33,6 +33,13 @@ export function useMunicipalDashboard() {
     }
   }
   onMounted(load)
+
+  /** The registrations line graph loads its own data, so a slow or failed graph never holds up the totals */
+  const registrationsRef = useTemplateRef<{ load: () => Promise<void> }>('registrationsRef')
+  function refresh() {
+    void load()
+    void registrationsRef.value?.load()
+  }
 
   /** Loaded, but admin hasn't set the account's City / Municipality */
   const hasNoTown = computed(() => !!data.value && !data.value.municipality)
@@ -117,6 +124,6 @@ export function useMunicipalDashboard() {
     groupBars,
     topSkills,
     topSkillMax,
-    load,
+    refresh,
   }
 }

@@ -8,3 +8,19 @@ export interface MunicipalDashboard {
   endorsements?: { pending: number; accepted: number; returned: number }
   topSkills?: { name: string; count: number; category: string }[]
 }
+
+/** Which line the registrations graph shows */
+export type RegistrationStatus = 'employed' | 'unemployed'
+
+/** One barangay of the dashboard's registrations line graph */
+export interface BarangayRegistrationPoint {
+  /** The barangay, or "Other towns" for jobseekers served from elsewhere */
+  area: string
+  employed: number
+  unemployed: number
+  registered: number
+  /** The same counts as shown in the tooltip */
+  employedText: string
+  unemployedText: string
+  registeredText: string
+}

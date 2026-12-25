@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import MunicipalBarangayRegistrations from '@/components/peso/MunicipalPeso/MunicipalBarangayRegistrations.vue'
 import { useMunicipalDashboard } from '@/composables/peso/municipalPeso/useMunicipalDashboard'
 
 const {
@@ -16,7 +17,7 @@ const {
   groupBars,
   topSkills,
   topSkillMax,
-  load,
+  refresh,
 } = useMunicipalDashboard()
 </script>
 
@@ -34,7 +35,7 @@ const {
             New Jobseeker
           </AppLink>
         </Button>
-        <Button variant="outline" size="sm" class="cursor-pointer" :disabled="isLoading" @click="load">
+        <Button variant="outline" size="sm" class="cursor-pointer" :disabled="isLoading" @click="refresh">
           <RefreshCw :class="['size-4 shrink-0', isLoading && 'animate-spin']" />
           Refresh
         </Button>
@@ -152,6 +153,9 @@ const {
           </Card>
         </div>
       </template>
+
+      <!-- ─── Line graph: registrations per barangay, by month ─── -->
+      <MunicipalBarangayRegistrations ref="registrationsRef" />
     </template>
   </div>
 </template>
