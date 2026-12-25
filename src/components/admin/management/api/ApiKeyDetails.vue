@@ -38,7 +38,7 @@ const {
 </script>
 
 <template>
-  <div class="w-full min-w-0 space-y-6 p-2">
+  <div class="w-full min-w-0 space-y-6 pb-12">
     <div v-if="isLoading" class="flex flex-col gap-3">
       <Skeleton class="h-9 w-64" />
       <Skeleton class="h-24 w-full" />

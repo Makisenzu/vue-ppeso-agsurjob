@@ -29,7 +29,7 @@ const {
 </script>
 
 <template>
-  <div class="w-full min-w-0 space-y-6 p-2">
+  <div class="w-full min-w-0 space-y-6 pb-12">
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">New API key</h1>
       <p class="text-sm text-muted-foreground">Name the system and tick the endpoints it may call.</p>

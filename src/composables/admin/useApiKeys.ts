@@ -1,4 +1,6 @@
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { toSwipeActions } from '@/helpers/peso/provincialPeso/jobFairTableHelper'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import { apiKeyService } from '@/services/admin/apiKeyService'
 import { toSafeErrorMessage } from '@/helpers/common/safeErrorMessage'
@@ -10,6 +12,7 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 
 /** Admin → API → API Keys: every key for the public-api Edge Function (migration 151). */
 export function useApiKeys() {
+  const router = useRouter()
   const toastAlert = useToastAlert()
 
   const keys = ref<ApiKeyRow[]>([])
@@ -41,9 +44,14 @@ export function useApiKeys() {
     }
   }
 
+  type KeyRow = (typeof keyRows.value)[number]
+  const getCard = (row: KeyRow) => ({ title: row.name, subtitle: `${row.status} · Last used: ${row.lastUsed}` })
+  const getSwipeActions = (row: KeyRow) =>
+    toSwipeActions({ onView: () => router.push({ name: 'admin-api-key', params: { id: row.id } }), viewLabel: 'Manage' })
+
   onMounted(() => {
     void fetchKeys()
   })
 
-  return { keyRows, isLoading }
+  return { keyRows, isLoading, getCard, getSwipeActions }
 }
