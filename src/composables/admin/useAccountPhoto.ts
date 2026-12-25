@@ -20,10 +20,10 @@ export function useAccountPhoto() {
   const shownPhotoUrl = computed(() => uploadedPhotoUrl.value ?? townLogoUrl.value)
 
   const photoCaption = computed(() => {
-    if (uploadedPhotoUrl.value) return 'Uploaded picture'
+    if (uploadedPhotoUrl.value) return ''
     if (townLogoUrl.value) return `Town logo of ${selectedProfile.value?.geographic} (default)`
     if (isMunicipalPeso.value) return 'No town logo yet: set one in Site Contents → Municipality logos'
-    return 'No picture: initials are shown'
+    return ''
   })
 
   const removeLabel = computed(() => (isMunicipalPeso.value ? 'Use town logo' : 'Remove picture'))

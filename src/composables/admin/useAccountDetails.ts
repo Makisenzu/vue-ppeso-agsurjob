@@ -1,8 +1,8 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { getAccountCards } from '@/helpers/admin/accountDetailsHelper'
-import { getAccountName } from '@/helpers/admin/userAccountsHelper'
+import { getAccountSections } from '@/helpers/admin/accountDetailsHelper'
+import { formatRoleLabel, getAccountName } from '@/helpers/admin/userAccountsHelper'
 import { useUserAccountsStore } from '@/stores/admin/userAccountsStore'
 import { useAuthStore } from '@/stores/common/auth'
 
@@ -28,7 +28,8 @@ export function useAccountDetails() {
 
   const name = computed(() => (account.value ? getAccountName(account.value) || account.value.email || 'No name' : ''))
   const initials = computed(() => (account.value?.firstname?.[0] ?? '') + (account.value?.lastname?.[0] ?? '') || '?')
-  const cards = computed(() => (account.value ? getAccountCards(account.value) : []))
+  const roleLabel = computed(() => (account.value ? formatRoleLabel(account.value.role) : ''))
+  const sections = computed(() => (account.value ? getAccountSections(account.value) : []))
 
   async function saveStatus(status: string, remarks: string | null) {
     if (account.value) await store.updateAccountStatus(account.value.id, status, remarks)
@@ -49,7 +50,8 @@ export function useAccountDetails() {
     isSubmitting,
     name,
     initials,
-    cards,
+    roleLabel,
+    sections,
     saveStatus,
     canDelete,
     isDeleteOpen,

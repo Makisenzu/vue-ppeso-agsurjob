@@ -2,11 +2,10 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useStatusRemarks } from '@/composables/common/useStatusRemarks'
-import { getAccountCards } from '@/helpers/admin/accountDetailsHelper'
-import { getStatusBadgeClass } from '@/helpers/admin/systemDirectoryHelper'
-import { getAccountName } from '@/helpers/admin/userAccountsHelper'
+import { getAccountSections } from '@/helpers/admin/accountDetailsHelper'
+import { formatRoleLabel, formatStatusLabel, getAccountName } from '@/helpers/admin/userAccountsHelper'
 import { useSystemDirectoryStore } from '@/stores/admin/systemDirectoryStore'
-import type { DetailsRow } from '@/types/admin/details'
+import type { DetailsSection } from '@/types/admin/details'
 
 const documentStatusOptions = [
   { value: 'submitted', label: 'Submitted' },
@@ -39,18 +38,18 @@ export function useDirectoryDetails() {
   const name = computed(() =>
     record.value ? record.value.companyDetails?.company_name || getAccountName(record.value) || 'No name' : ''
   )
+  const subtitle = computed(() => (record.value ? formatRoleLabel(record.value.role) : ''))
   const initials = computed(() => (record.value?.firstname?.[0] ?? '') + (record.value?.lastname?.[0] ?? '') || '?')
 
-  const categoryCard = computed<{ title: string; rows: DetailsRow[] } | null>(() => {
+  const categorySection = computed<DetailsSection | null>(() => {
     const company = record.value?.companyDetails
     const applicant = record.value?.applicantDetails
     if (company) {
-      const verification = company.verification_status || 'unverified'
       return {
         title: 'Company',
         rows: [
           { label: 'Company name', value: company.company_name },
-          { label: 'Verification', value: verification, badgeClass: getStatusBadgeClass(verification) },
+          { label: 'Verification', value: formatStatusLabel(company.verification_status || 'unverified') },
           { label: 'Industry', value: company.industry },
           { label: 'Business type', value: company.business_type },
           { label: 'Registration no.', value: company.registration_number },
@@ -77,10 +76,10 @@ export function useDirectoryDetails() {
     return null
   })
 
-  const cards = computed(() => {
+  const sections = computed(() => {
     if (!record.value) return []
-    const accountCards = getAccountCards(record.value)
-    return categoryCard.value ? [categoryCard.value, ...accountCards] : accountCards
+    const accountSections = getAccountSections(record.value)
+    return categorySection.value ? [categorySection.value, ...accountSections] : accountSections
   })
 
   async function saveStatus(status: string, remarks: string | null) {
@@ -121,7 +120,8 @@ export function useDirectoryDetails() {
     isSubmitting,
     name,
     initials,
-    cards,
+    subtitle,
+    sections,
     saveStatus,
     documentStatusOptions,
     selectedDocument,

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ArrowLeft, Download, Eye, FileText, Loader2, SquarePen, UserX } from '@lucide/vue'
+import { Download, Eye, FileText, Loader2, SquarePen } from '@lucide/vue'
 import SearchSelect from '@/components/SearchSelect.vue'
-import AccountStatusCard from '@/components/admin/AccountStatusCard.vue'
+import AccountStatusForm from '@/components/admin/AccountStatusForm.vue'
 import AdminDetailsCard from '@/components/admin/AdminDetailsCard.vue'
+import AdminProfileLayout from '@/components/admin/AdminProfileLayout.vue'
 import {
   Attachment,
   AttachmentAction,
@@ -12,14 +13,12 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from '@/components/ui/attachment'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { useDirectoryDetails } from '@/composables/admin/useDirectoryDetails'
 import { formatDate, formatFileSize, getStatusBadgeClass } from '@/helpers/admin/systemDirectoryHelper'
@@ -31,7 +30,8 @@ const {
   isSubmitting,
   name,
   initials,
-  cards,
+  subtitle,
+  sections,
   saveStatus,
   documentStatusOptions,
   selectedDocument,
@@ -49,44 +49,24 @@ const {
 </script>
 
 <template>
-  <div class="w-full min-w-0 space-y-6 pb-12">
-    <Button variant="ghost" size="sm" class="-ml-2" as-child>
-      <AppLink :to="{ name: 'directory' }">
-        <ArrowLeft class="size-4" />
-        Back to Directory
-      </AppLink>
-    </Button>
+  <div>
+    <AdminProfileLayout
+      :back-to="{ name: 'directory' }"
+      back-label="Back to Directory"
+      :is-loading="isLoading"
+      :is-found="!!record"
+      not-found-title="Record not found"
+      :name="name"
+      :subtitle="subtitle"
+      :initials="initials"
+      :photo-url="record?.avatarUrl ?? null"
+    >
+      <template #side>
+        <Separator />
+        <AccountStatusForm v-if="record" :status="record.status" :is-saving="isSubmitting" :save="saveStatus" />
+      </template>
 
-    <div v-if="isLoading && !record" class="space-y-6">
-      <Skeleton class="h-32 w-full rounded-xl" />
-      <Skeleton class="h-80 w-full rounded-xl" />
-    </div>
-
-    <Empty v-else-if="!record" class="border">
-      <EmptyHeader>
-        <EmptyMedia variant="icon"><UserX /></EmptyMedia>
-        <EmptyTitle>Record not found</EmptyTitle>
-        <EmptyDescription>It may have been deleted.</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
-
-    <template v-else>
-      <Card>
-        <CardContent class="flex items-center gap-4">
-          <Avatar class="size-20 shrink-0 rounded-xl border">
-            <AvatarImage v-if="record.avatarUrl" :src="record.avatarUrl" alt="" class="object-cover" />
-            <AvatarFallback class="rounded-xl text-lg">{{ initials }}</AvatarFallback>
-          </Avatar>
-          <div class="min-w-0 space-y-1">
-            <h1 class="text-2xl font-bold tracking-tight break-words sm:text-3xl">{{ name }}</h1>
-            <p v-if="record.email" class="text-sm break-all text-muted-foreground">{{ record.email }}</p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <AccountStatusCard :status="record.status" :is-saving="isSubmitting" :save="saveStatus" />
-
-      <Card>
+      <Card v-if="record">
         <CardHeader><CardTitle>Submitted Files</CardTitle></CardHeader>
         <CardContent class="space-y-2">
           <p v-if="!record.documents?.length" class="text-sm text-muted-foreground">No files submitted yet.</p>
@@ -118,11 +98,8 @@ const {
           </Attachment>
         </CardContent>
       </Card>
-
-      <div class="grid gap-6 lg:grid-cols-2">
-        <AdminDetailsCard v-for="card in cards" :key="card.title" :title="card.title" :rows="card.rows" />
-      </div>
-    </template>
+      <AdminDetailsCard :sections="sections" />
+    </AdminProfileLayout>
 
     <Sheet :open="isDocumentSheetOpen" @update:open="setDocumentSheetOpen">
       <SheetContent class="flex h-full flex-col p-0 sm:max-w-md">

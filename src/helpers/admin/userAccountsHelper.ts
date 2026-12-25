@@ -70,6 +70,9 @@ export const getRoleBadgeClass = (role: string | null): string => {
   }
 }
 
+export const formatStatusLabel = (status: string | null): string =>
+  status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown'
+
 export const formatRoleLabel = (role: string | null): string => {
   if (!role) return 'Unassigned'
   const known = ACCOUNT_ROLE_OPTIONS.find((option) => option.value === role)
