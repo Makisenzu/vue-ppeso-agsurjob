@@ -4,6 +4,35 @@ import type { jsPDF } from 'jspdf'
 const loadJsPdf = async () => (await import('jspdf')).jsPDF
 const loadHtml2Canvas = async () => (await import('html2canvas-pro')).default
 
+const FIT_ROW_PADDING_MIN_PX = 3
+const FIT_SCALE_STEP = 0.02
+// 1.6 x a 195 mm page still fits the 1200 px iframe
+const FIT_SCALE_MAX = 1.6
+
+/**
+ * Keeps a filled page (`data-fit-page`, sized by `min-height`) on one sheet when long answers make it taller:
+ * first the table rows get tighter (`--fit-row-padding`, in px), then the sheet grows in both directions. It is
+ * drawn at the same size on the PDF, so everything just prints a little smaller and nothing is cut off.
+ */
+function fitPageToSheet(page: HTMLElement) {
+  const style = page.ownerDocument.defaultView!.getComputedStyle(page)
+  const width = page.offsetWidth
+  const height = parseFloat(style.minHeight)
+  if (!width || !height) return
+  // `style` is live: minHeight follows the scale set below
+  const overflows = () => page.offsetHeight > parseFloat(style.minHeight) + 1
+
+  let rowPadding = parseFloat(style.getPropertyValue('--fit-row-padding')) || 0
+  while (overflows() && rowPadding > FIT_ROW_PADDING_MIN_PX) {
+    rowPadding -= 1
+    page.style.setProperty('--fit-row-padding', `${rowPadding}px`)
+  }
+  for (let scale = 1 + FIT_SCALE_STEP; overflows() && scale <= FIT_SCALE_MAX; scale += FIT_SCALE_STEP) {
+    page.style.width = `${width * scale}px`
+    page.style.minHeight = `${height * scale}px`
+  }
+}
+
 /**
  * Renders the pages of a printable form (a full HTML document), one element per page, to canvases in an
  * isolated hidden iframe. Shared by the PDF and the on-screen preview so both show the same pages.
@@ -73,6 +102,9 @@ async function renderHtmlPageCanvases(htmlContent: string, pageIds: readonly str
     if (pages.some((page) => !page)) {
       throw new Error(`Form pages (${pageIds.map((id) => `#${id}`).join(', ')}) could not be located.`)
     }
+    pages.forEach((page) => {
+      if (page!.hasAttribute('data-fit-page')) fitPageToSheet(page!)
+    })
 
     const canvases: HTMLCanvasElement[] = []
     for (const page of pages) {

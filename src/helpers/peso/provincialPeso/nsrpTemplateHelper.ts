@@ -261,7 +261,8 @@ export function generateNsrpFormHtml(applicant?: Partial<ApplicantEntryRecord>):
     }
     .page-container {
       width: 195mm;
-      height: 277mm;
+      /* Long answers make a page taller; fitPageToSheet (htmlPdfHelper) then fits it back on one sheet */
+      min-height: 277mm;
       margin: 15px auto;
       background: #fff;
       padding: 5mm 4mm 3mm;
@@ -278,7 +279,7 @@ export function generateNsrpFormHtml(applicant?: Partial<ApplicantEntryRecord>):
       }
       .page-container {
         width: 100%;
-        height: 277mm;
+        min-height: 277mm;
         margin: 0;
         box-shadow: none;
         page-break-after: always;
@@ -298,9 +299,12 @@ export function generateNsrpFormHtml(applicant?: Partial<ApplicantEntryRecord>):
       border: 1.5px solid #000;
     }
 
+    #page-2 {
+      --fit-row-padding: 8px;
+    }
     #page-2 table.nsrp-table td {
-      padding-top: 8px;
-      padding-bottom: 8px;
+      padding-top: var(--fit-row-padding);
+      padding-bottom: var(--fit-row-padding);
     }
 
     /* Section Banner */
@@ -325,8 +329,10 @@ export function generateNsrpFormHtml(applicant?: Partial<ApplicantEntryRecord>):
       font-size: 9.8pt;
       font-weight: 600;
       color: #0b192c;
+      min-width: 0;
       min-height: 16px;
       line-height: 1.25;
+      overflow-wrap: break-word;
     }
 
     /* Checkboxes */
@@ -465,7 +471,7 @@ export function generateNsrpFormHtml(applicant?: Partial<ApplicantEntryRecord>):
   <!-- ══════════════════════════════════════════════════════════════════════════ -->
   <!-- PAGE 1 — FRONT PAGE                                                      -->
   <!-- ══════════════════════════════════════════════════════════════════════════ -->
-  <div class="page-container" id="page-1">
+  <div class="page-container" id="page-1" data-fit-page>
     <div class="form-box">
     
     <!-- Top Header -->
@@ -884,7 +890,7 @@ export function generateNsrpFormHtml(applicant?: Partial<ApplicantEntryRecord>):
   <!-- ══════════════════════════════════════════════════════════════════════════ -->
   <!-- PAGE 2 — BACK PAGE                                                       -->
   <!-- ══════════════════════════════════════════════════════════════════════════ -->
-  <div class="page-container" id="page-2">
+  <div class="page-container" id="page-2" data-fit-page>
     <div class="form-box">
 
     <!-- ─── IV. EDUCATIONAL BACKGROUND ─── -->
@@ -1036,7 +1042,7 @@ export function generateNsrpFormHtml(applicant?: Partial<ApplicantEntryRecord>):
         <tr>
           <td class="col-num" style="border-left: none; border-right: 1px solid #000;">1.</td>
           <td class="field-val">${escapeHtml(elig1.eligibility_title || '')}</td>
-          <td style="text-align: center;" class="field-val">${escapeHtml(elig1.date_of_examination || '')}</td>
+          <td style="text-align: center;" class="field-val">${escapeHtml(formatNsrpDate(elig1.date_of_examination))}</td>
           <td class="col-num" style="border-right: 1px solid #000;">1.</td>
           <td class="field-val"></td>
           <td style="text-align: center; border-right: none;" class="field-val"></td>
@@ -1044,7 +1050,7 @@ export function generateNsrpFormHtml(applicant?: Partial<ApplicantEntryRecord>):
         <tr>
           <td class="col-num" style="border-left: none; border-right: 1px solid #000;">2.</td>
           <td class="field-val">${escapeHtml(elig2.eligibility_title || '')}</td>
-          <td style="text-align: center;" class="field-val">${escapeHtml(elig2.date_of_examination || '')}</td>
+          <td style="text-align: center;" class="field-val">${escapeHtml(formatNsrpDate(elig2.date_of_examination))}</td>
           <td class="col-num" style="border-right: 1px solid #000;">2.</td>
           <td class="field-val"></td>
           <td style="text-align: center; border-right: none;" class="field-val"></td>
