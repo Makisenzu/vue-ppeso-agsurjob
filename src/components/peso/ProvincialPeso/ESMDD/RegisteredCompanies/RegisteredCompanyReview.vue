@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue'
-import { ArrowLeft, ExternalLink, FileText, Loader2 } from '@lucide/vue'
+import { ArrowLeft, ExternalLink, FileText, Loader2, Printer } from '@lucide/vue'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,7 @@ import { useRegisteredCompanyReview } from '@/composables/peso/provincialPeso/us
 const {
   company,
   listRoute,
+  form2Route,
   load,
   isLoading,
   isSaving,
@@ -74,18 +75,24 @@ const CompanyMap = defineAsyncComponent(
 
     <template v-else>
       <!-- Header -->
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center gap-4">
         <Avatar class="size-14 shrink-0 border bg-background sm:size-16">
           <AvatarImage v-if="logoUrl" :src="logoUrl" :alt="`Logo of ${companyName}`" class="object-contain p-1" />
           <AvatarFallback class="bg-primary/10 text-lg font-semibold text-primary">{{ companyInitials }}</AvatarFallback>
         </Avatar>
-        <div class="min-w-0 space-y-1">
+        <div class="min-w-0 flex-1 space-y-1">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 class="min-w-0 break-words text-2xl font-bold tracking-tight sm:text-3xl">{{ companyName }}</h1>
             <Badge variant="outline" :class="companyStatusBadge.class">{{ companyStatusBadge.label }}</Badge>
           </div>
           <p class="text-sm text-muted-foreground">Registered {{ registeredDate }}</p>
         </div>
+        <Button v-if="form2Route" class="w-full sm:w-auto" as-child>
+          <AppLink :to="form2Route">
+            <Printer class="size-4" />
+            NSRP Form 2
+          </AppLink>
+        </Button>
       </div>
 
       <div class="grid items-start gap-4 lg:grid-cols-12">

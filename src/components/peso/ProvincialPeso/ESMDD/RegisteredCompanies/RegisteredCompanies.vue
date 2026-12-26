@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { FlexRender } from '@tanstack/vue-table'
 import SwipeCardList from '@/components/SwipeCardList.vue'
-import { Building2, RefreshCw } from '@lucide/vue'
+import { Building2, Printer, RefreshCw } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,6 +18,7 @@ const {
   errorMessage,
   statusOptions,
   refreshCompanies,
+  form2Route,
   getRowCard,
   getRowSwipeActions,
 } = useRegisteredCompanies()
@@ -51,10 +52,18 @@ const {
         />
       </div>
 
-      <Button variant="outline" :disabled="isLoading" @click="refreshCompanies">
-        <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
-        <span class="hidden sm:inline">Refresh</span>
-      </Button>
+      <div class="flex justify-end gap-2">
+        <Button variant="outline" :disabled="isLoading" @click="refreshCompanies">
+          <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
+          <span class="hidden sm:inline">Refresh</span>
+        </Button>
+        <Button v-if="form2Route" class="flex-1 sm:flex-none" as-child>
+          <AppLink :to="form2Route">
+            <Printer class="size-4" />
+            NSRP Form 2
+          </AppLink>
+        </Button>
+      </div>
     </div>
 
     <!-- Error Banner -->

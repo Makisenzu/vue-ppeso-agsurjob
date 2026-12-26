@@ -23,9 +23,23 @@ export function formatRegisteredDate(value: string): string {
   return formatDisplayDateInWords(value)
 }
 
-/** Route names of the list and the review page; the admin has the same two pages under its own layout */
-export function getRegisteredCompanyRoutes(role: string | null | undefined): { list: string; review: string } {
+interface RegisteredCompanyRoutes {
+  list: string
+  review: string
+  /** NSRP Form 2: the employer picker and the generate page; null for the admin, which doesn't print it */
+  form2: { list: string; generate: string } | null
+}
+
+/** Route names of the Companies pages; the admin has the list and the review under its own layout */
+export function getRegisteredCompanyRoutes(role: string | null | undefined): RegisteredCompanyRoutes {
   return role === 'admin'
-    ? { list: 'company', review: 'admin-company-review' }
-    : { list: 'provincial-peso-registered-companies', review: 'provincial-peso-registered-companies-review' }
+    ? { list: 'company', review: 'admin-company-review', form2: null }
+    : {
+        list: 'provincial-peso-registered-companies',
+        review: 'provincial-peso-registered-companies-review',
+        form2: {
+          list: 'provincial-peso-registered-companies-form2',
+          generate: 'provincial-peso-registered-companies-form2-generate',
+        },
+      }
 }

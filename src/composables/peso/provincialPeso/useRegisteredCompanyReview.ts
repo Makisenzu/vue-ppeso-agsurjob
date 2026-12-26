@@ -52,6 +52,14 @@ export function useRegisteredCompanyReview() {
 
   const listRoute = computed(() => ({ name: getRegisteredCompanyRoutes(authStore.userRole).list }))
 
+  /** Print / download page of the company's NSRP Form 2 (Provincial PESO only) */
+  const form2Route = computed(() => {
+    const generate = getRegisteredCompanyRoutes(authStore.userRole).form2?.generate
+    return generate && company.value && establishment.value
+      ? { name: generate, query: { employers: establishment.value.id, company: company.value.id } }
+      : null
+  })
+
   const load = () => {
     const id = String(route.params.companyId ?? '')
     if (id) void store.loadCompany(id)
@@ -148,6 +156,7 @@ export function useRegisteredCompanyReview() {
   return {
     company,
     listRoute,
+    form2Route,
     load,
     isLoading,
     isSaving,

@@ -1,4 +1,4 @@
-import { h, onMounted } from 'vue'
+import { computed, h, onMounted, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -9,7 +9,7 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { FileSearch } from '@lucide/vue'
+import { FileSearch, Printer } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
@@ -45,6 +45,33 @@ export function useRegisteredCompanies() {
   const openReview = (row: RegisteredCompanyListItem) =>
     void router.push({ name: getRegisteredCompanyRoutes(authStore.userRole).review, params: { companyId: row.id } })
 
+  // ─── NSRP Form 2 (Provincial PESO only; the admin's list has none) ───
+  const form2Routes = computed(() => getRegisteredCompanyRoutes(authStore.userRole).form2)
+  const canPrintForm2 = (row: RegisteredCompanyListItem) => !!form2Routes.value && !!getCompanyEstablishment(row)
+  const openForm2 = (row: RegisteredCompanyListItem) => {
+    const establishment = getCompanyEstablishment(row)
+    if (!form2Routes.value || !establishment) return
+    void router.push({ name: form2Routes.value.generate, query: { employers: establishment.id, from: 'companies' } })
+  }
+
+  const iconButton = (
+    label: string,
+    icon: Component,
+    row: RegisteredCompanyListItem,
+    onSelect: (row: RegisteredCompanyListItem) => void,
+  ) =>
+    h(
+      Button,
+      {
+        size: 'icon',
+        class: 'size-8 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground',
+        title: label,
+        'aria-label': `${label}: ${getCompanyDisplayName(row)}`,
+        onClick: () => onSelect(row),
+      },
+      () => h(icon, { class: 'size-4' }),
+    )
+
   const sortableHeader = (label: string) =>
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
       h(
@@ -67,6 +94,9 @@ export function useRegisteredCompanies() {
 
   const getRowSwipeActions = (row: RegisteredCompanyListItem): SwipeAction[] => [
     { id: 'review', label: 'Review', icon: FileSearch, onSelect: () => openReview(row) },
+    ...(canPrintForm2(row)
+      ? [{ id: 'form2', label: 'Form 2', icon: Printer, onSelect: () => openForm2(row) }]
+      : []),
   ]
 
   const columns: ColumnDef<RegisteredCompanyListItem>[] = [
@@ -147,17 +177,10 @@ export function useRegisteredCompanies() {
       header: '',
       enableSorting: false,
       cell: ({ row }) =>
-        h(
-          Button,
-          {
-            size: 'icon',
-            class: 'size-8 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground',
-            title: 'Review',
-            'aria-label': `Review ${getCompanyDisplayName(row.original)}`,
-            onClick: () => openReview(row.original),
-          },
-          () => h(FileSearch, { class: 'size-4' }),
-        ),
+        h('div', { class: 'flex justify-center gap-2' }, [
+          iconButton('Review', FileSearch, row.original, openReview),
+          canPrintForm2(row.original) ? iconButton('NSRP Form 2', Printer, row.original, openForm2) : null,
+        ]),
     },
   ]
 
@@ -205,5 +228,7 @@ export function useRegisteredCompanies() {
     errorMessage,
     statusOptions: COMPANY_STATUS_LABELS.map((label) => ({ value: label, label })),
     refreshCompanies: fetchCompanies,
+    /** The picker of every employer, for several forms at once and PESO-encoded employers */
+    form2Route: computed(() => (form2Routes.value ? { name: form2Routes.value.list } : null)),
   }
 }

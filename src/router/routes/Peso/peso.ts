@@ -517,6 +517,25 @@ export const pesoRoutes: RouteRecordRaw[] = [
             component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanies.vue'),
             meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
           },
+          // NSRP Form 2 of any employer, PESO-encoded ones included; declared before ':companyId'
+          {
+            path: 'nsrp-form-2',
+            meta: { breadcrumb: 'NSRP Form 2', breadcrumbTo: { name: 'provincial-peso-registered-companies-form2' } },
+            children: [
+              {
+                path: '',
+                name: 'provincial-peso-registered-companies-form2',
+                component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Employers.vue'),
+                meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+              },
+              {
+                path: 'generate',
+                name: 'provincial-peso-registered-companies-form2-generate',
+                component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Generate.vue'),
+                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Generate' },
+              },
+            ],
+          },
           {
             path: ':companyId',
             name: 'provincial-peso-registered-companies-review',
