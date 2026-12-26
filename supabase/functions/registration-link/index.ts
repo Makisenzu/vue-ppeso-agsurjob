@@ -5,11 +5,13 @@
 //              POST { action: 'info', token }                       → { label, officeName, isProvincial, isOpen }
 //              POST { action: 'submit', token, payload, captchaToken, consent, website }
 //                                                                    → { submitted: true }
+//              Company links (migration 184), /register-company/<token>, NSRP Form 2 instead:
+//              POST { action: 'company-info', token } and { action: 'company-submit', ... }, same answers
 // Access:      Public (deploy with --no-verify-jwt). Nothing here reads or returns another person's data.
 //              The database functions are granted to service_role only, so a form can't skip the CAPTCHA by
 //              calling the database directly.
 // Spam checks: Cloudflare Turnstile (CAPTCHA), a hidden `website` field people never fill in, and in the
-//              database: 60 forms per link per hour, one waiting form per name + birthdate.
+//              database: 60 forms per link per hour, one waiting form per name + birthdate (or per company).
 // Secrets:     SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (set by Supabase), TURNSTILE_SECRET_KEY,
 //              ALLOWED_ORIGINS (optional, comma-separated)
 // ==============================================================================
@@ -52,6 +54,13 @@ const SUBMIT_ERRORS: Record<string, [number, string]> = {
   invalid_form: [422, 'Some required details are missing or invalid: name, birthdate, town, barangay and contact number.'],
 }
 
+// The same codes for a company's NSRP Form 2 (submit_company_link, 184)
+const COMPANY_SUBMIT_ERRORS: Record<string, [number, string]> = {
+  ...SUBMIT_ERRORS,
+  already_submitted: [409, 'A form for this company is already waiting for review. The PESO office will contact you.'],
+  invalid_form: [422, 'Some required details are missing or invalid. Please check the form.'],
+}
+
 async function verifyCaptcha(captchaToken: string, remoteIp: string | null): Promise<boolean> {
   const secret = Deno.env.get('TURNSTILE_SECRET_KEY') ?? ''
   if (!secret) throw new HttpError(500, 'Online registration is not set up yet. Please register at the PESO office.')
@@ -92,9 +101,15 @@ serve(async (req: Request) => {
     if (!supabaseUrl || !serviceKey) throw new HttpError(500, 'Online registration is not set up yet.')
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } })
 
+    // Jobseeker and company links differ only in the functions behind them
+    const isCompany = body.action === 'company-info' || body.action === 'company-submit'
+    const submitErrors = isCompany ? COMPANY_SUBMIT_ERRORS : SUBMIT_ERRORS
+
     // ── The link's name and office, for the page header ──
-    if (body.action === 'info') {
-      const { data, error } = await admin.schema('applicants').rpc('registration_link_public', { p_token: token })
+    if (body.action === 'info' || body.action === 'company-info') {
+      const { data, error } = isCompany
+        ? await admin.schema('employers').rpc('company_link_public', { p_token: token })
+        : await admin.schema('applicants').rpc('registration_link_public', { p_token: token })
       if (error) throw new HttpError(500, 'Could not load the registration link.')
       const link = Array.isArray(data) ? data[0] : null
       if (!link) throw new HttpError(404, SUBMIT_ERRORS.link_not_found[1])
@@ -104,7 +119,7 @@ serve(async (req: Request) => {
       )
     }
 
-    if (body.action !== 'submit') throw new HttpError(400, 'Invalid request.')
+    if (body.action !== 'submit' && body.action !== 'company-submit') throw new HttpError(400, 'Invalid request.')
 
     // ── A form ──
     // Bots fill in every field; people never see this one. Answer as if it worked and keep nothing.
@@ -119,16 +134,16 @@ serve(async (req: Request) => {
     }
 
     if (!body.payload || typeof body.payload !== 'object' || Array.isArray(body.payload)) {
-      throw new HttpError(422, SUBMIT_ERRORS.invalid_form[1])
+      throw new HttpError(422, submitErrors.invalid_form[1])
     }
 
-    const { error } = await admin
-      .schema('applicants')
-      .rpc('submit_registration_link', { p_token: token, p_payload: body.payload })
+    const { error } = isCompany
+      ? await admin.schema('employers').rpc('submit_company_link', { p_token: token, p_payload: body.payload })
+      : await admin.schema('applicants').rpc('submit_registration_link', { p_token: token, p_payload: body.payload })
     if (error) {
-      const known = SUBMIT_ERRORS[error.message]
+      const known = submitErrors[error.message]
       if (known) throw new HttpError(known[0], known[1])
-      console.error('submit_registration_link failed:', error.message)
+      console.error(`${body.action} failed:`, error.message)
       throw new HttpError(500, 'The form could not be sent. Please try again.')
     }
 
