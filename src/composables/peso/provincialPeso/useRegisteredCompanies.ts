@@ -8,7 +8,7 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { ArrowUpDown, ClipboardCheck } from '@lucide/vue'
+import { ClipboardCheck } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
@@ -50,7 +50,7 @@ export function useRegisteredCompanies() {
       h(
         Button,
         { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
-        () => [label, h(ArrowUpDown, { class: 'ml-2 size-4' })]
+        () => label,
       )
 
   /** Mobile card: company name, then one line of key details */

@@ -22,7 +22,7 @@ export function formatDisplayDate(value: DateInput, fallback = ''): string {
   return date ? format(date, DISPLAY_DATE_FORMAT) : fallback
 }
 
-/** "October 30, 2026": the month in words, for the public News & Updates pages; `fallback` when missing or invalid */
+/** "October 30, 2026": the month in words, for the public News & Updates pages and Registered Companies; `fallback` when missing or invalid */
 export function formatDisplayDateInWords(value: DateInput, fallback = ''): string {
   const date = toDisplayableDate(value)
   return date ? format(date, 'MMMM d, yyyy') : fallback

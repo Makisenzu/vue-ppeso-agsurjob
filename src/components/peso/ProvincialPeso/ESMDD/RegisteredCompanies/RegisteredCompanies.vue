@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useRegisteredCompanies } from '@/composables/peso/provincialPeso/useRegisteredCompanies'
 import RegisteredCompanyReviewSheet from './RegisteredCompanyReviewSheet.vue'
@@ -30,7 +30,7 @@ const {
     <div>
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Registered Companies</h1>
       <p class="text-sm text-muted-foreground">
-        Companies that signed up. Review documents and set status.
+        Review company documents and status.
       </p>
     </div>
 
@@ -73,7 +73,6 @@ const {
           <Building2 />
         </EmptyMedia>
         <EmptyTitle>No registered companies yet</EmptyTitle>
-        <EmptyDescription>No companies yet.</EmptyDescription>
       </EmptyHeader>
     </Empty>
 
@@ -90,7 +89,7 @@ const {
         :loading="isLoading && companies.length === 0"
       >
         <template #empty>
-          <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">No companies match the current filters.</p>
+          <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">No matching companies.</p>
         </template>
       </SwipeCardList>
 
@@ -127,7 +126,7 @@ const {
 
             <TableRow v-else>
               <TableCell :colspan="columns.length" class="h-24 text-center text-muted-foreground">
-                No companies match the current filters.
+                No matching companies.
               </TableCell>
             </TableRow>
           </TableBody>

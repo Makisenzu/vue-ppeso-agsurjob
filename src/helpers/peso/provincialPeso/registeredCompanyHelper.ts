@@ -1,9 +1,8 @@
-import { format, parseISO } from 'date-fns'
 import type {
   RegisteredCompanyEstablishment,
   RegisteredCompanyListItem,
 } from '@/types/peso/provincialPeso/registeredCompany'
-import { DISPLAY_DATE_FORMAT } from '@/helpers/common/dateFormatHelper'
+import { formatDisplayDateInWords } from '@/helpers/common/dateFormatHelper'
 
 /** A company account has at most one Form 2 (register_company_establishment, migration 074) */
 export function getCompanyEstablishment(row: RegisteredCompanyListItem): RegisteredCompanyEstablishment | null {
@@ -20,6 +19,7 @@ export function getCompanyLocation(row: RegisteredCompanyListItem): string {
   return [establishment?.city_municipality, establishment?.province].filter(Boolean).join(', ')
 }
 
+/** "December 26, 2026": this page shows the month in words */
 export function formatRegisteredDate(value: string): string {
-  return format(parseISO(value), DISPLAY_DATE_FORMAT)
+  return formatDisplayDateInWords(value)
 }
