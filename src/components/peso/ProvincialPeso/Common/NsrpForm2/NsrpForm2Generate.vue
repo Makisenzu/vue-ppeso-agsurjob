@@ -69,7 +69,7 @@ const {
 
     <div v-else class="grid items-start gap-4 lg:grid-cols-12">
       <!-- Employers and the vacancies to print -->
-      <ul class="min-w-0 divide-y rounded-xl border bg-card lg:sticky lg:top-6 lg:col-span-4 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+      <ul class="min-w-0 divide-y rounded-xl border bg-card lg:sticky lg:top-20 lg:col-span-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
         <li v-for="{ establishment, vacancies } in entries" :key="establishment.id">
           <button
             type="button"

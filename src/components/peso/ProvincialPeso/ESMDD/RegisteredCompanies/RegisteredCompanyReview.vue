@@ -132,7 +132,7 @@ const CompanyMap = defineAsyncComponent(
         </div>
 
         <!-- Documents and status -->
-        <form class="min-w-0 space-y-4 lg:sticky lg:top-6 lg:col-span-5" @submit.prevent="saveReview">
+        <form class="min-w-0 space-y-4 lg:sticky lg:top-20 lg:col-span-5" @submit.prevent="saveReview">
           <Card>
             <CardHeader>
               <CardTitle class="text-base">Submitted Documents</CardTitle>

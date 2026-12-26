@@ -31,7 +31,7 @@ const {
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div class="min-w-0 lg:col-span-3">
-        <div class="lg:sticky lg:top-6">
+        <div class="lg:sticky lg:top-20">
           <ProfileSidebar
             :display-name="displayName"
             :user-initials="userInitials"
