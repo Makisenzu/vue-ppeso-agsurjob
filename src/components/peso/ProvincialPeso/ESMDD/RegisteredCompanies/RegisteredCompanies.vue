@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Building2, FileSearch, Pencil, Plus, Printer, RefreshCw } from '@lucide/vue'
+import { Building2, FileSearch, Link2, Pencil, Plus, Printer, RefreshCw } from '@lucide/vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import TablePagination from '@/components/TablePagination.vue'
@@ -40,6 +40,7 @@ const {
   getStatusBadge,
   isPlainStatus,
   addRoute,
+  linksRoute,
   form2Route,
 } = useRegisteredCompanies()
 
@@ -56,6 +57,12 @@ const ICON_BUTTON = 'size-8 rounded-full bg-primary/10 text-primary hover:bg-pri
           <AppLink :to="form2Route">
             <Printer class="size-4" />
             NSRP Form 2
+          </AppLink>
+        </Button>
+        <Button v-if="linksRoute" variant="outline" as-child>
+          <AppLink :to="linksRoute">
+            <Link2 class="size-4" />
+            Company Links
           </AppLink>
         </Button>
         <Button as-child>

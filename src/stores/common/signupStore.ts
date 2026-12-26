@@ -47,6 +47,8 @@ export const useSignupStore = defineStore('signup', () => {
     consentPurposes: PrivacyPurpose[],
     /** Turnstile token (useCaptcha); omitted while CAPTCHA is off */
     captchaToken?: string,
+    /** The PESO office's company link the owner came from; the database reads it when their Form 2 is filed (184) */
+    companyLinkToken?: string | null,
   ): Promise<void> {
     isSubmitting.value = true
     submitError.value = ''
@@ -66,6 +68,7 @@ export const useSignupStore = defineStore('signup', () => {
             birthdate: values.date_of_birth,
             contact_number: values.contact_number.trim(),
             username: values.username.trim(),
+            ...(role === 'company_owner' && companyLinkToken ? { company_link: companyLinkToken } : {}),
             privacy_consent: { version: PRIVACY_NOTICE_VERSION, purposes: consentPurposes } satisfies SignupPrivacyConsent,
           },
         },

@@ -1,5 +1,5 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
@@ -24,6 +24,7 @@ import {
 } from '@/helpers/common/signupHelper'
 import { getPrivacyConsentStatement, getRequiredPrivacyPurposes } from '@/helpers/common/privacyHelper'
 import { minBirthdateIso, yearsAgoIso } from '@/helpers/common/dateRuleHelper'
+import { toCompanyLinkToken } from '@/helpers/peso/companyLinkHelper'
 import { useCaptcha } from '@/composables/common/useCaptcha'
 import type { PrivacyPurpose } from '@/types/common/privacy'
 
@@ -34,12 +35,15 @@ interface PsgcOption {
 
 export function useSignup() {
   const router = useRouter()
+  const route = useRoute()
   const signupStore = useSignupStore()
   const { isSubmitting, isCheckingEmail, submitError } = storeToRefs(signupStore)
 
   // ─── Role & steps ───
-  const selectedRole = ref<SignupRole | null>(null)
-  const currentStep = ref(0)
+  /** Opened from a PESO office's company link (/register-company/…): a company account that joins that office's list */
+  const companyLinkToken = toCompanyLinkToken(route.query.company_link)
+  const selectedRole = ref<SignupRole | null>(companyLinkToken ? 'company_owner' : null)
+  const currentStep = ref(companyLinkToken ? 1 : 0)
 
   const steps = computed(() => getSignupSteps(selectedRole.value))
   const currentStepMeta = computed(() => steps.value[currentStep.value] ?? steps.value[0])
@@ -200,6 +204,7 @@ export function useSignup() {
         values.value,
         consentPurposes.value.map(({ purpose }) => purpose),
         captcha.token.value ?? undefined,
+        companyLinkToken,
       )
       // Navigating away unmounts the card, which discards the form (and the password) with it
       router.push('/login')

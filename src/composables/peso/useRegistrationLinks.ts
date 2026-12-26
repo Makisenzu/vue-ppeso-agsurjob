@@ -10,21 +10,30 @@ import {
   linkStateLabel,
   registrationLinkUrl,
 } from '@/helpers/peso/registrationLinkHelper'
+import { companyLinkUrl } from '@/helpers/peso/companyLinkHelper'
+import { companyLinkService } from '@/services/peso/companyLinkService'
 import { registrationLinkService } from '@/services/peso/registrationLinkService'
-import type { RegistrationLinkRow } from '@/types/peso/registrationLink'
+import type { LinkKind, SharedLinkRow } from '@/types/peso/companyLink'
 
 const PAGE_SIZE = 20
 
+/** What differs between the two kinds of link; everything else on the page is the same */
+const KINDS = {
+  jobseeker: { service: registrationLinkService, url: registrationLinkUrl, formsRoute: 'provincial-peso-entry-links-forms' },
+  company: { service: companyLinkService, url: companyLinkUrl, formsRoute: 'provincial-peso-registered-companies-links-forms' },
+}
+
 /**
- * Registration Links page (migration 170): the office's links a page at a time, a form to create one,
+ * Registration Links page, for jobseekers (migration 170) or companies (184): the office's links a page at a time, a form to create one,
  * and per link: copy, open, turn off / on, see its forms.
  */
-export function useRegistrationLinks() {
+export function useRegistrationLinks(kind: LinkKind = 'jobseeker') {
+  const { service, url: linkUrl, formsRoute } = KINDS[kind]
   const router = useRouter()
   const toastAlert = useToastAlert()
   const { pesoRoute } = usePesoScope()
 
-  const links = ref<RegistrationLinkRow[]>([])
+  const links = ref<SharedLinkRow[]>([])
   const total = ref(0)
   const page = ref(1)
   const isLoading = ref(false)
@@ -39,7 +48,7 @@ export function useRegistrationLinks() {
     isLoading.value = true
     loadError.value = null
     try {
-      const result = await registrationLinkService.fetchLinksPage(target, PAGE_SIZE)
+      const result = await service.fetchLinksPage(target, PAGE_SIZE)
       if (seq !== requestSeq) return
       links.value = result.rows
       total.value = result.total
@@ -70,7 +79,7 @@ export function useRegistrationLinks() {
     }
     isCreating.value = true
     try {
-      const created = await registrationLinkService.createLink(label, endOfDayIso(newClosesOn.value))
+      const created = await service.createLink(label, endOfDayIso(newClosesOn.value))
       newLabel.value = ''
       newClosesOn.value = ''
       await copyLink(created, 'Link created and copied')
@@ -85,8 +94,8 @@ export function useRegistrationLinks() {
   // ─── Per link ───
   const busyLinkId = ref<string | null>(null)
 
-  async function copyLink(link: RegistrationLinkRow, title = 'Link copied') {
-    const url = registrationLinkUrl(link.token)
+  async function copyLink(link: SharedLinkRow, title = 'Link copied') {
+    const url = linkUrl(link.token)
     try {
       await navigator.clipboard.writeText(url)
       toastAlert.success(title, url)
@@ -95,14 +104,14 @@ export function useRegistrationLinks() {
     }
   }
 
-  function openLink(link: RegistrationLinkRow) {
-    window.open(registrationLinkUrl(link.token), '_blank', 'noopener')
+  function openLink(link: SharedLinkRow) {
+    window.open(linkUrl(link.token), '_blank', 'noopener')
   }
 
-  async function setActive(link: RegistrationLinkRow, isActive: boolean) {
+  async function setActive(link: SharedLinkRow, isActive: boolean) {
     busyLinkId.value = link.id
     try {
-      const updated = await registrationLinkService.updateLink(link.id, { is_active: isActive })
+      const updated = await service.updateLink(link.id, { is_active: isActive })
       links.value = links.value.map((row) => (row.id === updated.id ? updated : row))
       toastAlert.success(isActive ? 'Link turned on' : 'Link turned off', updated.label)
     } catch (error) {
@@ -112,9 +121,9 @@ export function useRegistrationLinks() {
     }
   }
 
-  function viewForms(link?: RegistrationLinkRow) {
+  function viewForms(link?: SharedLinkRow) {
     router.push({
-      name: pesoRoute('provincial-peso-entry-links-forms'),
+      name: pesoRoute(formsRoute),
       query: link ? { link: link.id } : undefined,
     })
   }

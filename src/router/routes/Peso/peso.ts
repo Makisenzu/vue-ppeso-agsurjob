@@ -40,6 +40,32 @@ const companyRoutes = (P: PesoPrefix, R: PesoRole): RouteRecordRaw => {
         component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/CompanyForm.vue'),
         meta: { breadcrumb: 'Edit', requiresAuth: true, role: R },
       },
+      // Links companies register through, and the forms sent without an account
+      {
+        path: 'links',
+        meta: { breadcrumb: 'Company Links', breadcrumbTo: { name: `${list}-links` } },
+        children: [
+          {
+            path: '',
+            name: `${list}-links`,
+            component: () => import('@/components/peso/ProvincialPeso/Common/RegistrationLinks/RegistrationLinks.vue'),
+            props: { kind: 'company' },
+            meta: { breadcrumb: false, requiresAuth: true, role: R },
+          },
+          {
+            path: 'forms',
+            name: `${list}-links-forms`,
+            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/CompanyLinkForms.vue'),
+            meta: { breadcrumb: 'Submitted Forms', requiresAuth: true, role: R },
+          },
+          {
+            path: 'forms/:submissionId',
+            name: `${list}-links-form`,
+            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/CompanyLinkFormReview.vue'),
+            meta: { breadcrumb: 'Review', requiresAuth: true, role: R },
+          },
+        ],
+      },
       {
         path: 'nsrp-form-2',
         meta: { breadcrumb: 'NSRP Form 2', breadcrumbTo: { name: `${list}-form2` } },

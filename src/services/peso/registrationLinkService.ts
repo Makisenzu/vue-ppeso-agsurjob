@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabaseClient'
+import { likePattern, readFunctionError } from '@/helpers/common/supabaseRequestHelper'
 import type {
   PublicRegistrationLink,
   RegistrationLinkRow,
@@ -11,24 +12,7 @@ import type {
 const LIST_COLUMNS =
   'id, link_id, first_name, middle_name, surname, date_of_birth, sex, municipality, barangay, contact_number, status, applicant_id, submitted_at, registration_links(label)'
 
-/** The `{ error }` message the Edge Function returned with a non-2xx status (kept in the response body) */
-async function readFunctionError(error: unknown): Promise<string | null> {
-  const response = (error as { context?: Response } | null)?.context
-  if (!response || typeof response.json !== 'function') return null
-  try {
-    const body = (await response.clone().json()) as { error?: string; message?: string }
-    const message = body.error || body.message || null
-    // Not deployed: Supabase answers 404 "Requested function was not found"
-    return response.status === 404 && !body.error ? 'Online registration is not set up yet. Please register at the PESO office.' : message
-  } catch {
-    return null
-  }
-}
-
-/** ILIKE needs %, _ and \ escaped to match them literally */
-function likePattern(value: string): string {
-  return `%${value.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
-}
+const NOT_SET_UP = 'Online registration is not set up yet. Please register at the PESO office.'
 
 /**
  * Registration links (migration 170). The office side reads and writes the tables (each office sees its own,
@@ -135,7 +119,7 @@ export const registrationLinkService = {
     // No readable answer at all (not deployed, offline): the browser blocks the reply, so say so plainly
     if (error || !data) {
       throw new Error(
-        (await readFunctionError(error)) || data?.error || 'Online registration is not reachable right now. Please try again later.',
+        (await readFunctionError(error, NOT_SET_UP)) || data?.error || 'Online registration is not reachable right now. Please try again later.',
       )
     }
     return data
@@ -152,7 +136,7 @@ export const registrationLinkService = {
       body: { action: 'submit', ...input },
     })
     if (error || !data?.submitted) {
-      throw new Error((await readFunctionError(error)) || data?.error || 'The form could not be sent. Please try again.')
+      throw new Error((await readFunctionError(error, NOT_SET_UP)) || data?.error || 'The form could not be sent. Please try again.')
     }
   },
 }

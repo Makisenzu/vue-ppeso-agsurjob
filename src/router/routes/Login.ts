@@ -78,6 +78,18 @@ export const loginRoutes: RouteRecordRaw[] = [
     ]
   },
   {
+    // A PESO office's company link (migration 184): NSRP Form 2 without an account, or on to company sign-up
+    path: '/register-company',
+    component: () => import('@/layouts/RegistrationLinkLayout.vue'),
+    children: [
+      {
+        path: ':token',
+        name: 'company-link-registration',
+        component: () => import('@/views/landing/CompanyLinkRegistration.vue')
+      },
+    ]
+  },
+  {
     path: '/privacy',
     name: 'privacy-notice',
     component: () => import('@/views/landing/PrivacyNotice.vue')

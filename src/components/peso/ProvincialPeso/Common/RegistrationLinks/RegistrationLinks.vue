@@ -9,6 +9,11 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useRegistrationLinks } from '@/composables/peso/useRegistrationLinks'
+import type { LinkKind } from '@/types/peso/companyLink'
+
+// Links for jobseekers (Entry of Applicants) or companies (Registered Companies), set by the route
+const props = withDefaults(defineProps<{ kind?: LinkKind }>(), { kind: 'jobseeker' })
+const isCompany = props.kind === 'company'
 
 const {
   links,
@@ -32,15 +37,18 @@ const {
   isLinkOpen,
   linkStateLabel,
   linkClosingLabel,
-} = useRegistrationLinks()
+} = useRegistrationLinks(props.kind)
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div class="space-y-1">
-        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Registration Links</h1>
-        <p class="text-sm text-muted-foreground">
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ isCompany ? 'Company Links' : 'Registration Links' }}</h1>
+        <p v-if="isCompany" class="text-sm text-muted-foreground">
+          Companies choose: send the form only, which waits here until you accept it, or create an account.
+        </p>
+        <p v-else class="text-sm text-muted-foreground">
           Jobseekers without an account register through a link. Their forms wait here until you accept them into
           the registry.
         </p>
@@ -66,7 +74,7 @@ const {
         <form class="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end" @submit.prevent="createLink">
           <div class="grid gap-1.5">
             <Label for="link-label">Name</Label>
-            <Input id="link-label" v-model="newLabel" maxlength="120" placeholder="e.g. Barangay Poblacion job caravan" />
+            <Input id="link-label" v-model="newLabel" maxlength="120" :placeholder="isCompany ? 'e.g. Business permit renewal' : 'e.g. Barangay Poblacion job caravan'" />
           </div>
           <div class="grid gap-1.5">
             <Label for="link-closes">Closes on (optional)</Label>
@@ -91,6 +99,7 @@ const {
               <TableHead class="text-center">Status</TableHead>
               <TableHead class="text-center">For Review</TableHead>
               <TableHead class="text-center">Total Forms</TableHead>
+              <TableHead v-if="isCompany" class="text-center">Accounts</TableHead>
               <TableHead class="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -98,17 +107,17 @@ const {
             <template v-if="isLoading && links.length === 0">
               <TableRow v-for="n in 4" :key="n">
                 <TableCell class="px-4 text-left"><Skeleton class="h-4 w-48" /></TableCell>
-                <TableCell v-for="c in 3" :key="c"><Skeleton class="mx-auto h-4 w-12" /></TableCell>
+                <TableCell v-for="c in isCompany ? 4 : 3" :key="c"><Skeleton class="mx-auto h-4 w-12" /></TableCell>
                 <TableCell><Skeleton class="mx-auto h-8 w-40" /></TableCell>
               </TableRow>
             </template>
 
             <TableRow v-else-if="loadError">
-              <TableCell colspan="5" class="py-10 text-center text-sm text-destructive">{{ loadError }}</TableCell>
+              <TableCell :colspan="isCompany ? 6 : 5" class="py-10 text-center text-sm text-destructive">{{ loadError }}</TableCell>
             </TableRow>
 
             <TableRow v-else-if="links.length === 0">
-              <TableCell colspan="5" class="p-4 sm:p-6">
+              <TableCell :colspan="isCompany ? 6 : 5" class="p-4 sm:p-6">
                 <Empty>
                   <EmptyHeader>
                     <EmptyMedia variant="icon"><Link2 /></EmptyMedia>
@@ -147,6 +156,7 @@ const {
                 <span v-else class="text-sm tabular-nums text-muted-foreground">0</span>
               </TableCell>
               <TableCell class="text-center text-sm tabular-nums">{{ link.submission_count.toLocaleString() }}</TableCell>
+              <TableCell v-if="isCompany" class="text-center text-sm tabular-nums">{{ (link.account_count ?? 0).toLocaleString() }}</TableCell>
               <TableCell>
                 <div class="flex items-center justify-center gap-1">
                   <Button variant="ghost" size="icon-sm" class="cursor-pointer" aria-label="Copy link" title="Copy link" @click="copyLink(link)">
