@@ -132,12 +132,16 @@ const layout = (p: number) => {
 
     el.style.transform = `translate(-50%, -50%) scale(${scale}) translateX(${tx.toFixed(2)}px) translateZ(${tz.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg)`;
     el.style.opacity = opacity.toFixed(3);
-    el.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
+    el.style.filter = props.blur > 0 ? `brightness(${brightness.toFixed(3)}) blur(${blurPx.toFixed(2)}px)` : 'none';
     el.style.zIndex = String(zi);
     el.style.pointerEvents = shown && opacity > 0.05 ? 'auto' : 'none';
 
     const ov = overlayRefs.value[i];
-    if (ov) ov.style.opacity = clamp(back * props.falloff * 1.25, 0, 0.86).toFixed(3);
+    if (ov) {
+      const dim = clamp(back * props.falloff * 1.25, 0, 0.86);
+      // Without blur there is no filter either (filters are slow on phones): the overlay does the brightness too
+      ov.style.opacity = (props.blur > 0 ? dim : 1 - brightness * (1 - dim)).toFixed(3);
+    }
   }
 };
 
@@ -386,7 +390,8 @@ watch(
         v-for="(item, i) in data"
         :key="i"
         :ref="(el: Element | ComponentPublicInstance | null) => setCardRef(el, i)"
-        class="top-1/2 left-1/2 absolute bg-[#0b0d12] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.65),0_8px_20px_-10px_rgba(0,0,0,0.5)] overflow-hidden transform-[translate(-50%,-50%)] origin-center cursor-pointer will-change-[transform,opacity,filter]"
+        class="top-1/2 left-1/2 absolute bg-[#0b0d12] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.65),0_8px_20px_-10px_rgba(0,0,0,0.5)] overflow-hidden transform-[translate(-50%,-50%)] origin-center cursor-pointer"
+        :class="blur > 0 ? 'will-change-[transform,opacity,filter]' : 'will-change-[transform,opacity]'"
         :style="{ width: `${cardWidth}px`, height: `${cardHeight}px`, borderRadius: `${radius}px` }"
         aria-roledescription="slide"
         :aria-label="`${i + 1} of ${count}`"
@@ -401,7 +406,8 @@ watch(
         />
         <span
           :ref="(el: Element | ComponentPublicInstance | null) => setOverlayRef(el, i)"
-          class="absolute inset-0 opacity-0 pointer-events-none mix-blend-multiply"
+          class="absolute inset-0 opacity-0 pointer-events-none"
+          :class="{ 'mix-blend-multiply': blur > 0 }"
           :style="{ background: tint }"
         />
       </div>

@@ -1,6 +1,6 @@
-import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, shallowRef, watch, type ComponentPublicInstance } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useIntervalFn, usePreferredReducedMotion, useTimeoutFn } from '@vueuse/core'
+import { useElementVisibility, useIntervalFn, usePreferredReducedMotion, useTimeoutFn } from '@vueuse/core'
 import type { CarouselApi } from '@/components/ui/carousel'
 import { useSiteContentStore } from '@/stores/common/siteContentStore'
 import { useAuthStore } from '@/stores/common/auth'
@@ -99,9 +99,17 @@ export function useLandingHero() {
   const selectedIndex = ref(0)
   const reducedMotion = usePreferredReducedMotion()
 
-  // Autoplay stays off for reduced motion and pauses while the carousel is hovered or focused
+  // Scrolled out of view, the carousel stops: its video would keep decoding, and a slide of another height
+  // would move the page under the reader
+  const heroSection = ref<HTMLElement | null>(null)
+  const isHeroVisible = useElementVisibility(heroSection, { initialValue: true })
+  const setHeroSection = (el: Element | ComponentPublicInstance | null) => {
+    heroSection.value = el as HTMLElement | null
+  }
+
+  // Autoplay stays off for reduced motion and pauses while the carousel is hovered, focused or out of view
   const { pause, resume } = useIntervalFn(() => api.value?.scrollNext(), AUTOPLAY_DELAY, { immediate: false })
-  const canAutoplay = () => reducedMotion.value !== 'reduce' && hasMultipleSlides.value
+  const canAutoplay = () => reducedMotion.value !== 'reduce' && hasMultipleSlides.value && isHeroVisible.value
 
   // Background videos: muted and looped; only the slide on screen plays, so the others don't
   // download and decode in the background. Nothing plays for visitors who prefer reduced motion.
@@ -109,7 +117,7 @@ export function useLandingHero() {
 
   function syncVideos() {
     videos.forEach((video, index) => {
-      if (index === selectedIndex.value && reducedMotion.value !== 'reduce') {
+      if (index === selectedIndex.value && isHeroVisible.value && reducedMotion.value !== 'reduce') {
         // Rejected when the browser blocks autoplay anyway; the first frame stays as a still
         video.play().catch(() => {})
       } else {
@@ -178,10 +186,10 @@ export function useLandingHero() {
     observeSlides(value)
   })
 
-  watch([selectedIndex, reducedMotion], syncVideos)
+  watch([selectedIndex, reducedMotion, isHeroVisible], syncVideos)
   watch(selectedIndex, syncHeight)
 
-  watch([reducedMotion, hasMultipleSlides], () => {
+  watch([reducedMotion, hasMultipleSlides, isHeroVisible], () => {
     if (canAutoplay()) resume()
     else pause()
   })
@@ -247,6 +255,7 @@ export function useLandingHero() {
     officeNamePhase.value === 'merged' && index < officeWords.length - 1 && !isWordOpen(index)
 
   return {
+    setHeroSection,
     officeName: OFFICE_NAME,
     officeNameFrom,
     officeNameTo,

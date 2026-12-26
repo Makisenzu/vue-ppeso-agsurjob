@@ -110,15 +110,19 @@ const setupAnimation = () => {
   const scrollEnabled = props.animationMode === 'scroll' || props.animationMode === 'all';
   const scrollSpeedMultiplier = Math.max(props.speed, 0) / 0.55;
   let lastScrollY = window.scrollY;
+  // Speed 0 with nothing else to move it: the cards are placed once and no loop runs
+  const isStill = props.animationMode === 'auto' && props.speed === 0;
 
   const resizeObserver = new ResizeObserver(() => {
     bounds = root.getBoundingClientRect();
+    if (isStill) render(performance.now());
   });
   resizeObserver.observe(root);
-  const intersectionObserver = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const intersectionObserver = new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    if (visible) start();
+    else stop();
   });
-  intersectionObserver.observe(root);
 
   const handleScroll = () => {
     const nextScrollY = window.scrollY;
@@ -152,6 +156,7 @@ const setupAnimation = () => {
     const responsiveRadius = Math.min(props.radius, Math.max(72, width * 0.36)) * fit;
     const fadeStart = clamp(1 - props.edgeFade, 0, 0.98);
     const turnSize = Math.max(props.cardsPerTurn, 1);
+    const stack: Array<{ card: HTMLElement; order: number }> = [];
 
     cardEls.forEach((card, index) => {
       if (!card) return;
@@ -170,17 +175,41 @@ const setupAnimation = () => {
       const blur = props.edgeBlur * smoothstep(0.35, 1, edge);
       card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${offset * props.verticalSpacing * fit}px, 0) rotateZ(${props.cardTilt}deg) scale(${visualScale})`;
       card.style.opacity = opacity.toFixed(3);
-      card.style.filter = blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : 'none';
-      card.style.zIndex = String(Math.round(depth * 100000) + index);
+      card.style.filter = blur >= 0.05 ? `blur(${blur.toFixed(1)}px)` : 'none';
+      stack.push({ card, order: Math.round(depth * 100000) + index });
       card.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
     });
-    frameId = requestAnimationFrame(render);
+
+    // Ranks (1, 2, 3...) only change when two cards swap places; a z-index straight from the depth would change
+    // on every card in every frame, and each change makes the browser restack the layers
+    stack.sort((a, b) => a.order - b.order);
+    stack.forEach(({ card }, rank) => {
+      card.style.zIndex = String(rank + 1);
+    });
   };
 
-  frameId = requestAnimationFrame(render);
+  const loop = (time: number) => {
+    render(time);
+    frameId = requestAnimationFrame(loop);
+  };
+
+  // The loop only runs while the spiral is on screen
+  const start = () => {
+    if (frameId || isStill) return;
+    previousTime = performance.now();
+    frameId = requestAnimationFrame(loop);
+  };
+  const stop = () => {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+  };
+
+  // Places the cards once, then the observer starts the loop
+  render(previousTime);
+  intersectionObserver.observe(root);
 
   teardown = () => {
-    cancelAnimationFrame(frameId);
+    stop();
     resizeObserver.disconnect();
     intersectionObserver.disconnect();
     window.removeEventListener('scroll', handleScroll);
@@ -326,6 +355,7 @@ const itemClassName =
           :alt="item.alt"
           :loading="index < 6 ? 'eager' : 'lazy'"
           :draggable="false"
+          fetchpriority="low"
           :style="imageStyle"
         />
       </component>

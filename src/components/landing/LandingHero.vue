@@ -12,6 +12,7 @@ import {
 import { useLandingHero } from '@/composables/landing/useLandingHero'
 
 const {
+  setHeroSection,
   officeName,
   officeNameFrom,
   officeNameTo,
@@ -40,7 +41,7 @@ const {
 
 <template>
   <!-- Full-bleed band; slide content stays aligned with the header's full-width gutters -->
-  <section aria-label="Highlights" class="w-full bg-muted">
+  <section :ref="setHeroSection" aria-label="Highlights" class="w-full bg-muted">
     <!-- Slides can be photo-only, so the page heading can't depend on a slide title -->
     <h1 class="sr-only">AGSURJOBS, the job portal of PESO Agusan del Sur</h1>
     <!-- Same footprint as a slide, so the page doesn't shift when the content arrives -->

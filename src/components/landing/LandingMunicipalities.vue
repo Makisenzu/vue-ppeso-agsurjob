@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import CircularGallery from '@/components/CircularGallery.vue'
 import InfiniteSpiral from '@/components/InfiniteSpiral.vue'
 import { useLandingMunicipalities } from '@/composables/landing/useLandingMunicipalities'
 
@@ -11,10 +10,9 @@ const {
   spiralItems,
   spiral,
   isPhone,
-  setGalleryStage,
-  showGallery,
-  galleryItems,
-  galleryTextColor,
+  logoItems,
+  isMunicipalityLogosLoaded,
+  spiralSpeed,
 } = useLandingMunicipalities()
 </script>
 
@@ -41,23 +39,31 @@ const {
         </ul>
       </div>
 
-      <!-- Phones: swipeable carousel of round logos with their names, edge to edge past the 1rem gutter.
-           Mounted only near the viewport (see the composable); hidden from screen readers, as the list
-           above carries the names. -mt-14 pulls it up: the logos sit centered in a stage taller than them.
-           Labels at 60px are scaled down by the gallery, so they stay sharp -->
-      <div v-if="isPhone" :ref="setGalleryStage" class="-mx-4 -mt-14 h-96" aria-hidden="true">
-        <CircularGallery
-          v-if="showGallery"
-          :items="galleryItems"
-          :bend="0"
-          :card-aspect="1"
-          :border-radius="0.5"
-          :card-gap="0.6"
-          :text-color="galleryTextColor"
-          font="bold 60px 'Nunito Sans Variable'"
-          :scroll-ease="0.06"
-        />
-      </div>
+      <!-- Phones: a row of round logos swiped sideways, edge to edge past the 1rem gutter. Plain scrolling, and
+           each logo loads by itself as it comes near. Hidden from screen readers, as the list above carries the names -->
+      <ul
+        v-if="isPhone"
+        class="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 pb-2"
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <li v-for="logo in logoItems" :key="logo.key" class="flex w-36 shrink-0 snap-start flex-col items-center gap-3">
+          <span class="block size-36 overflow-hidden rounded-full bg-muted">
+            <img
+              v-if="isMunicipalityLogosLoaded"
+              :src="logo.src"
+              alt=""
+              width="144"
+              height="144"
+              loading="lazy"
+              decoding="async"
+              :draggable="false"
+              class="size-full object-contain"
+            />
+          </span>
+          <span class="text-center text-sm font-bold text-foreground">{{ logo.label }}</span>
+        </li>
+      </ul>
 
       <!-- Circular cards with the whole logo showing (contain); the list above carries the names -->
       <InfiniteSpiral
@@ -70,7 +76,7 @@ const {
         :radius="spiral.radius"
         :vertical-spacing="spiral.verticalSpacing"
         :cards-per-turn="7"
-        :speed="0.45"
+        :speed="spiralSpeed"
         class-name="h-96! lg:h-[34rem]! 2xl:h-[44rem]!"
         aria-hidden="true"
       />

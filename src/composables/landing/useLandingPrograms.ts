@@ -2,6 +2,7 @@ import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import type { AccordionGalleryItem } from '@/components/AccordionGallery.vue'
+import { useSimpleMode } from '@/composables/common/useSimpleMode'
 import { useSiteContentStore } from '@/stores/common/siteContentStore'
 import { LANDING_PROGRAMS } from '@/types/common/siteContent'
 
@@ -32,6 +33,13 @@ export function useLandingPrograms() {
   const isWide = breakpoints.greaterOrEqual('2xl')
   const galleryHeight = computed(() => (isWide.value ? 600 : 460))
 
+  // Weak devices get flat cards that open at once: tilting and resizing them in every frame is the slowest
+  // part of the page
+  const isSimple = useSimpleMode()
+  const galleryTilt = isSimple ? 0 : 8
+  const galleryDuration = isSimple ? 0 : 0.6
+  const carouselTilt = isSimple ? 0 : 22
+
   // DepthCarousel has no labels, so the front card's program is captioned under the stack
   const activeIndex = ref(0)
   const activeProgram = computed(() => LANDING_PROGRAMS[activeIndex.value])
@@ -48,6 +56,9 @@ export function useLandingPrograms() {
     programs,
     isPhone,
     galleryHeight,
+    galleryTilt,
+    galleryDuration,
+    carouselTilt,
     activeProgram,
     onCarouselChange,
   }

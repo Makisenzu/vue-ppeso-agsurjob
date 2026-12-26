@@ -1,16 +1,11 @@
-import { computed, onMounted, ref, shallowRef, watch, type ComponentPublicInstance } from 'vue'
+import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { breakpointsTailwind, useBreakpoints, useColorMode, useElementVisibility } from '@vueuse/core'
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import type { InfiniteSpiralItem } from '@/components/InfiniteSpiral.vue'
-import agsurSeal from '@/assets/images/agsur.png'
+import agsurSeal from '@/assets/images/agsur-medium.webp'
+import { useSimpleMode } from '@/composables/common/useSimpleMode'
 import { useSiteContentStore } from '@/stores/common/siteContentStore'
-import { resolveTokenHex } from '@/helpers/common/colorTokenHelper'
-import { composeLogoCard } from '@/helpers/common/logoCardHelper'
 import { LANDING_MUNICIPALITIES } from '@/types/common/siteContent'
-
-// The phone gallery's cards are round (square, fully rounded) and crop their image to fill, so each logo is
-// drawn whole on a transparent square first. The padding keeps a square logo's corners inside the circle
-const LOGO_CARD = { width: 720, height: 720, padding: 0.15 } as const
 
 /** "13 Municipalities and 1 City" section under the programs: text on the left, the LGU logos on the right. */
 export function useLandingMunicipalities() {
@@ -45,49 +40,11 @@ export function useLandingMunicipalities() {
       : { cardSize: 110, radius: 170, verticalSpacing: 60 },
   )
 
-  // ─── Phones: CircularGallery (ogl / WebGL) as a swipeable carousel ───
+  // Weak devices get a still spiral; the list beside it carries every name
+  const spiralSpeed = useSimpleMode() ? 0 : 0.45
+
+  // Phones get a plain swipeable row instead of the spiral
   const isPhone = breakpoints.smaller('sm')
-
-  // The gallery renders every frame and listens for swipes on the whole window, so it only exists
-  // while its stage is on screen (with a margin so it is ready as it scrolls in)
-  const galleryStageRef = ref<HTMLElement | null>(null)
-  const isGalleryNearView = useElementVisibility(galleryStageRef, { rootMargin: '200px 0px' })
-  const setGalleryStage = (el: Element | ComponentPublicInstance | null) => {
-    galleryStageRef.value = el as HTMLElement | null
-  }
-
-  // Each logo with its LGU name drawn underneath
-  const galleryItems = shallowRef<{ image: string; text: string }[]>([])
-  // The names are drawn on a canvas, so they need a resolved color; redrawn when the mode changes
-  const galleryTextColor = ref('#000000')
-  const mode = useColorMode()
-  watch(
-    mode,
-    () => {
-      galleryTextColor.value = resolveTokenHex('--foreground')
-    },
-    { immediate: true, flush: 'post' },
-  )
-
-  // Composed once per set of logos; a logo that fails to load falls back to the original image
-  let composeRun = 0
-  watch(
-    [isPhone, isMunicipalityLogosLoaded, logoItems],
-    async ([phone, loaded, items]) => {
-      if (!phone || !loaded) return
-      const run = ++composeRun
-      const cards = await Promise.all(
-        items.map(async (item) => ({
-          image: await composeLogoCard(item.src, LOGO_CARD).catch(() => item.src),
-          text: item.label,
-        })),
-      )
-      if (run === composeRun) galleryItems.value = cards
-    },
-    { immediate: true },
-  )
-
-  const showGallery = computed(() => isGalleryNearView.value && galleryItems.value.length > 0)
 
   onMounted(() => {
     void store.loadMunicipalityLogos()
@@ -101,9 +58,8 @@ export function useLandingMunicipalities() {
     spiralItems,
     spiral,
     isPhone,
-    setGalleryStage,
-    showGallery,
-    galleryItems,
-    galleryTextColor,
+    logoItems,
+    isMunicipalityLogosLoaded,
+    spiralSpeed,
   }
 }

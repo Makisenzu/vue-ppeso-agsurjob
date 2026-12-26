@@ -17,8 +17,8 @@ import {
 import GoeyNav from '@/components/GoeyNav.vue'
 import LandingLink from '@/components/landing/LandingLink.vue'
 import { useLandingNavigation } from '@/composables/landing/useLandingNavigation'
-import agsurLogo from '@/assets/images/agsur-logo.png'
-import agsurSeal from '@/assets/images/agsur.png'
+import agsurLogo from '@/assets/images/agsur-logo.webp'
+import agsurSeal from '@/assets/images/agsur-small.webp'
 
 const { navLinks, activeNavIndex, mobileOpen, isDark, isSignedIn, toggleTheme, closeMobileMenu } = useLandingNavigation()
 </script>

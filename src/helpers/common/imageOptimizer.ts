@@ -116,6 +116,37 @@ export async function optimizeImageForOcr(
 
 
 /**
+ * A copy of a photo or logo sized for showing on a page: no side longer than `maxDimension`, saved as WebP
+ * (transparency kept). Returns the original when it isn't an image, can't be read, or wouldn't get smaller.
+ */
+export async function shrinkImageForWeb(file: File, maxDimension: number, quality = 0.85): Promise<File> {
+  if (!file.type.startsWith('image/')) return file
+
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    const ctx = canvas.getContext('2d')
+    if (ctx) {
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    }
+    bitmap.close()
+    if (!ctx) return file
+
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality))
+    // Browsers that can't write WebP return a PNG instead
+    if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) return file
+    return new File([blob], `${file.name.replace(/\.[^/.]+$/, '')}.webp`, { type: 'image/webp' })
+  } catch (error) {
+    console.warn('Image not resized, using the original file:', error)
+    return file
+  }
+}
+
+/**
  * Converts the first page of a PDF into a lightweight, optimized JPEG image.
  * Renders at a clean max resolution (default 1600px) and frees canvas/PDF memory immediately.
  */

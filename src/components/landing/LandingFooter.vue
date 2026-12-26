@@ -2,7 +2,7 @@
 import { Separator } from '@/components/ui/separator'
 import LandingLink from '@/components/landing/LandingLink.vue'
 import { useLandingFooter } from '@/composables/landing/useLandingFooter'
-import agsurSeal from '@/assets/images/agsur.png'
+import agsurSeal from '@/assets/images/agsur-small.webp'
 
 const { office, address, contacts, exploreLinks, programLinks, isSignedIn, logos, year } = useLandingFooter()
 </script>

@@ -1,5 +1,5 @@
-import agsurSeal from '@/assets/images/agsur.png'
-import pesoLogo from '@/assets/images/pesologo.png'
+import agsurSeal from '@/assets/images/agsur-medium.webp'
+import pesoLogo from '@/assets/images/pesologo-medium.webp'
 
 export interface LandingAboutPoint {
   lead: string

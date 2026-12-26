@@ -3,7 +3,7 @@ import AccordionGallery from '@/components/AccordionGallery.vue'
 import DepthCarousel from '@/components/DepthCarousel.vue'
 import { useLandingPrograms } from '@/composables/landing/useLandingPrograms'
 
-const { title, programs, isPhone, galleryHeight, activeProgram, onCarouselChange } = useLandingPrograms()
+const { title, programs, isPhone, galleryHeight, galleryTilt, galleryDuration, carouselTilt, activeProgram, onCarouselChange } = useLandingPrograms()
 </script>
 
 <template>
@@ -32,9 +32,9 @@ const { title, programs, isPhone, galleryHeight, activeProgram, onCarouselChange
           tint="var(--media-overlay)"
           :depth="140"
           :spread="40"
-          :tilt="22"
+          :tilt="carouselTilt"
           :visible-cards="3"
-          :blur="4"
+          :blur="0"
           :show-controls="false"
           class="h-88 w-[calc(100%+2rem)]! [&>[role=tablist]]:bottom-0!"
           @change="onCarouselChange"
@@ -57,6 +57,8 @@ const { title, programs, isPhone, galleryHeight, activeProgram, onCarouselChange
         overlay-color="var(--media-overlay)"
         text-color="var(--on-media)"
         :height="galleryHeight"
+        :tilt="galleryTilt"
+        :duration="galleryDuration"
         :gap="10"
         :radius="16"
       />

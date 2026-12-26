@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabaseClient'
 import { mediaService } from '@/services/common/mediaService'
+import { shrinkImageForWeb } from '@/helpers/common/imageOptimizer'
 import { buildSiteContentMediaPath } from '@/helpers/peso/provincialPeso/siteContentManagerHelper'
 import {
   SITE_CONTENT_MEDIA_BUCKET,
@@ -47,6 +48,14 @@ const orgChartTable = (table: 'org_chart_units' | 'org_chart_positions') => (sup
 // Same for system.peso_achievements (migration 059), typed by AchievementRow
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const achievementsTable = () => (supabase.schema('system') as any).from('peso_achievements')
+
+// Longest side, in pixels, that each landing page image is saved at: about twice the size it is shown at, for sharp screens
+const SLIDE_MAX_PX = 1920
+const PROGRAM_CARD_MAX_PX = 1600
+const LOGO_MAX_PX = 512
+
+// Every upload gets a new file name, so browsers can keep a file for a year without it going stale
+const UPLOAD_CACHE_SECONDS = '31536000'
 
 const toAchievementItem = (row: AchievementRow): AchievementItem => ({
   ...row,
@@ -133,10 +142,11 @@ export const siteContentManagerService = {
 
   /** Uploads a photo or video under the row's folder (the storage policy requires an existing row id); returns the path. */
   async uploadMedia(contentId: string, file: File): Promise<string> {
-    const path = buildSiteContentMediaPath(contentId, file.name)
+    const media = await shrinkImageForWeb(file, SLIDE_MAX_PX)
+    const path = buildSiteContentMediaPath(contentId, media.name)
     const { error } = await supabase.storage
       .from(SITE_CONTENT_MEDIA_BUCKET)
-      .upload(path, file, { contentType: file.type, upsert: false })
+      .upload(path, media, { contentType: media.type, cacheControl: UPLOAD_CACHE_SECONDS, upsert: false })
 
     if (error) throw new Error(error.message || 'Failed to upload the file.')
     return path
@@ -162,10 +172,11 @@ export const siteContentManagerService = {
 
   /** Uploads a card photo under programs/<program>/ (the storage policy in 049 only allows those folders); returns the path. */
   async uploadProgramCardImage(program: LandingProgram, file: File): Promise<string> {
-    const path = buildSiteContentMediaPath(`programs/${program}`, file.name)
+    const media = await shrinkImageForWeb(file, PROGRAM_CARD_MAX_PX)
+    const path = buildSiteContentMediaPath(`programs/${program}`, media.name)
     const { error } = await supabase.storage
       .from(SITE_CONTENT_MEDIA_BUCKET)
-      .upload(path, file, { contentType: file.type, upsert: false })
+      .upload(path, media, { contentType: media.type, cacheControl: UPLOAD_CACHE_SECONDS, upsert: false })
 
     if (error) throw new Error(error.message || 'Failed to upload the photo.')
     return path
@@ -191,10 +202,11 @@ export const siteContentManagerService = {
 
   /** Uploads a logo under municipalities/<municipality>/ (the storage policy in 050 only allows those folders); returns the path. */
   async uploadMunicipalityLogo(municipality: AgsurMunicipality, file: File): Promise<string> {
-    const path = buildSiteContentMediaPath(`municipalities/${municipality}`, file.name)
+    const media = await shrinkImageForWeb(file, LOGO_MAX_PX)
+    const path = buildSiteContentMediaPath(`municipalities/${municipality}`, media.name)
     const { error } = await supabase.storage
       .from(SITE_CONTENT_MEDIA_BUCKET)
-      .upload(path, file, { contentType: file.type, upsert: false })
+      .upload(path, media, { contentType: media.type, cacheControl: UPLOAD_CACHE_SECONDS, upsert: false })
 
     if (error) throw new Error(error.message || 'Failed to upload the logo.')
     return path
