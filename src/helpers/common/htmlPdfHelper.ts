@@ -356,7 +356,22 @@ async function renderPaginatedCanvases(doc: PaginatedDocument): Promise<HTMLCanv
 /** Opens a generated PDF with the browser's print dialog (a hidden iframe when pop-ups are blocked) */
 export function printPdf(pdf: jsPDF): void {
   pdf.autoPrint()
-  const blobUrl = URL.createObjectURL(pdf.output('blob'))
+  printPdfBlob(pdf.output('blob'))
+}
+
+/** Saves a generated file to the user's downloads */
+export function downloadBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60000)
+}
+
+/** The same for a finished PDF file, which must already ask to print when it opens */
+export function printPdfBlob(pdf: Blob): void {
+  const blobUrl = URL.createObjectURL(pdf)
   const printWindow = window.open(blobUrl, '_blank')
   if (printWindow) {
     setTimeout(() => URL.revokeObjectURL(blobUrl), 60000)

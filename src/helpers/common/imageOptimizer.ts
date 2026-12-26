@@ -5,7 +5,7 @@
 // ==============================================================================
 
 // PDF.js (~1 MB with its worker) loads the first time a PDF is read, not with the page
-async function loadPdfJs() {
+export async function loadPdfJs() {
   const [pdfjsLib, { default: pdfWorker }] = await Promise.all([
     import('pdfjs-dist'),
     import('pdfjs-dist/build/pdf.worker.min.mjs?url'),

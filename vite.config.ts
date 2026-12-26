@@ -18,7 +18,7 @@ export default defineConfig({
   // first click doesn't make Vite re-optimize mid-session and fail that import ("Failed to fetch dynamically
   // imported module"). Production builds are unaffected.
   optimizeDeps: {
-    include: ['xlsx', 'jspdf'],
+    include: ['xlsx', 'jspdf', 'pdf-lib'],
   },
   build: {
     // No source maps: DevTools' Sources tab only gets the minified bundle, never the original code
