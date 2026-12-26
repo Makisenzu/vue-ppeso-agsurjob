@@ -1,31 +1,38 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
-import { fetchAllPages } from '@/helpers/common/supabasePaging'
-import type { CompanyVerification, RegisteredCompanyListItem, RegisteredCompanyProfile } from '@/types/peso/provincialPeso/registeredCompany'
+import type {
+  CompanyDirectoryQuery,
+  CompanyDirectoryRow,
+  CompanyTown,
+  CompanyVerification,
+  RegisteredCompanyProfile,
+} from '@/types/peso/provincialPeso/registeredCompany'
 
-const LIST_COLUMNS = `
-  id, company_name, company_email, company_contact, created_at, verification_status,
-  establishments (id, business_name, trade_name, tin, industry_line, city_municipality, province)
-`
+/** Migration 079's columns and 184's functions are not in database.types.ts until `npm run types:gen` is re-run */
+const employers = () => (supabase as unknown as SupabaseClient).schema('employers')
 
-/**
- * Company accounts registered through the system (employers.companies), each with the NSRP Form 2
- * it filed or linked at signup. PESO-encoded establishments without an account are not included.
- */
+/** Companies an office sees (migration 184): Provincial PESO and admin all, a Municipal PESO its own list */
 export const registeredCompanyService = {
-  /** Every registered company; read 1,000 at a time so none are cut off past PostgREST's row limit */
-  async fetchCompanies(): Promise<RegisteredCompanyListItem[]> {
-    const { data, error } = await fetchAllPages(() =>
-      supabase
-        .schema('employers')
-        .from('companies')
-        .select(LIST_COLUMNS)
-        .order('created_at', { ascending: false })
-        .order('id'),
-    )
+  async fetchDirectoryPage(query: CompanyDirectoryQuery): Promise<{ rows: CompanyDirectoryRow[]; total: number }> {
+    const { data, error } = await employers().rpc('company_directory_page', {
+      p_search: query.search,
+      p_municipality: query.municipality === 'ALL' ? null : query.municipality,
+      p_status: query.status === 'ALL' ? null : query.status,
+      p_with_form2: query.withForm2Only ?? false,
+      p_sort: query.sort,
+      p_limit: query.pageSize,
+      p_offset: (query.page - 1) * query.pageSize,
+    })
+    if (error) throw new Error(error.message || 'Failed to load the companies.')
+    const rows = (data ?? []) as (CompanyDirectoryRow & { total_count: number })[]
+    return { rows, total: Number(rows[0]?.total_count ?? 0) }
+  },
 
-    if (error) throw new Error(error.message || 'Failed to load registered companies.')
-    return (data ?? []) as RegisteredCompanyListItem[]
+  /** The towns that have companies, with how many each has */
+  async fetchTowns(): Promise<CompanyTown[]> {
+    const { data, error } = await employers().rpc('company_directory_towns')
+    if (error) throw new Error(error.message || 'Failed to load the municipalities.')
+    return ((data ?? []) as CompanyTown[]).map((row) => ({ ...row, companies: Number(row.companies) }))
   },
 
   /** One company with its whole profile and Form 2, for the review page */
@@ -47,8 +54,7 @@ export const registeredCompanyService = {
    * Re-read after a review: approving the last document verifies the company (migration 080).
    */
   async fetchVerification(companyId: string): Promise<CompanyVerification> {
-    const { data, error } = await (supabase as unknown as SupabaseClient)
-      .schema('employers')
+    const { data, error } = await employers()
       .from('companies')
       .select('verification_status, verification_remarks')
       .eq('id', companyId)

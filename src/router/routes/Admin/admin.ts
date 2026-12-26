@@ -90,6 +90,18 @@ export const adminRoutes: RouteRecordRaw[] = [
             meta: { breadcrumb: false },
           },
           {
+            path: 'new',
+            name: 'admin-company-new',
+            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/CompanyForm.vue'),
+            meta: { breadcrumb: 'Add Company' },
+          },
+          {
+            path: 'edit/:establishmentId',
+            name: 'admin-company-edit',
+            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/CompanyForm.vue'),
+            meta: { breadcrumb: 'Edit' },
+          },
+          {
             path: ':companyId',
             name: 'admin-company-review',
             component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanyReview.vue'),

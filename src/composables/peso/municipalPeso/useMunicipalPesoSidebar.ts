@@ -7,7 +7,7 @@ import {
   BookMarked,
   BriefcaseBusiness,
   FileBarChart,
-  FileText,
+  Building2,
   Hammer,
   IdCardLanyard,
   LayoutDashboard,
@@ -74,7 +74,12 @@ const programItems: MunicipalPesoSidebarItem[] = [
 // Own buttons beside the sections, so Programs stays short
 const standaloneItems: MunicipalPesoSidebarItem[] = [
   { title: 'Vacancies', to: { name: 'municipal-peso-vacancies' }, icon: BriefcaseBusiness, activeFor: ['municipal-peso-vacancy'] },
-  { title: 'NSRP Form 2', to: { name: 'municipal-peso-nsrp-form2' }, icon: FileText, activePrefix: 'municipal-peso-nsrp-form2' },
+  {
+    title: 'Companies',
+    to: { name: 'municipal-peso-registered-companies' },
+    icon: Building2,
+    activePrefix: 'municipal-peso-registered-companies',
+  },
   {
     title: 'Skills Training',
     to: { name: 'municipal-peso-skills-training' },

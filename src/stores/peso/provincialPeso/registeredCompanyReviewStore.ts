@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { companyRequirementService } from '@/services/common/companyRequirementService'
 import { registeredCompanyService } from '@/services/peso/provincialPeso/registeredCompanyService'
 import { useRegisteredCompanyStore } from '@/stores/peso/provincialPeso/registeredCompanyStore'
+import { toReviewStatus } from '@/helpers/common/companyRequirementHelper'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import type {
   CompanyReviewStatus,
@@ -24,7 +25,7 @@ function describeStatusChange(previous: string | null, current: string | null, s
 
 const errorMessageOf = (error: unknown, fallback: string) => (error instanceof Error && error.message) || fallback
 
-/** Provincial PESO review of one registered company: its documents and its verification (migration 079) */
+/** A PESO office's review of one registered company: its documents and its verification (migration 079) */
 export const useRegisteredCompanyReviewStore = defineStore('pesoRegisteredCompanyReview', () => {
   const toastAlert = useToastAlert()
   const listStore = useRegisteredCompanyStore()
@@ -43,7 +44,7 @@ export const useRegisteredCompanyReviewStore = defineStore('pesoRegisteredCompan
 
   /** Puts the company's saved status into the page and the list */
   function applyVerification(id: string, verification: CompanyVerification): void {
-    listStore.setVerificationStatus(id, verification.verification_status)
+    listStore.setVerificationStatus(id, toReviewStatus(verification.verification_status) ?? 'pending')
     if (company.value?.id === id) company.value = { ...company.value, ...verification }
   }
 

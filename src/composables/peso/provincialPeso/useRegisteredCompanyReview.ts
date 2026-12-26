@@ -52,7 +52,7 @@ export function useRegisteredCompanyReview() {
 
   const listRoute = computed(() => ({ name: getRegisteredCompanyRoutes(authStore.userRole).list }))
 
-  /** Print / download page of the company's NSRP Form 2 (Provincial PESO only) */
+  /** Print / download page of the company's NSRP Form 2 (PESO offices only) */
   const form2Route = computed(() => {
     const generate = getRegisteredCompanyRoutes(authStore.userRole).form2?.generate
     return generate && company.value && establishment.value

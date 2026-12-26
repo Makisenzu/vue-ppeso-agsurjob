@@ -1,4 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
+import type { EstablishmentMatch } from '@/types/peso/companyLink'
 import type {
   EstablishmentFormFields,
   EstablishmentRow,
@@ -9,6 +11,8 @@ import type { CompanyEstablishmentSummary } from '@/types/employer/employerCompl
 
 const SEARCH_COLUMNS = 'id, business_name, trade_name, acronym, tin, city_municipality, province, status'
 const SEARCH_LIMIT = 20
+/** Migration 184's functions are not in database.types.ts until `npm run types:gen` is re-run */
+const untypedEmployers = () => (supabase as unknown as SupabaseClient).schema('employers')
 // Keeps `.in('id', …)` URLs short when looking up many establishments
 const IN_FILTER_CHUNK_SIZE = 150
 
@@ -74,6 +78,42 @@ export const establishmentService = {
     }
 
     return result
+  },
+
+  /**
+   * Companies already registered under the same TIN, or the same name in the same town (migration 184), the
+   * same town first. Names and places only: a Municipal PESO can't open one before adding it to its list.
+   */
+  async findMatches(form: Pick<EstablishmentFormFields, 'tin' | 'business_name' | 'city_municipality'>): Promise<EstablishmentMatch[]> {
+    const { data, error } = await untypedEmployers().rpc('find_matching_establishments', {
+      p_tin: form.tin,
+      p_business_name: form.business_name,
+      p_city: form.city_municipality,
+    })
+    if (error) throw new Error(error.message || 'Failed to check registered companies.')
+    return (data ?? []) as EstablishmentMatch[]
+  },
+
+  /** Puts a matching company in the office's own list (Municipal PESO); one record shared between offices */
+  async shareMatch(
+    establishmentId: string,
+    form: Pick<EstablishmentFormFields, 'tin' | 'business_name' | 'city_municipality'>
+  ): Promise<void> {
+    const { error } = await untypedEmployers().rpc('share_matching_establishment', {
+      p_establishment_id: establishmentId,
+      p_tin: form.tin,
+      p_business_name: form.business_name,
+      p_city: form.city_municipality,
+    })
+    if (error) throw new Error(error.message || 'Failed to add the company to your list.')
+  },
+
+  /** The record of this same company in the same town, now also in the office's list; null when there is none */
+  async reuseRegistered(form: EstablishmentFormFields): Promise<string | null> {
+    const match = (await this.findMatches(form)).find((row) => row.same_town)
+    if (!match) return null
+    if (!match.is_mine) await this.shareMatch(match.id, form)
+    return match.id
   },
 
   /** Registers a new establishment (PESO-encoded ones start Verified, see guard_establishment_review). */

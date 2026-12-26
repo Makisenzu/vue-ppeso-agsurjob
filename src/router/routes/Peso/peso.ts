@@ -13,6 +13,63 @@ type PesoPrefix = 'provincial-peso' | 'municipal-peso'
 type PesoRole = 'provincial_peso' | 'municipal_peso'
 
 /**
+ * Companies pages (breadcrumb hierarchy: Registered Companies > Add / Edit / Links / NSRP Form 2 / Review).
+ * Provincial PESO sees every company, a Municipal PESO those in its town, from its link or entered by it (184).
+ */
+const companyRoutes = (P: PesoPrefix, R: PesoRole): RouteRecordRaw => {
+  const list = `${P}-registered-companies`
+  return {
+    path: 'registered-companies',
+    meta: { breadcrumb: 'Registered Companies', breadcrumbTo: { name: list } },
+    children: [
+      {
+        path: '',
+        name: list,
+        component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanies.vue'),
+        meta: { breadcrumb: false, requiresAuth: true, role: R },
+      },
+      {
+        path: 'new',
+        name: `${list}-new`,
+        component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/CompanyForm.vue'),
+        meta: { breadcrumb: 'Add Company', requiresAuth: true, role: R },
+      },
+      {
+        path: 'edit/:establishmentId',
+        name: `${list}-edit`,
+        component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/CompanyForm.vue'),
+        meta: { breadcrumb: 'Edit', requiresAuth: true, role: R },
+      },
+      {
+        path: 'nsrp-form-2',
+        meta: { breadcrumb: 'NSRP Form 2', breadcrumbTo: { name: `${list}-form2` } },
+        children: [
+          {
+            path: '',
+            name: `${list}-form2`,
+            component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Employers.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: R },
+          },
+          {
+            path: 'generate',
+            name: `${list}-form2-generate`,
+            component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Generate.vue'),
+            meta: { requiresAuth: true, role: R, breadcrumb: 'Generate' },
+          },
+        ],
+      },
+      // Last: every other path of the group is declared before it
+      {
+        path: ':companyId',
+        name: `${list}-review`,
+        component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanyReview.vue'),
+        meta: { breadcrumb: 'Review', requiresAuth: true, role: R },
+      },
+    ],
+  }
+}
+
+/**
  * Job Fair pages (breadcrumb hierarchy: Job Fair > Participants > Vacancies). Provincial and Municipal PESO
  * share them under their own prefix (migration 148: a Municipal PESO runs its own town's job fairs).
  */
@@ -507,43 +564,7 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Administrative/OrganizationalChart/OrganizationalChart.vue'),
         meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Organizational Chart' },
       },
-      {
-        path: 'registered-companies',
-        meta: { breadcrumb: 'Registered Companies', breadcrumbTo: { name: 'provincial-peso-registered-companies' } },
-        children: [
-          {
-            path: '',
-            name: 'provincial-peso-registered-companies',
-            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanies.vue'),
-            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-          },
-          // NSRP Form 2 of any employer, PESO-encoded ones included; declared before ':companyId'
-          {
-            path: 'nsrp-form-2',
-            meta: { breadcrumb: 'NSRP Form 2', breadcrumbTo: { name: 'provincial-peso-registered-companies-form2' } },
-            children: [
-              {
-                path: '',
-                name: 'provincial-peso-registered-companies-form2',
-                component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Employers.vue'),
-                meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
-              },
-              {
-                path: 'generate',
-                name: 'provincial-peso-registered-companies-form2-generate',
-                component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Generate.vue'),
-                meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Generate' },
-              },
-            ],
-          },
-          {
-            path: ':companyId',
-            name: 'provincial-peso-registered-companies-review',
-            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanyReview.vue'),
-            meta: { breadcrumb: 'Review', requiresAuth: true, role: 'provincial_peso' },
-          },
-        ],
-      },
+      companyRoutes('provincial-peso', 'provincial_peso'),
       // ─── Applicant Entry (nested group for breadcrumb hierarchy: Entry of Applicants > Details / New) ───
       {
         path: 'entry',
@@ -747,25 +768,7 @@ export const pesoRoutes: RouteRecordRaw[] = [
           },
         ],
       },
-      // NSRP Form 2: pick employers, then print their forms (every employer in the province); Provincial PESO's is inside Companies
-      {
-        path: 'nsrp-form-2',
-        meta: { breadcrumb: 'NSRP Form 2', breadcrumbTo: { name: 'municipal-peso-nsrp-form2' } },
-        children: [
-          {
-            path: '',
-            name: 'municipal-peso-nsrp-form2',
-            component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Employers.vue'),
-            meta: { breadcrumb: false, requiresAuth: true, role: 'municipal_peso' },
-          },
-          {
-            path: 'generate',
-            name: 'municipal-peso-nsrp-form2-generate',
-            component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Generate.vue'),
-            meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Generate' },
-          },
-        ],
-      },
+      companyRoutes('municipal-peso', 'municipal_peso'),
       // Endorsements; off for now (featureFlags.ts)
       ...(ENDORSEMENTS_ENABLED
         ? [

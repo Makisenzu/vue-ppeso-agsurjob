@@ -1,234 +1,122 @@
-import { computed, h, onMounted, type Component } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import type { ColumnDef } from '@tanstack/vue-table'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useVueTable,
-} from '@tanstack/vue-table'
-import { FileSearch, Printer } from '@lucide/vue'
-
-import { valueUpdater } from '@/components/ui/table/utils'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { useAuthStore } from '@/stores/common/auth'
-import { useRegisteredCompanyStore } from '@/stores/peso/provincialPeso/registeredCompanyStore'
-import {
-  COMPANY_STATUS_LABELS,
-  getCompanyStatusLabel,
-  getReviewStatusBadgeClass,
-  toReviewStatus,
-} from '@/helpers/common/companyRequirementHelper'
+import { useDebounceFn } from '@vueuse/core'
+import { FileSearch, Pencil, Printer } from '@lucide/vue'
 import type { SwipeAction } from '@/components/SwipeRow.vue'
+import { getCompanyStatusLabel, getReviewStatusBadgeClass } from '@/helpers/common/companyRequirementHelper'
 import {
   formatRegisteredDate,
-  getCompanyDisplayName,
-  getCompanyEstablishment,
   getCompanyLocation,
+  getCompanyPageRoute,
   getRegisteredCompanyRoutes,
 } from '@/helpers/peso/provincialPeso/registeredCompanyHelper'
+import { useAuthStore } from '@/stores/common/auth'
+import { COMPANY_PAGE_SIZE, useRegisteredCompanyStore } from '@/stores/peso/provincialPeso/registeredCompanyStore'
 import type { SwipeCard } from '@/types/common/swipeCard'
-import type { RegisteredCompanyListItem } from '@/types/peso/provincialPeso/registeredCompany'
-import { leftAligned } from '@/helpers/common/tableAlignHelper'
+import type { CompanyDirectoryRow } from '@/types/peso/provincialPeso/registeredCompany'
 
-/** Company accounts that signed up through the system (Provincial PESO); Review opens the company's page. */
+const STATUS_OPTIONS = [
+  { value: 'ALL', label: 'All Statuses' },
+  ...(['pending', 'approved', 'rejected'] as const).map((value) => ({ value, label: getCompanyStatusLabel(value) })),
+]
+
+/**
+ * Companies list: every company for Provincial PESO and admin, by municipality; for a Municipal PESO the ones
+ * located in its town, registered through its link or entered by it (migration 184). Searched, sorted and paged in the database.
+ */
 export function useRegisteredCompanies() {
   const store = useRegisteredCompanyStore()
-  const { companies, isLoading, errorMessage, sorting, columnFilters, pagination } = storeToRefs(store)
-  const { fetchCompanies } = store
+  const { search, municipality, status, sort, page, companies, total, towns, isLoading, errorMessage } = storeToRefs(store)
   const router = useRouter()
   const authStore = useAuthStore()
+  const routes = computed(() => getRegisteredCompanyRoutes(authStore.userRole))
 
-  const openReview = (row: RegisteredCompanyListItem) =>
-    void router.push({ name: getRegisteredCompanyRoutes(authStore.userRole).review, params: { companyId: row.id } })
+  // ─── List ───
+  const municipalityOptions = computed(() => [
+    { value: 'ALL', label: 'All Municipalities' },
+    ...towns.value.map((row) => ({ value: row.town_key, label: `${row.town} (${row.companies.toLocaleString()})` })),
+  ])
 
-  // ─── NSRP Form 2 (Provincial PESO only; the admin's list has none) ───
-  const form2Routes = computed(() => getRegisteredCompanyRoutes(authStore.userRole).form2)
-  const canPrintForm2 = (row: RegisteredCompanyListItem) => !!form2Routes.value && !!getCompanyEstablishment(row)
-  const openForm2 = (row: RegisteredCompanyListItem) => {
-    const establishment = getCompanyEstablishment(row)
-    if (!form2Routes.value || !establishment) return
-    void router.push({ name: form2Routes.value.generate, query: { employers: establishment.id, from: 'companies' } })
+  /** Page 1 of the new search; the page watcher loads it when the page changes */
+  const reloadFromStart = () => {
+    if (page.value === 1) void store.loadCompanies()
+    else page.value = 1
+  }
+  watch(search, useDebounceFn(reloadFromStart, 300))
+  watch([municipality, status, sort], reloadFromStart)
+  watch(page, () => void store.loadCompanies())
+
+  function refresh() {
+    void store.loadCompanies()
+    void store.loadTowns()
+  }
+  onMounted(refresh)
+
+  const toggleNameSort = () => (sort.value = sort.value === 'name' ? 'name_desc' : 'name')
+  const toggleDateSort = () => (sort.value = sort.value === 'newest' ? 'oldest' : 'newest')
+
+  // ─── Rows ───
+  const rowKey = (row: CompanyDirectoryRow) => row.establishment_id ?? row.company_id ?? row.business_name
+  /** An account has a profile and documents to review; a company without one has only its Form 2 */
+  const isAccount = (row: CompanyDirectoryRow) => !!row.company_id
+  const openCompany = (row: CompanyDirectoryRow) => void router.push(getCompanyPageRoute(authStore.userRole, row))
+
+  const canPrintForm2 = (row: CompanyDirectoryRow) => !!routes.value.form2 && !!row.establishment_id
+  const openForm2 = (row: CompanyDirectoryRow) => {
+    if (!routes.value.form2 || !row.establishment_id) return
+    void router.push({ name: routes.value.form2.generate, query: { employers: row.establishment_id, from: 'companies' } })
   }
 
-  const iconButton = (
-    label: string,
-    icon: Component,
-    row: RegisteredCompanyListItem,
-    onSelect: (row: RegisteredCompanyListItem) => void,
-  ) =>
-    h(
-      Button,
-      {
-        size: 'icon',
-        class: 'size-8 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground',
-        title: label,
-        'aria-label': `${label}: ${getCompanyDisplayName(row)}`,
-        onClick: () => onSelect(row),
-      },
-      () => h(icon, { class: 'size-4' }),
-    )
-
-  const sortableHeader = (label: string) =>
-    ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
-      h(
-        Button,
-        { variant: 'ghost', class: '-mx-3', onClick: () => column.toggleSorting(column.getIsSorted() === 'asc') },
-        () => label,
-      )
-
   /** Mobile card: company name, then one line of key details */
-  const getRowCard = (row: RegisteredCompanyListItem): SwipeCard => ({
-    title: getCompanyDisplayName(row),
-    subtitle: [
-      getCompanyLocation(row),
-      getCompanyStatusLabel(toReviewStatus(row.verification_status)),
-      formatRegisteredDate(row.created_at),
-    ]
+  const getRowCard = (row: CompanyDirectoryRow): SwipeCard => ({
+    title: row.business_name,
+    subtitle: [getCompanyLocation(row), getCompanyStatusLabel(row.status), formatRegisteredDate(row.registered_at)]
       .filter(Boolean)
       .join(' · '),
   })
-
-  const getRowSwipeActions = (row: RegisteredCompanyListItem): SwipeAction[] => [
-    { id: 'review', label: 'Review', icon: FileSearch, onSelect: () => openReview(row) },
-    ...(canPrintForm2(row)
-      ? [{ id: 'form2', label: 'Form 2', icon: Printer, onSelect: () => openForm2(row) }]
-      : []),
+  const getRowSwipeActions = (row: CompanyDirectoryRow): SwipeAction[] => [
+    isAccount(row)
+      ? { id: 'review', label: 'Review', icon: FileSearch, onSelect: () => openCompany(row) }
+      : { id: 'edit', label: 'Edit', icon: Pencil, onSelect: () => openCompany(row) },
+    ...(canPrintForm2(row) ? [{ id: 'form2', label: 'Form 2', icon: Printer, onSelect: () => openForm2(row) }] : []),
   ]
-
-  const columns: ColumnDef<RegisteredCompanyListItem>[] = [
-    {
-      id: 'company',
-      // Search matches the business name, trade name, account name and TIN
-      accessorFn: (row) => {
-        const establishment = getCompanyEstablishment(row)
-        return [getCompanyDisplayName(row), establishment?.trade_name, row.company_name, establishment?.tin]
-          .filter(Boolean)
-          .join(' ')
-      },
-      header: leftAligned(sortableHeader('Company')),
-      sortingFn: (a, b) => getCompanyDisplayName(a.original).localeCompare(getCompanyDisplayName(b.original)),
-      cell: ({ row }) => {
-        const tradeName = getCompanyEstablishment(row.original)?.trade_name
-        return h('div', { class: 'text-left min-w-[200px] space-y-0.5' }, [
-          h('div', { class: 'font-medium' }, getCompanyDisplayName(row.original)),
-          tradeName ? h('div', { class: 'text-xs text-muted-foreground' }, tradeName) : null,
-        ])
-      },
-    },
-    {
-      id: 'tin',
-      accessorFn: (row) => getCompanyEstablishment(row)?.tin ?? '',
-      header: 'TIN',
-      enableSorting: false,
-      cell: ({ getValue }) => h('div', { class: 'whitespace-nowrap text-sm tabular-nums' }, String(getValue() || '—')),
-    },
-    {
-      id: 'industry',
-      accessorFn: (row) => getCompanyEstablishment(row)?.industry_line ?? '',
-      header: 'Industry',
-      enableSorting: false,
-      cell: ({ getValue }) => h('div', { class: 'mx-auto max-w-[180px] truncate text-sm' }, String(getValue() || '—')),
-    },
-    {
-      id: 'location',
-      accessorFn: getCompanyLocation,
-      header: 'Location',
-      enableSorting: false,
-      cell: ({ getValue }) => h('div', { class: 'mx-auto max-w-[200px] truncate text-sm' }, String(getValue() || '—')),
-    },
-    {
-      id: 'contact',
-      header: 'Contact',
-      enableSorting: false,
-      cell: ({ row }) =>
-        h('div', { class: 'space-y-0.5 text-sm' }, [
-          h('div', { class: 'mx-auto max-w-[200px] truncate' }, row.original.company_email || '—'),
-          row.original.company_contact
-            ? h('div', { class: 'text-xs text-muted-foreground' }, row.original.company_contact)
-            : null,
-        ]),
-    },
-    {
-      id: 'status',
-      accessorFn: (row) => getCompanyStatusLabel(toReviewStatus(row.verification_status)),
-      header: 'Company Status',
-      filterFn: 'equalsString',
-      // The admin's tables show statuses as plain text; Provincial PESO keeps the badge
-      cell: ({ row, getValue }) =>
-        authStore.userRole === 'admin'
-          ? h('div', { class: 'text-sm' }, String(getValue()))
-          : h(
-              Badge,
-              { variant: 'outline', class: getReviewStatusBadgeClass(toReviewStatus(row.original.verification_status) ?? 'pending') },
-              () => String(getValue()),
-            ),
-    },
-    {
-      accessorKey: 'created_at',
-      header: sortableHeader('Registered'),
-      cell: ({ row }) => h('div', { class: 'whitespace-nowrap text-sm' }, formatRegisteredDate(row.original.created_at)),
-    },
-    {
-      id: 'actions',
-      header: '',
-      enableSorting: false,
-      cell: ({ row }) =>
-        h('div', { class: 'flex justify-center gap-2' }, [
-          iconButton('Review', FileSearch, row.original, openReview),
-          canPrintForm2(row.original) ? iconButton('NSRP Form 2', Printer, row.original, openForm2) : null,
-        ]),
-    },
-  ]
-
-  const table = useVueTable({
-    get data() {
-      return companies.value
-    },
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
-    onColumnFiltersChange: (updaterOrValue) => {
-      valueUpdater(updaterOrValue, columnFilters)
-      pagination.value = { ...pagination.value, pageIndex: 0 }
-    },
-    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
-    // Reloading the list keeps the open page; a new search or filter goes back to the first (above)
-    autoResetPageIndex: false,
-    state: {
-      get sorting() {
-        return sorting.value
-      },
-      get columnFilters() {
-        return columnFilters.value
-      },
-      get pagination() {
-        return pagination.value
-      },
-    },
-  })
-
-  onMounted(() => {
-    void fetchCompanies()
-  })
 
   return {
-    getRowCard,
-    getRowSwipeActions,
-    table,
-    columns,
+    // List
+    search,
+    municipality,
+    municipalityOptions,
+    status,
+    statusOptions: STATUS_OPTIONS,
+    sort,
+    toggleNameSort,
+    toggleDateSort,
+    page,
+    pageSize: COMPANY_PAGE_SIZE,
     companies,
+    total,
     isLoading,
     errorMessage,
-    statusOptions: COMPANY_STATUS_LABELS.map((label) => ({ value: label, label })),
-    refreshCompanies: fetchCompanies,
-    /** The picker of every employer, for several forms at once and PESO-encoded employers */
-    form2Route: computed(() => (form2Routes.value ? { name: form2Routes.value.list } : null)),
+    refresh,
+    isFiltered: computed(() => !!search.value.trim() || municipality.value !== 'ALL' || status.value !== 'ALL'),
+    // Rows
+    rowKey,
+    isAccount,
+    openCompany,
+    canPrintForm2,
+    openForm2,
+    getRowCard,
+    getRowSwipeActions,
+    getLocation: (row: CompanyDirectoryRow) => getCompanyLocation(row) || '—',
+    formatDate: formatRegisteredDate,
+    getStatusLabel: (row: CompanyDirectoryRow) => getCompanyStatusLabel(row.status),
+    getStatusBadge: (row: CompanyDirectoryRow) => getReviewStatusBadgeClass(row.status),
+    /** The admin's tables show statuses as plain text; the PESO offices keep the badge */
+    isPlainStatus: computed(() => authStore.userRole === 'admin'),
+    // Pages
+    addRoute: computed(() => ({ name: routes.value.add })),
+    linksRoute: computed(() => (routes.value.links ? { name: routes.value.links.list } : null)),
+    form2Route: computed(() => (routes.value.form2 ? { name: routes.value.form2.list } : null)),
   }
 }

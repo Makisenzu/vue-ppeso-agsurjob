@@ -1,53 +1,79 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import type { ColumnFiltersState, PaginationState, SortingState } from '@tanstack/vue-table'
 import { registeredCompanyService } from '@/services/peso/provincialPeso/registeredCompanyService'
-import { useToastAlert } from '@/composables/common/useToastAlert'
-import type { RegisteredCompanyListItem } from '@/types/peso/provincialPeso/registeredCompany'
+import type { CompanyReviewStatus } from '@/types/employer/companyRequirement'
+import type { CompanyDirectoryRow, CompanyDirectorySort, CompanyTown } from '@/types/peso/provincialPeso/registeredCompany'
 
+export const COMPANY_PAGE_SIZE = 10
+
+/** The Companies list; kept so coming back from a company's page lands on the same search, filter and page */
 export const useRegisteredCompanyStore = defineStore('pesoRegisteredCompany', () => {
-  const toastAlert = useToastAlert()
-
   // ─── State ───
-  const companies = ref<RegisteredCompanyListItem[]>([])
+  const search = ref('')
+  const municipality = ref('ALL')
+  const status = ref<CompanyReviewStatus | 'ALL'>('ALL')
+  const sort = ref<CompanyDirectorySort>('newest')
+  const page = ref(1)
+  const companies = ref<CompanyDirectoryRow[]>([])
+  const total = ref(0)
+  const towns = ref<CompanyTown[]>([])
   const isLoading = ref(false)
   const errorMessage = ref<string | null>(null)
-  // Kept here so coming back from a company's review page lands on the same search, filter and page
-  const sorting = ref<SortingState>([{ id: 'created_at', desc: true }])
-  const columnFilters = ref<ColumnFiltersState>([])
-  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
+  let request = 0
 
   // ─── Actions ───
-  async function fetchCompanies(): Promise<void> {
+  async function loadCompanies(): Promise<void> {
+    const current = ++request
     isLoading.value = true
     errorMessage.value = null
     try {
-      companies.value = await registeredCompanyService.fetchCompanies()
-    } catch (error: any) {
-      errorMessage.value = error.message
-      toastAlert.error('Error', error.message)
+      const result = await registeredCompanyService.fetchDirectoryPage({
+        search: search.value,
+        municipality: municipality.value,
+        status: status.value,
+        sort: sort.value,
+        page: page.value,
+        pageSize: COMPANY_PAGE_SIZE,
+      })
+      // A newer search or page is already loading
+      if (current !== request) return
+      companies.value = result.rows
+      total.value = result.total
+    } catch (error: unknown) {
+      if (current === request) errorMessage.value = error instanceof Error ? error.message : 'Failed to load the companies.'
     } finally {
-      isLoading.value = false
+      if (current === request) isLoading.value = false
+    }
+  }
+
+  async function loadTowns(): Promise<void> {
+    try {
+      towns.value = await registeredCompanyService.fetchTowns()
+    } catch {
+      // The filter keeps "All Municipalities"; the list itself reports its own error
     }
   }
 
   /** Reflects a review in the list without reloading it */
-  function setVerificationStatus(companyId: string, status: RegisteredCompanyListItem['verification_status']): void {
-    companies.value = companies.value.map((company) =>
-      company.id === companyId ? { ...company, verification_status: status } : company,
-    )
+  function setVerificationStatus(companyId: string, value: CompanyReviewStatus): void {
+    companies.value = companies.value.map((row) => (row.company_id === companyId ? { ...row, status: value } : row))
   }
 
   return {
     // State
+    search,
+    municipality,
+    status,
+    sort,
+    page,
     companies,
+    total,
+    towns,
     isLoading,
     errorMessage,
-    sorting,
-    columnFilters,
-    pagination,
     // Actions
-    fetchCompanies,
+    loadCompanies,
+    loadTowns,
     setVerificationStatus,
   }
 })

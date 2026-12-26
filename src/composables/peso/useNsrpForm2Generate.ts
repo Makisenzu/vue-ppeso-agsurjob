@@ -25,13 +25,11 @@ export function useNsrpForm2Generate() {
 
   /** Back to where the form was opened: a company's page (?company=id), the Companies list or the employer picker */
   const backLink = computed<{ label: string; to: RouteLocationRaw }>(() => {
-    if (!isMunicipal.value) {
-      const { list, review } = getRegisteredCompanyRoutes('provincial_peso')
-      if (route.query.company) {
-        return { label: 'Back to Company', to: { name: review, params: { companyId: String(route.query.company) } } }
-      }
-      if (route.query.from === 'companies') return { label: 'Back to Registered Companies', to: { name: list } }
+    const { list, review } = getRegisteredCompanyRoutes(isMunicipal.value ? 'municipal_peso' : 'provincial_peso')
+    if (route.query.company) {
+      return { label: 'Back to Company', to: { name: review, params: { companyId: String(route.query.company) } } }
     }
+    if (route.query.from === 'companies') return { label: 'Back to Registered Companies', to: { name: list } }
     return { label: 'Back to Employers', to: { name: getNsrpForm2Routes(isMunicipal.value).list } }
   })
 

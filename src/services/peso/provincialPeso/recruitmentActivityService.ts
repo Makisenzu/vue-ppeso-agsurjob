@@ -103,19 +103,20 @@ export const recruitmentActivityService = {
   },
 
   /**
-   * Saves the agency's completed NSRP Form 2 (updating the picked establishment or registering a
-   * new one), then creates the activity. Its checklist is seeded by trigger with the NSRP Form 2
+   * Saves the agency's completed NSRP Form 2 (updating the picked establishment, using the one already
+   * registered in that town, or registering a new one), then creates the activity. Its checklist is seeded by trigger with the NSRP Form 2
    * item already ticked (migration 042), since the form was just completed.
    */
   async createActivity(payload: RecruitmentActivityFormPayload): Promise<RecruitmentActivityListItem> {
-    const establishment = payload.establishmentId
-      ? await establishmentService.updateEstablishment(payload.establishmentId, payload.establishment)
-      : await establishmentService.createEstablishment(payload.establishment)
+    const establishmentId = payload.establishmentId
+      ? (await establishmentService.updateEstablishment(payload.establishmentId, payload.establishment)).id
+      : ((await establishmentService.reuseRegistered(payload.establishment)) ??
+        (await establishmentService.createEstablishment(payload.establishment)).id)
 
     const { data, error } = await supabase
       .schema('esmdd')
       .from('recruitment_activities')
-      .insert({ ...payload.activity, establishment_id: establishment.id })
+      .insert({ ...payload.activity, establishment_id: establishmentId })
       .select('id')
       .single()
 

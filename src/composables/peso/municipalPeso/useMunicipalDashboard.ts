@@ -70,7 +70,7 @@ export function useMunicipalDashboard() {
         label: 'Companies',
         value: companies.total,
         hint: `${companies.verified.toLocaleString()} verified · ${companies.pending.toLocaleString()} pending`,
-        to: ENDORSEMENTS_ENABLED ? { name: 'municipal-peso-endorsements' } : undefined,
+        to: { name: 'municipal-peso-registered-companies' },
       },
       {
         id: 'endorsements',

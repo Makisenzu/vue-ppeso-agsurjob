@@ -285,8 +285,8 @@ export const jobFairService = {
 
   /**
    * Adds an establishment to a job fair. With `establishmentId` the picked Form 2 is updated with
-   * the form values first; without it a new establishment is created by the RPC, in the same
-   * transaction as the participant row.
+   * the form values first; without it an employer already registered in that town is used as it is, or a new
+   * establishment is created by the RPC, in the same transaction as the participant row.
    */
   async createParticipant(
     jobFairId: string,
@@ -296,11 +296,12 @@ export const jobFairService = {
     const existing = establishmentId
       ? await establishmentService.updateEstablishment(establishmentId, payload.establishment)
       : null
+    const registeredId = existing?.id ?? (await establishmentService.reuseRegistered(payload.establishment))
 
     const { data, error } = await supabase.schema('esmdd').rpc('add_job_fair_participant', {
       p_job_fair_id: jobFairId,
-      p_establishment_id: existing?.id,
-      p_establishment: existing ? undefined : payload.establishment,
+      p_establishment_id: registeredId ?? undefined,
+      p_establishment: registeredId ? undefined : payload.establishment,
       p_status: payload.status ?? undefined,
     })
 
