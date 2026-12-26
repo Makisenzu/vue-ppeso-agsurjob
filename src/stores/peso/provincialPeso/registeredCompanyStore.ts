@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import type { ColumnFiltersState, PaginationState, SortingState } from '@tanstack/vue-table'
 import { registeredCompanyService } from '@/services/peso/provincialPeso/registeredCompanyService'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import type { RegisteredCompanyListItem } from '@/types/peso/provincialPeso/registeredCompany'
@@ -11,6 +12,10 @@ export const useRegisteredCompanyStore = defineStore('pesoRegisteredCompany', ()
   const companies = ref<RegisteredCompanyListItem[]>([])
   const isLoading = ref(false)
   const errorMessage = ref<string | null>(null)
+  // Kept here so coming back from a company's review page lands on the same search, filter and page
+  const sorting = ref<SortingState>([{ id: 'created_at', desc: true }])
+  const columnFilters = ref<ColumnFiltersState>([])
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   // ─── Actions ───
   async function fetchCompanies(): Promise<void> {
@@ -38,6 +43,9 @@ export const useRegisteredCompanyStore = defineStore('pesoRegisteredCompany', ()
     companies,
     isLoading,
     errorMessage,
+    sorting,
+    columnFilters,
+    pagination,
     // Actions
     fetchCompanies,
     setVerificationStatus,

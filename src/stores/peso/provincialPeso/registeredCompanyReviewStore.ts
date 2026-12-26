@@ -9,7 +9,7 @@ import type {
   EmployerRequirementWithFiles,
   RequirementTemplate,
 } from '@/types/employer/companyRequirement'
-import type { CompanyVerification, RegisteredCompanyListItem } from '@/types/peso/provincialPeso/registeredCompany'
+import type { CompanyVerification, RegisteredCompanyProfile } from '@/types/peso/provincialPeso/registeredCompany'
 
 /**
  * Toast description after a review. Companies are notified only when their company status changes
@@ -30,58 +30,50 @@ export const useRegisteredCompanyReviewStore = defineStore('pesoRegisteredCompan
   const listStore = useRegisteredCompanyStore()
 
   // ─── State ───
-  /** The company open in the review sheet (a row of the Registered Companies list) */
-  const company = ref<RegisteredCompanyListItem | null>(null)
+  /** The company open on the review page */
+  const company = ref<RegisteredCompanyProfile | null>(null)
   const companyId = ref<string | null>(null)
   const templates = ref<RequirementTemplate[]>([])
   const submissions = ref<EmployerRequirementWithFiles[]>([])
-  const verificationRemarks = ref<string | null>(null)
   const isLoading = ref(false)
+  const errorMessage = ref<string | null>(null)
   const isSaving = ref(false)
 
   // ─── Actions ───
 
-  async function openCompany(row: RegisteredCompanyListItem): Promise<void> {
-    company.value = row
-    await loadCompany(row.id)
-  }
-
-  function closeCompany(): void {
-    company.value = null
-  }
-
-  /** Puts the company's saved status into the sheet and the list */
+  /** Puts the company's saved status into the page and the list */
   function applyVerification(id: string, verification: CompanyVerification): void {
-    verificationRemarks.value = verification.verification_remarks
     listStore.setVerificationStatus(id, verification.verification_status)
-    if (company.value?.id === id) company.value = { ...company.value, verification_status: verification.verification_status }
+    if (company.value?.id === id) company.value = { ...company.value, ...verification }
   }
 
+  /** Loads one company for its review page: the profile and the submitted documents */
   async function loadCompany(id: string): Promise<void> {
     companyId.value = id
+    company.value = null
     submissions.value = []
-    verificationRemarks.value = null
+    errorMessage.value = null
     isLoading.value = true
     try {
-      const [templateRows, submissionRows, verification] = await Promise.all([
+      const [profile, templateRows, submissionRows] = await Promise.all([
+        registeredCompanyService.fetchCompany(id),
         templates.value.length ? Promise.resolve(templates.value) : companyRequirementService.fetchTemplates(),
         companyRequirementService.fetchCompanyRequirements(id),
-        registeredCompanyService.fetchVerification(id),
       ])
-      // A newer company was opened while this one loaded
+      // Another company was opened while this one loaded
       if (companyId.value !== id) return
+      company.value = profile
       templates.value = templateRows
       submissions.value = submissionRows
-      applyVerification(id, verification)
     } catch (error: unknown) {
-      toastAlert.error('Error', errorMessageOf(error, 'Failed to load the company documents.'))
+      if (companyId.value === id) errorMessage.value = errorMessageOf(error, 'Failed to load the company.')
     } finally {
-      isLoading.value = false
+      if (companyId.value === id) isLoading.value = false
     }
   }
 
   /**
-   * Saves the review sheet in one go: the changed documents, then the company status. The company
+   * Saves the review in one go: the changed documents, then the company status. The company
    * gets one notification per change (database triggers, migration 079).
    */
   async function saveReview(review: {
@@ -123,12 +115,10 @@ export const useRegisteredCompanyReviewStore = defineStore('pesoRegisteredCompan
     companyId,
     templates,
     submissions,
-    verificationRemarks,
     isLoading,
+    errorMessage,
     isSaving,
     // Actions
-    openCompany,
-    closeCompany,
     loadCompany,
     saveReview,
   }

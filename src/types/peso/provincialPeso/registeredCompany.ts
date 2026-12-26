@@ -9,6 +9,9 @@ export interface CompanyVerification {
   verification_remarks: string | null
 }
 
+/** One company on the review page: its whole profile and Form 2 */
+export type RegisteredCompanyProfile = CompanyRow & { establishments: EstablishmentRow[] }
+
 /** The Form 2 columns the Registered Companies list shows */
 export type RegisteredCompanyEstablishment = Pick<
   EstablishmentRow,

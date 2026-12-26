@@ -70,7 +70,7 @@ const sections: AdminSidebarSection[] = [
   },
 ]
 
-const standaloneItems: AdminSidebarItem[] = [{ title: 'Companies', to: { name: 'company' }, icon: Building2 }]
+const standaloneItems: AdminSidebarItem[] = [{ title: 'Companies', to: { name: 'company' }, icon: Building2, activeFor: ['admin-company-review'] }]
 
 /** The profile menu's Account link (PesoAccount.vue) */
 const accountRoute: RouteLocationRaw = { name: 'admin-account' }

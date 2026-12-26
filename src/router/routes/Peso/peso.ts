@@ -509,9 +509,21 @@ export const pesoRoutes: RouteRecordRaw[] = [
       },
       {
         path: 'registered-companies',
-        name: 'provincial-peso-registered-companies',
-        component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanies.vue'),
-        meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Registered Companies' },
+        meta: { breadcrumb: 'Registered Companies', breadcrumbTo: { name: 'provincial-peso-registered-companies' } },
+        children: [
+          {
+            path: '',
+            name: 'provincial-peso-registered-companies',
+            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanies.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: 'provincial_peso' },
+          },
+          {
+            path: ':companyId',
+            name: 'provincial-peso-registered-companies-review',
+            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanyReview.vue'),
+            meta: { breadcrumb: 'Review', requiresAuth: true, role: 'provincial_peso' },
+          },
+        ],
       },
       // ─── Applicant Entry (nested group for breadcrumb hierarchy: Entry of Applicants > Details / New) ───
       {

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
 import { fetchAllPages } from '@/helpers/common/supabasePaging'
-import type { CompanyVerification, RegisteredCompanyListItem } from '@/types/peso/provincialPeso/registeredCompany'
+import type { CompanyVerification, RegisteredCompanyListItem, RegisteredCompanyProfile } from '@/types/peso/provincialPeso/registeredCompany'
 
 const LIST_COLUMNS = `
   id, company_name, company_email, company_contact, created_at, verification_status,
@@ -26,6 +26,20 @@ export const registeredCompanyService = {
 
     if (error) throw new Error(error.message || 'Failed to load registered companies.')
     return (data ?? []) as RegisteredCompanyListItem[]
+  },
+
+  /** One company with its whole profile and Form 2, for the review page */
+  async fetchCompany(companyId: string): Promise<RegisteredCompanyProfile> {
+    const { data, error } = await supabase
+      .schema('employers')
+      .from('companies')
+      .select('*, establishments (*)')
+      .eq('id', companyId)
+      .maybeSingle()
+
+    if (error) throw new Error(error.message || 'Failed to load the company.')
+    if (!data) throw new Error('Company not found.')
+    return data as RegisteredCompanyProfile
   },
 
   /**

@@ -1,6 +1,7 @@
-import { h, onMounted, ref } from 'vue'
+import { h, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import type { ColumnDef, ColumnFiltersState, SortingState } from '@tanstack/vue-table'
+import type { ColumnDef } from '@tanstack/vue-table'
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -8,14 +9,13 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
-import { ClipboardCheck } from '@lucide/vue'
+import { FileSearch } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/common/auth'
 import { useRegisteredCompanyStore } from '@/stores/peso/provincialPeso/registeredCompanyStore'
-import { useRegisteredCompanyReviewStore } from '@/stores/peso/provincialPeso/registeredCompanyReviewStore'
 import {
   COMPANY_STATUS_LABELS,
   getCompanyStatusLabel,
@@ -28,22 +28,22 @@ import {
   getCompanyDisplayName,
   getCompanyEstablishment,
   getCompanyLocation,
+  getRegisteredCompanyRoutes,
 } from '@/helpers/peso/provincialPeso/registeredCompanyHelper'
 import type { SwipeCard } from '@/types/common/swipeCard'
 import type { RegisteredCompanyListItem } from '@/types/peso/provincialPeso/registeredCompany'
 import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
-/** Company accounts that signed up through the system (Provincial PESO); Review opens the review sheet. */
+/** Company accounts that signed up through the system (Provincial PESO); Review opens the company's page. */
 export function useRegisteredCompanies() {
   const store = useRegisteredCompanyStore()
-  const { companies, isLoading, errorMessage } = storeToRefs(store)
+  const { companies, isLoading, errorMessage, sorting, columnFilters, pagination } = storeToRefs(store)
   const { fetchCompanies } = store
-  const reviewStore = useRegisteredCompanyReviewStore()
+  const router = useRouter()
+  const authStore = useAuthStore()
 
-  const openReview = (row: RegisteredCompanyListItem) => void reviewStore.openCompany(row)
-
-  const sorting = ref<SortingState>([{ id: 'created_at', desc: true }])
-  const columnFilters = ref<ColumnFiltersState>([])
+  const openReview = (row: RegisteredCompanyListItem) =>
+    void router.push({ name: getRegisteredCompanyRoutes(authStore.userRole).review, params: { companyId: row.id } })
 
   const sortableHeader = (label: string) =>
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
@@ -66,10 +66,9 @@ export function useRegisteredCompanies() {
   })
 
   const getRowSwipeActions = (row: RegisteredCompanyListItem): SwipeAction[] => [
-    { id: 'review', label: 'Review', icon: ClipboardCheck, onSelect: () => openReview(row) },
+    { id: 'review', label: 'Review', icon: FileSearch, onSelect: () => openReview(row) },
   ]
 
-  const authStore = useAuthStore()
   const columns: ColumnDef<RegisteredCompanyListItem>[] = [
     {
       id: 'company',
@@ -148,10 +147,17 @@ export function useRegisteredCompanies() {
       header: '',
       enableSorting: false,
       cell: ({ row }) =>
-        h(Button, { variant: 'outline', size: 'sm', onClick: () => openReview(row.original) }, () => [
-          h(ClipboardCheck, { class: 'size-4' }),
-          'Review',
-        ]),
+        h(
+          Button,
+          {
+            size: 'icon',
+            class: 'size-8 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground',
+            title: 'Review',
+            'aria-label': `Review ${getCompanyDisplayName(row.original)}`,
+            onClick: () => openReview(row.original),
+          },
+          () => h(FileSearch, { class: 'size-4' }),
+        ),
     },
   ]
 
@@ -165,13 +171,22 @@ export function useRegisteredCompanies() {
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
-    onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
+    onColumnFiltersChange: (updaterOrValue) => {
+      valueUpdater(updaterOrValue, columnFilters)
+      pagination.value = { ...pagination.value, pageIndex: 0 }
+    },
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
+    // Reloading the list keeps the open page; a new search or filter goes back to the first (above)
+    autoResetPageIndex: false,
     state: {
       get sorting() {
         return sorting.value
       },
       get columnFilters() {
         return columnFilters.value
+      },
+      get pagination() {
+        return pagination.value
       },
     },
   })

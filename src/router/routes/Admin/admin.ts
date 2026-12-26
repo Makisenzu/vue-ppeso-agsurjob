@@ -81,9 +81,21 @@ export const adminRoutes: RouteRecordRaw[] = [
       },
       {
         path: 'company',
-        name: 'company',
-        component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanies.vue'),
-        meta: { breadcrumb: 'Registered Companies' },
+        meta: { breadcrumb: 'Registered Companies', breadcrumbTo: { name: 'company' } },
+        children: [
+          {
+            path: '',
+            name: 'company',
+            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanies.vue'),
+            meta: { breadcrumb: false },
+          },
+          {
+            path: ':companyId',
+            name: 'admin-company-review',
+            component: () => import('@/components/peso/ProvincialPeso/ESMDD/RegisteredCompanies/RegisteredCompanyReview.vue'),
+            meta: { breadcrumb: 'Review' },
+          },
+        ],
       },
       {
         path: 'skill-list',

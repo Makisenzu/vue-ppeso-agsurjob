@@ -9,7 +9,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useRegisteredCompanies } from '@/composables/peso/provincialPeso/useRegisteredCompanies'
-import RegisteredCompanyReviewSheet from './RegisteredCompanyReviewSheet.vue'
 
 const {
   table,
@@ -148,7 +147,5 @@ const {
         </div>
       </div>
     </template>
-
-    <RegisteredCompanyReviewSheet />
   </div>
 </template>
