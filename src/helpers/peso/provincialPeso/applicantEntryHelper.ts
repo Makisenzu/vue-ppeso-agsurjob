@@ -136,7 +136,7 @@ export function parseEligibilities(elJson: any): EligibilityItem[] {
   if (Array.isArray(elJson)) {
     return elJson.map((item) => ({
       eligibility_title: item.eligibility_title || item.title || item.name || 'N/A',
-      rating: item.rating || item.score || 'Passed',
+      rating: item.rating || item.score || undefined,
       date_of_examination: item.date_of_examination || item.exam_date || undefined,
       place_of_examination: item.place_of_examination || item.exam_place || undefined,
       document_path: item.document_path || undefined,

@@ -81,8 +81,8 @@ const {
               <span class="font-bold text-xs sm:text-sm text-foreground">
                 {{ work.position || work.job_title || 'Position Not Specified' }}
               </span>
-              <Badge variant="outline" class="text-[11px] font-mono w-fit bg-muted">
-                {{ work.inclusive_dates || 'Dates N/A' }}
+              <Badge v-if="work.inclusive_dates && work.inclusive_dates !== 'N/A'" variant="outline" class="text-[11px] font-mono w-fit bg-muted">
+                {{ work.inclusive_dates }}
               </Badge>
             </div>
             <p class="text-xs text-muted-foreground flex items-center gap-1.5">

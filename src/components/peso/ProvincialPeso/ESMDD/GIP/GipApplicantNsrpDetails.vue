@@ -267,7 +267,7 @@ const languageSkills = ['read', 'write', 'speak', 'understand'] as const
               <li v-for="(work, idx) in applicantRecord.workExperiences" :key="idx" class="space-y-1 p-4">
                 <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
                   <p class="text-sm font-semibold">{{ work.position || work.job_title || 'Position not specified' }}</p>
-                  <span class="text-xs text-muted-foreground">{{ work.inclusive_dates || 'Dates N/A' }}</span>
+                  <span v-if="work.inclusive_dates && work.inclusive_dates !== 'N/A'" class="text-xs text-muted-foreground">{{ work.inclusive_dates }}</span>
                 </div>
                 <p class="text-sm text-muted-foreground">{{ work.company_name }}</p>
                 <p v-if="work.monthly_salary || work.status_of_appointment" class="text-xs text-muted-foreground">
@@ -317,7 +317,7 @@ const languageSkills = ['read', 'write', 'speak', 'understand'] as const
               <li v-for="(el, idx) in applicantRecord.eligibilities" :key="idx" class="space-y-1 p-4">
                 <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
                   <p class="text-sm font-semibold">{{ el.eligibility_title }}</p>
-                  <span class="text-xs text-muted-foreground">Rating: <span class="font-medium text-foreground">{{ el.rating }}</span></span>
+                  <span v-if="el.rating" class="text-xs text-muted-foreground">Rating: <span class="font-medium text-foreground">{{ el.rating }}</span></span>
                 </div>
                 <p v-if="el.date_of_examination || el.place_of_examination" class="text-xs text-muted-foreground">
                   <template v-if="el.date_of_examination">Exam date: <span class="font-medium text-foreground">{{ formatDateDisplay(el.date_of_examination) }}</span></template>

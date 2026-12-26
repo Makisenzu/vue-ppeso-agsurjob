@@ -87,7 +87,7 @@ const {
               <span class="font-bold text-xs sm:text-sm text-foreground">
                 {{ el.eligibility_title }}
               </span>
-              <Badge variant="outline" class="text-[10px] font-mono bg-primary/10 text-primary border-primary/20 w-fit">
+              <Badge v-if="el.rating" variant="outline" class="text-[10px] font-mono bg-primary/10 text-primary border-primary/20 w-fit">
                 Rating: {{ el.rating }}
               </Badge>
             </div>
