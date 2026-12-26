@@ -5,6 +5,8 @@ import { useCompanyProfileStore } from '@/stores/employer/companyProfileStore'
 import { mediaService } from '@/services/common/mediaService'
 import { fetchCompanyProfileByProfileId } from '@/services/employer/companyProfileService'
 import {
+  buildCompanyContactRows,
+  buildCompanyDetailRows,
   formatVerificationStatus,
   getVerificationBadgeVariant,
   formatEmployeeCount,
@@ -136,38 +138,10 @@ export function useCompanyProfile() {
   )
 
   /** Rows of the Company Details card: the employer half of Form 2 plus the company-only fields */
-  const companyDetails = computed(() => {
-    const form2 = establishment.value
-    const employerType = form2?.employer_category === 'Public' ? form2?.public_employer_type : form2?.private_employer_type
-    return [
-      { label: 'Business name', value: form2?.business_name ?? displayCompanyName.value },
-      { label: 'Trade name', value: form2?.trade_name ?? '' },
-      { label: 'Acronym', value: form2?.acronym ?? '' },
-      { label: 'TIN', value: form2?.tin ?? '' },
-      { label: 'Employer category', value: [form2?.employer_category, employerType].filter(Boolean).join(' · ') },
-      { label: 'Total workforce', value: form2?.total_workforce ?? '' },
-      { label: 'Line of industry', value: form2?.industry_line ?? employer.value?.industry ?? '' },
-      { label: 'Owner / President', value: form2?.owner_president_name ?? '' },
-      { label: 'Business type', value: employer.value?.business_type ?? '' },
-      { label: 'Registration number', value: employer.value?.registration_number ?? '' },
-    ]
-  })
+  const companyDetails = computed(() => buildCompanyDetailRows(employer.value, establishment.value))
 
   /** Rows of the Contact & Address card: the contact and address half of Form 2 */
-  const contactDetails = computed(() => {
-    const form2 = establishment.value
-    return [
-      { label: 'Contact person', value: form2?.contact_person_name ?? '' },
-      { label: 'Position', value: form2?.contact_person_position ?? '' },
-      { label: 'Email address', value: form2?.email_address ?? employer.value?.company_email ?? '' },
-      { label: 'Mobile number', value: form2?.mobile_number ?? '' },
-      { label: 'Telephone number', value: form2?.telephone_number ?? '' },
-      { label: 'Fax number', value: form2?.fax_number ?? '' },
-      { label: 'Address', value: employer.value?.company_address ?? '' },
-      { label: 'Office', value: form2 ? (form2.is_main_office ? 'Main office' : 'Branch') : '' },
-      { label: 'Website', value: displayWebsite.value },
-    ]
-  })
+  const contactDetails = computed(() => buildCompanyContactRows(employer.value, establishment.value))
 
   // ─── Data fetching ───
 

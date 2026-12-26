@@ -1,4 +1,5 @@
-import type { CompanyMediaFields, VerificationStatus } from '@/types/employer/companyProfile'
+import type { CompanyMediaFields, EmployerRecord, VerificationStatus } from '@/types/employer/companyProfile'
+import type { EstablishmentRow } from '@/types/common/establishment'
 import type { BadgeVariants } from '@/components/ui/badge'
 
 /**
@@ -74,4 +75,45 @@ export function getNameInitials(name: string | null | undefined): string {
   const words = (name ?? '').trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) return '?'
   return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : '')).toUpperCase()
+}
+
+/** A labelled value of the company profile */
+export interface CompanyProfileRow {
+  label: string
+  value: string
+}
+
+type CompanyInput = EmployerRecord | null | undefined
+type Form2Input = EstablishmentRow | null | undefined
+
+/** The employer half of Form 2 plus the company-only fields (company's own profile and the PESO review page) */
+export function buildCompanyDetailRows(company: CompanyInput, form2: Form2Input): CompanyProfileRow[] {
+  const employerType = form2?.employer_category === 'Public' ? form2?.public_employer_type : form2?.private_employer_type
+  return [
+    { label: 'Business name', value: form2?.business_name ?? formatCompanyField(company?.company_name, 'Unnamed Company') },
+    { label: 'Trade name', value: form2?.trade_name ?? '' },
+    { label: 'Acronym', value: form2?.acronym ?? '' },
+    { label: 'TIN', value: form2?.tin ?? '' },
+    { label: 'Employer category', value: [form2?.employer_category, employerType].filter(Boolean).join(' · ') },
+    { label: 'Total workforce', value: form2?.total_workforce ?? '' },
+    { label: 'Line of industry', value: form2?.industry_line ?? company?.industry ?? '' },
+    { label: 'Owner / President', value: form2?.owner_president_name ?? '' },
+    { label: 'Business type', value: company?.business_type ?? '' },
+    { label: 'Registration number', value: company?.registration_number ?? '' },
+  ]
+}
+
+/** The contact and address half of Form 2 */
+export function buildCompanyContactRows(company: CompanyInput, form2: Form2Input): CompanyProfileRow[] {
+  return [
+    { label: 'Contact person', value: form2?.contact_person_name ?? '' },
+    { label: 'Position', value: form2?.contact_person_position ?? '' },
+    { label: 'Email address', value: form2?.email_address ?? company?.company_email ?? '' },
+    { label: 'Mobile number', value: form2?.mobile_number ?? '' },
+    { label: 'Telephone number', value: form2?.telephone_number ?? '' },
+    { label: 'Fax number', value: form2?.fax_number ?? '' },
+    { label: 'Address', value: company?.company_address ?? '' },
+    { label: 'Office', value: form2 ? (form2.is_main_office ? 'Main office' : 'Branch') : '' },
+    { label: 'Website', value: company?.website?.trim() ?? '' },
+  ]
 }
