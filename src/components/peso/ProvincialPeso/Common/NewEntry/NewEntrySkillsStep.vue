@@ -3,7 +3,7 @@
 import ReferencePicker from '@/components/ReferencePicker.vue'
 import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FileCheck, Languages, Plus, Trash2 } from '@lucide/vue'
@@ -37,9 +37,6 @@ const {
       <CardTitle class="text-base font-semibold flex items-center gap-2">
         <span>Step 5: Eligibilities, Skills & Language Proficiencies</span>
       </CardTitle>
-      <CardDescription class="text-xs">
-        Eligibilities, skills and languages.
-      </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-6 text-xs">
       <!-- Eligibilities Section -->

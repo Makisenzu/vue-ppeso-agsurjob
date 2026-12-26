@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import CustomBreadcrumbs from '@/components/CustomBreadcrumbs.vue'
 import ProfileSidebar from '@/components/applicant/Profile/ProfileSidebar.vue'
 import { useEmployerAccount } from '@/composables/employer/useEmployerAccount'
@@ -56,7 +56,6 @@ const {
         <Card>
           <CardHeader>
             <CardTitle>Account Details</CardTitle>
-            <CardDescription>Your personal sign-in account. Use Edit Profile to change these details.</CardDescription>
           </CardHeader>
           <CardContent>
             <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -71,7 +70,6 @@ const {
         <Card>
           <CardHeader>
             <CardTitle>Company</CardTitle>
-            <CardDescription>The establishment this account manages.</CardDescription>
           </CardHeader>
           <CardContent class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0 space-y-1">

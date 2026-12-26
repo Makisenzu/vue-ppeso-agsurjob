@@ -88,9 +88,6 @@ const {
 
     <div class="space-y-1">
       <h1 class="text-2xl font-bold tracking-tight text-pretty sm:text-3xl">Skill List</h1>
-      <p class="max-w-prose text-sm text-pretty text-muted-foreground">
-        The skills employers and applicants pick from.
-      </p>
     </div>
 
     <!-- Coverage: the share of typed skills that match the list -->

@@ -63,7 +63,6 @@ const {
 
     <header class="space-y-1">
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ isEditMode ? 'Edit Hire' : 'Record Hire' }}</h1>
-      <p class="text-sm text-muted-foreground">Employer, vacancy and who was hired.</p>
     </header>
 
     <div v-if="isLoading && (isEditMode || participantOptions.length === 0)" class="space-y-4">

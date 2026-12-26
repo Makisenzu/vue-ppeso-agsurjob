@@ -3,7 +3,7 @@ import { Copy, ExternalLink, Inbox, Link2, Loader2, Plus, Power, PowerOff, Refre
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -45,13 +45,6 @@ const {
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ isCompany ? 'Company Links' : 'Registration Links' }}</h1>
-        <p v-if="isCompany" class="text-sm text-muted-foreground">
-          Companies choose: send the form only, which waits here until you accept it, or create an account.
-        </p>
-        <p v-else class="text-sm text-muted-foreground">
-          Jobseekers without an account register through a link. Their forms wait here until you accept them into
-          the registry.
-        </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" class="cursor-pointer" @click="viewForms()">
@@ -122,7 +115,6 @@ const {
                   <EmptyHeader>
                     <EmptyMedia variant="icon"><Link2 /></EmptyMedia>
                     <EmptyTitle>No links yet</EmptyTitle>
-                    <EmptyDescription>Create one above, then share it by text or chat.</EmptyDescription>
                   </EmptyHeader>
                 </Empty>
               </TableCell>

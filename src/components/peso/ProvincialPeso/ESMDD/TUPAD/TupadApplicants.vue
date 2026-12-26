@@ -88,9 +88,6 @@ const { pesoRoute, isMunicipal } = usePesoScope()
           </AppLink>
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">TUPAD Applicants</h1>
-        <p class="text-sm text-muted-foreground">
-          Review applicants, then add them to a batch.
-        </p>
       </div>
       <Button variant="outline" as-child>
         <AppLink :to="{ name: 'provincial-peso-entry' }">Entry of Applicants</AppLink>

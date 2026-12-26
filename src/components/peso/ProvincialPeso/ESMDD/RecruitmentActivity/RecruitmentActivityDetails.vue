@@ -43,7 +43,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import JobVacancyFields from '@/components/JobVacancyFields.vue'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { getVacancyStatusBadgeClass } from '@/helpers/peso/provincialPeso/jobFairHelper'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
@@ -398,7 +398,6 @@ const {
                 <BriefcaseBusiness />
               </EmptyMedia>
               <EmptyTitle>No vacancy yet</EmptyTitle>
-              <EmptyDescription>Add the positions being recruited.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button size="sm" @click="openCreateVacancyDialog">

@@ -4,7 +4,7 @@ import ReferencePicker from '@/components/ReferencePicker.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { MapPin, Plus, X } from '@lucide/vue'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
@@ -56,9 +56,6 @@ const {
       <CardTitle class="text-base font-semibold flex items-center gap-2">
         <span>Step 1: Personal Information & Permanent Address</span>
       </CardTitle>
-      <CardDescription class="text-xs">
-        Name, birth and address.
-      </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-5 text-xs">
       <!-- Full Name Section (NSRP Standard: Surname, First Name, Middle Name, Suffix) -->

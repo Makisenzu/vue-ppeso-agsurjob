@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CircleAlert, FileText, FolderUp } from '@lucide/vue'
 import { Card, CardContent } from '@/components/ui/card'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import SwipeRow from '@/components/SwipeRow.vue'
 import { useCompanyDocuments } from '@/composables/employer/useCompanyDocuments'
 import CompanyDocumentStepper from './CompanyDocumentStepper.vue'
@@ -78,7 +78,6 @@ const { steps, isLoading, uploadedFiles, hasUploads, companyRemarks, getSwipeAct
         </EmptyMedia>
       </EmptyHeader>
       <EmptyTitle>No requirements uploaded yet</EmptyTitle>
-      <EmptyDescription>Get started by uploading your required documents.</EmptyDescription>
       <EmptyContent>
         <CompanyDocsUpload />
       </EmptyContent>

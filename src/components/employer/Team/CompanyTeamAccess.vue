@@ -65,7 +65,6 @@ const {
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Team</h1>
-        <p class="text-sm text-muted-foreground">People who sign in to work for your company.</p>
       </div>
       <Button @click="openInvite">
         <UserPlus class="size-4" />

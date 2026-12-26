@@ -23,7 +23,7 @@ const { isAddOfferOpen, isSubmitting, postingOptions, onOpenChange, submit, maxO
       <form class="grid gap-6" @submit="submit">
         <DialogHeader>
           <DialogTitle>Add vacancy</DialogTitle>
-          <DialogDescription>Offer one of your open job postings at this job fair.</DialogDescription>
+          <DialogDescription class="sr-only">Offer one of your open job postings at this job fair.</DialogDescription>
         </DialogHeader>
 
         <FormField v-slot="{ componentField }" name="postingId">

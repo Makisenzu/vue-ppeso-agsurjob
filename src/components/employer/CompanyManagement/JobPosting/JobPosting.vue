@@ -64,7 +64,6 @@ const {
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Job Posting</h1>
-        <p class="text-sm text-muted-foreground">Post openings and keep their status up to date.</p>
       </div>
       <Button class="h-10 w-full sm:h-9 sm:w-auto" :disabled="!isCompanyVerified" @click="openCreate">
         <Plus class="size-4" />

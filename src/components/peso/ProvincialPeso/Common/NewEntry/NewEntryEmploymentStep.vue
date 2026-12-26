@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // ApplicantNewEntry.vue — step 2: DOLE status and beneficiary classifications
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
@@ -36,9 +36,6 @@ const {
       <CardTitle class="text-base font-semibold flex items-center gap-2">
         <span>Step 2: DOLE Status & Beneficiary Classifications</span>
       </CardTitle>
-      <CardDescription class="text-xs">
-        Employment, 4Ps, disability and OFW status.
-      </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-5 text-xs">
       <!-- Employment Disposition -->

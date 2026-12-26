@@ -92,7 +92,6 @@ const {
   canDelete,
   canDeleteApplicant,
   isMunicipal,
-  municipality,
 } = useApplicantEntry()
 </script>
 
@@ -105,9 +104,6 @@ const {
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
           Applicant Registry
         </h1>
-        <p class="text-sm text-muted-foreground">
-          {{ isMunicipal ? `Jobseekers of ${municipality || 'your municipality'} and everyone your office served.` : 'All registered jobseekers across Agusan del Sur.' }}
-        </p>
       </div>
 
       <!-- Quick Action Buttons -->
@@ -432,7 +428,7 @@ const {
                   <TableCell colspan="7" class="h-44 text-center text-muted-foreground">
                     <div class="flex flex-col items-center justify-center gap-2 py-6">
                       <Loader2 class="h-8 w-8 animate-spin text-primary" />
-                      <p class="text-xs text-muted-foreground">Loading applicants from applicants.applicants...</p>
+                      <p class="text-xs text-muted-foreground">Loading applicants...</p>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -539,12 +535,6 @@ const {
                     <p class="text-sm font-semibold text-foreground">
                       {{ statsSummary.total === 0 ? 'No applicants registered yet' : 'No matching applicant records' }}
                     </p>
-                    <p class="text-xs text-muted-foreground max-w-sm">
-                      {{ statsSummary.total === 0
-                        ? 'Applicant records will appear here as they sign up and complete their DOLE NSRP profiles.'
-                        : 'Try adjusting your search query or filter selections.'
-                      }}
-                    </p>
                     <Button
                       v-if="statsSummary.total > 0"
                       size="sm"
@@ -619,7 +609,7 @@ const {
             </div>
             <div>
               <DialogTitle class="text-base font-semibold">Delete Applicant</DialogTitle>
-              <DialogDescription class="text-xs text-muted-foreground mt-0.5">
+              <DialogDescription class="sr-only">
                 Remove this record from the registry.
               </DialogDescription>
             </div>

@@ -53,9 +53,6 @@ const {
 
     <header class="space-y-1">
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ isEditMode ? 'Edit Attendee' : 'Add Attendee' }}</h1>
-      <p class="text-sm text-muted-foreground">
-        {{ isEditMode ? 'Update this applicant’s attendance.' : 'Pick an applicant who attended.' }}
-      </p>
     </header>
 
     <div v-if="isEditMode && isLoading" class="space-y-4">

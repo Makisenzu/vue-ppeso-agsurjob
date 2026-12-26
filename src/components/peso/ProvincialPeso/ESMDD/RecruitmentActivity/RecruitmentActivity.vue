@@ -79,9 +79,6 @@ const {
     <!-- Header -->
     <div>
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Recruitment Activities</h1>
-      <p class="text-sm text-muted-foreground">
-        LRA and SRA activities, requirements and job orders.
-      </p>
     </div>
 
     <!-- Toolbar -->

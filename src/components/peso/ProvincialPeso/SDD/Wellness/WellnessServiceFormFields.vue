@@ -142,9 +142,6 @@ const {
     <section class="grid gap-4">
       <div class="space-y-1">
         <h2 class="text-base font-semibold">Location</h2>
-        <p class="text-sm text-muted-foreground">
-          Where it is held, and its pin on the map.
-        </p>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-3">

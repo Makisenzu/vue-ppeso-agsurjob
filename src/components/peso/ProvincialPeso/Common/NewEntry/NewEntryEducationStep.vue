@@ -3,7 +3,7 @@
 import ReferencePicker from '@/components/ReferencePicker.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Plus, Trash2 } from '@lucide/vue'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
@@ -29,9 +29,6 @@ const {
           <CardTitle class="text-base font-semibold flex items-center gap-2">
             <span>Step 3: Educational Background</span>
           </CardTitle>
-          <CardDescription class="text-xs">
-            Schools attended, by level.
-          </CardDescription>
         </div>
         <Button size="sm" variant="outline" class="h-8 text-xs gap-1.5 cursor-pointer" @click="addEducationRow">
           <Plus class="h-3.5 w-3.5" />

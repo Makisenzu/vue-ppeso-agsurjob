@@ -44,7 +44,6 @@ const {
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Directory</h1>
-        <p class="text-sm text-muted-foreground">Applicants and companies, with their submitted files.</p>
       </div>
       <Button variant="outline" size="sm" class="cursor-pointer self-start sm:self-auto" :disabled="isLoading" @click="refresh">
         <RefreshCw :class="['size-4 shrink-0', isLoading && 'animate-spin']" />

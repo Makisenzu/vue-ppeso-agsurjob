@@ -49,9 +49,6 @@ const {
         <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {{ isEditMode ? 'Edit SPES Applicant' : 'Add SPES Applicant' }}
         </h1>
-        <p class="text-sm text-muted-foreground">
-          Encode a student's SPES form.
-        </p>
       </div>
       <div class="flex items-center gap-2 self-start sm:self-auto">
         <Badge v-if="applicantStatus" variant="outline" :class="getSpesApplicantStatusBadgeClass(applicantStatus)">

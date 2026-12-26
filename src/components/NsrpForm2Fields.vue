@@ -210,7 +210,7 @@ const textFields = {
         <FormItem class="flex flex-row items-center justify-between gap-4 rounded-md border p-3">
           <div class="space-y-0.5">
             <FormLabel>Main Office</FormLabel>
-            <FormDescription>Turn off if this is a branch office.</FormDescription>
+            <FormDescription>Off for a branch.</FormDescription>
           </div>
           <FormControl>
             <Switch :model-value="value" :disabled="disabled" @update:model-value="handleChange" />

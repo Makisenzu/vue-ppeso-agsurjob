@@ -182,15 +182,8 @@ export function usePesoEndorsements() {
       : []),
   ]
 
-  const subtitle = computed(() =>
-    isMunicipal.value
-      ? 'Jobseekers and companies endorsed to PPESO.'
-      : 'Endorsements from Municipal PESOs to review.',
-  )
-
   return {
     isMunicipal,
-    subtitle,
     rows,
     isLoading,
     loadError,

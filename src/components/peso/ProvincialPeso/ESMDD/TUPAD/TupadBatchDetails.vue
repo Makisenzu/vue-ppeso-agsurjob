@@ -31,7 +31,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import TupadBatchDialog from '@/components/peso/ProvincialPeso/ESMDD/TUPAD/TupadBatchDialog.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useTupadBatchDetails } from '@/composables/peso/provincialPeso/useTupadBatchDetails'
@@ -195,7 +195,6 @@ const { pesoRoute } = usePesoScope()
             <Users />
           </EmptyMedia>
           <EmptyTitle>No beneficiaries in this batch yet</EmptyTitle>
-          <EmptyDescription>Add applicants as beneficiaries.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button :disabled="!canAddApplicants" @click="openAddApplicants">

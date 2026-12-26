@@ -3,7 +3,7 @@
 import ReferencePicker from '@/components/ReferencePicker.vue'
 import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Award, Briefcase, Plus, Trash2 } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
@@ -29,9 +29,6 @@ const {
       <CardTitle class="text-base font-semibold flex items-center gap-2">
         <span>Step 4: Work Experience & Technical / Vocational Trainings</span>
       </CardTitle>
-      <CardDescription class="text-xs">
-        Work history and trainings.
-      </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-6 text-xs">
       <!-- Work Experience Section -->

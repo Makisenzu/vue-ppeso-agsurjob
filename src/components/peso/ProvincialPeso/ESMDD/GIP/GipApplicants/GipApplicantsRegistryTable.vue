@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -230,7 +230,6 @@ const { isTownOffice } = useTownScope()
           <Empty class="py-10">
             <EmptyHeader>
               <EmptyTitle>No matching applicants</EmptyTitle>
-              <EmptyDescription>Try another search or filter.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button size="sm" variant="outline" class="cursor-pointer" @click="resetFilters">
@@ -540,9 +539,6 @@ const { isTownOffice } = useTownScope()
                 <Empty class="py-10">
                   <EmptyHeader>
                     <EmptyTitle>No matching applicants</EmptyTitle>
-                    <EmptyDescription>
-                      Try another search or filter.
-                    </EmptyDescription>
                   </EmptyHeader>
                   <EmptyContent>
                     <Button size="sm" variant="outline" class="cursor-pointer" @click="resetFilters">

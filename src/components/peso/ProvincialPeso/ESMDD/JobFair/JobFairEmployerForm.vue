@@ -44,8 +44,8 @@ const {
 
     <header class="space-y-1">
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ isEditMode ? 'Edit Employer' : 'Add Employer' }}</h1>
-      <p class="text-sm text-muted-foreground">
-        {{ isEditMode ? 'Changes apply wherever it is listed.' : 'Pick or register an establishment.' }}
+      <p v-if="isEditMode" class="text-sm text-muted-foreground">
+        Changes apply wherever it is listed.
       </p>
     </header>
 

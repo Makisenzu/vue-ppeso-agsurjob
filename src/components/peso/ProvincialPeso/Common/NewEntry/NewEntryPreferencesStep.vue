@@ -2,7 +2,7 @@
 // ApplicantNewEntry.vue — step 6: job preferences and evaluation assessment
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { FileText, Plus, X } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
@@ -44,9 +44,6 @@ const {
       <CardTitle class="text-base font-semibold flex items-center gap-2">
         <span>{{ isPublicForm ? 'Step 6: Job Preferences' : 'Step 6: Job Preferences & PESO Assessment Evaluation' }}</span>
       </CardTitle>
-      <CardDescription v-if="!isPublicForm" class="text-xs">
-        Preferred jobs, locations and programs.
-      </CardDescription>
     </CardHeader>
     <CardContent class="p-5 space-y-6 text-xs">
       <!-- Preferred Occupations -->

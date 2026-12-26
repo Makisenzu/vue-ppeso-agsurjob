@@ -4,7 +4,7 @@ import SearchSelect from '@/components/SearchSelect.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -101,7 +101,6 @@ const {
                   <EmptyHeader>
                     <EmptyMedia variant="icon"><Inbox /></EmptyMedia>
                     <EmptyTitle>No forms</EmptyTitle>
-                    <EmptyDescription v-if="search || status !== 'all' || linkId !== 'all'">Try another search or filter.</EmptyDescription>
                   </EmptyHeader>
                 </Empty>
               </TableCell>

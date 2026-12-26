@@ -219,9 +219,6 @@ const {
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-2xl space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Special Program for Employment of Students</h1>
-        <p class="text-sm text-muted-foreground">
-          SPES Monitoring and Evaluation.
-        </p>
       </div>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <SearchSelect
@@ -367,9 +364,6 @@ const {
     <Card>
       <CardHeader>
         <CardTitle class="text-base">SPES {{ selectedYear }} Appointments</CardTitle>
-        <CardDescription>
-          SPES beneficiaries, {{ selectedYear }}.
-        </CardDescription>
       </CardHeader>
       <CardContent class="space-y-4">
         <!-- Toolbar -->

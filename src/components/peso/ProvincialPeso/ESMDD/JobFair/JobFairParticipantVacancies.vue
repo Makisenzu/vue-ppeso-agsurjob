@@ -17,7 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useParticipantVacancies } from '@/composables/peso/provincialPeso/useParticipantVacancies'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
@@ -158,7 +158,6 @@ const { pesoRoute } = usePesoScope()
             <Briefcase />
           </EmptyMedia>
           <EmptyTitle>No vacancies yet</EmptyTitle>
-          <EmptyDescription>No vacancies yet.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button v-if="canManageJobFair" @click="openAddVacancy">

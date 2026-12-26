@@ -196,7 +196,6 @@ const { isDoleOnly } = useGipFunding()
       <Card class="min-w-0 lg:col-span-3">
         <CardHeader>
           <CardTitle class="text-base">Decision</CardTitle>
-          <CardDescription>Renew for another term, or conclude.</CardDescription>
         </CardHeader>
         <CardContent class="grid min-w-0 grid-cols-1 gap-6">
           <div class="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist">

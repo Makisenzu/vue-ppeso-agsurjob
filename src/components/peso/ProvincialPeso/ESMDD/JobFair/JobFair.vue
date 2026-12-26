@@ -98,9 +98,6 @@ function onAttachmentDrop(event: DragEvent) {
     <!-- Header -->
     <div>
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Job Fairs</h1>
-      <p class="text-sm text-muted-foreground">
-        Job fair events.
-      </p>
     </div>
 
     <!-- Toolbar -->
@@ -236,7 +233,7 @@ function onAttachmentDrop(event: DragEvent) {
     <SheetContent class="flex h-full flex-col p-0 sm:max-w-xl">
       <SheetHeader class="shrink-0 px-6 pt-6 pb-2">
         <SheetTitle>{{ isEditMode ? 'Edit Job Fair' : 'Add Job Fair' }}</SheetTitle>
-        <SheetDescription>
+        <SheetDescription class="sr-only">
           {{ isEditMode ? 'Edit the job fair.' : 'New job fair.' }}
         </SheetDescription>
       </SheetHeader>

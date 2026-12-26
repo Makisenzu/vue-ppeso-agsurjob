@@ -7,7 +7,7 @@ import GipAccomplishmentActivities from '@/components/GipAccomplishmentActivitie
 import SearchSelect from '@/components/SearchSelect.vue'
 import SwipeCardList from '@/components/SwipeCardList.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
@@ -85,7 +85,6 @@ const {
         Accomplishments
         <Badge v-if="pendingCount > 0" variant="outline" :class="badgeClass.Submitted">{{ pendingCount }} to review</Badge>
       </CardTitle>
-      <CardDescription>The intern's reports by term.</CardDescription>
       <CardAction>
         <Button variant="ghost" size="icon-sm" class="cursor-pointer" aria-label="Refresh reports" title="Refresh" :disabled="isLoading" @click="reload">
           <RefreshCw :class="['size-4', isLoading && 'animate-spin']" />

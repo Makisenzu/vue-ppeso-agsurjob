@@ -77,7 +77,7 @@ const {
             </li>
           </ul>
           <div v-if="canAddAnyway" class="flex flex-wrap items-center gap-2">
-            <p>Same TIN in another town. Is this a separate branch?</p>
+            <p>Is this a separate branch?</p>
             <Button type="button" size="sm" variant="outline" :disabled="isSubmitting" @click="addAnyway">Add as New Company</Button>
           </div>
         </AlertDescription>

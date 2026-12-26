@@ -131,7 +131,6 @@ const {
     <!-- Best matches: the jobseekers who meet the most of the vacancy's required skills -->
     <section class="border-t px-4 py-3" aria-labelledby="vacancy-matches-title">
       <h3 id="vacancy-matches-title" class="text-sm font-semibold">Top 3 matches</h3>
-      <p class="text-xs text-muted-foreground">Jobseekers with the most required skills.</p>
 
       <Alert v-if="matchesError" variant="destructive" class="mt-3">
         <AlertCircle />

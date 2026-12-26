@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -52,7 +52,6 @@ const {
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex flex-col gap-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Privacy Requests</h1>
-        <p class="text-sm text-muted-foreground">Data subject requests under the Data Privacy Act.</p>
       </div>
       <SearchSelect
         :model-value="statusFilter"
@@ -70,7 +69,6 @@ const {
     <Empty v-else-if="!rows.length" class="border">
       <EmptyHeader>
         <EmptyTitle>No requests</EmptyTitle>
-        <EmptyDescription>Requests from applicants and employers appear here.</EmptyDescription>
       </EmptyHeader>
     </Empty>
 

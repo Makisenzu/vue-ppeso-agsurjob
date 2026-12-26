@@ -95,7 +95,7 @@ const {
 // A Municipal PESO's interns are all DOLE-funded: no program to show or pick (migration 156)
 const { isDoleOnly } = useGipFunding()
 // A Municipal PESO's GIP is one town: name it, no municipality columns or filters
-const { isTownOffice, areaLabel } = useTownScope()
+const { isTownOffice } = useTownScope()
 
 // The section components (GipApplicants/*.vue) read and edit the same state
 provideGipApplicantsPage(page)
@@ -216,7 +216,6 @@ const {
           Back to Dashboard
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">GIP Applicant Registry</h1>
-        <p class="text-sm text-muted-foreground">GIP applicants across {{ areaLabel }}.</p>
       </div>
 
       <!-- Quick Status Filter -->

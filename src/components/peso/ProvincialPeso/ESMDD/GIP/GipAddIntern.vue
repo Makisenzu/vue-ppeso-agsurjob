@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import {
   Table,
   TableBody,
@@ -386,9 +386,6 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
                   <Empty class="py-10">
                     <EmptyHeader>
                       <EmptyTitle>No candidates match your criteria</EmptyTitle>
-                      <EmptyDescription>
-                        Try another search or filter.
-                      </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
                       <Button variant="outline" size="sm" class="cursor-pointer" @click="clearFilters">
@@ -516,9 +513,6 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
       <Card>
         <CardHeader>
           <CardTitle class="text-base">Deployment Parameters</CardTitle>
-          <CardDescription>
-            Station, stipend and period.
-          </CardDescription>
         </CardHeader>
         <CardContent class="grid gap-6">
           <!-- Program (Provincial PESO only: a Municipal PESO's interns are DOLE) -->

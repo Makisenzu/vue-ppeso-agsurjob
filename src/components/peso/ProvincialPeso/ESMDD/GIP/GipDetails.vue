@@ -30,7 +30,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 // import { ChartContainer } from '@/components/ui/chart'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import {
   Table,
   TableBody,
@@ -202,9 +202,6 @@ const programTabs = [
           Back to Dashboard
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">GIP Tracker</h1>
-        <p class="text-sm text-muted-foreground">
-          Interns and their appointments.
-        </p>
       </div>
 
       <!-- Program Filter -->
@@ -436,7 +433,6 @@ const programTabs = [
             <Empty class="py-10">
               <EmptyHeader>
                 <EmptyTitle>No matching interns</EmptyTitle>
-                <EmptyDescription>Try another search or filter.</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
                 <Button size="sm" variant="outline" class="cursor-pointer" @click="resetFilters">
@@ -616,9 +612,6 @@ const programTabs = [
                   <Empty class="py-10">
                     <EmptyHeader>
                       <EmptyTitle>No matching interns</EmptyTitle>
-                      <EmptyDescription>
-                        Try another search or filter.
-                      </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
                       <Button size="sm" variant="outline" class="cursor-pointer" @click="resetFilters">

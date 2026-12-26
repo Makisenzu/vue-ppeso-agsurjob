@@ -66,9 +66,6 @@ const {
         <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl mt-1">
           Register New Jobseeker
         </h1>
-        <p class="text-xs sm:text-sm text-muted-foreground">
-          The applicant's NSRP profile.
-        </p>
       </div>
 
       <!-- Action Buttons in Header -->

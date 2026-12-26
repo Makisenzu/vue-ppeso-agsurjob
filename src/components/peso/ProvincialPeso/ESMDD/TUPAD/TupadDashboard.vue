@@ -47,9 +47,6 @@ const {
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-2xl space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">TUPAD</h1>
-        <p class="text-sm text-muted-foreground">
-          Batches and beneficiaries.
-        </p>
       </div>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <Button variant="outline" @click="openApplicants">View Applicants</Button>
@@ -73,7 +70,6 @@ const {
         <CardHeader>
           <CardDescription>Batches</CardDescription>
           <CardTitle class="text-3xl font-semibold tabular-nums">{{ stats.batches }}</CardTitle>
-          <p class="text-xs text-muted-foreground">all EDL numbers</p>
         </CardHeader>
       </Card>
       <Card>
@@ -87,7 +83,6 @@ const {
         <CardHeader>
           <CardDescription>Beneficiaries</CardDescription>
           <CardTitle class="text-3xl font-semibold tabular-nums">{{ stats.engaged }}</CardTitle>
-          <p class="text-xs text-muted-foreground">across all batches</p>
         </CardHeader>
       </Card>
     </div>

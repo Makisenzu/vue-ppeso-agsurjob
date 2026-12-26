@@ -13,7 +13,6 @@ const { rows: sectionRows, openSection, getSectionCard, getSectionSwipeActions }
     <!-- Header -->
     <div>
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Site Contents</h1>
-      <p class="text-sm text-muted-foreground">Photos and banners of the public pages.</p>
     </div>
 
     <!-- Overview: one row per section; Manage opens its editor page.

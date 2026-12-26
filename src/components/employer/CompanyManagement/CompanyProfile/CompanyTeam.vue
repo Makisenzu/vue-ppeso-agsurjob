@@ -2,7 +2,7 @@
 import { ImagePlus, Loader2, Pencil, Plus, Trash2, Users } from '@lucide/vue'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
@@ -48,7 +48,6 @@ const {
   <Card>
     <CardHeader>
       <CardTitle>Team Members</CardTitle>
-      <CardDescription>The people applicants will work with.</CardDescription>
       <CardAction>
         <Button variant="outline" size="sm" :disabled="isLoading" @click="openDialog()">
           <Plus class="size-3.5" />

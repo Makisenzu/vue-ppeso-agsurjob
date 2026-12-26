@@ -8,8 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
   Empty,
-  EmptyContent,
-  EmptyDescription,
+  EmptyContent, 
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
@@ -48,7 +47,6 @@ const { search, groups, noMatches, reportRoute, isGroupOpen, setGroupOpen, perio
           <Search />
         </EmptyMedia>
         <EmptyTitle>No matching reports</EmptyTitle>
-        <EmptyDescription>Try another search.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline" class="cursor-pointer" @click="search = ''">Clear search</Button>

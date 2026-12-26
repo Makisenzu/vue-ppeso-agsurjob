@@ -71,7 +71,7 @@ const CHOICE =
             <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><FileText class="size-5" /></span>
             <span class="min-w-0 flex-1">
               <span class="block font-semibold">Fill in the form only</span>
-              <span class="block text-sm text-muted-foreground">No account. PESO posts your job openings for you.</span>
+              <span class="block text-sm text-muted-foreground">PESO posts your job openings.</span>
             </span>
             <ChevronRight class="size-5 shrink-0 text-muted-foreground" />
           </button>
@@ -79,7 +79,7 @@ const CHOICE =
             <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><UserPlus class="size-5" /></span>
             <span class="min-w-0 flex-1">
               <span class="block font-semibold">Create a company account</span>
-              <span class="block text-sm text-muted-foreground">Post job openings and review applicants yourself.</span>
+              <span class="block text-sm text-muted-foreground">You post your own job openings.</span>
             </span>
             <ChevronRight class="size-5 shrink-0 text-muted-foreground" />
           </AppLink>
@@ -93,7 +93,7 @@ const CHOICE =
         <div class="flex flex-col gap-2">
           <h1 class="text-2xl font-bold tracking-tight text-balance sm:text-3xl">Form sent</h1>
           <p class="text-pretty text-muted-foreground">
-            {{ officeLabel }} will review the registration of {{ sentName }} and may call your contact person.
+            {{ sentName }} was sent to {{ officeLabel }} for review.
           </p>
         </div>
       </section>

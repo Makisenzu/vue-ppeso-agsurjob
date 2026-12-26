@@ -48,9 +48,6 @@ const {
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Skills Tagging</h1>
-        <p class="text-sm text-muted-foreground">
-          Applicants, terrain, and skills by municipality.
-        </p>
       </div>
 
       <div class="flex items-center gap-2">

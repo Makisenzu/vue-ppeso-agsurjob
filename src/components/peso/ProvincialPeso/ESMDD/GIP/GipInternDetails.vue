@@ -16,7 +16,7 @@ import {
   Upload,
 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -216,7 +216,6 @@ const statusOptions = [
         <Card class="min-w-0">
           <CardHeader>
             <CardTitle class="text-base">Documents Submitted</CardTitle>
-            <CardDescription>Files the applicant uploaded.</CardDescription>
           </CardHeader>
           <CardContent class="grid gap-3">
             <div v-if="isLoadingDocuments" class="grid gap-2">
@@ -279,7 +278,6 @@ const statusOptions = [
       <Card v-else class="min-w-0">
         <CardHeader>
           <CardTitle class="text-base">Edit Deployment</CardTitle>
-          <CardDescription>Station, supervisor, stipend, period and status.</CardDescription>
         </CardHeader>
         <CardContent class="grid gap-4">
           <!-- Funding Program (Provincial PESO only: a Municipal PESO's interns are DOLE) -->

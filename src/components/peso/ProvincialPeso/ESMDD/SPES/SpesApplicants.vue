@@ -222,9 +222,6 @@ const previousAvailments = computed(() => {
           </AppLink>
         </Button>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">SPES Applicants</h1>
-        <p class="text-sm text-muted-foreground">
-          Review SPES forms, then draw beneficiaries{{ isTownOffice ? '' : ' per municipality' }}.
-        </p>
       </div>
       <div class="flex flex-col gap-2 sm:flex-row">
         <Button variant="outline" @click="openDrawDialog">Draw Applicants</Button>

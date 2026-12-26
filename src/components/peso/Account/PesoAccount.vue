@@ -57,7 +57,6 @@ const {
         <Card>
           <CardHeader>
             <CardTitle>Account Details</CardTitle>
-            <CardDescription>Your sign-in details.</CardDescription>
           </CardHeader>
           <CardContent>
             <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">

@@ -89,7 +89,6 @@ const rowSections = [
     <Card>
       <CardHeader>
         <CardTitle>Company Location</CardTitle>
-        <CardDescription>Where applicants find your office.</CardDescription>
         <CardAction>
           <Button variant="outline" size="sm" :disabled="props.isLoading" @click="emit('edit', 'location')">
             <Pencil class="size-3.5" />
