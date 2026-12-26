@@ -2404,6 +2404,131 @@ export type Database = {
           },
         ]
       }
+      company_link_submissions: {
+        Row: {
+          business_name: string
+          city_municipality: string
+          contact_number: string | null
+          contact_person_name: string | null
+          establishment_id: string | null
+          id: string
+          link_id: string
+          office_key: string
+          payload: NonNullable<Json>
+          privacy_consent_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          search_text: string | null
+          status: string
+          submitted_at: string
+          tin: string | null
+          trade_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          business_name: string
+          city_municipality: string
+          contact_number?: string | null
+          contact_person_name?: string | null
+          establishment_id?: string | null
+          id?: string
+          link_id: string
+          office_key: string
+          payload: NonNullable<Json>
+          privacy_consent_at: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          search_text?: never
+          status?: string
+          submitted_at?: string
+          tin?: string | null
+          trade_name?: string | null
+        }
+        Update: {
+          business_name?: string
+          city_municipality?: string
+          contact_number?: string | null
+          contact_person_name?: string | null
+          establishment_id?: string | null
+          id?: string
+          link_id?: string
+          office_key?: string
+          payload?: NonNullable<Json>
+          privacy_consent_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          search_text?: never
+          status?: string
+          submitted_at?: string
+          tin?: string | null
+          trade_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_link_submissions_establishment_id_fkey"
+            columns: ["establishment_id"]
+            isOneToOne: false
+            referencedRelation: "establishments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_link_submissions_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "company_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_links: {
+        Row: {
+          account_count: number
+          closes_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          label: string
+          office_key: string
+          office_name: string
+          pending_count: number
+          submission_count: number
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_count?: number
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          label: string
+          office_key?: string
+          office_name?: string
+          pending_count?: number
+          submission_count?: number
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          account_count?: number
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          label?: string
+          office_key?: string
+          office_name?: string
+          pending_count?: number
+          submission_count?: number
+          token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       company_members: {
         Row: {
           company_id: string | null
@@ -2575,6 +2700,39 @@ export type Database = {
           },
         ]
       }
+      establishment_offices: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          added_via: string
+          establishment_id: string
+          office_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          added_via: string
+          establishment_id: string
+          office_key: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          added_via?: string
+          establishment_id?: string
+          office_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "establishment_offices_establishment_id_fkey"
+            columns: ["establishment_id"]
+            isOneToOne: false
+            referencedRelation: "establishments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       establishments: {
         Row: {
           acronym: string | null
@@ -2612,6 +2770,7 @@ export type Database = {
           total_workforce:
             | Database["esmdd"]["Enums"]["total_workforce_enum"]
             | null
+          town_key: string | null
           trade_name: string | null
           updated_at: string
         }
@@ -2652,6 +2811,7 @@ export type Database = {
           total_workforce?:
             | Database["esmdd"]["Enums"]["total_workforce_enum"]
             | null
+          town_key?: never
           trade_name?: string | null
           updated_at?: string
         }
@@ -2691,6 +2851,7 @@ export type Database = {
           total_workforce?:
             | Database["esmdd"]["Enums"]["total_workforce_enum"]
             | null
+          town_key?: never
           trade_name?: string | null
           updated_at?: string
         }
@@ -2718,6 +2879,71 @@ export type Database = {
         }
         Returns: undefined
       }
+      accept_company_submission: {
+        Args: { p_establishment_id?: string; p_submission_id: string }
+        Returns: string
+      }
+      company_directory_page: {
+        Args: {
+          p_limit?: number
+          p_municipality?: string
+          p_offset?: number
+          p_search?: string
+          p_sort?: string
+          p_status?: string
+          p_with_form2?: boolean
+        }
+        Returns: {
+          business_name: string
+          city_municipality: string
+          company_id: string
+          contact_email: string
+          contact_number: string
+          contact_person_name: string
+          establishment_id: string
+          industry_line: string
+          province: string
+          registered_at: string
+          status: string
+          tin: string
+          total_count: number
+          trade_name: string
+        }[]
+      }
+      company_directory_towns: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          companies: number
+          town: string
+          town_key: string
+        }[]
+      }
+      company_in_my_office: { Args: { p_company_id: string }; Returns: boolean }
+      company_link_public: {
+        Args: { p_token: string }
+        Returns: {
+          is_open: boolean
+          is_provincial: boolean
+          label: string
+          office_name: string
+        }[]
+      }
+      establishment_in_my_office: {
+        Args: { p_establishment_id: string }
+        Returns: boolean
+      }
+      find_matching_establishments: {
+        Args: { p_business_name: string; p_city: string; p_tin: string }
+        Returns: {
+          business_name: string
+          city_municipality: string
+          id: string
+          is_mine: boolean
+          province: string
+          same_town: boolean
+          trade_name: string
+        }[]
+      }
       find_unclaimed_establishments: {
         Args: { p_business_name: string; p_tin: string }
         Returns: {
@@ -2739,6 +2965,10 @@ export type Database = {
         }[]
       }
       hash_invitation_token: { Args: { p_token: string }; Returns: string }
+      home_office_key: {
+        Args: { p_province: string; p_town_key: string }
+        Returns: string
+      }
       invite_company_member: {
         Args: { p_email: string; p_member_role: string }
         Returns: {
@@ -2759,6 +2989,18 @@ export type Database = {
           profile_id: string
           status: string
         }[]
+      }
+      my_office_company_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      my_office_establishment_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      my_readable_establishment_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       new_invitation_token: {
         Args: Record<PropertyKey, never>
@@ -2845,6 +3087,19 @@ export type Database = {
       set_member_account_access: {
         Args: { p_enabled: boolean; p_profile_id: string }
         Returns: undefined
+      }
+      share_matching_establishment: {
+        Args: {
+          p_business_name: string
+          p_city: string
+          p_establishment_id: string
+          p_tin: string
+        }
+        Returns: string
+      }
+      submit_company_link: {
+        Args: { p_payload: Json; p_token: string }
+        Returns: string
       }
     }
     Enums: {
