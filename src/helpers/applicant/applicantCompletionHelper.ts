@@ -348,9 +348,10 @@ const trainingEntrySchema = z.object({
 
 const eligibilityEntrySchema = z.object({
   eligibility_title: requiredText('Enter the eligibility or license.'),
-  rating: text(20),
+  // Not on the printed form, so not asked: older answers are kept as they are
+  rating: z.string(),
   date_of_examination: z.string().refine((value) => !isFutureDay(value), DATE_RULE_MESSAGES.future),
-  place_of_examination: text(150),
+  place_of_examination: z.string(),
   document_path: z.string().min(1, 'Upload your license or certificate of eligibility.'),
   document_name: z.string(),
 })
@@ -367,9 +368,10 @@ const workEntrySchema = z.object({
   company_name: requiredText('Enter the company name.'),
   address: text(200),
   position: requiredText('Enter your position.', 150),
-  inclusive_dates: requiredText('Enter the dates, e.g. Jan 2022 – Dec 2023.', 100),
+  // Not on the printed form, so not asked: older answers are kept as they are
+  inclusive_dates: z.string(),
   number_of_months: optionalAmount('number of months'),
-  monthly_salary: optionalAmount('salary'),
+  monthly_salary: z.string(),
   status_of_appointment: z.string(),
 })
 

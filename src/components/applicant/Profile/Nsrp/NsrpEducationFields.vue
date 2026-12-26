@@ -287,29 +287,11 @@ const optional = '(optional)'
               <FormMessage />
             </FormItem>
           </FormField>
-          <FormField v-slot="{ componentField }" :name="`eligibilities[${index}].rating`">
-            <FormItem class="col-span-2 sm:col-span-1">
-              <FormLabel>Rating (%) <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
-              <FormControl>
-                <Input v-bind="componentField" inputmode="decimal" placeholder="84.50" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
           <FormField v-slot="{ componentField }" :name="`eligibilities[${index}].date_of_examination`">
-            <FormItem>
-              <FormLabel>Exam date <span class="font-normal text-muted-foreground">(opt.)</span></FormLabel>
+            <FormItem class="col-span-2 sm:col-span-1">
+              <FormLabel>Exam date <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
                 <Input v-bind="componentField" type="date" :max="maxDate" class="block" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-          <FormField v-slot="{ componentField }" :name="`eligibilities[${index}].place_of_examination`">
-            <FormItem>
-              <FormLabel>Exam place <span class="font-normal text-muted-foreground">(opt.)</span></FormLabel>
-              <FormControl>
-                <Input v-bind="componentField" placeholder="Butuan City" />
               </FormControl>
               <FormMessage />
             </FormItem>

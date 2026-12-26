@@ -114,29 +114,11 @@ const checkRow =
               <FormMessage />
             </FormItem>
           </FormField>
-          <FormField v-slot="{ componentField }" :name="`work_experiences[${index}].inclusive_dates`">
-            <FormItem class="col-span-2 sm:col-span-1">
-              <FormLabel>Inclusive dates</FormLabel>
-              <FormControl>
-                <Input v-bind="componentField" placeholder="Jan 2022 – Dec 2023" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
           <FormField v-slot="{ componentField }" :name="`work_experiences[${index}].number_of_months`">
-            <FormItem>
-              <FormLabel>Months <span class="font-normal text-muted-foreground">(opt.)</span></FormLabel>
+            <FormItem class="col-span-2 sm:col-span-1">
+              <FormLabel>Number of months <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
                 <Input v-bind="componentField" inputmode="numeric" placeholder="24" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-          <FormField v-slot="{ componentField }" :name="`work_experiences[${index}].monthly_salary`">
-            <FormItem>
-              <FormLabel>Salary (₱) <span class="font-normal text-muted-foreground">(opt.)</span></FormLabel>
-              <FormControl>
-                <Input v-bind="componentField" inputmode="decimal" placeholder="15000" />
               </FormControl>
               <FormMessage />
             </FormItem>
