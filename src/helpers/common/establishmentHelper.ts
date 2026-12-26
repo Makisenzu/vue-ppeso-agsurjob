@@ -1,3 +1,5 @@
+import { normalizePlace } from '@/helpers/peso/pesoScopeHelper'
+import { AGSUR_MUNICIPALITIES } from '@/helpers/peso/provincialPeso/excelImportHelper'
 import * as z from 'zod'
 import { Constants } from '@/types/database.types'
 import {
@@ -43,6 +45,20 @@ export const EMPTY_ESTABLISHMENT_FORM_VALUES: EstablishmentFormValues = {
   cityMunicipality: '',
   province: 'Agusan del Sur',
   isMainOffice: true,
+}
+
+/**
+ * The towns to pick from, or null when the company is in another province (typed in instead). The town decides
+ * which Municipal PESO the company belongs to (migration 184), so it can't be left to spelling. A town saved
+ * another way ("City of Bayugan") keeps its spelling, and one that isn't on the list stays selectable.
+ */
+export function getTownOptions(province: string | undefined, current: string | undefined): string[] | null {
+  const place = province?.trim().toLowerCase()
+  if (place && place !== 'agusan del sur') return null
+  const town = current?.trim()
+  if (!town) return AGSUR_MUNICIPALITIES
+  const options = AGSUR_MUNICIPALITIES.map((name) => (normalizePlace(name) === normalizePlace(town) ? town : name))
+  return options.includes(town) ? options : [town, ...options]
 }
 
 export function toEstablishmentFormValues(row: EstablishmentFormFields): EstablishmentFormValues {

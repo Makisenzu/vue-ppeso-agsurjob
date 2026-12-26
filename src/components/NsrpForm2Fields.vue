@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import SearchSelect from '@/components/SearchSelect.vue'
+import { getTownOptions } from '@/helpers/common/establishmentHelper'
 import { Constants } from '@/types/database.types'
 
 /**
@@ -32,6 +33,10 @@ const workforceOptions = Constants.esmdd.Enums.total_workforce_enum
 const employerCategory = useFieldValue<string>(fieldName('employerCategory'))
 const isPublicEmployer = computed(() => employerCategory.value === 'Public')
 
+const province = useFieldValue<string>(fieldName('province'))
+const town = useFieldValue<string>(fieldName('cityMunicipality'))
+const townOptions = computed(() => getTownOptions(province.value, town.value))
+
 const textFields = {
   employer: [
     { name: 'tradeName', label: 'Trade Name', placeholder: 'Brand or trade name', optional: true },
@@ -51,8 +56,9 @@ const textFields = {
   address: [
     { name: 'street', label: 'Street', placeholder: 'House no., street', optional: true },
     { name: 'barangay', label: 'Barangay', placeholder: 'Barangay' },
-    { name: 'cityMunicipality', label: 'City / Municipality', placeholder: 'e.g. Prosperidad' },
+    // Before the town: it decides whether the town is picked or typed
     { name: 'province', label: 'Province', placeholder: 'e.g. Agusan del Sur' },
+    { name: 'cityMunicipality', label: 'City / Municipality', placeholder: 'e.g. Prosperidad' },
   ],
 } as const
 </script>
@@ -184,7 +190,16 @@ const textFields = {
               <span v-if="'optional' in field" class="font-normal text-muted-foreground">(optional)</span>
             </FormLabel>
             <FormControl>
-              <Input v-bind="componentField" :placeholder="field.placeholder" :disabled="disabled" />
+              <SearchSelect
+                v-if="field.name === 'cityMunicipality' && townOptions"
+                v-bind="componentField"
+                :disabled="disabled"
+                :options="townOptions"
+                placeholder="Select municipality"
+                search-placeholder="Search municipality..."
+                class="w-full"
+              />
+              <Input v-else v-bind="componentField" :placeholder="field.placeholder" :disabled="disabled" />
             </FormControl>
             <FormMessage />
           </FormItem>
