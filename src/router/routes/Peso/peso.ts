@@ -728,6 +728,25 @@ export const pesoRoutes: RouteRecordRaw[] = [
           },
         ],
       },
+      // NSRP Form 2: pick employers, then print their forms (every employer in the province); Provincial PESO's is inside Companies
+      {
+        path: 'nsrp-form-2',
+        meta: { breadcrumb: 'NSRP Form 2', breadcrumbTo: { name: 'municipal-peso-nsrp-form2' } },
+        children: [
+          {
+            path: '',
+            name: 'municipal-peso-nsrp-form2',
+            component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Employers.vue'),
+            meta: { breadcrumb: false, requiresAuth: true, role: 'municipal_peso' },
+          },
+          {
+            path: 'generate',
+            name: 'municipal-peso-nsrp-form2-generate',
+            component: () => import('@/components/peso/ProvincialPeso/Common/NsrpForm2/NsrpForm2Generate.vue'),
+            meta: { requiresAuth: true, role: 'municipal_peso', breadcrumb: 'Generate' },
+          },
+        ],
+      },
       // Endorsements; off for now (featureFlags.ts)
       ...(ENDORSEMENTS_ENABLED
         ? [
