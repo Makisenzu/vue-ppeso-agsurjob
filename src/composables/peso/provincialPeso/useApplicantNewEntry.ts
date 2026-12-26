@@ -388,9 +388,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       address: '',
       position: '',
       job_title: '',
-      inclusive_dates: '',
       number_of_months: '',
-      monthly_salary: '',
       status_of_appointment: '',
     },
   ])
@@ -402,9 +400,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       address: '',
       position: '',
       job_title: '',
-      inclusive_dates: '',
       number_of_months: '',
-      monthly_salary: '',
       status_of_appointment: '',
     })
   }
@@ -437,9 +433,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     if (isNsrpListFull('eligibilities', eligibilities.value.length)) return
     eligibilities.value.push({
       eligibility_title: '',
-      rating: '',
       date_of_examination: '',
-      place_of_examination: '',
     })
   }
 
@@ -448,7 +442,6 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   }
 
   const otherSkills = ref<string[]>([])
-  const newSkillTag = ref('')
   const otherSkillsSpecified = ref('')
 
   const toggleSkillOption = (skill: string) => {
@@ -458,18 +451,6 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     } else {
       otherSkills.value.push(skill)
     }
-  }
-
-  const addSkillTag = () => {
-    const s = newSkillTag.value.trim()
-    if (s && !otherSkills.value.includes(s)) {
-      otherSkills.value.push(s)
-      newSkillTag.value = ''
-    }
-  }
-
-  const removeSkillTag = (idx: number) => {
-    otherSkills.value.splice(idx, 1)
   }
 
   // Language proficiencies
@@ -585,7 +566,6 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
 
   const assessedByName = ref('Denmark Rivera')
   const assessmentDate = ref(todayIso())
-  const profileId = ref('')
 
   // ─── Field errors ───
   // The registration link form shows every problem on its field, in red; the office form keeps its pop-up
@@ -732,9 +712,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
         address: w.address?.trim() || '',
         position: w.position?.trim() || w.job_title?.trim() || 'Staff',
         job_title: w.job_title?.trim() || w.position?.trim() || 'Staff',
-        inclusive_dates: w.inclusive_dates?.trim() || 'N/A',
         number_of_months: w.number_of_months ? Number(w.number_of_months) : null,
-        monthly_salary: w.monthly_salary ? Number(w.monthly_salary) : null,
         status_of_appointment: w.status_of_appointment?.trim() || 'Permanent',
       }))
 
@@ -752,9 +730,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       .filter((el) => el.eligibility_title?.trim())
       .map((el) => ({
         eligibility_title: el.eligibility_title?.trim() || '',
-        rating: el.rating || '',
         date_of_examination: el.date_of_examination || '',
-        place_of_examination: el.place_of_examination?.trim() || '',
       }))
 
     const cleanOtherSkills = otherSkills.value.map((s) => s.trim()).filter(Boolean)
@@ -838,7 +814,6 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       // Assessment & Metadata
       assessed_by_name: assessedByName.value.trim() || 'Provincial PESO Staff',
       assessment_date: assessmentDate.value || new Date().toISOString().split('T')[0],
-      profile_id: profileId.value.trim() || null,
     }
   }
 
@@ -897,7 +872,6 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     vocationalTrainings.value = []
     eligibilities.value = []
     otherSkills.value = []
-    newSkillTag.value = ''
     otherSkillsSpecified.value = ''
     languageProficiencies.value = [
       { language: 'English', read: true, write: true, speak: true, understand: true },
@@ -916,7 +890,6 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     documentsSubmitted.value = ['NSRP']
     assessedByName.value = 'Denmark Rivera'
     assessmentDate.value = todayIso()
-    profileId.value = ''
     duplicateMatch.value = null
     pendingPayload.value = null
     isDuplicateModalOpen.value = false
@@ -1149,10 +1122,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     addEligibilityRow,
     removeEligibilityRow,
     otherSkills,
-    newSkillTag,
     otherSkillsSpecified,
-    addSkillTag,
-    removeSkillTag,
     toggleSkillOption,
     skillOptions: SKILL_OPTIONS,
     languageProficiencies,
@@ -1184,7 +1154,6 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     documentOptions: DOCUMENT_OPTIONS,
     assessedByName,
     assessmentDate,
-    profileId,
 
     // Duplicate Check & Resolution
     duplicateMatch,

@@ -2,12 +2,11 @@
 // ApplicantNewEntry.vue — step 5: eligibilities, skills and languages
 import ReferencePicker from '@/components/ReferencePicker.vue'
 import SkillTextPicker from '@/components/SkillTextPicker.vue'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { FileCheck, Languages, Plus, Trash2, X } from '@lucide/vue'
+import { FileCheck, Languages, Plus, Trash2 } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
@@ -22,10 +21,7 @@ const {
   addEligibilityRow,
   removeEligibilityRow,
   otherSkills,
-  newSkillTag,
   otherSkillsSpecified,
-  addSkillTag,
-  removeSkillTag,
   toggleSkillOption,
   skillOptions,
   languageProficiencies,
@@ -96,13 +92,6 @@ const {
                 />
               </div>
               <div class="space-y-1">
-                <span class="text-[11px] text-muted-foreground">Rating Obtained (%)</span>
-                <Input v-model="el.rating" placeholder="e.g. 84.50" class="h-8 text-xs font-mono" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Date of Examination</span>
                 <Input
                   v-model="el.date_of_examination"
@@ -114,10 +103,6 @@ const {
                 <p v-if="fieldErrors[`eligibilityDate-${idx}`]" class="text-[11px] text-destructive">
                   {{ fieldErrors[`eligibilityDate-${idx}`] }}
                 </p>
-              </div>
-              <div class="space-y-1">
-                <span class="text-[11px] text-muted-foreground">Place of Examination</span>
-                <Input v-model="el.place_of_examination" placeholder="e.g. Butuan City" class="h-8 text-xs" />
               </div>
             </div>
           </div>
@@ -144,42 +129,6 @@ const {
             />
             <span class="text-[11px]">{{ skill }}</span>
           </label>
-        </div>
-
-        <!-- Additional custom skill tags -->
-        <div class="pt-2 space-y-2">
-          <span class="text-[11px] text-muted-foreground">Additional Skills (Not Listed Above)</span>
-          <div class="flex items-center gap-2 max-w-sm">
-            <Input
-              v-model="newSkillTag"
-              placeholder="e.g. Welding, Cooking, IT Support"
-              class="h-8 text-xs"
-              @keyup.enter="addSkillTag"
-            />
-            <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" @click="addSkillTag">
-              <Plus class="h-3 w-3" />
-              <span>Add</span>
-            </Button>
-          </div>
-
-          <!-- Show only non-standard skill tags (custom ones) -->
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <Badge
-              v-for="(skill, idx) in otherSkills.filter(s => s && !skillOptions.includes(s))"
-              :key="idx"
-              variant="secondary"
-              class="text-[11px] gap-1 py-0.5"
-            >
-              <span>{{ skill }}</span>
-              <button
-                type="button"
-                class="inline-flex items-center justify-center text-muted-foreground hover:text-destructive cursor-pointer transition-colors focus:outline-none"
-                @click.stop="removeSkillTag(otherSkills.indexOf(skill))"
-              >
-                <X class="h-3 w-3" />
-              </button>
-            </Badge>
-          </div>
         </div>
 
         <div class="pt-2 space-y-1">

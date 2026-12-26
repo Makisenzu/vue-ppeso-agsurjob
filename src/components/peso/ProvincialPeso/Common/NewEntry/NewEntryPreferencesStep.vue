@@ -35,7 +35,6 @@ const {
   documentOptions,
   assessedByName,
   assessmentDate,
-  profileId,
 } = useApplicantNewEntryPageContext()
 </script>
 
@@ -255,10 +254,6 @@ const {
             <span class="text-[11px] text-muted-foreground">Assessment Date</span>
             <Input v-model="assessmentDate" type="date" :max="todayMax" class="h-9 text-xs" />
           </div>
-        </div>
-        <div class="space-y-1 pt-1">
-          <span class="text-[11px] text-muted-foreground">Linked User Profile UUID (Optional)</span>
-          <Input v-model="profileId" placeholder="Leave blank if registering walk-in jobseeker" class="h-8 text-xs font-mono" />
         </div>
       </div>
       </template>

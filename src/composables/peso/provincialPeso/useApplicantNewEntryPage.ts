@@ -107,10 +107,7 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     addEligibilityRow,
     removeEligibilityRow,
     otherSkills,
-    newSkillTag,
     otherSkillsSpecified,
-    addSkillTag,
-    removeSkillTag,
     toggleSkillOption,
     skillOptions,
     languageProficiencies,
@@ -142,7 +139,6 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     documentOptions,
     assessedByName,
     assessmentDate,
-    profileId,
   } = useApplicantNewEntry(options)
 
   const duplicateAction = ref<DuplicateResolutionAction>('link_program')
@@ -255,10 +251,7 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     addEligibilityRow,
     removeEligibilityRow,
     otherSkills,
-    newSkillTag,
     otherSkillsSpecified,
-    addSkillTag,
-    removeSkillTag,
     toggleSkillOption,
     skillOptions,
     languageProficiencies,
@@ -288,7 +281,6 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     documentOptions,
     assessedByName,
     assessmentDate,
-    profileId,
     duplicateAction,
     duplicateProgram,
     confirmDuplicateResolution,

@@ -80,25 +80,14 @@ const {
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Job Position / Title</span>
                 <Input v-model="work.position" placeholder="e.g. Administrative Officer" class="h-8 text-xs" />
               </div>
               <div class="space-y-1">
-                <span class="text-[11px] text-muted-foreground">Inclusive Dates</span>
-                <Input v-model="work.inclusive_dates" placeholder="e.g. Jan 2022 - Dec 2023" class="h-8 text-xs" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Number of Months</span>
                 <Input v-model="work.number_of_months" type="number" min="0" placeholder="e.g. 24" class="h-8 text-xs font-mono" />
-              </div>
-              <div class="space-y-1">
-                <span class="text-[11px] text-muted-foreground">Monthly Salary (PHP)</span>
-                <Input v-model="work.monthly_salary" type="number" placeholder="e.g. 18000" class="h-8 text-xs font-mono" />
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Status of Appointment</span>
