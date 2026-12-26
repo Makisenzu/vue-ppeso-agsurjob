@@ -976,9 +976,11 @@ Not all information needs to be visible at once. Use installed shadcn-vue compon
 
 Every description in the UI (page header subtitles, `CardDescription`, `DialogDescription`, `AlertDialog` text, form hints, empty states, toasts, tooltips) must be **short and on-point**. Say what the user needs to know or do, then stop.
 
+**Default: write none.** New descriptions are checked by `.claude/hooks/check-descriptions.mjs` (see CLAUDE.md, "No redundant descriptions").
+
 | Element                          | Limit                         | Example                                                    |
 | -------------------------------- | ----------------------------- | ---------------------------------------------------------- |
-| Page / card / dialog description | **1 sentence**, ~15 words max | "Manage the slides shown on the landing page."             |
+| Page / card / dialog description | **None by default**; a few words if they add something new | "Built-in slides show until one is published." |
 | Form hint (`FormDescription`)    | A short phrase                | "JPG, PNG or WebP, up to 5MB."                             |
 | `AlertDialog` (destructive)      | 1 sentence: the consequence   | "This slide and its file will be permanently deleted."     |
 | Toast description                | 1 short sentence              | "\"Job Fair 2026\" has been created."                      |
@@ -997,7 +999,7 @@ Every description in the UI (page header subtitles, `CardDescription`, `DialogDe
 
 | ❌ Too long                                                                                                                     | ✅ Short and on-point                              |
 | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| "Here you can manage all of the content that appears in the hero carousel on the public landing page, including drafts and scheduled slides." | "Manage the slides shown on the landing page."     |
+| "Here you can manage all of the content that appears in the hero carousel on the public landing page, including drafts and scheduled slides." | *(none: the page is titled "Carousel Slides")*     |
 | "Please upload an image or a video that will be displayed as the background of this slide. Photos can be up to 5MB."            | "JPG, PNG, WebP (5MB) or MP4, WebM (50MB)."        |
 | "Are you sure you want to delete this? This action cannot be undone and the record will be removed permanently."                | "This slide will be permanently deleted."          |
 

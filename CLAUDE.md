@@ -28,9 +28,13 @@ Rules:
 
 ## No redundant descriptions
 
-A description (page subtitle, CardDescription, text on a card, dialog or empty state) is shown only when it tells the user something the screen doesn't already show.
+**Default: write none.** The user has had to repeat this many times. A description (page subtitle, CardDescription, field hint, text on a card, dialog, choice or empty state) is added only when it tells the user something the screen doesn't already show, in a few plain words.
 
 Rules:
+- Ask before writing one: would the user do something wrong without it? If not, leave it out. A new page gets a title and no subtitle.
+- Never explain how a feature works on the page itself; explain it to the user in the reply.
+- A Stop hook (`.claude/hooks/check-descriptions.mjs`) sends every new description back for review. Remove it; approve one with `--keep "<text>" "<reason>"` only when it states a limit, rule or consequence. Never approve in bulk, edit `approved-descriptions.json` by hand, or bypass the hook.
+- Being in `approved-descriptions.json` under `existing` only means the text was there before the check. Remove redundant ones when working on that page.
 - Leave it out when it repeats the title, a label, a legend, a column header, or what the controls already make obvious. "Applicants by Sex" needs no "Male and female applicants registered in the period."; a list titled "Reports" needs no "Pick a report to generate."
 - When one is needed, keep it to a few plain words, and don't restate the town or office the page already names.
 - Keep what is new information: what a confirm dialog deletes or skips and that it can't be undone, what to do on an empty state, and definitions or notes under a report (how something is counted).

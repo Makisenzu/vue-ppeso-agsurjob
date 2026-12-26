@@ -33,6 +33,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-descriptions.mjs\"",
+            "timeout": 20,
+            "statusMessage": "Checking descriptions"
+          }
+        ]
+      }
     ]
   }
 }
