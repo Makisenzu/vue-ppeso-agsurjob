@@ -13,6 +13,7 @@ import NsrpFieldGroup from '@/components/applicant/Profile/Nsrp/NsrpFieldGroup.v
 import NsrpSupportingDocField from '@/components/applicant/Profile/Nsrp/NsrpSupportingDocField.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import ReferencePicker from '@/components/ReferencePicker.vue'
+import YearPickerField from '@/components/YearPickerField.vue'
 
 defineProps<{
   /** Groups render flat inside a parent card (profile editor) instead of as separate cards (wizard). */
@@ -20,6 +21,7 @@ defineProps<{
 }>()
 
 const {
+  values,
   listError,
   maxDate,
   educationFields,
@@ -34,6 +36,9 @@ const {
   addEligibility,
   removeEligibility,
   educationLevelOptions,
+  getCourseOptions,
+  clearCourse,
+  trainingOptions,
   eligibilityTitleOptions,
   isLoadingReferenceLists,
 } = useNsrpFormContext()
@@ -77,6 +82,7 @@ const optional = '(optional)'
                   class="w-full"
                   :options="educationLevelOptions"
                   placeholder="Select level"
+                  @update:model-value="clearCourse(index)"
                 />
               </FormControl>
               <FormMessage />
@@ -95,7 +101,20 @@ const optional = '(optional)'
             <FormItem>
               <FormLabel>Course / Strand <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
-                <CapsInput v-bind="componentField" placeholder="BS Information Technology" />
+                <!-- Each level has its own list; Elementary and High School have none -->
+                <ReferencePicker
+                  v-if="!values.educational_background[index]?.level || getCourseOptions(values.educational_background[index].level)"
+                  :key="`course-${entry.key}-${values.educational_background[index]?.level}`"
+                  caps
+                  v-bind="componentField"
+                  :options="getCourseOptions(values.educational_background[index]?.level) ?? []"
+                  :loading="isLoadingReferenceLists"
+                  :disabled="!values.educational_background[index]?.level"
+                  :placeholder="values.educational_background[index]?.level ? 'Select course / strand' : 'Select a level first'"
+                  search-placeholder="Search name or abbreviation (e.g. BSIT)..."
+                  specify-placeholder="Specify course / strand"
+                />
+                <CapsInput v-else v-bind="componentField" placeholder="Not applicable for this level" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -105,7 +124,7 @@ const optional = '(optional)'
               <FormItem>
                 <FormLabel>Year graduated</FormLabel>
                 <FormControl>
-                  <Input v-bind="componentField" inputmode="numeric" maxlength="4" placeholder="2024" />
+                  <YearPickerField v-bind="componentField" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -180,7 +199,15 @@ const optional = '(optional)'
             <FormItem>
               <FormLabel>Course / training title</FormLabel>
               <FormControl>
-                <CapsInput v-bind="componentField" placeholder="Shielded Metal Arc Welding (SMAW)" />
+                <ReferencePicker
+                  caps
+                  v-bind="componentField"
+                  :options="trainingOptions"
+                  :loading="isLoadingReferenceLists"
+                  placeholder="Select TESDA qualification"
+                  search-placeholder="Search qualification (e.g. NC II)..."
+                  specify-placeholder="Specify course / training title"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -52,7 +52,7 @@ export const UNEMPLOYED_REASON_OPTIONS = [
   'Laid Off / Terminated',
   'Retired',
   'Family Responsibilities',
-  'Other',
+  { value: 'Other', label: 'Other Reasons' },
 ] as const
 
 export const EDUCATION_LEVEL_OPTIONS = [

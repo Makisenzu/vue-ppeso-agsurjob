@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch'
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { useNsrpFormContext } from '@/composables/applicant/useNsrpForm'
 import NsrpFieldGroup from '@/components/applicant/Profile/Nsrp/NsrpFieldGroup.vue'
+import ReferencePicker from '@/components/ReferencePicker.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 
 defineProps<{
@@ -29,6 +30,8 @@ const {
   toggleDisability,
   sexOptions,
   civilStatusOptions,
+  religionOptions,
+  isLoadingReferenceLists,
   employmentStatusOptions,
   employmentTypeOptions,
   unemployedReasonOptions,
@@ -82,7 +85,15 @@ const checkRow =
         <FormItem>
           <FormLabel>Religion</FormLabel>
           <FormControl>
-            <CapsInput v-bind="componentField" placeholder="Roman Catholic" />
+            <ReferencePicker
+              caps
+              v-bind="componentField"
+              :options="religionOptions"
+              :loading="isLoadingReferenceLists"
+              placeholder="Select religion"
+              search-placeholder="Search religion..."
+              specify-placeholder="Specify religion"
+            />
           </FormControl>
           <FormMessage />
         </FormItem>

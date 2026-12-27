@@ -50,8 +50,10 @@ import type {
  */
 export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: Ref<CompletionPersonalField[]>) {
   const validationSchema = computed(() => toTypedSchema(getCompletionStepSchema(stepKey.value, requiredPersonal.value)))
-  // Eligibility rows pick from core.eligibilities (migration 094); "Others" lets the applicant type one
-  const { eligibilityTitleOptions, isLoadingReferenceLists } = useReferenceLists()
+  // The same lists as the PESO applicant entry form (core.religions, courses, eligibilities); "Others" lets the
+  // applicant type one
+  const { religionOptions, getCourseOptions, trainingOptions, eligibilityTitleOptions, isLoadingReferenceLists } =
+    useReferenceLists()
 
   const { values: rawValues, errors, validate, resetForm, setFieldValue } = useForm<ApplicantCompletionValues>({
     validationSchema,
@@ -99,6 +101,10 @@ export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: R
   const isTrainingsFull = computed(() => isNsrpListFull('trainings', trainingFields.value.length))
   const isEligibilitiesFull = computed(() => isNsrpListFull('eligibilities', eligibilityFields.value.length))
   const isWorkFull = computed(() => isNsrpListFull('workExperiences', workFields.value.length))
+
+  /** Another level has another course list, so the picked course goes with it */
+  const clearCourse = (index: number) =>
+    setFieldValue(`educational_background[${index}].course` as never, '' as never)
 
   /** Sets (or clears) the supporting document of a training / eligibility entry. */
   const setEntryDocument = (
@@ -180,6 +186,10 @@ export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: R
     yesNoOptions: YES_NO_OPTIONS,
     weeklyHoursOptions: WEEKLY_HOURS_OPTIONS,
     educationLevelOptions: EDUCATION_LEVEL_OPTIONS,
+    religionOptions,
+    getCourseOptions,
+    clearCourse,
+    trainingOptions,
     appointmentStatusOptions: APPOINTMENT_STATUS_OPTIONS,
     disabilityOptions: DISABILITY_OPTIONS,
     jobTypeOptions: JOB_TYPE_OPTIONS,
