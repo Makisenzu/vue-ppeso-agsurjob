@@ -11,10 +11,12 @@ export interface ApplicantsBySexRow {
   total: number
 }
 
-/** One row of applicants.report_applicants_by_employment (migration 168) */
+/** One row of applicants.report_applicants_by_employment (migration 193) */
 export interface ApplicantsByEmploymentRow {
   area: string
   employed: number
+  /** Also counted in employed */
+  underemployed: number
   unemployed: number
   total: number
 }
@@ -86,10 +88,16 @@ export const pesoReportService = {
     return data.map((row) => ({
       area: String(row.area ?? ''),
       employed: Number(row.employed ?? 0),
+      underemployed: Number(row.underemployed ?? 0),
       unemployed: Number(row.unemployed ?? 0),
       total: Number(row.total ?? 0),
     }))
   },
+
+  // ─── Applicants (migration 193) ───────────────────────────────────────────
+  /** What underemployed applicants want ('want') and why ('reason'): applicants per answer */
+  underemploymentAnswers: (filters: ReportFilters) =>
+    fetchRows('applicants', 'report_underemployment_answers', filters, ['question', 'answer'], ['applicants']),
 
   // ─── Applicants (migration 180) ───────────────────────────────────────────
   applicantsByAge: (filters: ReportFilters) =>
