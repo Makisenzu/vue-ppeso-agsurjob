@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useFieldValue } from 'vee-validate'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
@@ -39,26 +40,26 @@ const townOptions = computed(() => getTownOptions(province.value, town.value))
 
 const textFields = {
   employer: [
-    { name: 'tradeName', label: 'Trade Name', placeholder: 'Brand or trade name', optional: true },
-    { name: 'acronym', label: 'Acronym', placeholder: 'e.g. ABC', optional: true },
-    { name: 'industryLine', label: 'Line of Industry', placeholder: 'e.g. Manufacturing' },
+    { name: 'tradeName', caps: 'text', label: 'Trade Name', placeholder: 'Brand or trade name', optional: true },
+    { name: 'acronym', caps: 'upper', label: 'Acronym', placeholder: 'e.g. ABC', optional: true },
+    { name: 'industryLine', caps: 'text', label: 'Line of Industry', placeholder: 'e.g. Manufacturing' },
     { name: 'tin', label: 'TIN', placeholder: '000-000-000-000' },
-    { name: 'ownerPresidentName', label: 'Owner / President', placeholder: 'Full name' },
+    { name: 'ownerPresidentName', caps: 'name', label: 'Owner / President', placeholder: 'Full name' },
   ],
   contact: [
-    { name: 'contactPersonName', label: 'Contact Person', placeholder: 'Full name' },
-    { name: 'contactPersonPosition', label: 'Position', placeholder: 'e.g. HR Officer' },
+    { name: 'contactPersonName', caps: 'name', label: 'Contact Person', placeholder: 'Full name' },
+    { name: 'contactPersonPosition', caps: 'text', label: 'Position', placeholder: 'e.g. HR Officer' },
     { name: 'emailAddress', label: 'Email Address', placeholder: 'name@company.com', type: 'email' },
     { name: 'mobileNumber', label: 'Mobile Number', placeholder: '09XX XXX XXXX', type: 'tel' },
     { name: 'telephoneNumber', label: 'Telephone Number', placeholder: '(085) 000-0000', type: 'tel' },
     { name: 'faxNumber', label: 'Fax Number', placeholder: 'Fax number', type: 'tel', optional: true },
   ],
   address: [
-    { name: 'street', label: 'Street', placeholder: 'House no., street', optional: true },
-    { name: 'barangay', label: 'Barangay', placeholder: 'Barangay' },
+    { name: 'street', caps: 'text', label: 'Street', placeholder: 'House no., street', optional: true },
+    { name: 'barangay', caps: 'text', label: 'Barangay', placeholder: 'Barangay' },
     // Before the town: it decides whether the town is picked or typed
-    { name: 'province', label: 'Province', placeholder: 'e.g. Agusan del Sur' },
-    { name: 'cityMunicipality', label: 'City / Municipality', placeholder: 'e.g. Prosperidad' },
+    { name: 'province', caps: 'text', label: 'Province', placeholder: 'e.g. Agusan del Sur' },
+    { name: 'cityMunicipality', caps: 'text', label: 'City / Municipality', placeholder: 'e.g. Prosperidad' },
   ],
 } as const
 </script>
@@ -73,7 +74,7 @@ const textFields = {
         <FormItem>
           <FormLabel>Business Name</FormLabel>
           <FormControl>
-            <Input v-bind="componentField" placeholder="Registered business name" :disabled="disabled" />
+            <CapsInput v-bind="componentField" placeholder="Registered business name" :disabled="disabled" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -135,7 +136,8 @@ const textFields = {
               <span v-if="'optional' in field" class="font-normal text-muted-foreground">(optional)</span>
             </FormLabel>
             <FormControl>
-              <Input v-bind="componentField" :placeholder="field.placeholder" :disabled="disabled" />
+              <CapsInput v-if="'caps' in field" v-bind="componentField" :kind="field.caps" :placeholder="field.placeholder" :disabled="disabled" />
+              <Input v-else v-bind="componentField" :placeholder="field.placeholder" :disabled="disabled" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -170,7 +172,8 @@ const textFields = {
               <span v-if="'optional' in field" class="font-normal text-muted-foreground">(optional)</span>
             </FormLabel>
             <FormControl>
-              <Input v-bind="componentField" :type="'type' in field ? field.type : 'text'" :placeholder="field.placeholder" :disabled="disabled" />
+              <CapsInput v-if="'caps' in field" v-bind="componentField" :kind="field.caps" :placeholder="field.placeholder" :disabled="disabled" />
+              <Input v-else v-bind="componentField" :type="'type' in field ? field.type : 'text'" :placeholder="field.placeholder" :disabled="disabled" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -199,7 +202,7 @@ const textFields = {
                 search-placeholder="Search municipality..."
                 class="w-full"
               />
-              <Input v-else v-bind="componentField" :placeholder="field.placeholder" :disabled="disabled" />
+              <CapsInput v-else v-bind="componentField" :kind="field.caps" :placeholder="field.placeholder" :disabled="disabled" />
             </FormControl>
             <FormMessage />
           </FormItem>
