@@ -40,7 +40,9 @@ AGSURJOBS uses a **defense-in-depth** security model with multiple enforcement l
 
 ### 2.1 Auth Provider
 
-- **Supabase Auth** with email/password authentication
+- **Supabase Auth** with email/password authentication, or Google (`googleAuthService.signIn`, back to `/login`)
+- A first Google sign-in has a session but no `core.profiles` row (`authStore.needsSignup`): the router guard sends it to
+  `/signup`, which skips the email, name and password. The email always comes from the session, never from a field
 - JWT-based sessions stored in `localStorage` (managed by Supabase JS client)
 - Auto-refresh tokens enabled (`autoRefreshToken: true`)
 - Session persistence enabled (`persistSession: true`)
