@@ -20,6 +20,8 @@ const {
   isEmployed,
   isUnemployed,
   isSelfEmployed,
+  isUnderemployed,
+  underemploymentQuestions,
   needsPersonal,
   maxDate,
   birthdateMin,
@@ -30,6 +32,8 @@ const {
   employmentStatusOptions,
   employmentTypeOptions,
   unemployedReasonOptions,
+  yesNoOptions,
+  weeklyHoursOptions,
   disabilityOptions,
 } = useNsrpFormContext()
 
@@ -147,6 +151,44 @@ const checkRow =
             <FormMessage />
           </FormItem>
         </FormField>
+
+        <!-- Not on NSRP Form 1: tells PESO who is underemployed, as the PSA counts it (migration 190) -->
+        <FormField v-slot="{ componentField }" name="is_underemployed">
+          <FormItem class="content-start">
+            <FormLabel>Do you consider yourself underemployed?</FormLabel>
+            <FormControl>
+              <SearchSelect v-bind="componentField" class="w-full" :options="yesNoOptions" placeholder="Select" />
+            </FormControl>
+            <FormDescription>You have a job but want more hours, another job or better pay.</FormDescription>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <template v-if="isUnderemployed">
+          <FormField v-slot="{ componentField }" name="weekly_work_hours">
+            <FormItem class="content-start">
+              <FormLabel>Hours a week, in all your jobs</FormLabel>
+              <FormControl>
+                <SearchSelect v-bind="componentField" class="w-full" :options="weeklyHoursOptions" placeholder="Select" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+          <FormField v-for="question in underemploymentQuestions" :key="question.name" :name="question.name">
+            <FormItem class="content-start">
+              <FormLabel>{{ question.label }}</FormLabel>
+              <div class="-mx-2 grid gap-1">
+                <label v-for="opt in question.options" :key="opt" :class="checkRow">
+                  <Checkbox
+                    :model-value="values[question.name].includes(opt)"
+                    @update:model-value="(checked) => question.toggle(opt, checked)"
+                  />
+                  {{ opt }}
+                </label>
+              </div>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+        </template>
       </template>
 
       <template v-if="isUnemployed">

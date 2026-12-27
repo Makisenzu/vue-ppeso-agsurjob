@@ -269,6 +269,10 @@ function createPersonalSchema(requiredPersonal: readonly CompletionPersonalField
       employment_status: z.string().min(1, 'Select your employment status.'),
       employment_type: z.string(),
       self_employed_type: text(150),
+      is_underemployed: z.string(),
+      weekly_work_hours: z.string(),
+      underemployment_wants: z.array(z.string()),
+      underemployment_reasons: z.array(z.string()),
       unemployed_reason: z.string(),
       months_looking_for_work: optionalWholeNumber,
       is_4ps_beneficiary: z.boolean(),
@@ -299,6 +303,12 @@ function createPersonalSchema(requiredPersonal: readonly CompletionPersonalField
         require(['employment_type'], !!values.employment_type, 'Select your employment type.')
         if (values.employment_type === 'Self-employed') {
           require(['self_employed_type'], !!values.self_employed_type.trim(), 'Describe your self-employment.')
+        }
+        require(['is_underemployed'], !!values.is_underemployed, 'Select Yes or No.')
+        if (values.is_underemployed === 'Yes') {
+          require(['weekly_work_hours'], !!values.weekly_work_hours, 'Select your working hours.')
+          require(['underemployment_wants'], values.underemployment_wants.length > 0, 'Select at least one.')
+          require(['underemployment_reasons'], values.underemployment_reasons.length > 0, 'Select at least one.')
         }
       }
       if (values.employment_status === 'Unemployed') {
@@ -480,6 +490,10 @@ export function toCompletionValues(
     employment_type:
       row?.employment_type === 'Wage employed' || row?.employment_type === 'Self-employed' ? row.employment_type : '',
     self_employed_type: row?.self_employed_type ?? '',
+    is_underemployed: typeof row?.is_underemployed === 'boolean' ? (row.is_underemployed ? 'Yes' : 'No') : '',
+    weekly_work_hours: row?.weekly_work_hours ?? '',
+    underemployment_wants: row?.underemployment_wants ?? [],
+    underemployment_reasons: row?.underemployment_reasons ?? [],
     unemployed_reason: row?.unemployed_reason ?? '',
     months_looking_for_work: row?.months_looking_for_work ?? '',
     is_4ps_beneficiary: row?.is_4ps_beneficiary ?? false,
@@ -571,6 +585,7 @@ export function buildCompletionPatch(values: ApplicantCompletionValues, reachedS
   const isEmployed = values.employment_status === 'Employed'
   const isUnemployed = values.employment_status === 'Unemployed'
   const isSelfEmployed = isEmployed && values.employment_type === 'Self-employed'
+  const isUnderemployed = isEmployed && values.is_underemployed === 'Yes'
   const reached = (key: CompletionStepKey) => COMPLETION_STEPS.findIndex((step) => step.key === key) <= reachedStep
 
   const education = values.educational_background
@@ -637,6 +652,10 @@ export function buildCompletionPatch(values: ApplicantCompletionValues, reachedS
     employment_status: values.employment_status || null,
     employment_type: isEmployed ? values.employment_type || null : null,
     self_employed_type: isSelfEmployed ? textOrNull(values.self_employed_type) : null,
+    is_underemployed: isEmployed && values.is_underemployed ? isUnderemployed : null,
+    weekly_work_hours: isUnderemployed ? values.weekly_work_hours || null : null,
+    underemployment_wants: isUnderemployed ? listOrNull(values.underemployment_wants) : null,
+    underemployment_reasons: isUnderemployed ? listOrNull(values.underemployment_reasons) : null,
     unemployed_reason: isUnemployed ? values.unemployed_reason || null : null,
     months_looking_for_work: isUnemployed ? toNumberOrNull(values.months_looking_for_work) : null,
     // Special categories

@@ -3,6 +3,12 @@ import { useFieldArray, useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { calculateAge, MIN_SIGNUP_AGE, todayIsoDate } from '@/helpers/common/signupHelper'
 import { useReferenceLists } from '@/composables/common/useReferenceLists'
+import {
+  UNDEREMPLOYMENT_REASON_OPTIONS,
+  UNDEREMPLOYMENT_WANT_OPTIONS,
+  WEEKLY_HOURS_OPTIONS,
+  YES_NO_OPTIONS,
+} from '@/helpers/applicant/underemploymentHelper'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { minBirthdateIso, yearsAgoIso } from '@/helpers/common/dateRuleHelper'
 import {
@@ -75,6 +81,7 @@ export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: R
   const isEmployed = computed(() => values.value.employment_status === 'Employed')
   const isUnemployed = computed(() => values.value.employment_status === 'Unemployed')
   const isSelfEmployed = computed(() => isEmployed.value && values.value.employment_type === 'Self-employed')
+  const isUnderemployed = computed(() => isEmployed.value && values.value.is_underemployed === 'Yes')
   const age = computed(() => calculateAge(values.value.date_of_birth))
   const needsPersonal = (field: CompletionPersonalField) => requiredPersonal.value.includes(field)
 
@@ -82,7 +89,9 @@ export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: R
   const listError = (name: keyof ApplicantCompletionValues) => (errors.value as Record<string, string | undefined>)[name]
 
   // ─── Checkbox lists ───
-  const toggleIn = (name: 'disabilities' | 'job_type_preference' | 'other_skills') =>
+  const toggleIn = (
+    name: 'disabilities' | 'job_type_preference' | 'other_skills' | 'underemployment_wants' | 'underemployment_reasons',
+  ) =>
     (item: string, checked: boolean | 'indeterminate') =>
       setFieldValue(name, toggleListValue(values.value[name], item, checked))
 
@@ -112,6 +121,7 @@ export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: R
     isEmployed,
     isUnemployed,
     isSelfEmployed,
+    isUnderemployed,
     needsPersonal,
     listError,
     maxDate: todayIsoDate(),
@@ -154,6 +164,11 @@ export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: R
     removeLanguage,
     // Checkbox lists
     toggleDisability: toggleIn('disabilities'),
+    /** Multiple-choice questions after "underemployed? Yes" */
+    underemploymentQuestions: [
+      { name: 'underemployment_wants', label: 'What do you want?', options: UNDEREMPLOYMENT_WANT_OPTIONS, toggle: toggleIn('underemployment_wants') },
+      { name: 'underemployment_reasons', label: 'Why?', options: UNDEREMPLOYMENT_REASON_OPTIONS, toggle: toggleIn('underemployment_reasons') },
+    ] as const,
     toggleJobType: toggleIn('job_type_preference'),
     toggleSkill: toggleIn('other_skills'),
     // Options
@@ -162,6 +177,8 @@ export function useNsrpForm(stepKey: Ref<CompletionStepKey>, requiredPersonal: R
     employmentStatusOptions: EMPLOYMENT_STATUS_OPTIONS,
     employmentTypeOptions: EMPLOYMENT_TYPE_OPTIONS,
     unemployedReasonOptions: UNEMPLOYED_REASON_OPTIONS,
+    yesNoOptions: YES_NO_OPTIONS,
+    weeklyHoursOptions: WEEKLY_HOURS_OPTIONS,
     educationLevelOptions: EDUCATION_LEVEL_OPTIONS,
     appointmentStatusOptions: APPOINTMENT_STATUS_OPTIONS,
     disabilityOptions: DISABILITY_OPTIONS,

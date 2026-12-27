@@ -82,6 +82,11 @@ export interface ApplicantCompletionValues {
   employment_status: '' | 'Employed' | 'Unemployed'
   employment_type: '' | 'Wage employed' | 'Self-employed'
   self_employed_type: string
+  /** Employed applicants only; the three below follow a "Yes" (underemploymentHelper) */
+  is_underemployed: '' | 'Yes' | 'No'
+  weekly_work_hours: string
+  underemployment_wants: string[]
+  underemployment_reasons: string[]
   unemployed_reason: string
   months_looking_for_work: number | string
   // Special categories

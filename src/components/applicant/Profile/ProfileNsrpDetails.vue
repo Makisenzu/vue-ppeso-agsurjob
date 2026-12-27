@@ -60,6 +60,12 @@ const employmentItems = computed<DetailItem[]>(() => {
   if (d.employment_status === 'Employed') {
     items.push({ label: 'Type', value: d.employment_type })
     if (d.employment_type === 'Self-employed') items.push({ label: 'Self-employment', value: d.self_employed_type })
+    items.push({ label: 'Underemployed', value: d.is_underemployed })
+    if (d.is_underemployed === 'Yes') {
+      items.push({ label: 'Hours a week', value: d.weekly_work_hours })
+      items.push({ label: 'Wants', value: joinNsrpList(d.underemployment_wants) })
+      items.push({ label: 'Reasons', value: joinNsrpList(d.underemployment_reasons) })
+    }
   }
   if (d.employment_status === 'Unemployed') {
     items.push({ label: 'Reason', value: d.unemployed_reason })

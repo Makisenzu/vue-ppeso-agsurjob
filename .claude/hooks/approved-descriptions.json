@@ -1,6 +1,7 @@
 {
   "kept": {
     "Already have an account? Log in": "The link to the login page, not a description",
+    "You have a job but want more hours, another job or better pay.": "Defines underemployed, which applicants must understand to answer Yes or No correctly",
     "{{ values.password ? `Strength: ${passwordStrength.label}` : `At least ${minPasswordLength} characters, with numbers and symbols.` }}": "States the password length rule before the user gets an error"
   },
   "existing": {
