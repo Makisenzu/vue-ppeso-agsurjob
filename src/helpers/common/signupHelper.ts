@@ -111,38 +111,39 @@ export function mapSexToGender(sex: ApplicantSex | ''): GenderType | null {
 
 // ─── Validation Schemas (one per step) ───
 
-const requiredText = (message: string) => z.string().trim().min(1, message)
+// One short line each: the sign-up page shows an error in the gap under its field, so it can't wrap
+const REQUIRED = 'Required'
+const requiredText = () => z.string({ required_error: REQUIRED }).trim().min(1, REQUIRED)
 const optionalText = (max: number) => z.string().trim().max(max, `Maximum of ${max} characters.`)
 
 export const PH_MOBILE_PATTERN = /^(09|\+639)\d{9}$/
 const USERNAME_PATTERN = /^[a-zA-Z0-9._]+$/
 
 const personalSchema = z.object({
-  surname: requiredText('Surname is required.').max(100),
-  first_name: requiredText('First name is required.').max(100),
+  surname: requiredText().max(100),
+  first_name: requiredText().max(100),
   middle_name: optionalText(100).optional(),
   suffix: optionalText(10).optional(),
   date_of_birth: z
     .string()
-    .min(1, 'Date of birth is required.')
+    .min(1, REQUIRED)
     .superRefine((value, ctx) => {
-      const issue = birthdateIssue(value)
-      if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue })
+      if (birthdateIssue(value)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a valid date.' })
     })
-    .refine((value) => calculateAge(value) !== null, 'Enter a valid date of birth.')
+    .refine((value) => calculateAge(value) !== null, 'Enter a valid date.')
     .refine(
       (value) => (calculateAge(value) ?? 0) >= MIN_SIGNUP_AGE,
-      `You must be at least ${MIN_SIGNUP_AGE} years old to register.`,
+      `Must be at least ${MIN_SIGNUP_AGE} years old.`,
     ),
-  sex: z.enum(['Male', 'Female'], { errorMap: () => ({ message: 'Select your sex.' }) }),
-  civil_status: requiredText('Select your civil status.'),
+  sex: z.enum(['Male', 'Female'], { errorMap: () => ({ message: REQUIRED }) }),
+  civil_status: requiredText(),
   religion: optionalText(100).optional(),
   height_ft: z.preprocess(
     (value) => (value === '' || value === null || value === undefined ? undefined : Number(value)),
     z
-      .number({ invalid_type_error: 'Enter your height in feet.' })
-      .min(3, 'Enter a height between 3 and 8 ft.')
-      .max(8, 'Enter a height between 3 and 8 ft.')
+      .number({ invalid_type_error: 'Enter 3 to 8 ft.' })
+      .min(3, 'Enter 3 to 8 ft.')
+      .max(8, 'Enter 3 to 8 ft.')
       .optional(),
   ),
   tin: z
@@ -153,18 +154,18 @@ const personalSchema = z.object({
 })
 
 const addressSchema = z.object({
-  region: requiredText('Select your region.'),
-  province: requiredText('Select your province.'),
-  municipality: requiredText('Select your city or municipality.'),
-  barangay: requiredText('Select your barangay.'),
+  region: requiredText(),
+  province: requiredText(),
+  municipality: requiredText(),
+  barangay: requiredText(),
   street: optionalText(150).optional(),
   village: optionalText(150).optional(),
   contact_number: z
     .string()
     .trim()
-    .min(1, 'Contact number is required.')
-    .regex(PH_MOBILE_PATTERN, 'Enter a valid mobile number, e.g. 09123456789.'),
-  email: z.string().trim().min(1, 'Email is required.').email('Enter a valid email address.'),
+    .min(1, REQUIRED)
+    .regex(PH_MOBILE_PATTERN, 'Use the format 09123456789.'),
+  email: z.string().trim().min(1, REQUIRED).email('Enter a valid email address.'),
 })
 
 const accountSchema = z
@@ -174,9 +175,9 @@ const accountSchema = z
       .trim()
       .min(3, 'Username must be at least 3 characters.')
       .max(30, 'Username must be 30 characters or fewer.')
-      .regex(USERNAME_PATTERN, 'Use letters, numbers, dots, or underscores only.'),
-    password: z.string().min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`),
-    confirm_password: z.string().min(1, 'Confirm your password.'),
+      .regex(USERNAME_PATTERN, 'Letters, numbers, dots and underscores only.'),
+    password: z.string().min(MIN_PASSWORD_LENGTH, `At least ${MIN_PASSWORD_LENGTH} characters.`),
+    confirm_password: z.string().min(1, REQUIRED),
   })
   .refine((values) => values.password === values.confirm_password, {
     message: 'Passwords do not match.',
