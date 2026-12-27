@@ -78,7 +78,7 @@ const SECTIONS: PrivacyNoticeSection[] = [
       'The Department of Labor and Employment, for programs it funds or supervises.',
       'Employers, only when you apply for or are referred to their vacancy, and only the details that application needs.',
       'Government offices where you are deployed as a GIP intern or SPES beneficiary.',
-      'Service providers that process data for us under our instructions: Supabase (database, file storage and sign-in), Google (reading text from scanned forms entered by PESO staff) and Mapbox (maps). Some of them store data outside the Philippines; we remain responsible for it.',
+      'Service providers that process data for us under our instructions: Supabase (database, file storage and sign-in), Google (sign-in, if you log in with Google, and reading text from scanned forms entered by PESO staff) and Mapbox (maps). Some of them store data outside the Philippines; we remain responsible for it.',
     ],
     paragraphs: ['We never sell your personal information or use it for advertising.'],
   },
