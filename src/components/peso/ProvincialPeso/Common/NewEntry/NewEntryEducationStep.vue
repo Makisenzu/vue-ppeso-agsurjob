@@ -5,7 +5,7 @@ import SearchSelect from '@/components/SearchSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import CapsInput from '@/components/CapsInput.vue'
-import { Input } from '@/components/ui/input'
+import YearPickerField from '@/components/YearPickerField.vue'
 import { Plus, Trash2 } from '@lucide/vue'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
@@ -108,7 +108,7 @@ const {
             </div>
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Year Graduated</span>
-              <Input v-model="edu.year_graduated" placeholder="e.g. 2023" class="h-8 text-xs font-mono" />
+              <YearPickerField v-model="edu.year_graduated" class="h-8 text-xs" />
             </div>
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Awards / Honors</span>
