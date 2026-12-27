@@ -26,6 +26,15 @@ export interface CreateAccountPayload {
   is_4ps?: boolean
 }
 
+/** An account that already exists for the PESO office being added (core.admin_find_peso_account, migration 186) */
+export interface PesoAccountConflict {
+  /** 'town': the town has a Municipal PESO account; 'email': the email is in use */
+  conflict: 'town' | 'email'
+  /** Null when the email signed up but has no profile */
+  profile_id: string | null
+  account_name: string | null
+}
+
 /** The Accounts list's filters; 'all' = not filtered. sort is "column:asc|desc" */
 export interface AccountListFilters {
   search: string

@@ -8,6 +8,7 @@ import type {
   AccountPageQuery,
   AccountPageRow,
   CreateAccountPayload,
+  PesoAccountConflict,
   ProfileLocationDbRow,
   ProfileLocationRow,
   ProfileRow,
@@ -129,6 +130,21 @@ export const userAccountService = {
         })),
       }))
     })
+  },
+
+  /** Accounts already using the email, or already serving the town (Municipal PESO), before one is created */
+  async findPesoAccountConflicts(
+    account: Pick<CreateAccountPayload, 'role' | 'email' | 'province' | 'geographic'>,
+  ): Promise<PesoAccountConflict[]> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.schema('core') as any).rpc('admin_find_peso_account', {
+      p_role: account.role,
+      p_email: account.email,
+      p_province: account.province || null,
+      p_municipality: account.geographic || null,
+    })
+    if (error) throw new Error(error.message || 'Failed to check for an existing account')
+    return (data ?? []) as PesoAccountConflict[]
   },
 
   async createProfile(payload: CreateAccountPayload): Promise<ProfileRow> {

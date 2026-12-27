@@ -15,6 +15,9 @@ const {
   isPesoAccount,
   officeFields,
   isAccountReady,
+  townConflict,
+  emailConflict,
+  hasConflict,
   addressFields,
   birthdateMin,
   birthdateMax,
@@ -58,6 +61,16 @@ const {
                     @update:model-value="field.select(String($event))"
                   />
                 </div>
+                <p v-if="townConflict" class="text-sm text-destructive sm:col-span-2">
+                  {{ form.geographic }} already has a Municipal PESO account.
+                  <AppLink
+                    v-if="townConflict.profile_id"
+                    :to="{ name: 'account-details', params: { id: townConflict.profile_id } }"
+                    class="font-medium underline underline-offset-4"
+                  >
+                    View account
+                  </AppLink>
+                </p>
               </template>
             </div>
           </section>
@@ -68,7 +81,17 @@ const {
               <div class="grid gap-4 sm:grid-cols-2">
                 <div class="space-y-2">
                   <Label for="account-email">Email <span class="text-destructive">*</span></Label>
-                  <Input id="account-email" v-model="form.email" type="email" autocomplete="off" required />
+                  <Input id="account-email" v-model="form.email" type="email" autocomplete="off" :aria-invalid="!!emailConflict" required />
+                  <p v-if="emailConflict" class="text-sm text-destructive">
+                    This email already has an account.
+                    <AppLink
+                      v-if="emailConflict.profile_id"
+                      :to="{ name: 'account-details', params: { id: emailConflict.profile_id } }"
+                      class="font-medium underline underline-offset-4"
+                    >
+                      View account
+                    </AppLink>
+                  </p>
                 </div>
                 <div class="space-y-2">
                   <Label for="account-password">Password <span class="text-destructive">*</span></Label>
@@ -157,7 +180,7 @@ const {
         <Button type="button" variant="outline" class="cursor-pointer" :disabled="isSubmitting" as-child>
           <AppLink :to="{ name: 'accounts' }">Cancel</AppLink>
         </Button>
-        <Button type="submit" class="cursor-pointer" :disabled="isSubmitting || !isAccountReady || !captcha.isReady.value">
+        <Button type="submit" class="cursor-pointer" :disabled="isSubmitting || !isAccountReady || hasConflict || !captcha.isReady.value">
           <Loader2 v-if="isSubmitting" class="size-4 animate-spin" />
           Create Account
         </Button>
