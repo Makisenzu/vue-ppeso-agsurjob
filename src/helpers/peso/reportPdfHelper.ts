@@ -243,7 +243,10 @@ function drawChart(page: PdfPage, analysis: ReportAnalysis) {
   // A long list (Bayugan's 43 barangays) sits a little closer together to fit on one page
   const roomPerGroup = (page.height - MARGIN * 2 - FOOTER_SPACE - axisHeight - 22) / analysis.bars.length
   const groupHeight = Math.min(18, Math.max(14, roomPerGroup))
-  const labelWidth = 120
+  // Wide enough for the longest label (course names are long), up to 40% of the page
+  page.font('normal', 8)
+  const longestLabel = Math.max(0, ...analysis.bars.map((bar) => doc.getTextWidth(printable(bar.area))))
+  const labelWidth = Math.min(page.contentWidth * 0.4, Math.max(120, longestLabel + 10))
   const plotLeft = MARGIN + labelWidth
   const plotWidth = page.contentWidth - labelWidth - 12
   const axis = countAxis(Math.max(0, ...analysis.bars.flatMap((bar) => [bar.a, bar.b])))
