@@ -57,6 +57,8 @@ export type ReferenceOption = {
   abbreviation: string | null
   group: string | null
   requiresSpecify: boolean
+  /** Other wordings that find it, not shown */
+  aliases?: string[]
 }
 
 /** Which course list an NSRP education level picks from; levels without courses are left out. */

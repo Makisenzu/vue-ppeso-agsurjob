@@ -247,7 +247,7 @@ const optional = '(optional)'
             <FormItem>
               <FormLabel>Skills acquired <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
-                <SkillTextPicker v-bind="componentField" placeholder="Search skills, e.g. SMAW, gas welding" />
+                <SkillTextPicker v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>

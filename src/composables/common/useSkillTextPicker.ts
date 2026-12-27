@@ -1,49 +1,28 @@
-import { computed, ref, toRef } from 'vue'
-import { useSkillCombobox } from '@/composables/common/useSkillCombobox'
-import { useUnknownSkillNames } from '@/composables/common/useSkillSearch'
-import { joinSkillText, splitSkillText, toSkillKey } from '@/helpers/common/skillHelper'
+import { computed, onMounted } from 'vue'
+import { useJobPreferenceListStore } from '@/stores/common/jobPreferenceListStore'
+import { toSkillOptions } from '@/helpers/common/jobPreferenceHelper'
+import { joinSkillText, splitSkillText } from '@/helpers/common/skillHelper'
 
 /**
- * An NSRP free-text skill field ("Others, specify", training "skills acquired") as chips with
- * suggestions from the skill list. The value stays the same comma-separated text the field always
- * stored, so the official form, PDF and imports don't change; picking from the list just gets the
- * wording that matches (migration 100 links it).
+ * An NSRP skill field ("Others, specify", skills acquired in a training or job) as picks from the skill list. The
+ * value stays the same comma-separated text the field always stored, so the official form, PDF and imports don't
+ * change; picking from the list just gets the wording that matches (migration 100 links it).
  */
 export function useSkillTextPicker(
-  props: { modelValue?: string | null; disabled?: boolean },
-  emit: { (e: 'update:modelValue', value: string): void; (e: 'blur', event: FocusEvent): void },
+  props: { modelValue?: string | null },
+  emit: (e: 'update:modelValue', value: string) => void,
 ) {
-  const draft = ref('')
-  const names = computed(() => splitSkillText(props.modelValue))
-  const takenKeys = computed(() => new Set(names.value.map(toSkillKey)))
+  const store = useJobPreferenceListStore()
+  onMounted(() => store.loadSkills())
 
-  const setNames = (list: string[]) => emit('update:modelValue', joinSkillText(list))
-
-  const add = (name: string) => {
-    if (takenKeys.value.has(toSkillKey(name))) return
-    setNames([...names.value, name])
-  }
-  const remove = (index: number) => setNames(names.value.filter((_, i) => i !== index))
-
-  const combobox = useSkillCombobox({
-    query: draft,
-    takenKeys,
-    disabled: toRef(() => !!props.disabled),
-    pick: add,
-    onBackspaceEmpty: () => {
-      if (names.value.length) remove(names.value.length - 1)
-    },
+  const names = computed({
+    get: () => splitSkillText(props.modelValue),
+    set: (list: string[]) => emit('update:modelValue', joinSkillText(list)),
   })
 
-  const { isUnknown } = useUnknownSkillNames(names)
-
-  /** Leaving the box keeps what was typed, so nothing is lost by not pressing Enter */
-  function onBlur(event: FocusEvent) {
-    combobox.onBlur()
-    if (combobox.typedOption.value) combobox.select(combobox.typedOption.value)
-    else draft.value = ''
-    emit('blur', event)
+  return {
+    names,
+    skillOptions: computed(() => toSkillOptions(store.skills.rows)),
+    isLoadingSkills: computed(() => store.skills.isLoading),
   }
-
-  return { draft, names, remove, isUnknown, ...combobox, onBlur }
 }

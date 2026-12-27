@@ -128,7 +128,7 @@ const checkRow =
             <FormItem class="col-span-2">
               <FormLabel>Skills acquired <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
-                <SkillTextPicker v-bind="componentField" placeholder="Search skills, e.g. bookkeeping, customer service" />
+                <SkillTextPicker v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -229,7 +229,7 @@ const checkRow =
         <FormItem>
           <FormLabel>Other skills <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
           <FormControl>
-            <SkillTextPicker v-bind="componentField" placeholder="Search skills, e.g. welding, bookkeeping" />
+            <SkillTextPicker v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>

@@ -14,6 +14,14 @@ export interface SkillSuggestion {
   matched_alias: string | null
 }
 
+/** An active skill with its other wordings, for the skill dropdown */
+export interface SkillListRow {
+  id: number
+  name: string
+  category: string | null
+  skill_aliases: { alias: string }[]
+}
+
 /** A typed name and the skill the list maps it to (core.resolve_skill_names) */
 export interface ResolvedSkillName {
   name: string

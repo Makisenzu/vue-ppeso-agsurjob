@@ -157,7 +157,7 @@ const {
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Skills Acquired</span>
-                <SkillTextPicker v-model="voc.skills_acquired" placeholder="e.g. SMAW, Gas Welding" size="sm" />
+                <SkillTextPicker v-model="voc.skills_acquired" size="sm" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

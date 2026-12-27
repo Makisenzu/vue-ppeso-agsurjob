@@ -134,7 +134,7 @@ const { languageOptions, isLoadingLanguages } = useJobPreferenceLists()
 
         <div class="pt-2 space-y-1">
           <span class="text-[11px] text-muted-foreground">Others (Specify)</span>
-          <SkillTextPicker v-model="otherSkillsSpecified" placeholder="Additional specialized talents, tools, or machinery operated" size="sm" />
+          <SkillTextPicker v-model="otherSkillsSpecified" size="sm" />
         </div>
       </div>
 

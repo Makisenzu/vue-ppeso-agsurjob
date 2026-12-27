@@ -2,7 +2,9 @@ import { defineStore } from 'pinia'
 import { shallowReactive } from 'vue'
 import { getAllCities } from '@/helpers/common/psgcHelpers'
 import { referenceListService } from '@/services/common/referenceListService'
+import { skillCatalogService } from '@/services/common/skillCatalogService'
 import type { NamedListRow, PlaceRow } from '@/types/common/referenceList'
+import type { SkillListRow } from '@/types/common/skillCatalog'
 
 type LazyList<T> = { rows: T[]; isLoading: boolean }
 
@@ -15,6 +17,7 @@ export const useJobPreferenceListStore = defineStore('jobPreferenceList', () => 
   const languages = shallowReactive<LazyList<NamedListRow>>({ rows: [], isLoading: false })
   const countries = shallowReactive<LazyList<NamedListRow>>({ rows: [], isLoading: false })
   const places = shallowReactive<LazyList<PlaceRow>>({ rows: [], isLoading: false })
+  const skills = shallowReactive<LazyList<SkillListRow>>({ rows: [], isLoading: false })
 
   // Each on its own, so a slow or failed one doesn't hold the others. No toast on failure: the pickers still take
   // typed values, and the next visit tries again.
@@ -37,5 +40,7 @@ export const useJobPreferenceListStore = defineStore('jobPreferenceList', () => 
     void load(places, getAllCities)
   }
 
-  return { occupations, languages, countries, places, loadLists }
+  const loadSkills = () => void load(skills, () => skillCatalogService.fetchList())
+
+  return { occupations, languages, countries, places, skills, loadLists, loadSkills }
 })

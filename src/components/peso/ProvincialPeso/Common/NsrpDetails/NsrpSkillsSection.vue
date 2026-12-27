@@ -144,7 +144,7 @@ const {
 
         <div class="pt-1 space-y-1">
           <span class="text-[10px] text-muted-foreground">Others (Specify)</span>
-          <SkillTextPicker v-model="editOtherSkillsSpecified" placeholder="Specialized skills" size="sm" />
+          <SkillTextPicker v-model="editOtherSkillsSpecified" size="sm" />
         </div>
       </div>
     </CardContent>

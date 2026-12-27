@@ -1,5 +1,6 @@
 import { findReferenceOption } from '@/helpers/common/referenceListHelper'
 import type { NamedListRow, PlaceRow, ReferenceOption } from '@/types/common/referenceList'
+import type { SkillListRow } from '@/types/common/skillCatalog'
 
 /** The only two job types NSRP Form 1 has */
 export const JOB_TYPE_OPTIONS = ['Full-Time', 'Part-Time'] as const
@@ -26,6 +27,18 @@ export function toNamedOptions(rows: readonly NamedListRow[]): ReferenceOption[]
   return [...listed, OTHERS]
 }
 
+/** The skill list (core.skills, migration 099) with its other wordings, "Others" last */
+export function toSkillOptions(rows: readonly SkillListRow[]): ReferenceOption[] {
+  const listed = rows.map((row) => ({
+    name: row.name,
+    abbreviation: null,
+    group: row.category,
+    requiresSpecify: false,
+    aliases: row.skill_aliases.map((item) => item.alias),
+  }))
+  return [...listed, OTHERS]
+}
+
 /**
  * Cities and municipalities as "San Francisco, Agusan del Sur", since many towns share a name; this province's first. No "Others": every
  * town is on the PSGC list; typing is allowed only when the list couldn't be loaded.
@@ -43,7 +56,7 @@ export function toPlaceOptions(places: readonly PlaceRow[]): ReferenceOption[] {
 
 const keyOf = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase()
 const namesOf = (option: ReferenceOption) =>
-  [...option.name.split(' / '), ...(option.abbreviation?.split(',') ?? [])].map(keyOf)
+  [...option.name.split(' / '), ...(option.abbreviation?.split(',') ?? []), ...(option.aliases ?? [])].map(keyOf)
 
 /** What was typed, or the listed name it is another name of ("nihongo" → "Nihongo / Japanese") */
 export function resolveOptionName(options: ReferenceOption[], typed: string): string {
@@ -73,7 +86,7 @@ export function searchOptions(options: ReferenceOption[], term: string, taken: r
   }
   return free
     .filter((option) => {
-      const text = `${option.name} ${option.abbreviation ?? ''} ${option.group ?? ''}`.toLowerCase()
+      const text = `${option.name} ${option.abbreviation ?? ''} ${option.group ?? ''} ${option.aliases?.join(' ; ') ?? ''}`.toLowerCase()
       return words.every((word) => text.includes(word))
     })
     .map((option) => ({ option, rank: rank(option) }))

@@ -103,7 +103,7 @@ const {
             </div>
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Skills Acquired</span>
-              <SkillTextPicker v-model="work.skills_acquired" placeholder="e.g. Bookkeeping, Customer Service" size="sm" />
+              <SkillTextPicker v-model="work.skills_acquired" size="sm" />
             </div>
           </div>
         </div>
@@ -172,7 +172,7 @@ const {
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Skills Acquired</span>
-                <SkillTextPicker v-model="voc.skills_acquired" placeholder="e.g. SMAW, Gas Welding" size="sm" />
+                <SkillTextPicker v-model="voc.skills_acquired" size="sm" />
               </div>
             </div>
 
