@@ -14,12 +14,15 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   modelValue?: string[] | null
   options: ReferenceOption[]
-  /** Most picks allowed */
-  max: number
+  /** Most picks allowed; no limit when left out */
+  max?: number
   placeholder: string
   searchPlaceholder?: string
   specifyPlaceholder?: string
   loading?: boolean
+  disabled?: boolean
+  /** Keep the "Others" text as typed */
+  plain?: boolean
   size?: 'sm' | 'default'
   class?: HTMLAttributes['class']
 }>()
@@ -45,7 +48,8 @@ const remove = (index: number) => emit('update:modelValue', (props.modelValue ??
       :specify-placeholder="specifyPlaceholder"
       :loading="loading"
       :size="size"
-      :disabled="(modelValue?.length ?? 0) >= max"
+      :plain="plain"
+      :disabled="disabled || (max !== undefined && (modelValue?.length ?? 0) >= max)"
       @add="add"
     />
     <div v-if="modelValue?.length" class="flex flex-wrap gap-1.5">
@@ -54,6 +58,7 @@ const remove = (index: number) => emit('update:modelValue', (props.modelValue ??
         <button
           type="button"
           class="-mr-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-5"
+          :disabled="disabled"
           :aria-label="`Remove ${item}`"
           @click="remove(index)"
         >

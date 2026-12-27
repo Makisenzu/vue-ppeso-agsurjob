@@ -3,6 +3,7 @@ import type { HTMLAttributes } from 'vue'
 import { ChevronsUpDownIcon, X } from '@lucide/vue'
 import CapsInput from '@/components/CapsInput.vue'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   Combobox,
   ComboboxAnchor,
@@ -30,6 +31,8 @@ const props = defineProps<{
   specifyPlaceholder?: string
   disabled?: boolean
   loading?: boolean
+  /** Keep the "Others" text as typed (skills like SMAW) instead of capital letters */
+  plain?: boolean
   size?: 'sm' | 'default'
   class?: HTMLAttributes['class']
 }>()
@@ -93,7 +96,8 @@ const { searchTerm, visibleOptions, hiddenCount, isSpecifying, otherText, otherE
 
     <template v-if="isSpecifying && !disabled">
       <div class="flex items-center gap-1.5">
-        <CapsInput
+        <component
+          :is="plain ? Input : CapsInput"
           v-model="otherText"
           :placeholder="specifyPlaceholder || 'Please specify'"
           :aria-label="specifyPlaceholder || 'Please specify'"
