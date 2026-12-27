@@ -7,14 +7,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -24,8 +16,8 @@ import {
 } from '@/components/ui/empty'
 import SearchSelect from '@/components/SearchSelect.vue'
 import ReportAnalysis from './ReportAnalysis.vue'
+import ReportTable from './ReportTable.vue'
 import { usePesoReportGenerate } from '@/composables/peso/usePesoReportGenerate'
-import { formatReportCell, reportAlignClass } from '@/helpers/peso/reportExportHelper'
 
 // Shared by Provincial and Municipal PESO: one report from the catalog (reportCatalog.ts)
 const {
@@ -150,27 +142,7 @@ const {
               </EmptyHeader>
             </Empty>
             <div v-else class="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead v-for="column in result.columns" :key="column.key" :class="reportAlignClass(column)">
-                      {{ column.label }}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow v-for="(row, index) in previewRows" :key="index">
-                    <TableCell v-for="column in result.columns" :key="column.key" :class="reportAlignClass(column)">
-                      {{ formatReportCell(row[column.key], column) }}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow v-if="result.totals" class="bg-muted/50 font-semibold">
-                    <TableCell v-for="column in result.columns" :key="column.key" :class="reportAlignClass(column)">
-                      {{ formatReportCell(result.totals[column.key], column) }}
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
+              <ReportTable :table="result" :rows="previewRows" />
             </div>
             <p v-if="hiddenRowCount" class="border-t px-4 py-3 text-xs text-muted-foreground">
               Showing the first {{ previewRows.length.toLocaleString() }} rows. The downloads include all
@@ -179,6 +151,15 @@ const {
             <ul v-if="result.notes?.length" class="space-y-1 border-t px-4 py-3 text-xs text-muted-foreground">
               <li v-for="note in result.notes" :key="note">{{ note }}</li>
             </ul>
+          </CardContent>
+        </Card>
+
+        <Card v-for="section in result.sections" :key="section.title" class="gap-0 py-0">
+          <CardHeader class="border-b p-4">
+            <CardTitle>{{ section.title }}</CardTitle>
+          </CardHeader>
+          <CardContent class="overflow-x-auto p-0">
+            <ReportTable :table="section" :rows="section.rows" />
           </CardContent>
         </Card>
       </template>

@@ -19,10 +19,10 @@ const swatch = { a: 'bg-chart-report-a', b: 'bg-chart-report-b' } as const
     </CardHeader>
     <CardContent class="space-y-6 p-4">
       <!-- Headline numbers -->
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3" :class="analysis.highlights.length > 3 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'">
         <div v-for="(item, index) in analysis.highlights" :key="item.label" class="rounded-lg border p-3">
           <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span v-if="index > 0" class="size-2.5 shrink-0 rounded-[2px]" :class="swatch[analysis.series[index - 1]!.key]" />
+            <span v-if="index > 0 && analysis.series[index - 1]" class="size-2.5 shrink-0 rounded-[2px]" :class="swatch[analysis.series[index - 1]!.key]" />
             {{ item.label }}
           </div>
           <p class="mt-1 text-2xl font-semibold tabular-nums text-foreground">{{ item.value }}</p>

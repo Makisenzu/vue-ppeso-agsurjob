@@ -31,11 +31,20 @@ export interface ReportColumn {
   format?: 'text' | 'number' | 'percent' | 'date'
 }
 
-export interface ReportResult {
+export interface ReportTableData {
   columns: ReportColumn[]
   rows: Record<string, ReportCellValue>[]
   /** Optional last row (e.g. "Total"), keyed like the rows */
   totals?: Record<string, ReportCellValue> | null
+}
+
+/** A smaller table under the main one, with its own title and columns (no more columns than the main table) */
+export interface ReportSection extends ReportTableData {
+  title: string
+}
+
+export interface ReportResult extends ReportTableData {
+  sections?: ReportSection[]
   /** Lines printed under the table (sources, definitions) */
   notes?: string[]
   /** Percentages, findings and a bar chart of two compared counts (e.g. employed vs unemployed) */
@@ -65,6 +74,7 @@ export interface ReportBar {
 
 export interface ReportAnalysis {
   series: [ReportSeries, ReportSeries]
+  /** The total, then the two series; any after those have no color in the chart */
   highlights: ReportHighlight[]
   /** Short plain sentences, most important first */
   findings: string[]

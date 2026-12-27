@@ -2,7 +2,7 @@ import type { jsPDF } from 'jspdf'
 import { countAxis } from '@/helpers/peso/reportAnalysisHelper'
 import { formatReportCell, headingLines, REPORT_LOAD_FAILED } from '@/helpers/peso/reportExportHelper'
 import { drawReportLetterhead, LETTERHEAD_HEIGHT, LETTERHEAD_WIDTH } from '@/helpers/peso/reportLetterheadHelper'
-import type { ReportAnalysis, ReportColumn, ReportHeading, ReportOffice, ReportResult } from '@/types/peso/reports'
+import type { ReportAnalysis, ReportColumn, ReportHeading, ReportOffice, ReportResult, ReportTableData } from '@/types/peso/reports'
 
 // jsPDF loads only when a report is downloaded, not with the Reports page
 const loadJsPdf = async () => {
@@ -87,6 +87,12 @@ export async function downloadReportPdf(
   drawTitle(page, letterhead, heading)
   if (result.analysis) drawHighlights(page, result.analysis)
   drawTable(page, result)
+  for (const section of result.sections ?? []) {
+    page.y += 8
+    // Kept whole: these are short
+    page.sectionTitle(section.title, (section.rows.length + 1) * 21)
+    drawTable(page, section)
+  }
   if (result.notes?.length) drawNotes(page, result.notes)
   if (result.analysis) {
     drawFindings(page, result.analysis)
@@ -157,7 +163,7 @@ function columnWidths(page: PdfPage, columns: ReportColumn[], cells: string[][])
   return widths.map((width) => (width * page.contentWidth) / total)
 }
 
-function drawTable(page: PdfPage, result: ReportResult) {
+function drawTable(page: PdfPage, result: ReportTableData) {
   const { doc } = page
   const { columns } = result
   const body = result.rows.map((row) => columns.map((column) => formatReportCell(row[column.key], column)))

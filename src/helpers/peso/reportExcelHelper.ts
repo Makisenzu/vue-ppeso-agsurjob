@@ -3,7 +3,7 @@ import { downloadBlob } from '@/helpers/common/htmlPdfHelper'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 import { headingLines, REPORT_LOAD_FAILED } from '@/helpers/peso/reportExportHelper'
 import { drawReportLetterhead } from '@/helpers/peso/reportLetterheadHelper'
-import type { ReportCellValue, ReportColumn, ReportHeading, ReportOffice, ReportResult } from '@/types/peso/reports'
+import type { ReportCellValue, ReportColumn, ReportHeading, ReportOffice, ReportResult, ReportTableData } from '@/types/peso/reports'
 
 // SheetJS (~900 KB) loads only when a report is downloaded, not with the Reports page
 const loadXlsx = () =>
@@ -111,9 +111,15 @@ const excelCell = (value: ReportCellValue | undefined, column: ReportColumn): st
 
 /** Wide enough for the values, and together at least as wide as the letterhead */
 function sheetWidths(result: ReportResult): number[] {
-  const widths = result.columns.map((column) => {
+  const widths = result.columns.map((column, index) => {
     const longestWord = Math.max(...column.label.split(/\s+/).map((word) => word.length))
-    const longestValue = Math.max(0, ...result.rows.map((row) => String(excelCell(row[column.key], column)).length))
+    const longestValue = Math.max(
+      0,
+      ...[result, ...(result.sections ?? [])].flatMap((table) => {
+        const own = table.columns[index]
+        return own ? table.rows.map((row) => String(excelCell(row[own.key], own)).length) : []
+      })
+    )
     return Math.min(60, Math.max(longestWord, longestValue, 8) + 3)
   })
   const missing = MIN_TABLE_WIDTH - widths.reduce((sum, wch) => sum + columnPixels(wch), 0)
@@ -134,16 +140,26 @@ function layoutSheet(heading: ReportHeading, result: ReportResult): SheetLayout 
     merged: true,
   })
   const blank = (): SheetRow => ({ cells: [], styles: [], height: ROW_HEIGHT_PT })
-  const tableRow = (row: Record<string, ReportCellValue>, kind: 'body' | 'total'): SheetRow => {
-    const cells = columns.map((column) => excelCell(row[column.key], column))
+  const tableRow = (table: ReportTableData, row: Record<string, ReportCellValue>, kind: 'body' | 'total'): SheetRow => {
+    const cells = table.columns.map((column) => excelCell(row[column.key], column))
     return {
       cells,
-      styles: columns.map((column): CellStyle =>
+      styles: table.columns.map((column): CellStyle =>
         column.align === 'left' ? `${kind}Left` : column.format === 'percent' ? `${kind}Percent` : kind
       ),
       height: Math.max(...cells.map((cell, index) => linesOf(String(cell), widths[index]!))) * ROW_HEIGHT_PT + 3,
     }
   }
+
+  const tableRows = (table: ReportTableData): SheetRow[] => [
+    {
+      cells: table.columns.map((column) => column.label),
+      styles: table.columns.map((column) => (column.align === 'left' ? 'headerLeft' : 'header')),
+      height: Math.max(...table.columns.map((column, index) => linesOf(column.label, widths[index]!))) * ROW_HEIGHT_PT + 8,
+    },
+    ...table.rows.map((row) => tableRow(table, row, 'body')),
+    ...(table.totals ? [tableRow(table, table.totals, 'total')] : []),
+  ]
 
   const rows: SheetRow[] = [
     ...Array.from({ length: PICTURE_ROWS }, blank),
@@ -152,15 +168,8 @@ function layoutSheet(heading: ReportHeading, result: ReportResult): SheetLayout 
     blank(),
   ]
   const headerRow = rows.length + 1
-  rows.push(
-    {
-      cells: columns.map((column) => column.label),
-      styles: columns.map((column) => (column.align === 'left' ? 'headerLeft' : 'header')),
-      height: Math.max(...columns.map((column, index) => linesOf(column.label, widths[index]!))) * ROW_HEIGHT_PT + 8,
-    },
-    ...result.rows.map((row) => tableRow(row, 'body'))
-  )
-  if (result.totals) rows.push(tableRow(result.totals, 'total'))
+  rows.push(...tableRows(result))
+  for (const section of result.sections ?? []) rows.push(blank(), across(section.title, 'section', 20), ...tableRows(section))
   if (result.notes?.length) rows.push(blank(), ...result.notes.map((note) => across(note, 'note')))
   if (result.analysis?.findings.length) {
     rows.push(blank(), across('Key Findings', 'section'), ...result.analysis.findings.map((finding) => across(`• ${finding}`, 'text')))
