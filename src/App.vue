@@ -5,11 +5,14 @@ import ToastAlert from '@/components/ToastAlert.vue'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { usePrivacyNoticeModal } from '@/composables/common/usePrivacyNoticeModal'
+import { useAccountCheck } from '@/composables/common/useAccountCheck'
 import { PRIVACY_NOTICE_VERSION } from '@/types/common/privacy'
 import { formatPrivacyDate } from '@/helpers/common/privacyHelper'
 
 // Loaded the first time the notice is opened
 const PrivacyNoticeContent = defineAsyncComponent(() => import('@/components/PrivacyNoticeContent.vue'))
+
+useAccountCheck()
 
 const { isOpen: isPrivacyNoticeOpen } = usePrivacyNoticeModal()
 const privacyEffectiveOn = formatPrivacyDate(`${PRIVACY_NOTICE_VERSION}T00:00:00`)

@@ -56,6 +56,10 @@ export const INACTIVE_ACCOUNT_MESSAGE = 'Your account is inactive. Please contac
 /** Supabase Auth refuses banned logins: only members removed from their company are banned (migration 083) */
 export const REMOVED_MEMBER_MESSAGE = 'You were removed from your company. Ask the owner to invite you again.'
 
+export const DELETED_ACCOUNT_MESSAGE = 'This account no longer exists.'
+/** /login?error=… after a deleted account was signed out */
+export const ACCOUNT_DELETED_CODE = 'account_deleted'
+
 /** Accounts set to 'inactive' (Admin → User Accounts) may not sign in */
 export const isInactiveProfile = (profile: Pick<ProfileRow, 'status'> | null | undefined) => profile?.status === 'inactive'
 
@@ -77,6 +81,22 @@ export const authService = {
 
   async logout() {
     const { error } = await supabase.auth.signOut()
+    if (error) throw error
+  },
+
+  /**
+   * Asks Supabase Auth whether the saved session still has an account behind it: its token stays valid for up to an
+   * hour after the account is deleted. Anything unclear (offline, server error) counts as active.
+   */
+  async checkSession(): Promise<'active' | 'deleted' | 'ended'> {
+    const { error } = await supabase.auth.getUser()
+    if (error?.code === 'user_not_found') return 'deleted'
+    return error?.name === 'AuthSessionMissingError' ? 'ended' : 'active'
+  },
+
+  /** Drops the session saved in this browser only */
+  async forgetSession() {
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
     if (error) throw error
   },
 

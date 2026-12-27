@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { authService, INACTIVE_ACCOUNT_MESSAGE } from '@/services/common/authService'
+import { ACCOUNT_DELETED_CODE, authService, DELETED_ACCOUNT_MESSAGE, INACTIVE_ACCOUNT_MESSAGE } from '@/services/common/authService'
 import { googleAuthService, googleSignInErrorMessage } from '@/services/common/googleAuthService'
 import { useAuthStore } from '@/stores/common/auth'
 import { getDashboardRouteForRole } from '@/router'
@@ -49,9 +49,11 @@ export function useLogin() {
   }
   const authStore = useAuthStore()
 
-  // Back from Google without signing in, or signed in to an inactive account (the store ended the session)
+  // Signed out because the account was deleted, back from Google without signing in, or signed in to an inactive
+  // account (the store ended the session)
   const { error: googleError } = useRoute().query
-  if (googleError) loginError.value = googleSignInErrorMessage(String(googleError))
+  if (authStore.isAccountDeleted || googleError === ACCOUNT_DELETED_CODE) loginError.value = DELETED_ACCOUNT_MESSAGE
+  else if (googleError) loginError.value = googleSignInErrorMessage(String(googleError))
   else if (authStore.isAccountInactive) loginError.value = INACTIVE_ACCOUNT_MESSAGE
 
   /** Leaves the page for Google, so the button stays disabled unless that failed */

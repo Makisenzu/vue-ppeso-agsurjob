@@ -43,6 +43,8 @@ export const useAuthStore = defineStore('auth', () => {
   const isInitialized = ref(false)
   const isAuthListenerBound = ref(false)
   const isAccountInactive = ref(false)
+  /** The account behind the saved session was deleted; the session has been ended */
+  const isAccountDeleted = ref(false)
   /** Signed in, but core.profiles has no row for the account (false when the lookup failed) */
   const hasNoProfile = ref(false)
   /**
@@ -198,6 +200,7 @@ export const useAuthStore = defineStore('auth', () => {
       return
     }
 
+    isAccountDeleted.value = false
     await hydrateUserData(currentSession.user.id, forceHydrate)
 
     // Inactive accounts are treated as signed out. The Supabase session itself is ended by init()
@@ -208,6 +211,20 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = null
       clearSessionData()
     }
+  }
+
+  /** Ends the session when its account was deleted (or it was signed out elsewhere); true if it did */
+  async function endSessionIfGone(): Promise<boolean> {
+    if (!session.value || isSigningOut.value) return false
+    const status = await authService.checkSession().catch(() => 'active' as const)
+    if (status === 'active') return false
+
+    await authService.forgetSession().catch(error => console.error('Ending the session failed:', error))
+    session.value = null
+    user.value = null
+    clearSessionData()
+    isAccountDeleted.value = status === 'deleted'
+    return true
   }
 
   async function init(forceHydrate = false) {
@@ -221,6 +238,9 @@ export const useAuthStore = defineStore('auth', () => {
     if (isAccountInactive.value) {
       await authService.logout().catch(error => console.error('Inactive account sign-out failed:', error))
     }
+
+    // Signed in without a profile: a deleted account, or a new one that hasn't finished signing up
+    if (!profile.value) await endSessionIfGone()
 
     if (isAuthListenerBound.value) {
       isInitialized.value = true
@@ -265,6 +285,7 @@ export const useAuthStore = defineStore('auth', () => {
     isHydrating,
     isInitialized,
     isAccountInactive,
+    isAccountDeleted,
     isSigningOut,
     // Computed
     isAuthenticated,
@@ -280,6 +301,7 @@ export const useAuthStore = defineStore('auth', () => {
     hasAcceptedPrivacyNotice,
     // Actions
     init,
+    endSessionIfGone,
     setApplicantProfile,
     setPrivacyStatus,
     fetchProfile,
