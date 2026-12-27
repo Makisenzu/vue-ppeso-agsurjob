@@ -102,6 +102,9 @@ export const pesoReportService = {
     fetchRows('applicants', 'report_applicants_by_job_preference', filters, ['area'], [
       'full_time', 'part_time', 'either', 'unspecified', 'total',
     ]),
+  /** Most chosen first, 500 at most */
+  preferredWorkLocations: (filters: ReportFilters) =>
+    fetchRows('applicants', 'report_preferred_work_locations', filters, ['location', 'scope'], ['jobseekers', 'unemployed']),
 
   // ─── Applicants (migration 180) ───────────────────────────────────────────
   applicantsByAge: (filters: ReportFilters) =>
