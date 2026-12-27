@@ -1,6 +1,7 @@
 import { ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { authService } from '@/services/common/authService'
+import { useRoute, useRouter } from 'vue-router'
+import { authService, INACTIVE_ACCOUNT_MESSAGE } from '@/services/common/authService'
+import { googleAuthService, googleSignInErrorMessage } from '@/services/common/googleAuthService'
 import { useAuthStore } from '@/stores/common/auth'
 import { getDashboardRouteForRole } from '@/router'
 import { useCaptcha } from '@/composables/common/useCaptcha'
@@ -9,7 +10,6 @@ import pesologo from '@/assets/images/pesologo-small.webp'
 
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -48,6 +48,25 @@ export function useLogin() {
   router.push('/signup')
   }
   const authStore = useAuthStore()
+
+  // Back from Google without signing in, or signed in to an inactive account (the store ended the session)
+  const { error: googleError } = useRoute().query
+  if (googleError) loginError.value = googleSignInErrorMessage(String(googleError))
+  else if (authStore.isAccountInactive) loginError.value = INACTIVE_ACCOUNT_MESSAGE
+
+  /** Leaves the page for Google, so the button stays disabled unless that failed */
+  const handleGoogleLogin = async () => {
+    if (isLoading.value) return
+    loginError.value = ''
+    isLoading.value = true
+    try {
+      await googleAuthService.signIn()
+    } catch (error) {
+      loginError.value = error instanceof Error ? error.message : googleSignInErrorMessage('')
+      isLoading.value = false
+    }
+  }
+
   const handleLogin = async () => {
   // Enter pressed again while a login is under way
   if (isLoading.value) return
@@ -96,12 +115,12 @@ export function useLogin() {
         emailError,
         passwordError,
         handleLogin,
+        handleGoogleLogin,
         captchaToken: captcha.token,
         captchaResetKey: captcha.resetKey,
         isCaptchaReady: captcha.isReady,
         handleCreate,
         Card,
-        CardAction,
         CardContent,
         CardDescription,
         CardFooter,
