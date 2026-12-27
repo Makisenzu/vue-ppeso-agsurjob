@@ -14,6 +14,21 @@ export const ACCOUNT_ROLE_OPTIONS = [
 /** A PESO account is an office's, not a person's: verified on creation, no personal details asked */
 export const isPesoRole = (role: string | null | undefined): boolean => role === 'municipal_peso' || role === 'provincial_peso'
 
+/**
+ * Sign-in details of a PESO office, from its town (Municipal PESO) or province (Provincial PESO):
+ * "City of Bayugan" → bayugancitypeso@peso.ph, @bayugancitypeso, "City of Bayugan" "PESO".
+ */
+export function getPesoOfficeAccount(place: string) {
+  const name = place.replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim()
+  const slug = name
+    .replace(/^city of (.+)$/i, '$1 city')
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+  const username = `${slug}peso`
+  return { email: `${username}@peso.ph`, username, firstname: name, lastname: 'PESO' }
+}
+
 export const ACCOUNT_STATUS_OPTIONS = [
   { value: 'pending', label: 'Pending' },
   { value: 'approved', label: 'Approved' },
