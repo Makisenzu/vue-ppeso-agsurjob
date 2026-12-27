@@ -38,9 +38,8 @@ export const applicantsByEmploymentReport: ReportDefinition = {
         }
       ),
       notes: [
-        'Applicants are counted on the date they were registered in the system.',
         ...otherTownNotes(rows),
-        'Employed includes the self-employed. Applicants with no employment status are counted as unemployed.',
+        'Employed includes the self-employed. No employment status counts as unemployed.',
       ],
     }
   },

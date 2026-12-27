@@ -36,7 +36,7 @@ export const employersByIndustryReport: ReportDefinition = {
           countNoun: 'employers',
         }
       ),
-      notes: ['Employers are counted on the date they were registered; rejected registrations are left out.'],
+      notes: ['Rejected registrations are left out.'],
     }
   },
 }

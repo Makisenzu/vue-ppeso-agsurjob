@@ -39,7 +39,6 @@ export const applicantsBySexReport: ReportDefinition = {
         }
       ),
       notes: [
-        'Applicants are counted on the date they were registered in the system.',
         ...otherTownNotes(rows),
         ...(unspecified
           ? [`${unspecified.toLocaleString('en-PH')} applicant${unspecified === 1 ? ' has' : 's have'} no sex recorded and ${unspecified === 1 ? 'is' : 'are'} counted in Total only.`]

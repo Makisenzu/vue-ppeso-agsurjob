@@ -39,9 +39,8 @@ export const pesoPerformanceReport: ReportDefinition = {
           }
         : null,
       notes: [
-        'Registered: applicants registered in the period. Slots Solicited: vacancy slots posted in the period, in the employer’s area.',
-        'Applied / Referred: applications to vacancies made in the period, plus hires on the spot at job fairs.',
-        'Placed: applications moved to Hired in the period, plus hires on the spot. Placement Rate = Placed ÷ Applied / Referred; it can pass 100% when people hired in the period applied earlier.',
+        'Applied / Referred and Placed include hires on the spot at job fairs.',
+        'Placement Rate: Placed ÷ Applied / Referred. It can pass 100% when people hired in the period applied earlier.',
         ...otherTownNotes(areas),
       ],
     }

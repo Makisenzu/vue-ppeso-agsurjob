@@ -27,7 +27,7 @@ export const applicantsBySectorReport: ReportDefinition = {
       rows: rows.map((row) => ({ ...row })),
       totals: totalsRow(rows, 'area', ['pwd', 'four_ps', 'ofw', 'former_ofw', 'total']),
       notes: [
-        'An applicant can belong to more than one sector, so the sectors don’t add up to All Applicants.',
+        'An applicant can belong to more than one sector.',
         ...otherTownNotes(areas),
       ],
     }

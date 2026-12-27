@@ -44,8 +44,8 @@ export const hardToFillVacanciesReport: ReportDefinition = {
         }
       ),
       notes: [
-        'Open vacancies as of today, past their validity date left out. Days open count from the posting date.',
-        'The day columns count postings; No Applicants counts postings no jobseeker has applied to through the system.',
+        'Vacancies past their validity date are left out. Days are counted from the posting date.',
+        'The day columns and No Applicants count postings, not slots.',
       ],
     }
   },

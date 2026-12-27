@@ -20,8 +20,8 @@ export const preferredOccupationsReport: ReportDefinition = {
       ],
       rows: rows.map((row) => ({ ...row })),
       notes: [
-        'The 30 occupations listed most often on the NSRP form; spellings that differ only in case or spacing are counted together.',
-        'An applicant can list more than one occupation, so the counts overlap.',
+        'The 30 occupations listed most often on the NSRP form.',
+        'An applicant can list more than one occupation.',
       ],
     }
   },

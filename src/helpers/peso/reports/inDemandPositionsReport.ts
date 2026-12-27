@@ -23,7 +23,7 @@ export const inDemandPositionsReport: ReportDefinition = {
       ],
       rows: rows.map((row) => ({ ...row })),
       notes: [
-        'Positions are matched by title, ignoring case and spacing. Pay is the lowest to highest offered, per rate.',
+        'The 30 positions with the most slots. Pay is the lowest to highest offered.',
       ],
     }
   },

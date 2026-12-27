@@ -27,7 +27,6 @@ export const jobFairResultsReport: ReportDefinition = {
       ],
       rows: rows.map((row) => ({ ...row })),
       totals: totalsRow(rows, 'job_fair', ['employers', 'slots', 'registered', 'attended', 'hired_on_the_spot']),
-      notes: ['Registered and Attended count jobseekers recorded for the fair in the system.'],
     }
   },
 }

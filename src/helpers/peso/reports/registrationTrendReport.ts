@@ -39,7 +39,6 @@ export const registrationTrendReport: ReportDefinition = {
           lowestRate: 'Lowest unemployment rate',
         }
       ),
-      notes: ['Applicants are counted in the month they were registered in the system.'],
     }
   },
 }

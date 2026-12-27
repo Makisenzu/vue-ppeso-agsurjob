@@ -40,8 +40,7 @@ export const vacanciesSolicitedReport: ReportDefinition = {
         }
       ),
       notes: [
-        'Vacancies are counted on their posting date (the day they were entered when there is none), in the employer’s town.',
-        'Slots and Still Open count positions: a posting for 5 workers is 5 slots. Still Open is as of today.',
+        'A posting for 5 workers is 5 slots. Still Open is as of today.',
       ],
     }
   },

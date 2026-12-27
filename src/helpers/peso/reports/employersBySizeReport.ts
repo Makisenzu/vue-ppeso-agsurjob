@@ -42,7 +42,7 @@ export const employersBySizeReport: ReportDefinition = {
         }
       ),
       notes: [
-        'Employers are counted on the date they were registered; rejected registrations are left out.',
+        'Rejected registrations are left out.',
         ...(unspecified
           ? [`${countPhrase(unspecified, 'employer has', 'employers have')} no workforce size recorded and are counted in Total only.`]
           : []),
