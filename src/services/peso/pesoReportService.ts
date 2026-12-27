@@ -98,6 +98,10 @@ export const pesoReportService = {
   /** What underemployed applicants want ('want') and why ('reason'): applicants per answer */
   underemploymentAnswers: (filters: ReportFilters) =>
     fetchRows('applicants', 'report_underemployment_answers', filters, ['question', 'answer'], ['applicants']),
+  applicantsByJobPreference: (filters: ReportFilters) =>
+    fetchRows('applicants', 'report_applicants_by_job_preference', filters, ['area'], [
+      'full_time', 'part_time', 'either', 'unspecified', 'total',
+    ]),
 
   // ─── Applicants (migration 180) ───────────────────────────────────────────
   applicantsByAge: (filters: ReportFilters) =>
