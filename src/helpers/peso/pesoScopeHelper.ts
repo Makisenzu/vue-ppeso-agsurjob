@@ -1,3 +1,4 @@
+import { repairPlaceName } from '@/helpers/common/placeNameHelper'
 import { LANDING_MUNICIPALITIES, type AgsurMunicipality } from '@/types/common/siteContent'
 
 /**
@@ -25,6 +26,20 @@ export function municipalityKeyFor(place: string | null | undefined): AgsurMunic
   const target = normalizePlace(place).replace(/^sta\.?\s+/, 'santa ')
   if (!target) return null
   return LANDING_MUNICIPALITIES.find((town) => normalizePlace(town.name) === target)?.key ?? null
+}
+
+/** One key per barangay however it is spelt: "Brgy. Sta. Irene" / "SANTA IRENE", "Osmena" / "Osmeña" */
+export function normalizeBarangay(value: string | null | undefined): string {
+  return repairPlaceName(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/^\s*(barangay|brgy\.?|bgy\.?)\s+/, '')
+    .replace(/\bsta\b\.?/g, 'santa')
+    .replace(/\bsto\b\.?/g, 'santo')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 }
 
 /** Same town? Blank never matches. */

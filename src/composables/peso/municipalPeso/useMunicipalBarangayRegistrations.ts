@@ -1,18 +1,22 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { endOfMonth, endOfYear, format, getYear } from 'date-fns'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useAuthStore } from '@/stores/common/auth'
+import { repairPlaceName } from '@/helpers/common/placeNameHelper'
+import { normalizeBarangay } from '@/helpers/peso/pesoScopeHelper'
 import { toDisplayableDate } from '@/helpers/common/dateFormatHelper'
 import { isOtherTownRow } from '@/helpers/peso/reports/otherTownRows'
 import { municipalDashboardService } from '@/services/peso/municipalPeso/municipalDashboardService'
 import { pesoReportService } from '@/services/peso/pesoReportService'
 import type { ChartConfig } from '@/components/ui/chart'
 import type { SearchSelectOption } from '@/types/common/searchSelect'
+import type { ApplicantsByEmploymentRow } from '@/services/peso/pesoReportService'
 import type { BarangayRegistrationPoint, RegistrationStatus } from '@/types/peso/municipalPeso/dashboard'
 
 /** The "all" choice of the month and status filters */
 const ALL = 'all'
 /** Room each barangay needs for its slanted name; a narrower card scrolls sideways */
-const POINT_WIDTH = 32
+const POINT_WIDTH = 44
 
 /** Same series colors as the PESO reports: blue and orange, checked for color-blind separation in both modes */
 const COLORS = { employed: 'var(--chart-report-a)', unemployed: 'var(--chart-report-b)' } as const
@@ -35,6 +39,28 @@ const toPoint = (area: string, employed: number, unemployed: number, registered:
   unemployedText: unemployed.toLocaleString(),
   registeredText: registered.toLocaleString(),
 })
+
+/** The report's row for jobseekers with no barangay on record (migration 171) */
+const NO_BARANGAY = 'Barangay not set'
+
+/** Every barangay of the town A to Z, 0 where nobody registered, then no barangay and other towns when there are any */
+function toPoints(rows: ApplicantsByEmploymentRow[], barangays: string[]): BarangayRegistrationPoint[] {
+  const counts = new Map(barangays.map((area) => [normalizeBarangay(area), { area, employed: 0, unemployed: 0, total: 0 }]))
+  const last = [NO_BARANGAY, 'Other towns'].map((area) => ({ area, employed: 0, unemployed: 0, total: 0 }))
+  for (const row of rows) {
+    const key = normalizeBarangay(row.area)
+    let count = isOtherTownRow(row) ? last[1] : row.area === NO_BARANGAY ? last[0] : counts.get(key)
+    // A barangay that isn't on the official list still counts
+    if (!count) counts.set(key, (count = { area: repairPlaceName(row.area), employed: 0, unemployed: 0, total: 0 }))
+    count.employed += row.employed
+    count.unemployed += row.unemployed
+    count.total += row.total
+  }
+  return [
+    ...[...counts.values()].sort((a, b) => a.area.localeCompare(b.area)),
+    ...last.filter((count) => count.total > 0),
+  ].map((count) => toPoint(count.area, count.employed, count.unemployed, count.total))
+}
 
 /**
  * Dashboard line graph: jobseekers registered in the picked year or month, per barangay of the town. Counted in the
@@ -62,7 +88,10 @@ export function useMunicipalBarangayRegistrations() {
     })),
   ])
 
-  const points = ref<BarangayRegistrationPoint[]>([])
+  const authStore = useAuthStore()
+  const rows = ref<ApplicantsByEmploymentRow[]>([])
+  const barangays = ref<string[]>([])
+  const points = computed(() => (hasLoaded.value ? toPoints(rows.value, barangays.value) : []))
   const isLoading = ref(true)
   const hasLoaded = ref(false)
   const loadError = ref('')
@@ -80,28 +109,32 @@ export function useMunicipalBarangayRegistrations() {
     isLoading.value = true
     loadError.value = ''
     try {
-      const rows = await pesoReportService.applicantsByEmployment({
+      const next = await pesoReportService.applicantsByEmployment({
         dateFrom: format(from, 'yyyy-MM-dd'),
         dateTo: format(filters.month === ALL ? endOfYear(from) : endOfMonth(from), 'yyyy-MM-dd'),
         municipality: municipality.value,
       })
       if (current !== sequence) return
-      const next = rows
-        .filter((row) => !isOtherTownRow(row))
-        .map((row) => toPoint(row.area, row.employed, row.unemployed, row.total))
-      // Jobseekers served from elsewhere have no barangay here: one point for all of them, at the end
-      const others = rows.filter(isOtherTownRow)
-      if (others.length > 0) {
-        const sum = (key: 'employed' | 'unemployed' | 'total') => others.reduce((total, row) => total + row[key], 0)
-        next.push(toPoint('Other towns', sum('employed'), sum('unemployed'), sum('total')))
-      }
-      points.value = next
+      rows.value = next
       hasLoaded.value = true
     } catch (error: unknown) {
       if (current !== sequence) return
       loadError.value = error instanceof Error ? error.message : 'Failed to load the registrations.'
     } finally {
       if (current === sequence) isLoading.value = false
+    }
+  }
+
+  /** The town's barangays; without them the graph still shows the ones with registrations */
+  async function loadBarangays() {
+    if (!municipality.value) return
+    try {
+      barangays.value = await municipalDashboardService.fetchBarangayNames(
+        authStore.profile?.province || 'Agusan del Sur',
+        municipality.value,
+      )
+    } catch {
+      barangays.value = []
     }
   }
 
@@ -117,6 +150,7 @@ export function useMunicipalBarangayRegistrations() {
 
   onMounted(() => {
     void load()
+    void loadBarangays()
     void loadFirstYear()
   })
   watch(
@@ -143,7 +177,8 @@ export function useMunicipalBarangayRegistrations() {
     employed: points.value.reduce((sum, point) => sum + point.employed, 0),
     unemployed: points.value.reduce((sum, point) => sum + point.unemployed, 0),
   }))
-  const isEmpty = computed(() => shownSeries.value.every(({ key }) => totals.value[key] === 0))
+  // Only when the barangay list couldn't load either
+  const isEmpty = computed(() => points.value.length === 0)
 
   /** From zero, and at least 4 high so a quiet month doesn't get fractional gridlines */
   const yDomain = computed<[number, number]>(() => [
