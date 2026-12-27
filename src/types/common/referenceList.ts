@@ -32,6 +32,25 @@ export interface EligibilityRow {
   is_active: boolean
 }
 
+/** A row of core.occupations, core.languages or core.countries (migration 191, seeds 006 to 008) */
+export interface NamedListRow {
+  id: number
+  name: string
+  /** Other names people search by, separated with ; */
+  aliases: string | null
+  /** Occupations: line of work */
+  field?: string | null
+  /** Languages: Philippine, foreign or sign language */
+  kind?: string | null
+  requires_specify: boolean
+}
+
+/** A city or municipality of the PSGC list */
+export interface PlaceRow {
+  name: string
+  province: string
+}
+
 /** One choice in a ReferencePicker; `requiresSpecify` options ("Others") let the user type the value. */
 export type ReferenceOption = {
   name: string

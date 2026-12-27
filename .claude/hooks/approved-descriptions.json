@@ -3,6 +3,7 @@
     "Already have an account? Log in": "The link to the login page, not a description",
     "Signed in as {{ googleEmail }}. Use another account": "Says which Google account is being signed up and is the only way to switch it",
     "You have a job but want more hours, another job or better pay.": "Defines underemployed, which applicants must understand to answer Yes or No correctly",
+    "{{ hiddenCount }} more, type to narrow the list": "States a limit: only 50 matches are drawn, the rest need a search",
     "{{ values.password ? `Strength: ${passwordStrength.label}` : `At least ${minPasswordLength} characters, with numbers and symbols.` }}": "States the password length rule before the user gets an error"
   },
   "existing": {
@@ -427,9 +428,6 @@
     "Try a longer period{{ isMunicipal ? '' : ' or another municipality' }}.": 1,
     "Try another search or filter.": 3,
     "Undergraduate Level Reached (if non-graduate)": 2,
-    "Up to 3 cities or municipalities, separated with commas.": 1,
-    "Up to 3 countries, separated with commas.": 1,
-    "Up to 3, separated with commas.": 1,
     "Up to 3. Upload the certificate of each one.": 1,
     "Up to {{ limits.photos }} photos, in the order added.": 1,
     "Up to {{ maxEmployers }} employers can be generated at a time.": 1,
