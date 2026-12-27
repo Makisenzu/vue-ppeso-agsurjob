@@ -87,11 +87,26 @@ export function parseEducationalBackground(eduJson: any): EducationalBackgroundI
   return []
 }
 
+/** Lowest to highest, 0 when unknown. Keep in step with applicants.highest_education_level (188) */
+const EDUCATION_LEVEL_PATTERNS: readonly [RegExp, number][] = [
+  [/post.*grad|master|doctor/i, 6],
+  [/college|tertiary|bachelor/i, 5],
+  [/vocational|tech.*voc|tvet|tesda/i, 4],
+  [/senior *high/i, 3],
+  [/secondary|high *school/i, 2],
+  [/elementary|primary/i, 1],
+]
+
+function educationLevelRank(level: string | undefined): number {
+  return EDUCATION_LEVEL_PATTERNS.find(([pattern]) => pattern.test(level ?? ''))?.[1] ?? 0
+}
+
+/** The course (or level) of the highest level on the record, whatever order the schools were entered in */
 export function getHighestEducationalAttainment(eduList: EducationalBackgroundItem[]): string {
   if (!eduList || eduList.length === 0) return 'Not Specified'
-  const latest = eduList[eduList.length - 1]
-  if (latest.course && latest.course !== 'N/A') return latest.course
-  if (latest.level && latest.level !== 'N/A') return latest.level
+  const highest = eduList.reduce((best, item) => (educationLevelRank(item.level) > educationLevelRank(best.level) ? item : best))
+  if (highest.course && highest.course !== 'N/A') return highest.course
+  if (highest.level && highest.level !== 'N/A') return highest.level
   return 'Not Specified'
 }
 
