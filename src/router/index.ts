@@ -67,8 +67,18 @@ router.beforeEach(async (to, _from, next) => {
 
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
 
-  if (requiresAuth && !authStore.isAuthenticated) {
+  if (to.name === 'login' && to.hash && !authStore.isAuthenticated) {
+    // Back from Google without a session: keep only the error code, never the tokens, in the address
+    const result = new URLSearchParams(to.hash.slice(1))
+    const query = result.has('error') ? { error: result.get('error_code') || 'cancelled' } : {}
+    next({ name: 'login', query, replace: true })
+  } else if (requiresAuth && !authStore.isAuthenticated) {
     next({ name: 'login' })
+  } else if (authStore.needsSignup) {
+    // New Google account: the sign-up form comes before anything that needs an account; public pages stay open
+    if (to.name === 'login' || requiresAuth) next({ name: 'signup', replace: true })
+    else if (to.hash.includes('access_token=')) next({ path: to.path, query: to.query, replace: true })
+    else next()
   } else if (authStore.isAuthenticated) {
     const userRole = authStore.userRole
 

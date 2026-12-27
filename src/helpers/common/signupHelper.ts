@@ -43,8 +43,11 @@ const ROLE_STEPS: Record<SignupRole, SignupStepKey[]> = {
 }
 
 /** Ordered steps for a role (step 0 is always role selection). */
-export function getSignupSteps(role: SignupRole | null): SignupStepMeta[] {
-  return ROLE_STEPS[role ?? 'applicant'].map((key) => STEP_META[key])
+export function getSignupSteps(role: SignupRole | null, isGoogle = false): SignupStepMeta[] {
+  return ROLE_STEPS[role ?? 'applicant'].map((key) =>
+    // Google accounts sign in without a password
+    isGoogle && key === 'account' ? { key, title: 'Username', label: 'Username' } : STEP_META[key],
+  )
 }
 
 // ─── Role Options ───
@@ -168,14 +171,17 @@ const addressSchema = z.object({
   email: z.string().trim().min(1, REQUIRED).email('Enter a valid email address.'),
 })
 
-const accountSchema = z
-  .object({
-    username: z
-      .string()
-      .trim()
-      .min(3, 'Username must be at least 3 characters.')
-      .max(30, 'Username must be 30 characters or fewer.')
-      .regex(USERNAME_PATTERN, 'Letters, numbers, dots and underscores only.'),
+const usernameSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(3, 'Username must be at least 3 characters.')
+    .max(30, 'Username must be 30 characters or fewer.')
+    .regex(USERNAME_PATTERN, 'Letters, numbers, dots and underscores only.'),
+})
+
+const accountSchema = usernameSchema
+  .extend({
     password: z.string().min(MIN_PASSWORD_LENGTH, `At least ${MIN_PASSWORD_LENGTH} characters.`),
     confirm_password: z.string().min(1, REQUIRED),
   })
@@ -192,14 +198,14 @@ const representativeSchema = personalSchema
 const emptySchema = z.object({})
 
 /** Validation schema for one step — vee-validate swaps it as the user moves between steps. */
-export function getSignupStepSchema(step: SignupStepKey) {
+export function getSignupStepSchema(step: SignupStepKey, isGoogle = false) {
   switch (step) {
     case 'personal':
       return personalSchema
     case 'address':
       return addressSchema
     case 'account':
-      return accountSchema
+      return isGoogle ? usernameSchema : accountSchema
     case 'representative':
       return representativeSchema
     default:

@@ -3,7 +3,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
+import { useAuthStore } from '@/stores/common/auth'
 import { useSignupStore } from '@/stores/common/signupStore'
+import { authService } from '@/services/common/authService'
+import { googleAuthService } from '@/services/common/googleAuthService'
+import { toSavedCase } from '@/helpers/common/textCaseHelper'
 import { usePsgc } from '@/composables/common/usePsgc'
 import { getPasswordStrength } from '@/helpers/common/password'
 import type { SignupFormValues, SignupRole, SignupStepKey } from '@/types/common/signup'
@@ -39,13 +43,22 @@ export function useSignup() {
   const signupStore = useSignupStore()
   const { isSubmitting, isCheckingEmail, submitError } = storeToRefs(signupStore)
 
+  // ─── Google ───
+  /** Signed in with Google without an account yet: the email, name and password are not asked. Fixed for this visit */
+  const authStore = useAuthStore()
+  const isGoogle = authStore.needsSignup
+  const googleEmail = isGoogle ? authStore.userEmail : ''
+  const hasGoogleName = ref(false)
+  /** The name fields; hidden while the Google name is used as is */
+  const isNameShown = computed(() => !hasGoogleName.value)
+
   // ─── Role & steps ───
   /** Opened from a PESO office's company link (/register-company/…): a company account that joins that office's list */
   const companyLinkToken = toCompanyLinkToken(route.query.company_link)
   const selectedRole = ref<SignupRole | null>(companyLinkToken ? 'company_owner' : null)
   const currentStep = ref(companyLinkToken ? 1 : 0)
 
-  const steps = computed(() => getSignupSteps(selectedRole.value))
+  const steps = computed(() => getSignupSteps(selectedRole.value, isGoogle))
   const currentStepMeta = computed(() => steps.value[currentStep.value] ?? steps.value[0])
   const currentStepKey = computed<SignupStepKey>(() => currentStepMeta.value.key)
   const isLastStep = computed(() => currentStep.value === steps.value.length - 1)
@@ -56,7 +69,7 @@ export function useSignup() {
   const contactStepKey = computed<SignupStepKey>(() => (isApplicant.value ? 'address' : 'representative'))
 
   // ─── Form (values stay here — never in Pinia) ───
-  const validationSchema = computed(() => toTypedSchema(getSignupStepSchema(currentStepKey.value)))
+  const validationSchema = computed(() => toTypedSchema(getSignupStepSchema(currentStepKey.value, isGoogle)))
 
   const { values: rawValues, validate, setFieldValue, setFieldError } = useForm<SignupFormValues>({
     validationSchema,
@@ -105,7 +118,25 @@ export function useSignup() {
 
   onMounted(() => {
     initPsgc()
+    if (!isGoogle) return
+    // Not an initial value: vee-validate drops those the first step's (empty) schema doesn't name
+    setFieldValue('email', googleEmail, false)
+    void fillGoogleName()
   })
+
+  async function fillGoogleName() {
+    const name = await googleAuthService.fetchName(authStore.session?.provider_token)
+    if (!name || values.value.first_name || values.value.surname) return
+    setFieldValue('first_name', toSavedCase(name.firstName, 'name'), false)
+    setFieldValue('surname', toSavedCase(name.lastName, 'name'), false)
+    // Many Google accounts have no last name: then both fields are shown to complete
+    hasGoogleName.value = !!name.firstName && !!name.lastName
+  }
+
+  /** The Google name isn't the one on their ID */
+  function editGoogleName() {
+    hasGoogleName.value = false
+  }
 
   // Keep the form fields in step with the PSGC selections (usePsgc clears children on parent change)
   watch(selectedRegion, (val) => setFieldValue('region', val?.name ?? ''))
@@ -152,7 +183,7 @@ export function useSignup() {
     const { valid } = await validate()
     if (!valid) return
 
-    if (currentStepKey.value === contactStepKey.value && (await signupStore.isEmailTaken(values.value.email))) {
+    if (!isGoogle && currentStepKey.value === contactStepKey.value && (await signupStore.isEmailTaken(values.value.email))) {
       setFieldError('email', 'This email already has an account.')
       return
     }
@@ -176,7 +207,9 @@ export function useSignup() {
     if (index >= 0 && index < currentStep.value) currentStep.value = index
   }
 
-  function handleBack() {
+  async function handleBack() {
+    // Leaving a Google sign-up signs out, or the router guard would bring them back here
+    if (isGoogle) await authService.logout().catch((error) => console.error('Sign-out failed:', error))
     router.push('/login')
   }
 
@@ -197,9 +230,11 @@ export function useSignup() {
   // ─── Submission ───
   // Bot protection (Turnstile) on the last step; a no-op until VITE_TURNSTILE_SITE_KEY is set
   const captcha = useCaptcha()
+  /** Google already checked its accounts */
+  const isCaptchaReady = computed(() => isGoogle || captcha.isReady.value)
 
   async function handleSubmit() {
-    if (isSubmitting.value || !selectedRole.value || !hasGivenConsent.value || !captcha.isReady.value) return
+    if (isSubmitting.value || !selectedRole.value || !hasGivenConsent.value || !isCaptchaReady.value) return
     try {
       await signupStore.submitSignup(
         selectedRole.value,
@@ -220,10 +255,15 @@ export function useSignup() {
   const submitStep = () => (isLastStep.value ? handleSubmit() : nextStep())
 
   return {
+    // Google
+    isGoogle,
+    googleEmail,
+    isNameShown,
+    editGoogleName,
     // Bot protection
     captchaToken: captcha.token,
     captchaResetKey: captcha.resetKey,
-    isCaptchaReady: captcha.isReady,
+    isCaptchaReady,
     // Role
     roles: SIGNUP_ROLES,
     selectedRole,

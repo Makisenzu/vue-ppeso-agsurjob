@@ -43,6 +43,8 @@ export const useAuthStore = defineStore('auth', () => {
   const isInitialized = ref(false)
   const isAuthListenerBound = ref(false)
   const isAccountInactive = ref(false)
+  /** Signed in, but core.profiles has no row for the account (false when the lookup failed) */
+  const hasNoProfile = ref(false)
   /**
    * Set while the user signs out. A full page load to the login page follows, which discards every store, so
    * the profile shown in the shell (name, verified badge) is left as is until then instead of flashing the
@@ -52,6 +54,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   // ─── Computed ───
   const isAuthenticated = computed(() => !!session.value)
+
+  /** Signed in with Google for the first time: the sign-up form still has to be filled in (router guard) */
+  const needsSignup = computed(
+    () => isAuthenticated.value && hasNoProfile.value && !!user.value?.app_metadata?.providers?.includes('google'),
+  )
 
   const userEmail = computed(() => user.value?.email || '')
   
@@ -122,6 +129,7 @@ export const useAuthStore = defineStore('auth', () => {
       privacyStatus.value = privacy
       userBundle.value = data
       profile.value = data.profile
+      hasNoProfile.value = !data.profile
       applicantProfile.value = data.applicant
       employerProfile.value = data.employer
       employerEstablishment.value = data.establishment
@@ -133,6 +141,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (error) {
       console.error('hydrateUserData error:', error)
       profile.value = null
+      hasNoProfile.value = false
       applicantProfile.value = null
       employerProfile.value = null
       employerEstablishment.value = null
@@ -150,6 +159,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function clearSessionData() {
     profile.value = null
+    hasNoProfile.value = false
     applicantProfile.value = null
     employerProfile.value = null
     employerEstablishment.value = null
@@ -258,6 +268,7 @@ export const useAuthStore = defineStore('auth', () => {
     isSigningOut,
     // Computed
     isAuthenticated,
+    needsSignup,
     userEmail,
     userRole,
     username,

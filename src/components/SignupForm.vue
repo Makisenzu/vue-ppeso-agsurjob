@@ -21,6 +21,10 @@ import SearchSelect from '@/components/SearchSelect.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
 
 const {
+  isGoogle,
+  googleEmail,
+  isNameShown,
+  editGoogleName,
   roles,
   selectedRole,
   isSelected,
@@ -121,7 +125,11 @@ const SECTION = 'grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-
     <header class="mt-4 mb-8 space-y-1 sm:mt-10">
       <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ currentStepMeta.title }}</h1>
       <p v-if="currentStepMeta.description" class="text-sm text-muted-foreground">{{ currentStepMeta.description }}</p>
-      <p v-if="currentStepKey === 'role'" class="text-sm text-muted-foreground">
+      <p v-if="currentStepKey === 'role' && isGoogle" class="text-sm break-words text-muted-foreground">
+        Signed in as {{ googleEmail }}.
+        <Button variant="link" class="h-auto p-0" @click="handleBack">Use another account</Button>
+      </p>
+      <p v-else-if="currentStepKey === 'role'" class="text-sm text-muted-foreground">
         Already have an account?
         <Button variant="link" class="h-auto p-0" @click="handleBack">Log in</Button>
       </p>
@@ -172,6 +180,12 @@ const SECTION = 'grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-
             <section :class="SECTION">
               <h2 class="text-sm font-semibold">Full name</h2>
               <div class="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 ">
+                  <!-- From the Google account -->
+                  <div v-if="!isNameShown" class="col-span-2 flex items-center justify-between gap-3">
+                    <p class="min-w-0 text-sm font-medium break-words">{{ values.first_name }} {{ values.surname }}</p>
+                    <Button type="button" variant="ghost" size="sm" class="-mr-2 h-8 shrink-0 text-primary" @click="editGoogleName">Edit</Button>
+                  </div>
+                  <template v-else>
                   <FormField v-slot="{ componentField }" name="surname">
                     <FormItem class="col-span-2 sm:col-span-1">
                       <FormLabel>Surname <span class="-ml-1 text-destructive">*</span></FormLabel>
@@ -190,6 +204,7 @@ const SECTION = 'grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-
                       <FormMessage />
                     </FormItem>
                   </FormField>
+                  </template>
                   <FormField v-slot="{ componentField }" name="middle_name">
                     <FormItem>
                       <FormLabel>Middle name</FormLabel>
@@ -412,7 +427,7 @@ const SECTION = 'grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-
                       <FormMessage />
                     </FormItem>
                   </FormField>
-                  <FormField v-slot="{ componentField }" name="email">
+                  <FormField v-if="!isGoogle" v-slot="{ componentField }" name="email">
                     <FormItem>
                       <FormLabel>Email <span class="-ml-1 text-destructive">*</span></FormLabel>
                       <FormControl>
@@ -453,6 +468,7 @@ const SECTION = 'grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-
                     <FormMessage />
                   </FormItem>
                 </FormField>
+                  <template v-if="!isGoogle">
                   <FormField v-slot="{ componentField }" name="password">
                     <FormItem>
                       <FormLabel>Password <span class="-ml-1 text-destructive">*</span></FormLabel>
@@ -477,6 +493,7 @@ const SECTION = 'grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-
                     {{ values.password ? `Strength: ${passwordStrength.label}` : `At least ${minPasswordLength} characters, with numbers and symbols.` }}
                   </p>
                 </div>
+                  </template>
               </div>
             </section>
             </template>
@@ -539,7 +556,7 @@ const SECTION = 'grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-
               </section>
 
               <!-- Bot protection; renders nothing until Turnstile is configured -->
-              <CaptchaWidget :key="captchaResetKey" v-model="captchaToken" />
+              <CaptchaWidget v-if="!isGoogle" :key="captchaResetKey" v-model="captchaToken" />
 
               <p v-if="submitError" class="text-sm text-destructive" role="alert">{{ submitError }}</p>
             </div>

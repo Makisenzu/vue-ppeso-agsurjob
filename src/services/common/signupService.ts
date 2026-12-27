@@ -14,6 +14,13 @@ export const signupService = {
     return data
   },
 
+  /** Google accounts already exist when the form is submitted: the sign-up details go into their metadata */
+  async completeGoogleUser(data: Record<string, unknown>) {
+    const { data: result, error } = await supabase.auth.updateUser({ data })
+    if (error) throw error
+    return result
+  },
+
   async insertProfile(profileData: ProfileInsert): Promise<ProfileRow> {
     const { data, error } = await supabase
       .schema('core')

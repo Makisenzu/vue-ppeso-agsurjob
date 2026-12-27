@@ -54,25 +54,27 @@ export const useSignupStore = defineStore('signup', () => {
     submitError.value = ''
 
     try {
-      // 1. Create the auth user
-      const result = await signupService.signUp({
-        email: values.email.trim(),
-        password: values.password,
-        options: {
-          captchaToken,
-          data: {
-            role,
-            firstname: values.first_name.trim(),
-            middlename: values.middle_name.trim(),
-            lastname: values.surname.trim(),
-            birthdate: values.date_of_birth,
-            contact_number: values.contact_number.trim(),
-            username: values.username.trim(),
-            ...(role === 'company_owner' && companyLinkToken ? { company_link: companyLinkToken } : {}),
-            privacy_consent: { version: PRIVACY_NOTICE_VERSION, purposes: consentPurposes } satisfies SignupPrivacyConsent,
-          },
-        },
-      })
+      const metadata = {
+        role,
+        firstname: values.first_name.trim(),
+        middlename: values.middle_name.trim(),
+        lastname: values.surname.trim(),
+        birthdate: values.date_of_birth,
+        contact_number: values.contact_number.trim(),
+        username: values.username.trim(),
+        ...(role === 'company_owner' && companyLinkToken ? { company_link: companyLinkToken } : {}),
+        privacy_consent: { version: PRIVACY_NOTICE_VERSION, purposes: consentPurposes } satisfies SignupPrivacyConsent,
+      }
+
+      // 1. Create the auth user; signing in with Google already did
+      const isGoogleSignup = authStore.needsSignup
+      const result = isGoogleSignup
+        ? await signupService.completeGoogleUser(metadata)
+        : await signupService.signUp({
+            email: values.email.trim(),
+            password: values.password,
+            options: { captchaToken, data: metadata },
+          })
 
       const userId = result.user?.id
       if (!userId) {
@@ -91,7 +93,7 @@ export const useSignupStore = defineStore('signup', () => {
       // signUp() fires SIGNED_IN before the rows above exist, so the auth store hydrated an empty
       // profile. Reload it now so the role (and the complete-profile gates) apply.
       // No-op when email confirmation is on: there is no session yet.
-      if (result.session) await authStore.init(true)
+      if (isGoogleSignup || ('session' in result && result.session)) await authStore.init(true)
 
       toastAlert.success(
         'Account created',
