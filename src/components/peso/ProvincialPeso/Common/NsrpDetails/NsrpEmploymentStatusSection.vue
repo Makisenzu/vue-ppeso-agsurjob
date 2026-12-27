@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Loader2, Pencil, Save, X } from '@lucide/vue'
+import { describeUnderemployment } from '@/helpers/applicant/underemploymentHelper'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
 
 const {
@@ -107,6 +108,25 @@ const {
       <div v-if="applicant.selfEmployedType" class="p-3 rounded-lg border bg-card/60 space-y-1">
         <span class="text-muted-foreground block text-[11px]">Self-Employed Category</span>
         <p class="font-medium text-foreground">{{ applicant.selfEmployedType }}</p>
+      </div>
+
+      <!-- Answered by the applicant (migration 190) -->
+      <div v-if="applicant.isUnderemployed !== null" class="p-3 rounded-lg border bg-card/60 space-y-1">
+        <span class="text-muted-foreground block text-[11px]">Underemployed</span>
+        <p class="font-medium text-foreground">
+          {{ describeUnderemployment(applicant.isUnderemployed, applicant.underemployment) }}
+        </p>
+        <template v-if="applicant.isUnderemployed">
+          <p class="text-[11px] text-muted-foreground">
+            Hours a week: <span class="font-medium text-foreground">{{ applicant.weeklyWorkHours }}</span>
+          </p>
+          <p class="text-[11px] text-muted-foreground">
+            Wants: <span class="font-medium text-foreground">{{ applicant.underemploymentWants.join(', ') }}</span>
+          </p>
+          <p class="text-[11px] text-muted-foreground">
+            Reasons: <span class="font-medium text-foreground">{{ applicant.underemploymentReasons.join(', ') }}</span>
+          </p>
+        </template>
       </div>
 
       <!-- Beneficiary Badges Card -->

@@ -91,6 +91,13 @@ export interface ApplicantEntryRecord {
   employmentType: string | null
   unemployedReason: string | null
   selfEmployedType: string | null
+  /** The applicant's own answer; null = not asked (migration 190) */
+  isUnderemployed: boolean | null
+  /** By the PSA's definition: 'Visible' (under 40 hours a week) or 'Invisible' */
+  underemployment: string | null
+  weeklyWorkHours: string | null
+  underemploymentWants: string[]
+  underemploymentReasons: string[]
   monthsLookingForWork: number | null
   is4psBeneficiary: boolean
   householdId4ps: string | null
