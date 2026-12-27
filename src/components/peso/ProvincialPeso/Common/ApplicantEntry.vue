@@ -92,6 +92,8 @@ const {
   canDelete,
   canDeleteApplicant,
   isMunicipal,
+  placeLabel,
+  getApplicantPlace,
 } = useApplicantEntry()
 </script>
 
@@ -415,7 +417,7 @@ const {
                 </TableHead>
                 <TableHead class="w-60 text-left text-xs font-semibold">Applicant Profile</TableHead>
                 <TableHead class="text-center text-xs font-semibold">Sex & Age</TableHead>
-                <TableHead class="text-center text-xs font-semibold">Municipality</TableHead>
+                <TableHead class="text-center text-xs font-semibold">{{ placeLabel }}</TableHead>
                 <TableHead class="text-center text-xs font-semibold">Programs & Categories</TableHead>
                 <TableHead class="text-center text-xs font-semibold">Entered By</TableHead>
                 <TableHead class="text-center text-xs font-semibold">Action</TableHead>
@@ -480,7 +482,7 @@ const {
                     <div class="flex flex-col items-center text-xs">
                       <span class="font-medium text-foreground flex items-center gap-1 justify-center">
                         <MapPin class="h-3 w-3 text-muted-foreground shrink-0" />
-                        {{ applicant.address.municipality }}
+                        {{ getApplicantPlace(applicant) }}
                       </span>
                     </div>
                   </TableCell>
@@ -623,8 +625,8 @@ const {
               <span class="font-semibold text-foreground text-right">{{ applicantToDelete.fullName }}</span>
             </div>
             <div class="flex justify-between items-center gap-3">
-              <span class="text-muted-foreground">Municipality:</span>
-              <span class="font-medium text-foreground text-right">{{ applicantToDelete.address.municipality }}</span>
+              <span class="text-muted-foreground">{{ placeLabel }}:</span>
+              <span class="font-medium text-foreground text-right">{{ getApplicantPlace(applicantToDelete) }}</span>
             </div>
             <div class="flex justify-between items-center gap-3">
               <span class="text-muted-foreground">Programs:</span>

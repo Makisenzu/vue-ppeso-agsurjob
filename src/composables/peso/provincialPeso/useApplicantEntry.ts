@@ -20,7 +20,7 @@ import type {
   ApplicantStatsSummary,
 } from '@/types/peso/provincialPeso/applicantEntry'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
-import { normalizePlace } from '@/helpers/peso/pesoScopeHelper'
+import { isSamePlace, normalizePlace } from '@/helpers/peso/pesoScopeHelper'
 
 export function useApplicantEntry() {
   const router = useRouter()
@@ -33,6 +33,15 @@ export function useApplicantEntry() {
   const canDelete = computed(() => isProvincial.value || myOfficeKey.value !== '')
   const canDeleteApplicant = (applicant: ApplicantEntryRecord) =>
     isProvincial.value || (myOfficeKey.value !== '' && applicant.enteredByOffice === myOfficeKey.value)
+
+  // A Municipal PESO sees the barangay, with the town only for a jobseeker from another one (171)
+  const placeLabel = computed(() => (isMunicipal.value ? 'Barangay' : 'Municipality'))
+  const getApplicantPlace = ({ address }: ApplicantEntryRecord): string => {
+    if (!isMunicipal.value) return address.municipality
+    return isSamePlace(address.municipality, municipality.value)
+      ? address.barangay
+      : `${address.barangay}, ${address.municipality}`
+  }
 
   const {
     applicants,
@@ -345,7 +354,7 @@ export function useApplicantEntry() {
   const getApplicantCard = (applicant: ApplicantEntryRecord): SwipeCard => ({
     title: applicant.fullName,
     subtitle: [
-      applicant.address.municipality,
+      getApplicantPlace(applicant),
       applicant.sex,
       applicant.employmentStatus,
       entrySourceLabel(applicant.enteredBy),
@@ -366,6 +375,8 @@ export function useApplicantEntry() {
     canDelete,
     canDeleteApplicant,
     isMunicipal,
+    placeLabel,
+    getApplicantPlace,
     municipality,
     getApplicantCard,
     getApplicantSwipeActions,
