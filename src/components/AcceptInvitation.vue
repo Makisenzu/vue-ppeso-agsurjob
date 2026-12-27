@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Loader2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -62,7 +63,7 @@ const { invitation, roleLabel, hasAccount, isLoading, isAccepting, loadError, mi
           <FormItem>
             <FormLabel>First name</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" autocomplete="given-name" :disabled="isAccepting" />
+              <CapsInput kind="name" v-bind="componentField" autocomplete="given-name" :disabled="isAccepting" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -72,7 +73,7 @@ const { invitation, roleLabel, hasAccount, isLoading, isAccepting, loadError, mi
           <FormItem>
             <FormLabel>Last name</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" autocomplete="family-name" :disabled="isAccepting" />
+              <CapsInput kind="name" v-bind="componentField" autocomplete="family-name" :disabled="isAccepting" />
             </FormControl>
             <FormMessage />
           </FormItem>

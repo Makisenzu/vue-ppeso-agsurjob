@@ -17,6 +17,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Progress } from '@/components/ui/progress'
@@ -222,7 +223,7 @@ const {
                   <FormItem class="col-span-2 sm:col-span-1">
                     <FormLabel>Surname</FormLabel>
                     <FormControl>
-                      <Input v-bind="componentField" placeholder="Dela Cruz" autocomplete="family-name" autocapitalize="words" />
+                      <CapsInput kind="name" v-bind="componentField" placeholder="Dela Cruz" autocomplete="family-name" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -231,7 +232,7 @@ const {
                   <FormItem class="col-span-2 sm:col-span-1">
                     <FormLabel>First name</FormLabel>
                     <FormControl>
-                      <Input v-bind="componentField" placeholder="Juan" autocomplete="given-name" autocapitalize="words" />
+                      <CapsInput kind="name" v-bind="componentField" placeholder="Juan" autocomplete="given-name" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -240,7 +241,7 @@ const {
                   <FormItem>
                     <FormLabel>Middle name <span class="font-normal text-muted-foreground">(opt.)</span></FormLabel>
                     <FormControl>
-                      <Input v-bind="componentField" placeholder="Santos" autocomplete="additional-name" autocapitalize="words" />
+                      <CapsInput kind="name" v-bind="componentField" placeholder="Santos" autocomplete="additional-name" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -318,7 +319,7 @@ const {
                   <FormItem>
                     <FormLabel>Religion <span class="font-normal text-muted-foreground">(opt.)</span></FormLabel>
                     <FormControl>
-                      <Input v-bind="componentField" placeholder="Catholic" />
+                      <CapsInput v-bind="componentField" placeholder="Catholic" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -418,7 +419,7 @@ const {
                   <FormItem>
                     <FormLabel>House no. / Street <span class="font-normal text-muted-foreground">(optional)</span></FormLabel>
                     <FormControl>
-                      <Input v-bind="componentField" placeholder="Purok 4, Maharlika Hwy" autocomplete="address-line1" />
+                      <CapsInput v-bind="componentField" placeholder="Purok 4, Maharlika Hwy" autocomplete="address-line1" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -427,7 +428,7 @@ const {
                   <FormItem>
                     <FormLabel>Village / Sitio <span class="font-normal text-muted-foreground">(optional)</span></FormLabel>
                     <FormControl>
-                      <Input v-bind="componentField" autocomplete="address-line2" />
+                      <CapsInput v-bind="componentField" autocomplete="address-line2" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
