@@ -44,7 +44,7 @@ const { searchTerm, selectedOption, selectedLabel, filteredOptions, isSpecifying
 </script>
 
 <template>
-  <div class="space-y-1.5">
+  <div class="min-w-0 space-y-1.5">
     <Combobox
       :model-value="selectedOption"
       v-model:search-term="searchTerm"
