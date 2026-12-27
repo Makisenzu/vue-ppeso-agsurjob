@@ -20,7 +20,7 @@ const { purposes, ticked, canAccept, isUpdate, isAccepting, setTicked, accept, h
     </CardHeader>
 
     <CardContent class="flex flex-col gap-4 px-4 sm:px-6">
-      <AppLink :to="{ name: 'privacy-notice' }" target="_blank" class="w-fit text-sm font-medium text-primary hover:underline">
+      <AppLink :to="{ name: 'privacy-notice' }" class="w-fit text-sm font-medium text-primary hover:underline">
         Read the Privacy Notice
       </AppLink>
 

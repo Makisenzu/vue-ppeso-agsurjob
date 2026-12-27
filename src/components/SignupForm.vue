@@ -520,7 +520,7 @@ const SECTION = 'grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-
               <section class="space-y-3 border-t pt-8" aria-labelledby="signup-privacy">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 id="signup-privacy" class="text-sm font-semibold text-foreground">Data privacy</h2>
-                  <AppLink :to="{ name: 'privacy-notice' }" target="_blank" class="text-sm font-medium text-primary hover:underline">
+                  <AppLink :to="{ name: 'privacy-notice' }" class="text-sm font-medium text-primary hover:underline">
                     Read the Privacy Notice
                   </AppLink>
                 </div>

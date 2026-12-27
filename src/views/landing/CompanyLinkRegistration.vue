@@ -119,7 +119,7 @@ const CHOICE =
               <span>
                 I agree that the PESO may collect and use the information above to register this company, as described
                 in the
-                <RouterLink :to="{ name: 'privacy-notice' }" target="_blank" class="font-medium text-primary underline underline-offset-4">
+                <RouterLink :to="{ name: 'privacy-notice' }" class="font-medium text-primary underline underline-offset-4">
                   Privacy Notice</RouterLink>.
               </span>
             </label>

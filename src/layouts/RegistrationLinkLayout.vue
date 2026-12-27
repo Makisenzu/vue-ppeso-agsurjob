@@ -46,7 +46,7 @@ function toggleTheme() {
         class="mx-auto flex max-w-6xl flex-col items-center gap-1 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:justify-between sm:px-6"
       >
         <span>© {{ year }} Provincial Government of Agusan del Sur</span>
-        <RouterLink :to="{ name: 'privacy-notice' }" target="_blank" class="hover:text-foreground hover:underline">
+        <RouterLink :to="{ name: 'privacy-notice' }" class="hover:text-foreground hover:underline">
           Privacy Notice
         </RouterLink>
       </div>

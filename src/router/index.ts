@@ -5,6 +5,7 @@ import { employerRoutes } from './routes/Employer/employer'
 import { pesoRoutes } from './routes/Peso/peso'
 import { adminRoutes } from './routes/Admin/admin'
 import { useAuthStore } from '@/stores/common/auth'
+import { openPrivacyNotice } from '@/composables/common/usePrivacyNoticeModal'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -51,6 +52,14 @@ export function getDashboardRouteForRole(role: string | null) {
       return { name: 'home' }
   }
 }
+
+// A link to the Privacy Notice opens it over the current page (App.vue), so a half-filled form isn't lost.
+// Its own address (/privacy, a new tab) still shows the page.
+router.beforeEach((to, from) => {
+  if (to.name !== 'privacy-notice' || from.matched.length === 0) return true
+  openPrivacyNotice()
+  return false
+})
 
 router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()
