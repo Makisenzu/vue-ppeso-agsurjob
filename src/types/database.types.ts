@@ -1544,6 +1544,40 @@ export type Database = {
           },
         ]
       }
+      countries: {
+        Row: {
+          aliases: string | null
+          created_at: string
+          id: number
+          is_active: boolean
+          name: string
+          requires_specify: boolean
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aliases?: string | null
+          created_at?: string
+          id?: never
+          is_active?: boolean
+          name: string
+          requires_specify?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          aliases?: string | null
+          created_at?: string
+          id?: never
+          is_active?: boolean
+          name?: string
+          requires_specify?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
           abbreviation: string | null
@@ -1672,6 +1706,80 @@ export type Database = {
           is_active?: boolean
           issuer?: string | null
           kind?: string
+          name?: string
+          requires_specify?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      languages: {
+        Row: {
+          aliases: string | null
+          created_at: string
+          id: number
+          is_active: boolean
+          kind: string | null
+          name: string
+          requires_specify: boolean
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aliases?: string | null
+          created_at?: string
+          id?: never
+          is_active?: boolean
+          kind?: string | null
+          name: string
+          requires_specify?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          aliases?: string | null
+          created_at?: string
+          id?: never
+          is_active?: boolean
+          kind?: string | null
+          name?: string
+          requires_specify?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      occupations: {
+        Row: {
+          aliases: string | null
+          created_at: string
+          field: string | null
+          id: number
+          is_active: boolean
+          name: string
+          requires_specify: boolean
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aliases?: string | null
+          created_at?: string
+          field?: string | null
+          id?: never
+          is_active?: boolean
+          name: string
+          requires_specify?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          aliases?: string | null
+          created_at?: string
+          field?: string | null
+          id?: never
+          is_active?: boolean
           name?: string
           requires_specify?: boolean
           sort_order?: number
@@ -5846,6 +5954,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      language_match_keys: { Args: { p_language: string }; Returns: string[] }
       list_job_fair_companies: {
         Args: { p_job_fair_id: string }
         Returns: {
