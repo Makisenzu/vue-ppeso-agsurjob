@@ -100,6 +100,9 @@ export const pesoReportService = {
     fetchRows('applicants', 'report_applicants_by_education', filters, ['area'], [
       'elementary', 'secondary', 'senior_high', 'tech_voc', 'college', 'post_graduate', 'unspecified', 'total',
     ]),
+  /** Largest first; the row with no course is the applicants without one (migration 189) */
+  applicantsByCourse: (filters: ReportFilters) =>
+    fetchRows('applicants', 'report_applicants_by_course', filters, ['course'], ['employed', 'unemployed', 'total']),
   applicantsBySector: (filters: ReportFilters) =>
     fetchRows('applicants', 'report_applicants_by_sector', filters, ['area'], ['pwd', 'four_ps', 'ofw', 'former_ofw', 'total']),
   unemployedByReason: (filters: ReportFilters) =>

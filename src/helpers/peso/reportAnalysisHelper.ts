@@ -62,8 +62,8 @@ export function buildComparisonAnalysis(bars: ReportBar[], options: ComparisonOp
     `${formatShare(a, total)} are ${options.a.label.toLowerCase()} and ${formatShare(b, total)} are ${options.b.label.toLowerCase()} (${count(total)} ${noun}).`,
   ]
 
-  // Named areas only: "Barangay not set" isn't a place to compare
-  const named = bars.filter((bar) => !/not set$/i.test(bar.area))
+  // Named areas only: "Barangay not set" and "Other courses" aren't one place or course to compare
+  const named = bars.filter((bar) => !/not set$|^other courses$/i.test(bar.area))
   if (named.length > 1) {
     const mostFocus = [...named].sort((x, y) => focusOf(y) - focusOf(x))[0]
     if (mostFocus && focusOf(mostFocus) > 0) {

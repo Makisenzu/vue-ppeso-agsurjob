@@ -3,6 +3,7 @@ import { applicantsBySexReport } from '@/helpers/peso/reports/applicantsBySexRep
 import { applicantsByEmploymentReport } from '@/helpers/peso/reports/applicantsByEmploymentReport'
 import { applicantsByAgeReport } from '@/helpers/peso/reports/applicantsByAgeReport'
 import { applicantsByEducationReport } from '@/helpers/peso/reports/applicantsByEducationReport'
+import { applicantsByCourseReport } from '@/helpers/peso/reports/applicantsByCourseReport'
 import { applicantsBySectorReport } from '@/helpers/peso/reports/applicantsBySectorReport'
 import { unemployedByReasonReport } from '@/helpers/peso/reports/unemployedByReasonReport'
 import { unemployedByDurationReport } from '@/helpers/peso/reports/unemployedByDurationReport'
@@ -41,6 +42,7 @@ export const REPORT_CATALOG: readonly ReportDefinition[] = [
   applicantsByEmploymentReport,
   applicantsByAgeReport,
   applicantsByEducationReport,
+  applicantsByCourseReport,
   applicantsBySectorReport,
   unemployedByReasonReport,
   unemployedByDurationReport,
