@@ -106,7 +106,8 @@ export interface ReportOffice {
 /** Header lines printed on the screen preview, the Excel sheet and the PDF */
 export interface ReportHeading {
   title: string
-  coverage: string
-  period: string | null
-  generatedAt: string
+  /** The one town a Provincial PESO's report covers; null when it covers all of the office's own area */
+  coverage: string | null
+  /** "December 1, 2026 to December 27, 2026", or "As of ..." for a snapshot of today */
+  period: string
 }

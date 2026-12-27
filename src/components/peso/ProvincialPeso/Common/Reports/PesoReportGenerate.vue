@@ -138,9 +138,8 @@ const {
           <CardHeader class="border-b p-4">
             <CardTitle>{{ heading.title }}</CardTitle>
             <CardDescription class="space-y-0.5">
-              <span class="block">{{ heading.coverage }}</span>
-              <span v-if="heading.period" class="block">Period: {{ heading.period }}</span>
-              <span class="block">Generated: {{ heading.generatedAt }}</span>
+              <span v-if="heading.coverage" class="block">{{ heading.coverage }}</span>
+              <span class="block">{{ heading.period }}</span>
             </CardDescription>
           </CardHeader>
           <CardContent class="p-0">

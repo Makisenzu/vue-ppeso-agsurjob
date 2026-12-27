@@ -2,13 +2,16 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { format } from 'date-fns'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useMunicipalityLogo } from '@/composables/common/useMunicipalityLogo'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import { findReport } from '@/helpers/peso/reportCatalog'
-import { downloadReportExcel, downloadReportPdf, reportFileName } from '@/helpers/peso/reportExportHelper'
+import { downloadReportExcel } from '@/helpers/peso/reportExcelHelper'
+import { reportFileName } from '@/helpers/peso/reportExportHelper'
+import { downloadReportPdf } from '@/helpers/peso/reportPdfHelper'
 import { isEndBeforeStart, todayIso } from '@/helpers/common/dateRuleHelper'
 import { formatDisplayDateInWords } from '@/helpers/common/dateFormatHelper'
 import { LANDING_MUNICIPALITIES } from '@/types/common/siteContent'
-import type { ReportFilters, ReportHeading, ReportResult } from '@/types/peso/reports'
+import type { ReportFilters, ReportHeading, ReportOffice, ReportResult } from '@/types/peso/reports'
 
 const WHOLE_PROVINCE = 'All municipalities'
 /** Rows shown on screen; the downloads always carry every row */
@@ -22,6 +25,11 @@ export function usePesoReportGenerate() {
   const route = useRoute()
   const toast = useToastAlert()
   const { isMunicipal, municipality, pesoRoute } = usePesoScope()
+
+  // The office making the report, for the downloads' letterhead: whichever town a Provincial PESO's report covers,
+  // it is still Provincial PESO's
+  const { logoUrl } = useMunicipalityLogo(municipality)
+  const office = computed<ReportOffice>(() => ({ municipality: municipality.value || null, logoUrl: logoUrl.value }))
 
   const report = computed(() =>
     findReport(String(route.params.reportId ?? ''), isMunicipal.value ? 'municipal_peso' : 'provincial_peso')
@@ -87,11 +95,10 @@ export function usePesoReportGenerate() {
       result.value = data
       heading.value = {
         title: definition.title,
-        coverage: requestFilters.municipality ?? 'Agusan del Sur (all municipalities)',
+        coverage: isMunicipal.value ? null : requestFilters.municipality,
         period: usesDateRange.value
           ? `${formatDisplayDateInWords(requestFilters.dateFrom)} to ${formatDisplayDateInWords(requestFilters.dateTo)}`
-          : null,
-        generatedAt: formatDisplayDateInWords(new Date()),
+          : `As of ${formatDisplayDateInWords(new Date())}`,
       }
     } catch (error) {
       if (current !== sequence) return
@@ -113,8 +120,8 @@ export function usePesoReportGenerate() {
     if (!result.value || !heading.value || exporting.value) return
     exporting.value = kind
     try {
-      if (kind === 'excel') await downloadReportExcel(heading.value, result.value, fileName.value)
-      else await downloadReportPdf(heading.value, result.value, fileName.value, report.value?.orientation)
+      if (kind === 'excel') await downloadReportExcel(heading.value, result.value, fileName.value, office.value, report.value?.orientation)
+      else await downloadReportPdf(heading.value, result.value, fileName.value, office.value, report.value?.orientation)
     } catch (error) {
       toast.error('Download failed', error instanceof Error ? error.message : 'The file could not be made.')
     } finally {
