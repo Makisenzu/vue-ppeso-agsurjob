@@ -76,7 +76,7 @@ Organizational duties outside the code (the agent should remind the user, not in
 | Category                                     | Where                                                                 | Sensitive? |
 | -------------------------------------------- | --------------------------------------------------------------------- | ---------- |
 | Account: name, email, mobile, birth date, sex, address, username | `auth.users`, `core.profiles`                       | Birth date (age) |
-| NSRP record: civil status, religion, height, TIN, disability, 4Ps/OFW, education, work history, skills | `applicants.applicants`, `applicant_experiences`, `applicant_skills` | **Yes** |
+| NSRP record: civil status, religion, height, TIN, disability, 4Ps/OFW, employment and underemployment (190), education, work history, skills | `applicants.applicants`, `applicant_experiences`, `applicant_skills` | **Yes** |
 | Uploaded documents                            | `documents` bucket + `applicants.applicant_requirement_media`         | **Yes** (IDs, TOR, birth certificate) |
 | OCR scans of paper forms                      | `applicant-forms` bucket + `public.applicant_forms`                   | **Yes** |
 | Program records (GIP, SPES, TUPAD, job fairs) | `esmdd.*`, `applicants.spes_form`                                     | Partly |
