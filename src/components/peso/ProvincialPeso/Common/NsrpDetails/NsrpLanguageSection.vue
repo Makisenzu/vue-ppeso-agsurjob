@@ -2,9 +2,10 @@
 // ApplicantNsrpDetails.vue — Section III: language / dialect proficiency (view / edit)
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import CapsInput from '@/components/CapsInput.vue'
+import ReferenceAddPicker from '@/components/ReferenceAddPicker.vue'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { CheckCircle2, Languages, Loader2, Pencil, Plus, Save, Trash2, X } from '@lucide/vue'
+import { CheckCircle2, Languages, Loader2, Pencil, Save, Trash2, X } from '@lucide/vue'
+import { useJobPreferenceLists } from '@/composables/common/useJobPreferenceLists'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
 
 const {
@@ -16,10 +17,11 @@ const {
   cancelEdit,
   saveSection,
   editLanguageProficiencies,
-  editNewLanguageName,
   addEditLanguage,
   removeEditLanguage,
 } = useApplicantNsrpDetailsContext()
+
+const { languageOptions, isLoadingLanguages } = useJobPreferenceLists()
 </script>
 
 <template>
@@ -123,17 +125,17 @@ const {
             <Languages class="h-3.5 w-3.5 text-primary" />
             Languages &amp; Dialects
           </span>
-          <div class="flex items-center gap-1.5">
-            <CapsInput
-              v-model="editNewLanguageName"
-              placeholder="Language name"
-              class="h-7 text-xs w-32"
-              @keyup.enter="addEditLanguage"
-            />
-            <Button size="sm" variant="outline" class="h-7 text-xs px-2 cursor-pointer" @click="addEditLanguage">
-              <Plus class="h-3 w-3" />
-            </Button>
-          </div>
+          <ReferenceAddPicker
+            class="w-full max-w-60"
+            size="sm"
+            :options="languageOptions"
+            :taken="editLanguageProficiencies.map((lang) => lang.language ?? '')"
+            :loading="isLoadingLanguages"
+            placeholder="Add language / dialect"
+            search-placeholder="Search language..."
+            specify-placeholder="Specify language / dialect"
+            @add="addEditLanguage"
+          />
         </div>
 
         <div class="overflow-x-auto border rounded-lg">

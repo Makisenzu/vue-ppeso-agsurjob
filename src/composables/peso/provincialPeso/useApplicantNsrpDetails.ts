@@ -8,6 +8,7 @@ import { usePsgc } from '@/composables/common/usePsgc'
 import { useProfileAvatar } from '@/composables/common/useProfileAvatar'
 import { useReferenceLists } from '@/composables/common/useReferenceLists'
 import { birthdateIssue, isFutureDay, minBirthdateIso, todayIso } from '@/helpers/common/dateRuleHelper'
+import { keepListedJobTypes } from '@/helpers/common/jobPreferenceHelper'
 import { isNsrpListFull, nsrpLimitIssue } from '@/helpers/common/nsrpLimits'
 import type { ApplicantEntryRecord, ApplicantUpdate } from '@/types/peso/provincialPeso/applicantEntry'
 import type {
@@ -338,7 +339,6 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
   const editNewSkillTag = ref('')
   const editOtherSkillsSpecified = ref('')
   const editLanguageProficiencies = ref<LanguageProficiencyItem[]>([])
-  const editNewLanguageName = ref('')
 
   const toggleEditSkillOption = (skill: string) => {
     const idx = editOtherSkills.value.indexOf(skill)
@@ -361,18 +361,9 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
     editOtherSkills.value.splice(idx, 1)
   }
 
-  const addEditLanguage = () => {
-    const l = editNewLanguageName.value.trim()
-    if (l && !editLanguageProficiencies.value.some((item) => item.language?.toLowerCase() === l.toLowerCase())) {
-      editLanguageProficiencies.value.push({
-        language: l,
-        read: false,
-        write: false,
-        speak: false,
-        understand: false,
-      })
-      editNewLanguageName.value = ''
-    }
+  /** Adds a language picked from the list (or typed under "Others") */
+  const addEditLanguage = (language: string) => {
+    editLanguageProficiencies.value.push({ language, read: false, write: false, speak: false, understand: false })
   }
 
   const removeEditLanguage = (idx: number) => {
@@ -381,51 +372,9 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
 
   // ─── Section VIII: Job Preferences edit refs ───
   const editPreferredOccupations = ref<string[]>([])
-  const editNewOccupationTag = ref('')
   const editPreferredLocalLocations = ref<string[]>([])
-  const editNewLocalLocationTag = ref('')
   const editPreferredOverseasLocations = ref<string[]>([])
-  const editNewOverseasLocationTag = ref('')
   const editJobTypePreference = ref<string[]>([])
-
-  const addEditOccupation = () => {
-    if (isNsrpListFull('occupations', editPreferredOccupations.value.length)) return
-    const o = editNewOccupationTag.value.trim()
-    if (o && !editPreferredOccupations.value.includes(o)) {
-      editPreferredOccupations.value.push(o)
-      editNewOccupationTag.value = ''
-    }
-  }
-
-  const removeEditOccupation = (idx: number) => {
-    editPreferredOccupations.value.splice(idx, 1)
-  }
-
-  const addEditLocalLocation = () => {
-    if (isNsrpListFull('localLocations', editPreferredLocalLocations.value.length)) return
-    const l = editNewLocalLocationTag.value.trim()
-    if (l && !editPreferredLocalLocations.value.includes(l)) {
-      editPreferredLocalLocations.value.push(l)
-      editNewLocalLocationTag.value = ''
-    }
-  }
-
-  const removeEditLocalLocation = (idx: number) => {
-    editPreferredLocalLocations.value.splice(idx, 1)
-  }
-
-  const addEditOverseasLocation = () => {
-    if (isNsrpListFull('overseasLocations', editPreferredOverseasLocations.value.length)) return
-    const o = editNewOverseasLocationTag.value.trim()
-    if (o && !editPreferredOverseasLocations.value.includes(o)) {
-      editPreferredOverseasLocations.value.push(o)
-      editNewOverseasLocationTag.value = ''
-    }
-  }
-
-  const removeEditOverseasLocation = (idx: number) => {
-    editPreferredOverseasLocations.value.splice(idx, 1)
-  }
 
   const toggleEditJobType = (opt: string) => {
     const idx = editJobTypePreference.value.indexOf(opt)
@@ -526,7 +475,6 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
 
       case 'language':
         editLanguageProficiencies.value = a.languageProficiencies.map((l) => ({ ...l }))
-        editNewLanguageName.value = ''
         break
 
       case 'skills':
@@ -537,12 +485,9 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
 
       case 'preferences':
         editPreferredOccupations.value = [...a.preferredOccupations]
-        editNewOccupationTag.value = ''
         editPreferredLocalLocations.value = [...a.preferredLocalLocations]
-        editNewLocalLocationTag.value = ''
         editPreferredOverseasLocations.value = [...a.preferredOverseasLocations]
-        editNewOverseasLocationTag.value = ''
-        editJobTypePreference.value = [...a.jobTypePreference]
+        editJobTypePreference.value = keepListedJobTypes(a.jobTypePreference)
         break
     }
   }
@@ -931,7 +876,6 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
     editNewSkillTag,
     editOtherSkillsSpecified,
     editLanguageProficiencies,
-    editNewLanguageName,
     toggleEditSkillOption,
     addEditSkillTag,
     removeEditSkillTag,
@@ -940,18 +884,9 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
 
     // ─── Section VIII: Job Preferences edit refs ───
     editPreferredOccupations,
-    editNewOccupationTag,
     editPreferredLocalLocations,
-    editNewLocalLocationTag,
     editPreferredOverseasLocations,
-    editNewOverseasLocationTag,
     editJobTypePreference,
-    addEditOccupation,
-    removeEditOccupation,
-    addEditLocalLocation,
-    removeEditLocalLocation,
-    addEditOverseasLocation,
-    removeEditOverseasLocation,
     toggleEditJobType,
   }
 }

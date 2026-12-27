@@ -13,7 +13,8 @@ import type {
   TrainingEntryForm,
   WorkEntryForm,
 } from '@/types/applicant/applicantCompletion'
-import { NSRP_LIMITS, nsrpLimitIssue, nsrpLimitMessage, type NsrpLimitKey } from '@/helpers/common/nsrpLimits'
+import { DEFAULT_LANGUAGES, JOB_TYPE_OPTIONS, keepListedJobTypes } from '@/helpers/common/jobPreferenceHelper'
+import { NSRP_LIMITS, nsrpLimitMessage, type NsrpLimitKey } from '@/helpers/common/nsrpLimits'
 import { calculateAge, MIN_SIGNUP_AGE } from '@/helpers/common/signupHelper'
 import { NSRP_SKILL_OPTIONS } from '@/helpers/common/skillHelper'
 import {
@@ -75,13 +76,7 @@ export const DISABILITY_OPTIONS = [
   'Chronic Illness / Learning Disability',
 ] as const
 
-export const JOB_TYPE_OPTIONS = [
-  'Full-Time',
-  'Part-Time',
-  'Contractual',
-  'Project-Based',
-  'Remote / Work From Home',
-] as const
+export { JOB_TYPE_OPTIONS }
 
 // One list for applicants and vacancies, so skills match (helpers/common/skillHelper)
 export const SKILL_OPTIONS = NSRP_SKILL_OPTIONS
@@ -139,7 +134,6 @@ export const createLanguageEntry = (language = ''): LanguageEntryForm => ({
   understand: false,
 })
 
-const DEFAULT_LANGUAGES = ['English', 'Tagalog / Filipino', 'Cebuano / Bisaya']
 
 // ─── Completeness ───
 // `work_experiences` uses `null` = not answered yet and `[]` = answered "none" (saved with no jobs added).
@@ -412,14 +406,13 @@ const experienceSchema = z
     require(['other_skills'], values.other_skills.length > 0, 'Select at least one skill.')
   })
 
-/** A comma-separated answer that holds no more entries than the form has room for */
-const fitsNsrpList = (key: NsrpLimitKey) => (value: string) => !nsrpLimitIssue(key, splitCommaList(value).length)
+/** Picks from a list, no more than the form has room for */
+const nsrpPicks = (key: NsrpLimitKey) => z.array(z.string()).max(NSRP_LIMITS[key], nsrpLimitMessage(key))
 
 const preferencesSchema = z.object({
-  preferred_occupations: requiredText('Enter at least one occupation you are looking for.', 500)
-    .refine(fitsNsrpList('occupations'), nsrpLimitMessage('occupations')),
-  preferred_local_locations: text(500).refine(fitsNsrpList('localLocations'), nsrpLimitMessage('localLocations')),
-  preferred_overseas_locations: text(500).refine(fitsNsrpList('overseasLocations'), nsrpLimitMessage('overseasLocations')),
+  preferred_occupations: nsrpPicks('occupations').min(1, 'Select at least one occupation.'),
+  preferred_local_locations: nsrpPicks('localLocations'),
+  preferred_overseas_locations: nsrpPicks('overseasLocations'),
   job_type_preference: z.array(z.string()).min(1, 'Select at least one job type.'),
 })
 
@@ -437,13 +430,6 @@ export function getCompletionStepSchema(step: CompletionStepKey, requiredPersona
 }
 
 // ─── Row → form ───
-
-export function splitCommaList(value: string): string[] {
-  return value
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean)
-}
 
 /** PESO stores 'N/A' for blank fields; show those as empty inputs. */
 function str(value: unknown): string {
@@ -545,10 +531,10 @@ export function toCompletionValues(
     language_proficiencies: languages.length > 0 ? languages : DEFAULT_LANGUAGES.map((name) => createLanguageEntry(name)),
     other_skills: row?.other_skills ?? [],
     other_skills_specified: row?.other_skills_specified ?? '',
-    preferred_occupations: (row?.preferred_occupations ?? []).join(', '),
-    preferred_local_locations: (row?.preferred_local_locations ?? []).join(', '),
-    preferred_overseas_locations: (row?.preferred_overseas_locations ?? []).join(', '),
-    job_type_preference: row?.job_type_preference ?? [],
+    preferred_occupations: row?.preferred_occupations ?? [],
+    preferred_local_locations: row?.preferred_local_locations ?? [],
+    preferred_overseas_locations: row?.preferred_overseas_locations ?? [],
+    job_type_preference: keepListedJobTypes(row?.job_type_preference),
   }
 }
 
@@ -681,9 +667,9 @@ export function buildCompletionPatch(values: ApplicantCompletionValues, reachedS
     other_skills: listOrNull(values.other_skills),
     other_skills_specified: textOrNull(values.other_skills_specified),
     // Job preference
-    preferred_occupations: listOrNull(splitCommaList(values.preferred_occupations)),
-    preferred_local_locations: listOrNull(splitCommaList(values.preferred_local_locations)),
-    preferred_overseas_locations: listOrNull(splitCommaList(values.preferred_overseas_locations)),
+    preferred_occupations: listOrNull(values.preferred_occupations),
+    preferred_local_locations: listOrNull(values.preferred_local_locations),
+    preferred_overseas_locations: listOrNull(values.preferred_overseas_locations),
     job_type_preference: listOrNull(values.job_type_preference),
   }
 }

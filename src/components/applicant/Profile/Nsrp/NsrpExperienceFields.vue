@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { Trash2 } from '@lucide/vue'
 import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
+import ReferenceAddPicker from '@/components/ReferenceAddPicker.vue'
 import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useJobPreferenceLists } from '@/composables/common/useJobPreferenceLists'
 import { useNsrpFormContext } from '@/composables/applicant/useNsrpForm'
 import NsrpFieldGroup from '@/components/applicant/Profile/Nsrp/NsrpFieldGroup.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
@@ -33,22 +34,7 @@ const {
   languageAbilities,
 } = useNsrpFormContext()
 
-// ─── Add a language by name (PESO entry style) ───
-const newLanguage = ref('')
-const languageError = ref('')
-
-function handleAddLanguage() {
-  if (!newLanguage.value.trim()) {
-    languageError.value = 'Type a language or dialect first.'
-    return
-  }
-  if (!addLanguage(newLanguage.value)) {
-    languageError.value = `${newLanguage.value.trim()} is already in the list.`
-    return
-  }
-  newLanguage.value = ''
-  languageError.value = ''
-}
+const { languageOptions, isLoadingLanguages } = useJobPreferenceLists()
 
 const optional = '(optional)'
 const checkRow =
@@ -142,25 +128,22 @@ const checkRow =
       </div>
     </NsrpFieldGroup>
 
-    <!-- Laid out like the PESO applicant entry form: type a language, Add, then tick abilities in the table -->
+    <!-- Laid out like the PESO applicant entry form: pick a language, then tick abilities in the table -->
     <NsrpFieldGroup
       title="Language / dialect proficiency"
       content-class="space-y-3"
       :flat="flat"
     >
-      <template #action>
-        <div class="flex items-center gap-2">
-          <CapsInput
-            v-model="newLanguage"
-            aria-label="Language or dialect to add"
-            placeholder="Add language"
-            class="h-9 w-32 sm:w-44 max-sm:h-10"
-            @keydown.enter.prevent="handleAddLanguage"
-          />
-          <Button type="button" variant="outline" size="sm" class="max-sm:h-10" @click="handleAddLanguage">Add</Button>
-        </div>
-      </template>
-      <p v-if="languageError" class="text-sm text-destructive">{{ languageError }}</p>
+      <ReferenceAddPicker
+        class="sm:max-w-xs"
+        :options="languageOptions"
+        :taken="languageFields.map((entry) => entry.value.language)"
+        :loading="isLoadingLanguages"
+        placeholder="Add language / dialect"
+        search-placeholder="Search language..."
+        specify-placeholder="Specify language / dialect"
+        @add="addLanguage"
+      />
       <p v-if="listError('language_proficiencies')" data-list-error class="text-sm text-destructive">
         {{ listError('language_proficiencies') }}
       </p>

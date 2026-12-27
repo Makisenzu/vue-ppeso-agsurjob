@@ -114,8 +114,8 @@ export interface ApplicantCompletionValues {
   other_skills: string[]
   other_skills_specified: string
   // Job preference
-  preferred_occupations: string
-  preferred_local_locations: string
-  preferred_overseas_locations: string
+  preferred_occupations: string[]
+  preferred_local_locations: string[]
+  preferred_overseas_locations: string[]
   job_type_preference: string[]
 }

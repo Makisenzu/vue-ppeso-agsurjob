@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // ApplicantNewEntry.vue — step 6: job preferences and evaluation assessment
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import CapsInput from '@/components/CapsInput.vue'
+import ReferenceMultiPicker from '@/components/ReferenceMultiPicker.vue'
 import { Input } from '@/components/ui/input'
-import { FileText, Plus, X } from '@lucide/vue'
-import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
+import { FileText } from '@lucide/vue'
+import { NSRP_LIMITS } from '@/helpers/common/nsrpLimits'
+import { useJobPreferenceLists } from '@/composables/common/useJobPreferenceLists'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
@@ -14,17 +15,8 @@ const {
   currentStep,
   todayMax,
   preferredOccupations,
-  newOccupationTag,
-  addOccupation,
-  removeOccupation,
   preferredLocalLocations,
-  newLocalLocationTag,
-  addLocalLocation,
-  removeLocalLocation,
   preferredOverseasLocations,
-  newOverseasLocationTag,
-  addOverseasLocation,
-  removeOverseasLocation,
   jobTypePreference,
   toggleJobType,
   jobTypeOptions,
@@ -37,6 +29,15 @@ const {
   assessedByName,
   assessmentDate,
 } = useApplicantNewEntryPageContext()
+
+const {
+  occupationOptions,
+  placeOptions,
+  countryOptions,
+  isLoadingOccupations,
+  isLoadingPlaces,
+  isLoadingCountries,
+} = useJobPreferenceLists()
 </script>
 
 <template>
@@ -50,36 +51,17 @@ const {
       <!-- Preferred Occupations -->
       <div class="space-y-2">
         <span class="font-semibold text-foreground text-xs block">Preferred Occupations (max 3)</span>
-        <div class="flex items-center gap-2 max-w-sm">
-          <CapsInput
-            v-model="newOccupationTag"
-            placeholder="e.g. Accounting Clerk, Cashier, Driver"
-            class="h-8 text-xs"
-            :disabled="isNsrpListFull('occupations', preferredOccupations.length)"
-            @keyup.enter="addOccupation"
-          />
-          <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('occupations', preferredOccupations.length)" @click="addOccupation">
-            <Plus class="h-3 w-3" />
-            <span>Add</span>
-          </Button>
-        </div>
-        <div class="flex flex-wrap gap-1.5 pt-1">
-          <Badge
-            v-for="(occ, idx) in preferredOccupations"
-            :key="idx"
-            variant="secondary"
-            class="text-[11px] gap-1 py-0.5"
-          >
-            <span>{{ occ }}</span>
-            <button
-              type="button"
-              class="inline-flex items-center justify-center text-muted-foreground hover:text-destructive cursor-pointer transition-colors focus:outline-none"
-              @click.stop="removeOccupation(idx)"
-            >
-              <X class="h-3 w-3" />
-            </button>
-          </Badge>
-        </div>
+        <ReferenceMultiPicker
+          v-model="preferredOccupations"
+          :options="occupationOptions"
+          :max="NSRP_LIMITS.occupations"
+          :loading="isLoadingOccupations"
+          placeholder="Select occupation"
+          search-placeholder="Search occupation (e.g. cashier)..."
+          specify-placeholder="Specify occupation"
+          size="sm"
+          class="max-w-sm"
+        />
       </div>
 
       <!-- Locations: Local and Overseas -->
@@ -87,71 +69,31 @@ const {
         <!-- Local Locations -->
         <div class="space-y-2">
           <span class="font-semibold text-foreground text-xs block">Preferred Local Locations (max 3)</span>
-          <div class="flex items-center gap-2">
-            <CapsInput
-              v-model="newLocalLocationTag"
-              placeholder="e.g. Bayugan City, Davao City"
-              class="h-8 text-xs"
-              :disabled="isNsrpListFull('localLocations', preferredLocalLocations.length)"
-              @keyup.enter="addLocalLocation"
-            />
-            <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('localLocations', preferredLocalLocations.length)" @click="addLocalLocation">
-              <Plus class="h-3 w-3" />
-              <span>Add</span>
-            </Button>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <Badge
-              v-for="(loc, idx) in preferredLocalLocations"
-              :key="idx"
-              variant="outline"
-              class="text-[11px] gap-1"
-            >
-              <span>{{ loc }}</span>
-              <button
-                type="button"
-                class="inline-flex items-center justify-center text-muted-foreground hover:text-destructive cursor-pointer transition-colors focus:outline-none"
-                @click.stop="removeLocalLocation(idx)"
-              >
-                <X class="h-3 w-3" />
-              </button>
-            </Badge>
-          </div>
+          <ReferenceMultiPicker
+            v-model="preferredLocalLocations"
+            :options="placeOptions"
+            :max="NSRP_LIMITS.localLocations"
+            :loading="isLoadingPlaces"
+            placeholder="Select city / municipality"
+            search-placeholder="Search city or municipality..."
+            specify-placeholder="Specify city / municipality"
+            size="sm"
+          />
         </div>
 
         <!-- Overseas Locations -->
         <div class="space-y-2">
           <span class="font-semibold text-foreground text-xs block">Preferred Overseas Locations (max 3)</span>
-          <div class="flex items-center gap-2">
-            <CapsInput
-              v-model="newOverseasLocationTag"
-              placeholder="e.g. Japan, Canada, Saudi Arabia"
-              class="h-8 text-xs"
-              :disabled="isNsrpListFull('overseasLocations', preferredOverseasLocations.length)"
-              @keyup.enter="addOverseasLocation"
-            />
-            <Button size="sm" variant="outline" class="h-8 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('overseasLocations', preferredOverseasLocations.length)" @click="addOverseasLocation">
-              <Plus class="h-3 w-3" />
-              <span>Add</span>
-            </Button>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <Badge
-              v-for="(os, idx) in preferredOverseasLocations"
-              :key="idx"
-              variant="outline"
-              class="text-[11px] bg-primary/10 text-primary border-primary/30 gap-1"
-            >
-              <span>{{ os }}</span>
-              <button
-                type="button"
-                class="inline-flex items-center justify-center text-primary/70 hover:text-destructive cursor-pointer transition-colors focus:outline-none"
-                @click.stop="removeOverseasLocation(idx)"
-              >
-                <X class="h-3 w-3" />
-              </button>
-            </Badge>
-          </div>
+          <ReferenceMultiPicker
+            v-model="preferredOverseasLocations"
+            :options="countryOptions"
+            :max="NSRP_LIMITS.overseasLocations"
+            :loading="isLoadingCountries"
+            placeholder="Select country"
+            search-placeholder="Search country..."
+            specify-placeholder="Specify country"
+            size="sm"
+          />
         </div>
       </div>
 

@@ -14,7 +14,7 @@ const documentStatusOptions = [
   { value: 'rejected', label: 'Rejected' },
 ]
 
-const joinList = (value: unknown) => (Array.isArray(value) ? value.join(', ') : null)
+const joinList = (value: unknown, separator = ', ') => (Array.isArray(value) ? value.join(separator) : null)
 
 /** Admin › Directory › one applicant or company, with its submitted files */
 export function useDirectoryDetails() {
@@ -69,7 +69,7 @@ export function useDirectoryDetails() {
           { label: 'Employment status', value: applicant.employment_status },
           { label: 'Employment type', value: applicant.employment_type },
           { label: 'Preferred occupations', value: joinList(applicant.preferred_occupations) },
-          { label: 'Preferred locations', value: joinList(applicant.preferred_local_locations), wide: true },
+          { label: 'Preferred locations', value: joinList(applicant.preferred_local_locations, ' · '), wide: true },
         ],
       }
     }

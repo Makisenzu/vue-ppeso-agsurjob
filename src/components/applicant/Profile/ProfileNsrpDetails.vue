@@ -94,10 +94,10 @@ const categoryItems = computed<DetailItem[]>(() => {
 const preferenceItems = computed<DetailItem[]>(() => {
   const d = details.value
   return [
-    { label: 'Preferred occupations', value: d.preferred_occupations },
+    { label: 'Preferred occupations', value: joinNsrpList(d.preferred_occupations) },
     { label: 'Job type', value: joinNsrpList(d.job_type_preference) },
-    { label: 'Local locations', value: d.preferred_local_locations || 'Open to anywhere' },
-    { label: 'Overseas locations', value: d.preferred_overseas_locations },
+    { label: 'Local locations', value: d.preferred_local_locations.join(' · ') || 'Open to anywhere' },
+    { label: 'Overseas locations', value: joinNsrpList(d.preferred_overseas_locations) },
   ]
 })
 

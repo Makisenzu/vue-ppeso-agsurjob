@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import CapsInput from '@/components/CapsInput.vue'
+import ReferenceMultiPicker from '@/components/ReferenceMultiPicker.vue'
 import { Checkbox } from '@/components/ui/checkbox'
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { useNsrpFormContext } from '@/composables/applicant/useNsrpForm'
+import { useJobPreferenceLists } from '@/composables/common/useJobPreferenceLists'
+import { NSRP_LIMITS } from '@/helpers/common/nsrpLimits'
 import NsrpFieldGroup from '@/components/applicant/Profile/Nsrp/NsrpFieldGroup.vue'
 
 defineProps<{
@@ -16,7 +18,16 @@ const {
   jobTypeOptions,
 } = useNsrpFormContext()
 
-const optional = '(optional)'
+const {
+  occupationOptions,
+  placeOptions,
+  countryOptions,
+  isLoadingOccupations,
+  isLoadingPlaces,
+  isLoadingCountries,
+} = useJobPreferenceLists()
+
+const optional = '(optional, max 3)'
 const checkRow =
   'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm transition-colors hover:bg-muted/60 sm:min-h-9'
 </script>
@@ -30,11 +41,18 @@ const checkRow =
     >
       <FormField v-slot="{ componentField }" name="preferred_occupations">
         <FormItem>
-          <FormLabel>Preferred occupations</FormLabel>
+          <FormLabel>Preferred occupations <span class="font-normal text-muted-foreground">(max 3)</span></FormLabel>
           <FormControl>
-            <CapsInput v-bind="componentField" placeholder="Office clerk, cashier, web developer" />
+            <ReferenceMultiPicker
+              v-bind="componentField"
+              :options="occupationOptions"
+              :max="NSRP_LIMITS.occupations"
+              :loading="isLoadingOccupations"
+              placeholder="Select occupation"
+              search-placeholder="Search occupation (e.g. cashier)..."
+              specify-placeholder="Specify occupation"
+            />
           </FormControl>
-          <FormDescription>Up to 3, separated with commas.</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -65,9 +83,16 @@ const checkRow =
         <FormItem>
           <FormLabel>Local <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
           <FormControl>
-            <CapsInput v-bind="componentField" placeholder="Prosperidad, San Francisco, Butuan City" />
+            <ReferenceMultiPicker
+              v-bind="componentField"
+              :options="placeOptions"
+              :max="NSRP_LIMITS.localLocations"
+              :loading="isLoadingPlaces"
+              placeholder="Select city / municipality"
+              search-placeholder="Search city or municipality..."
+              specify-placeholder="Specify city / municipality"
+            />
           </FormControl>
-          <FormDescription>Up to 3 cities or municipalities, separated with commas.</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -75,9 +100,16 @@ const checkRow =
         <FormItem>
           <FormLabel>Overseas <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
           <FormControl>
-            <CapsInput v-bind="componentField" placeholder="Japan, Canada" />
+            <ReferenceMultiPicker
+              v-bind="componentField"
+              :options="countryOptions"
+              :max="NSRP_LIMITS.overseasLocations"
+              :loading="isLoadingCountries"
+              placeholder="Select country"
+              search-placeholder="Search country..."
+              specify-placeholder="Specify country"
+            />
           </FormControl>
-          <FormDescription>Up to 3 countries, separated with commas.</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>

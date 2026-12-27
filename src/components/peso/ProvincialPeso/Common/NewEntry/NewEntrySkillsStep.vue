@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // ApplicantNewEntry.vue — step 5: eligibilities, skills and languages
+import ReferenceAddPicker from '@/components/ReferenceAddPicker.vue'
 import ReferencePicker from '@/components/ReferencePicker.vue'
 import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FileCheck, Languages, Plus, Trash2 } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
+import { useJobPreferenceLists } from '@/composables/common/useJobPreferenceLists'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
@@ -26,10 +27,11 @@ const {
   toggleSkillOption,
   skillOptions,
   languageProficiencies,
-  newLanguageName,
   addLanguage,
   removeLanguage,
 } = useApplicantNewEntryPageContext()
+
+const { languageOptions, isLoadingLanguages } = useJobPreferenceLists()
 </script>
 
 <template>
@@ -143,18 +145,17 @@ const {
             <Languages class="h-3.5 w-3.5 text-primary" />
             Language & Dialect Proficiencies
           </span>
-          <div class="flex items-center gap-2">
-            <CapsInput
-              v-model="newLanguageName"
-              placeholder="Add dialect/language"
-              class="h-7 text-xs flex-1 sm:w-40 sm:flex-none"
-              @keyup.enter="addLanguage"
-            />
-            <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" @click="addLanguage">
-              <Plus class="h-3 w-3" />
-              <span>Add</span>
-            </Button>
-          </div>
+          <ReferenceAddPicker
+            class="w-full sm:w-60"
+            size="sm"
+            :options="languageOptions"
+            :taken="languageProficiencies.map((lang) => lang.language ?? '')"
+            :loading="isLoadingLanguages"
+            placeholder="Add language / dialect"
+            search-placeholder="Search language..."
+            specify-placeholder="Specify language / dialect"
+            @add="addLanguage"
+          />
         </div>
 
         <div class="overflow-x-auto border rounded-xl">

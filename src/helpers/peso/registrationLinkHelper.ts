@@ -81,7 +81,8 @@ const text = (value: unknown): string => {
   return String(value)
 }
 
-const list = (value: unknown): string => (Array.isArray(value) && value.length > 0 ? value.map(String).join(', ') : '—')
+const list = (value: unknown, separator = ', '): string =>
+  Array.isArray(value) && value.length > 0 ? value.map(String).join(separator) : '—'
 
 type Entry = Record<string, unknown>
 const entries = (value: unknown): Entry[] => (Array.isArray(value) ? (value as Entry[]) : [])
@@ -167,7 +168,7 @@ export function describeRegistrationPayload(payload: RegistrationPayload): Summa
       title: 'Job Preferences',
       rows: [
         { label: 'Preferred Occupations', value: list(p.preferred_occupations) },
-        { label: 'Preferred Local Locations', value: list(p.preferred_local_locations) },
+        { label: 'Preferred Local Locations', value: list(p.preferred_local_locations, ' · ') },
         { label: 'Preferred Overseas Locations', value: list(p.preferred_overseas_locations) },
         { label: 'Job Type', value: list(p.job_type_preference) },
       ],

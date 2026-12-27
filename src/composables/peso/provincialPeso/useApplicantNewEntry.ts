@@ -13,6 +13,7 @@ import { useToastAlert } from '@/composables/common/useToastAlert'
 import { usePsgc } from '@/composables/common/usePsgc'
 import { useReferenceLists } from '@/composables/common/useReferenceLists'
 import { birthdateIssue, isFutureDay, todayIso } from '@/helpers/common/dateRuleHelper'
+import { DEFAULT_LANGUAGES, JOB_TYPE_OPTIONS } from '@/helpers/common/jobPreferenceHelper'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantEntryStore } from '@/stores/peso/provincialPeso/applicantEntryStore'
 import type {
@@ -50,13 +51,10 @@ export const DISABILITY_OPTIONS: readonly string[] = [
   'Chronic Illness / Learning Disability',
 ]
 
-export const JOB_TYPE_OPTIONS: readonly string[] = [
-  'Full-Time',
-  'Part-Time',
-  'Contractual',
-  'Project-Based',
-  'Remote / Work From Home',
-]
+export { JOB_TYPE_OPTIONS }
+
+const createDefaultLanguages = (): LanguageProficiencyItem[] =>
+  DEFAULT_LANGUAGES.map((language) => ({ language, read: true, write: true, speak: true, understand: true }))
 
 export const PROGRAM_OPTIONS: readonly string[] = [
   'SPES',
@@ -454,25 +452,11 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   }
 
   // Language proficiencies
-  const languageProficiencies = ref<LanguageProficiencyItem[]>([
-    { language: 'English', read: true, write: true, speak: true, understand: true },
-    { language: 'Tagalog / Filipino', read: true, write: true, speak: true, understand: true },
-    { language: 'Cebuano / Bisaya', read: true, write: true, speak: true, understand: true },
-  ])
+  const languageProficiencies = ref<LanguageProficiencyItem[]>(createDefaultLanguages())
 
-  const newLanguageName = ref('')
-  const addLanguage = () => {
-    const l = newLanguageName.value.trim()
-    if (l && !languageProficiencies.value.some((item) => item.language?.toLowerCase() === l.toLowerCase())) {
-      languageProficiencies.value.push({
-        language: l,
-        read: true,
-        write: false,
-        speak: true,
-        understand: true,
-      })
-      newLanguageName.value = ''
-    }
+  /** Adds a language picked from the list (or typed under "Others") */
+  const addLanguage = (language: string) => {
+    languageProficiencies.value.push({ language, read: true, write: false, speak: true, understand: true })
   }
 
   const removeLanguage = (index: number) => {
@@ -481,53 +465,8 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
 
   // ─── STEP 6: Job Preferences & PESO Assessment ───
   const preferredOccupations = ref<string[]>([])
-  const newOccupationTag = ref('')
-
-  const addOccupation = () => {
-    if (isNsrpListFull('occupations', preferredOccupations.value.length)) return
-    const o = newOccupationTag.value.trim()
-    if (o && !preferredOccupations.value.includes(o)) {
-      preferredOccupations.value.push(o)
-      newOccupationTag.value = ''
-    }
-  }
-
-  const removeOccupation = (idx: number) => {
-    preferredOccupations.value.splice(idx, 1)
-  }
-
   const preferredLocalLocations = ref<string[]>([])
-  const newLocalLocationTag = ref('')
-
-  const addLocalLocation = () => {
-    if (isNsrpListFull('localLocations', preferredLocalLocations.value.length)) return
-    const l = newLocalLocationTag.value.trim()
-    if (l && !preferredLocalLocations.value.includes(l)) {
-      preferredLocalLocations.value.push(l)
-      newLocalLocationTag.value = ''
-    }
-  }
-
-  const removeLocalLocation = (idx: number) => {
-    preferredLocalLocations.value.splice(idx, 1)
-  }
-
   const preferredOverseasLocations = ref<string[]>([])
-  const newOverseasLocationTag = ref('')
-
-  const addOverseasLocation = () => {
-    if (isNsrpListFull('overseasLocations', preferredOverseasLocations.value.length)) return
-    const o = newOverseasLocationTag.value.trim()
-    if (o && !preferredOverseasLocations.value.includes(o)) {
-      preferredOverseasLocations.value.push(o)
-      newOverseasLocationTag.value = ''
-    }
-  }
-
-  const removeOverseasLocation = (idx: number) => {
-    preferredOverseasLocations.value.splice(idx, 1)
-  }
-
   const jobTypePreference = ref<string[]>(['Full-Time'])
 
   const toggleJobType = (opt: string) => {
@@ -873,18 +812,11 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     eligibilities.value = []
     otherSkills.value = []
     otherSkillsSpecified.value = ''
-    languageProficiencies.value = [
-      { language: 'English', read: true, write: true, speak: true, understand: true },
-      { language: 'Filipino / Tagalog', read: true, write: true, speak: true, understand: true },
-      { language: 'Cebuano / Bisaya', read: true, write: true, speak: true, understand: true },
-    ]
+    languageProficiencies.value = createDefaultLanguages()
 
     preferredOccupations.value = []
-    newOccupationTag.value = ''
     preferredLocalLocations.value = []
-    newLocalLocationTag.value = ''
     preferredOverseasLocations.value = []
-    newOverseasLocationTag.value = ''
     jobTypePreference.value = ['Full-Time']
     referredPrograms.value = []
     documentsSubmitted.value = ['NSRP']
@@ -1126,23 +1058,13 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     toggleSkillOption,
     skillOptions: SKILL_OPTIONS,
     languageProficiencies,
-    newLanguageName,
     addLanguage,
     removeLanguage,
 
     // Step 6
     preferredOccupations,
-    newOccupationTag,
-    addOccupation,
-    removeOccupation,
     preferredLocalLocations,
-    newLocalLocationTag,
-    addLocalLocation,
-    removeLocalLocation,
     preferredOverseasLocations,
-    newOverseasLocationTag,
-    addOverseasLocation,
-    removeOverseasLocation,
     jobTypePreference,
     toggleJobType,
     jobTypeOptions: JOB_TYPE_OPTIONS,
