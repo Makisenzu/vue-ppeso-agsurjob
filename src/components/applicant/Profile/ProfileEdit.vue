@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/sheet'
 
 import { Button } from '@/components/ui/button'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -115,7 +116,7 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-2">
             <Label for="firstname">First Name</Label>
-            <Input
+            <CapsInput kind="name"
               id="firstname"
               v-model="formData.firstname"
               placeholder="First name"
@@ -126,7 +127,7 @@ onMounted(() => {
 
           <div class="space-y-2">
             <Label for="lastname">Last Name</Label>
-            <Input
+            <CapsInput kind="name"
               id="lastname"
               v-model="formData.lastname"
               placeholder="Last name"
@@ -139,7 +140,7 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-2">
             <Label for="middlename">Middle Name</Label>
-            <Input
+            <CapsInput kind="name"
               id="middlename"
               v-model="formData.middlename"
               placeholder="Middle name"

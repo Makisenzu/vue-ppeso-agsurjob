@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Input } from '@/components/ui/input'
+import CapsInput from '@/components/CapsInput.vue'
 import { Checkbox } from '@/components/ui/checkbox'
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { useNsrpFormContext } from '@/composables/applicant/useNsrpForm'
@@ -32,7 +32,7 @@ const checkRow =
         <FormItem>
           <FormLabel>Preferred occupations</FormLabel>
           <FormControl>
-            <Input v-bind="componentField" placeholder="Office clerk, cashier, web developer" />
+            <CapsInput v-bind="componentField" placeholder="Office clerk, cashier, web developer" />
           </FormControl>
           <FormDescription>Up to 3, separated with commas.</FormDescription>
           <FormMessage />
@@ -65,7 +65,7 @@ const checkRow =
         <FormItem>
           <FormLabel>Local <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
           <FormControl>
-            <Input v-bind="componentField" placeholder="Prosperidad, San Francisco, Butuan City" />
+            <CapsInput v-bind="componentField" placeholder="Prosperidad, San Francisco, Butuan City" />
           </FormControl>
           <FormDescription>Up to 3 cities or municipalities, separated with commas.</FormDescription>
           <FormMessage />
@@ -75,7 +75,7 @@ const checkRow =
         <FormItem>
           <FormLabel>Overseas <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
           <FormControl>
-            <Input v-bind="componentField" placeholder="Japan, Canada" />
+            <CapsInput v-bind="componentField" placeholder="Japan, Canada" />
           </FormControl>
           <FormDescription>Up to 3 countries, separated with commas.</FormDescription>
           <FormMessage />

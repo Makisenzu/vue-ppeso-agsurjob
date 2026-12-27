@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
@@ -77,7 +78,7 @@ const checkRow =
         <FormItem>
           <FormLabel>Religion</FormLabel>
           <FormControl>
-            <Input v-bind="componentField" placeholder="Roman Catholic" />
+            <CapsInput v-bind="componentField" placeholder="Roman Catholic" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -141,7 +142,7 @@ const checkRow =
           <FormItem class="sm:col-span-2">
             <FormLabel>Type of self-employment</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" placeholder="Sari-sari store, farmer, freelancer" />
+              <CapsInput v-bind="componentField" placeholder="Sari-sari store, farmer, freelancer" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -229,7 +230,7 @@ const checkRow =
             <FormItem>
               <FormLabel>Others <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="Describe if not listed above" />
+                <CapsInput v-bind="componentField" placeholder="Describe if not listed above" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -250,7 +251,7 @@ const checkRow =
           <FormItem class="sm:max-w-xs">
             <FormLabel>Country</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" />
+              <CapsInput v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -271,7 +272,7 @@ const checkRow =
             <FormItem>
               <FormLabel>Country</FormLabel>
               <FormControl>
-                <Input v-bind="componentField" />
+                <CapsInput v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>

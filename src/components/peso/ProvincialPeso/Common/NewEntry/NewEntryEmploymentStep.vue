@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // ApplicantNewEntry.vue — step 2: DOLE status and beneficiary classifications
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
@@ -88,7 +89,7 @@ const {
       <!-- Conditional: Self-Employed Details -->
       <div v-if="employmentStatus === 'Self-Employed' || (employmentStatus === 'Employed' && employmentType === 'Self-employed')" class="p-3.5 rounded-xl border bg-muted/15 space-y-2">
         <span class="font-semibold text-foreground text-xs block">Self-Employment Classification</span>
-        <Input v-model="selfEmployedType" placeholder="e.g. Sari-sari Store Vendor, Farmer, Freelance Programmer" class="h-9 text-xs" />
+        <CapsInput v-model="selfEmployedType" placeholder="e.g. Sari-sari Store Vendor, Farmer, Freelance Programmer" class="h-9 text-xs" />
       </div>
 
       <!-- 4Ps Beneficiary Section -->
@@ -143,7 +144,7 @@ const {
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Other Disability Specifications</span>
-            <Input v-model="disabilityOthers" placeholder="Additional details or specific condition" class="h-8 text-xs" />
+            <CapsInput v-model="disabilityOthers" placeholder="Additional details or specific condition" class="h-8 text-xs" />
           </div>
         </div>
       </div>
@@ -160,7 +161,7 @@ const {
           </div>
           <div v-if="isOfw" class="pt-1">
             <span class="text-[11px] text-muted-foreground">Country of Deployment</span>
-            <Input v-model="ofwCountry" placeholder="e.g. United Arab Emirates, Saudi Arabia" class="h-8 text-xs max-w-sm mt-0.5" />
+            <CapsInput v-model="ofwCountry" placeholder="e.g. United Arab Emirates, Saudi Arabia" class="h-8 text-xs max-w-sm mt-0.5" />
           </div>
         </div>
 
@@ -173,7 +174,7 @@ const {
           <div v-if="isFormerOfw" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Previous Country</span>
-              <Input v-model="formerOfwCountry" placeholder="e.g. Taiwan, Singapore" class="h-8 text-xs" />
+              <CapsInput v-model="formerOfwCountry" placeholder="e.g. Taiwan, Singapore" class="h-8 text-xs" />
             </div>
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Date of Return to Philippines</span>

@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Briefcase, Building2, Loader2, MapPin, Pencil, Plus, Save, Trash2, X } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
@@ -145,21 +146,21 @@ const {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Company / Employer Name</span>
-                <Input v-model="work.company_name" placeholder="e.g. San Francisco Agro-Industrial Corp." class="h-8 text-xs" />
+                <CapsInput v-model="work.company_name" placeholder="e.g. San Francisco Agro-Industrial Corp." class="h-8 text-xs" />
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Address (City / Municipality)</span>
-                <Input v-model="work.address" placeholder="e.g. Prosperidad, Agusan del Sur" class="h-8 text-xs" />
+                <CapsInput v-model="work.address" placeholder="e.g. Prosperidad, Agusan del Sur" class="h-8 text-xs" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Job Position / Title</span>
-                <Input v-model="work.position" placeholder="e.g. Administrative Officer" class="h-8 text-xs" />
+                <CapsInput v-model="work.position" placeholder="e.g. Administrative Officer" class="h-8 text-xs" />
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Inclusive Dates</span>
-                <Input v-model="work.inclusive_dates" placeholder="e.g. Jan 2022 - Dec 2023" class="h-8 text-xs" />
+                <CapsInput v-model="work.inclusive_dates" placeholder="e.g. Jan 2022 - Dec 2023" class="h-8 text-xs" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">

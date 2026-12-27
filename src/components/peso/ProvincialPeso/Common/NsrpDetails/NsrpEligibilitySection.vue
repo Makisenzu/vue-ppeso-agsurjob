@@ -5,6 +5,7 @@ import SupportingDocumentLink from '@/components/SupportingDocumentLink.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { FileCheck, Loader2, Pencil, Plus, Save, Trash2, X } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
@@ -147,6 +148,7 @@ const {
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Title / Exam Name</span>
                 <ReferencePicker
+                  caps
                   v-model="el.eligibility_title"
                   :options="eligibilityTitleOptions"
                   :loading="isLoadingReferenceLists"
@@ -168,7 +170,7 @@ const {
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Place of Examination</span>
-                <Input v-model="el.place_of_examination" placeholder="e.g. Butuan City" class="h-8 text-xs" />
+                <CapsInput v-model="el.place_of_examination" placeholder="e.g. Butuan City" class="h-8 text-xs" />
               </div>
             </div>
           </div>

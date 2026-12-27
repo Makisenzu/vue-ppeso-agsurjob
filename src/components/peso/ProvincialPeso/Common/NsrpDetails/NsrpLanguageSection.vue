@@ -2,7 +2,7 @@
 // ApplicantNsrpDetails.vue — Section III: language / dialect proficiency (view / edit)
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import CapsInput from '@/components/CapsInput.vue'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { CheckCircle2, Languages, Loader2, Pencil, Plus, Save, Trash2, X } from '@lucide/vue'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
@@ -124,7 +124,7 @@ const {
             Languages &amp; Dialects
           </span>
           <div class="flex items-center gap-1.5">
-            <Input
+            <CapsInput
               v-model="editNewLanguageName"
               placeholder="Language name"
               class="h-7 text-xs w-32"

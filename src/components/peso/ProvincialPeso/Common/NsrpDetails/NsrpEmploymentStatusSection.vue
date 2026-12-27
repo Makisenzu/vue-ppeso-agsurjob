@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Loader2, Pencil, Save, X } from '@lucide/vue'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
@@ -216,7 +217,7 @@ const {
 
       <div v-if="editEmploymentStatus === 'Self-Employed' || (editEmploymentStatus === 'Employed' && editEmploymentType === 'Self-employed')" class="p-3 rounded-xl border bg-muted/15 space-y-1">
         <span class="text-[11px] text-muted-foreground">Self-Employment Classification</span>
-        <Input v-model="editSelfEmployedType" placeholder="e.g. Sari-sari Store Vendor, Farmer" class="h-9 text-xs" />
+        <CapsInput v-model="editSelfEmployedType" placeholder="e.g. Sari-sari Store Vendor, Farmer" class="h-9 text-xs" />
       </div>
 
       <!-- 4Ps Beneficiary Section -->
@@ -271,7 +272,7 @@ const {
           </div>
           <div class="space-y-1 pt-1">
             <span class="text-[10px] text-muted-foreground">Other Disability</span>
-            <Input v-model="editDisabilityOthers" placeholder="Specific condition" class="h-7 text-xs" />
+            <CapsInput v-model="editDisabilityOthers" placeholder="Specific condition" class="h-7 text-xs" />
           </div>
         </div>
       </div>
@@ -285,7 +286,7 @@ const {
             <input type="checkbox" v-model="editIsOfw" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
           </div>
           <div v-if="editIsOfw">
-            <Input v-model="editOfwCountry" placeholder="Country of deployment" class="h-8 text-xs mt-1" />
+            <CapsInput v-model="editOfwCountry" placeholder="Country of deployment" class="h-8 text-xs mt-1" />
           </div>
         </div>
 
@@ -295,7 +296,7 @@ const {
             <input type="checkbox" v-model="editIsFormerOfw" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
           </div>
           <div v-if="editIsFormerOfw" class="space-y-1.5 pt-1">
-            <Input v-model="editFormerOfwCountry" placeholder="Previous country" class="h-8 text-xs" />
+            <CapsInput v-model="editFormerOfwCountry" placeholder="Previous country" class="h-8 text-xs" />
             <Input v-model="editFormerOfwReturnDate" type="date" :max="todayMax" class="h-8 text-xs" />
           </div>
         </div>

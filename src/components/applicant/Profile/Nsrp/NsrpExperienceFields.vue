@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Trash2 } from '@lucide/vue'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Button } from '@/components/ui/button'
@@ -91,7 +92,7 @@ const checkRow =
             <FormItem class="col-span-2 sm:col-span-1">
               <FormLabel>Company</FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="San Francisco Agro-Industrial Corp." />
+                <CapsInput v-bind="componentField" placeholder="San Francisco Agro-Industrial Corp." />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -100,7 +101,7 @@ const checkRow =
             <FormItem class="col-span-2 sm:col-span-1">
               <FormLabel>Position</FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="Administrative Aide" />
+                <CapsInput v-bind="componentField" placeholder="Administrative Aide" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -109,7 +110,7 @@ const checkRow =
             <FormItem class="col-span-2 sm:col-span-1">
               <FormLabel>Company address <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="Prosperidad, Agusan del Sur" />
+                <CapsInput v-bind="componentField" placeholder="Prosperidad, Agusan del Sur" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -149,7 +150,7 @@ const checkRow =
     >
       <template #action>
         <div class="flex items-center gap-2">
-          <Input
+          <CapsInput
             v-model="newLanguage"
             aria-label="Language or dialect to add"
             placeholder="Add language"

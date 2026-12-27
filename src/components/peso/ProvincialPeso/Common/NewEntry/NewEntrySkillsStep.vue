@@ -4,6 +4,7 @@ import ReferencePicker from '@/components/ReferencePicker.vue'
 import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FileCheck, Languages, Plus, Trash2 } from '@lucide/vue'
@@ -78,6 +79,7 @@ const {
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Title / Exam Name</span>
                 <ReferencePicker
+                  caps
                   :key="`eligibility-${formResetCount}-${idx}`"
                   v-model="el.eligibility_title"
                   :options="eligibilityTitleOptions"
@@ -142,7 +144,7 @@ const {
             Language & Dialect Proficiencies
           </span>
           <div class="flex items-center gap-2">
-            <Input
+            <CapsInput
               v-model="newLanguageName"
               placeholder="Add dialect/language"
               class="h-7 text-xs flex-1 sm:w-40 sm:flex-none"

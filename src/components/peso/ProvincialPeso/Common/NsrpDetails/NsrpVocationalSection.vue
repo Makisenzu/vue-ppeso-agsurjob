@@ -5,7 +5,7 @@ import SupportingDocumentLink from '@/components/SupportingDocumentLink.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import CapsInput from '@/components/CapsInput.vue'
 import { Award, Loader2, Pencil, Plus, Save, Trash2, X } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
@@ -143,17 +143,17 @@ const {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Course / Training Title</span>
-                <Input v-model="voc.course_training_title" placeholder="e.g. Shielded Metal Arc Welding (SMAW)" class="h-8 text-xs" />
+                <CapsInput v-model="voc.course_training_title" placeholder="e.g. Shielded Metal Arc Welding (SMAW)" class="h-8 text-xs" />
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Training Institution</span>
-                <Input v-model="voc.training_institution" placeholder="e.g. ASSCAT, TESDA Regional Training Center" class="h-8 text-xs" />
+                <CapsInput v-model="voc.training_institution" placeholder="e.g. ASSCAT, TESDA Regional Training Center" class="h-8 text-xs" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Duration (Hours / Months)</span>
-                <Input v-model="voc.duration" placeholder="e.g. 268 Hours" class="h-8 text-xs" />
+                <CapsInput v-model="voc.duration" placeholder="e.g. 268 Hours" class="h-8 text-xs" />
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Skills Acquired</span>
@@ -163,7 +163,7 @@ const {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Certificates Received</span>
-                <Input v-model="voc.certificates_received" placeholder="e.g. National Certificate II (NC II)" class="h-8 text-xs" />
+                <CapsInput v-model="voc.certificates_received" placeholder="e.g. National Certificate II (NC II)" class="h-8 text-xs" />
               </div>
             </div>
           </div>

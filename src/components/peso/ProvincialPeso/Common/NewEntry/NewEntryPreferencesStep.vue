@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { FileText, Plus, X } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
@@ -50,7 +51,7 @@ const {
       <div class="space-y-2">
         <span class="font-semibold text-foreground text-xs block">Preferred Occupations (max 3)</span>
         <div class="flex items-center gap-2 max-w-sm">
-          <Input
+          <CapsInput
             v-model="newOccupationTag"
             placeholder="e.g. Accounting Clerk, Cashier, Driver"
             class="h-8 text-xs"
@@ -87,7 +88,7 @@ const {
         <div class="space-y-2">
           <span class="font-semibold text-foreground text-xs block">Preferred Local Locations (max 3)</span>
           <div class="flex items-center gap-2">
-            <Input
+            <CapsInput
               v-model="newLocalLocationTag"
               placeholder="e.g. Bayugan City, Davao City"
               class="h-8 text-xs"
@@ -122,7 +123,7 @@ const {
         <div class="space-y-2">
           <span class="font-semibold text-foreground text-xs block">Preferred Overseas Locations (max 3)</span>
           <div class="flex items-center gap-2">
-            <Input
+            <CapsInput
               v-model="newOverseasLocationTag"
               placeholder="e.g. Japan, Canada, Saudi Arabia"
               class="h-8 text-xs"
@@ -245,7 +246,7 @@ const {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Assessed By (Evaluator Name)</span>
-            <Input v-model="assessedByName" placeholder="PESO Officer Name" class="h-9 text-xs" />
+            <CapsInput kind="name" v-model="assessedByName" placeholder="PESO Officer Name" class="h-9 text-xs" />
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Assessment Date</span>

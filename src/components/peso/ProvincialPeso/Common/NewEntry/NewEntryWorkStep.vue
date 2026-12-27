@@ -4,6 +4,7 @@ import ReferencePicker from '@/components/ReferencePicker.vue'
 import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Award, Briefcase, Plus, Trash2 } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
@@ -69,18 +70,18 @@ const {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Company / Employer Name</span>
-                <Input v-model="work.company_name" placeholder="e.g. San Francisco Agro-Industrial Corp." class="h-8 text-xs" />
+                <CapsInput v-model="work.company_name" placeholder="e.g. San Francisco Agro-Industrial Corp." class="h-8 text-xs" />
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Address (City / Municipality)</span>
-                <Input v-model="work.address" placeholder="e.g. Prosperidad, Agusan del Sur" class="h-8 text-xs" />
+                <CapsInput v-model="work.address" placeholder="e.g. Prosperidad, Agusan del Sur" class="h-8 text-xs" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Job Position / Title</span>
-                <Input v-model="work.position" placeholder="e.g. Administrative Officer" class="h-8 text-xs" />
+                <CapsInput v-model="work.position" placeholder="e.g. Administrative Officer" class="h-8 text-xs" />
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Number of Months</span>
@@ -143,6 +144,7 @@ const {
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Course / Training Title</span>
                 <ReferencePicker
+                  caps
                   :key="`training-${formResetCount}-${idx}`"
                   v-model="voc.course_training_title"
                   :options="trainingOptions"
@@ -155,14 +157,14 @@ const {
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Training Institution</span>
-                <Input v-model="voc.training_institution" placeholder="e.g. Agusan del Sur School of Arts and Trades" class="h-8 text-xs" />
+                <CapsInput v-model="voc.training_institution" placeholder="e.g. Agusan del Sur School of Arts and Trades" class="h-8 text-xs" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Duration (Hours / Months)</span>
-                <Input v-model="voc.duration" placeholder="e.g. 268 Hours" class="h-8 text-xs" />
+                <CapsInput v-model="voc.duration" placeholder="e.g. 268 Hours" class="h-8 text-xs" />
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Skills Acquired</span>
@@ -173,7 +175,7 @@ const {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Certificates Received</span>
-                <Input v-model="voc.certificates_received" placeholder="e.g. National Certificate II (NC II)" class="h-8 text-xs" />
+                <CapsInput v-model="voc.certificates_received" placeholder="e.g. National Certificate II (NC II)" class="h-8 text-xs" />
               </div>
             </div>
           </div>

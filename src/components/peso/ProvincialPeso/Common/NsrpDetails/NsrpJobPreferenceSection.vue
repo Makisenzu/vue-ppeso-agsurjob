@@ -3,7 +3,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import CapsInput from '@/components/CapsInput.vue'
 import { Globe, Loader2, MapPin, Pencil, Plus, Save, X } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
@@ -156,7 +156,7 @@ const {
       <div class="space-y-1.5">
         <span class="font-semibold text-foreground text-xs block">Preferred Occupations (max 3)</span>
         <div class="flex items-center gap-2">
-          <Input
+          <CapsInput
             v-model="editNewOccupationTag"
             placeholder="e.g. Accounting Clerk, Driver"
             class="h-8 text-xs"
@@ -194,7 +194,7 @@ const {
           Preferred Local Locations (max 3)
         </span>
         <div class="flex items-center gap-2">
-          <Input
+          <CapsInput
             v-model="editNewLocalLocationTag"
             placeholder="e.g. Bayugan City, San Francisco"
             class="h-8 text-xs"
@@ -232,7 +232,7 @@ const {
           Preferred Overseas Locations (max 3)
         </span>
         <div class="flex items-center gap-2">
-          <Input
+          <CapsInput
             v-model="editNewOverseasLocationTag"
             placeholder="e.g. Japan, Canada, UAE"
             class="h-8 text-xs"

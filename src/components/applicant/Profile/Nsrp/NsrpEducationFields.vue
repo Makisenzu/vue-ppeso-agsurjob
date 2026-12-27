@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Trash2 } from '@lucide/vue'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
 import { TRAINING_HOURS_MAX } from '@/helpers/common/trainingDurationHelper'
@@ -85,7 +86,7 @@ const optional = '(optional)'
             <FormItem>
               <FormLabel>School</FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="Agusan del Sur State College" />
+                <CapsInput v-bind="componentField" placeholder="Agusan del Sur State College" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -94,7 +95,7 @@ const optional = '(optional)'
             <FormItem>
               <FormLabel>Course / Strand <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="BS Information Technology" />
+                <CapsInput v-bind="componentField" placeholder="BS Information Technology" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -113,7 +114,7 @@ const optional = '(optional)'
               <FormItem>
                 <FormLabel>Level reached</FormLabel>
                 <FormControl>
-                  <Input v-bind="componentField" placeholder="3rd year" />
+                  <CapsInput v-bind="componentField" placeholder="3rd year" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -123,7 +124,7 @@ const optional = '(optional)'
             <FormItem class="sm:col-span-2">
               <FormLabel>Awards <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="With Honors" />
+                <CapsInput v-bind="componentField" placeholder="With Honors" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -179,7 +180,7 @@ const optional = '(optional)'
             <FormItem>
               <FormLabel>Course / training title</FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="Shielded Metal Arc Welding (SMAW)" />
+                <CapsInput v-bind="componentField" placeholder="Shielded Metal Arc Welding (SMAW)" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -188,7 +189,7 @@ const optional = '(optional)'
             <FormItem>
               <FormLabel>Training institution</FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="Agusan del Sur School of Arts and Trades" />
+                <CapsInput v-bind="componentField" placeholder="Agusan del Sur School of Arts and Trades" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -228,7 +229,7 @@ const optional = '(optional)'
             <FormItem>
               <FormLabel>Certificates received <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
               <FormControl>
-                <Input v-bind="componentField" placeholder="National Certificate II (NC II)" />
+                <CapsInput v-bind="componentField" placeholder="National Certificate II (NC II)" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -276,6 +277,7 @@ const optional = '(optional)'
               <FormLabel>Title / exam name</FormLabel>
               <FormControl>
                 <ReferencePicker
+                  caps
                   v-bind="componentField"
                   :options="eligibilityTitleOptions"
                   :loading="isLoadingReferenceLists"

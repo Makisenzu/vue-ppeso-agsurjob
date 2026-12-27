@@ -4,6 +4,7 @@ import ReferencePicker from '@/components/ReferencePicker.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Plus, Trash2 } from '@lucide/vue'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
@@ -84,7 +85,7 @@ const {
             </div>
             <div class="space-y-1 sm:col-span-2">
               <span class="text-[11px] text-muted-foreground">School / University Name</span>
-              <Input v-model="edu.school" placeholder="e.g. Agusan del Sur State College of Agriculture and Technology (ASSCAT)" class="h-8 text-xs" />
+              <CapsInput v-model="edu.school" placeholder="e.g. Agusan del Sur State College of Agriculture and Technology (ASSCAT)" class="h-8 text-xs" />
             </div>
           </div>
 
@@ -92,6 +93,7 @@ const {
             <div class="space-y-1 sm:col-span-2">
               <span class="text-[11px] text-muted-foreground">Course / Degree / Track</span>
               <ReferencePicker
+                caps
                 v-if="getCourseOptions(edu.level)"
                 :key="`course-${formResetCount}-${idx}-${edu.level}`"
                 v-model="edu.course"
@@ -102,7 +104,7 @@ const {
                 specify-placeholder="Specify course / degree / track"
                 class="h-8 text-xs"
               />
-              <Input v-else v-model="edu.course" placeholder="Not applicable for this level" class="h-8 text-xs" />
+              <CapsInput v-else v-model="edu.course" placeholder="Not applicable for this level" class="h-8 text-xs" />
             </div>
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Year Graduated</span>
@@ -110,13 +112,13 @@ const {
             </div>
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Awards / Honors</span>
-              <Input v-model="edu.awards" placeholder="e.g. Cum Laude" class="h-8 text-xs" />
+              <CapsInput v-model="edu.awards" placeholder="e.g. Cum Laude" class="h-8 text-xs" />
             </div>
           </div>
 
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Undergraduate Level Reached (if non-graduate)</span>
-            <Input v-model="edu.undergraduate_level_reached" placeholder="e.g. 3rd Year Completed" class="h-8 text-xs" />
+            <CapsInput v-model="edu.undergraduate_level_reached" placeholder="e.g. 3rd Year Completed" class="h-8 text-xs" />
           </div>
         </div>
       </div>

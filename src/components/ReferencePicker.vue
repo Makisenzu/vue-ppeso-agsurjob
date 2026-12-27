@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from 'vue'
 import { CheckIcon, ChevronsUpDownIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import {
   Combobox,
@@ -31,6 +32,8 @@ const props = defineProps<{
   specifyPlaceholder?: string
   disabled?: boolean
   loading?: boolean
+  /** Type the "Others" text in capital letters (CapsInput), as on the NSRP forms */
+  caps?: boolean
   class?: HTMLAttributes['class']
 }>()
 
@@ -90,7 +93,8 @@ const { searchTerm, selectedOption, selectedLabel, filteredOptions, isSpecifying
       </ComboboxList>
     </Combobox>
 
-    <Input
+    <component
+      :is="caps ? CapsInput : Input"
       v-if="isSpecifying"
       v-model="otherText"
       :placeholder="specifyPlaceholder || 'Please specify'"

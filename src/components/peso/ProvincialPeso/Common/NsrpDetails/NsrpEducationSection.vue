@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Award, BookOpen, Building2, Loader2, Pencil, Plus, Save, Trash2, X } from '@lucide/vue'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
@@ -165,13 +166,13 @@ const {
               </div>
               <div class="space-y-1 sm:col-span-2">
                 <span class="text-[11px] text-muted-foreground">School / University Name</span>
-                <Input v-model="edu.school" placeholder="e.g. ASSCAT, Father Saturnino Urios University" class="h-8 text-xs" />
+                <CapsInput v-model="edu.school" placeholder="e.g. ASSCAT, Father Saturnino Urios University" class="h-8 text-xs" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div class="space-y-1 sm:col-span-2">
                 <span class="text-[11px] text-muted-foreground">Course / Degree / Track</span>
-                <Input v-model="edu.course" placeholder="e.g. BS in Information Technology" class="h-8 text-xs" />
+                <CapsInput v-model="edu.course" placeholder="e.g. BS in Information Technology" class="h-8 text-xs" />
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Year Graduated</span>
@@ -179,12 +180,12 @@ const {
               </div>
               <div class="space-y-1">
                 <span class="text-[11px] text-muted-foreground">Awards / Honors</span>
-                <Input v-model="edu.awards" placeholder="e.g. Cum Laude" class="h-8 text-xs" />
+                <CapsInput v-model="edu.awards" placeholder="e.g. Cum Laude" class="h-8 text-xs" />
               </div>
             </div>
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Undergraduate Level Reached (if non-graduate)</span>
-              <Input v-model="edu.undergraduate_level_reached" placeholder="e.g. 3rd Year Completed" class="h-8 text-xs" />
+              <CapsInput v-model="edu.undergraduate_level_reached" placeholder="e.g. 3rd Year Completed" class="h-8 text-xs" />
             </div>
           </div>
         </div>

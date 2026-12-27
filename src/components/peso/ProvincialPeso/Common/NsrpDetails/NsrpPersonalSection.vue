@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
 import { Loader2, MapPin, Pencil, Plus, Save, X } from '@lucide/vue'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
@@ -227,19 +228,19 @@ const {
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">First Name <span class="text-destructive">*</span></span>
-            <Input v-model="editFirstName" placeholder="First Name" class="h-9 text-xs" />
+            <CapsInput kind="name" v-model="editFirstName" placeholder="First Name" class="h-9 text-xs" />
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Middle Name</span>
-            <Input v-model="editMiddleName" placeholder="Middle Name" class="h-9 text-xs" />
+            <CapsInput kind="name" v-model="editMiddleName" placeholder="Middle Name" class="h-9 text-xs" />
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Surname <span class="text-destructive">*</span></span>
-            <Input v-model="editSurname" placeholder="Surname" class="h-9 text-xs" />
+            <CapsInput kind="name" v-model="editSurname" placeholder="Surname" class="h-9 text-xs" />
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Suffix</span>
-            <Input v-model="editSuffix" placeholder="Suffix (Jr, III)" class="h-9 text-xs" />
+            <CapsInput v-model="editSuffix" placeholder="Suffix (Jr, III)" class="h-9 text-xs" />
           </div>
         </div>
       </div>
@@ -283,7 +284,7 @@ const {
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="space-y-1">
           <span class="text-[11px] text-muted-foreground">Religion</span>
-          <Input v-model="editReligion" placeholder="e.g. Roman Catholic, Christian" class="h-9 text-xs" />
+          <CapsInput v-model="editReligion" placeholder="e.g. Roman Catholic, Christian" class="h-9 text-xs" />
         </div>
         <div class="space-y-1">
           <span class="text-[11px] text-muted-foreground">Height (feet)</span>
@@ -349,15 +350,15 @@ const {
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">House No.</span>
-            <Input v-model="editHouseNumber" placeholder="e.g. Blk 1 Lot 2" class="h-9 text-xs" />
+            <CapsInput v-model="editHouseNumber" placeholder="e.g. Blk 1 Lot 2" class="h-9 text-xs" />
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Street</span>
-            <Input v-model="editStreet" placeholder="e.g. Purok 4, Maharlika Hwy" class="h-9 text-xs" />
+            <CapsInput v-model="editStreet" placeholder="e.g. Purok 4, Maharlika Hwy" class="h-9 text-xs" />
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Village / Sitio</span>
-            <Input v-model="editVillage" placeholder="Optional" class="h-9 text-xs" />
+            <CapsInput v-model="editVillage" placeholder="Optional" class="h-9 text-xs" />
           </div>
           <div class="space-y-1">
             <span class="text-[11px] text-muted-foreground">Region</span>

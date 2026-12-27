@@ -4,7 +4,7 @@ import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import CapsInput from '@/components/CapsInput.vue'
 import { Loader2, Pencil, Plus, Save, X } from '@lucide/vue'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
 
@@ -118,7 +118,7 @@ const {
         <div class="pt-2 space-y-1.5 border-t">
           <span class="text-[10px] text-muted-foreground">Additional Skills</span>
           <div class="flex items-center gap-2">
-            <Input
+            <CapsInput
               v-model="editNewSkillTag"
               placeholder="e.g. Welding, Cooking"
               class="h-7 text-xs"
