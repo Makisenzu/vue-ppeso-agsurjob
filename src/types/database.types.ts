@@ -2097,6 +2097,19 @@ export type Database = {
           total_count: number
         }[]
       }
+      admin_find_peso_account: {
+        Args: {
+          p_email: string
+          p_municipality?: string
+          p_province?: string
+          p_role: string
+        }
+        Returns: {
+          account_name: string
+          conflict: string
+          profile_id: string
+        }[]
+      }
       admin_list_accounts: {
         Args: {
           p_desc?: boolean
