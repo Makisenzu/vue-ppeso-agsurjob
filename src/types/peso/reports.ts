@@ -95,6 +95,14 @@ export interface ReportDefinition {
   generate: (filters: ReportFilters) => Promise<ReportResult>
 }
 
+/** The office that downloads the report, for its letterhead */
+export interface ReportOffice {
+  /** The Municipal PESO's town; null for Provincial PESO */
+  municipality: string | null
+  /** The town's logo (Site Contents); null when it has none */
+  logoUrl: string | null
+}
+
 /** Header lines printed on the screen preview, the Excel sheet and the PDF */
 export interface ReportHeading {
   title: string
