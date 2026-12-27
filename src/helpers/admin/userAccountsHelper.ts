@@ -11,6 +11,9 @@ export const ACCOUNT_ROLE_OPTIONS = [
   { value: 'admin', label: 'Admin' },
 ] as const
 
+/** A PESO account is an office's, not a person's: verified on creation, no personal details asked */
+export const isPesoRole = (role: string | null | undefined): boolean => role === 'municipal_peso' || role === 'provincial_peso'
+
 export const ACCOUNT_STATUS_OPTIONS = [
   { value: 'pending', label: 'Pending' },
   { value: 'approved', label: 'Approved' },

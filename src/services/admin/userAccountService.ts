@@ -12,6 +12,7 @@ import type {
   ProfileLocationRow,
   ProfileRow,
 } from '@/types/admin/userAccounts'
+import { isPesoRole } from '@/helpers/admin/userAccountsHelper'
 import { assertStatusRemarks, normalizeStatusRemarks } from '@/helpers/common/statusRemarksHelper'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
@@ -182,7 +183,8 @@ export const userAccountService = {
       barangay: payload.barangay || null,
       is_pwd: payload.is_pwd ?? false,
       is_4ps: payload.is_4ps ?? false,
-      status: 'active',
+      // A PESO account is verified by the admin creating it: 'approved' is what authStore.isVerified reads
+      status: isPesoRole(payload.role) ? 'approved' : 'active',
     }
 
     // 2. Insert or update profile record into core.profiles with matching auth user ID
