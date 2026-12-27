@@ -20,12 +20,12 @@ import {
   normalizeSignupValues,
   getSignupStepSchema,
   getSignupSteps,
-  MIN_SIGNUP_AGE,
 } from '@/helpers/common/signupHelper'
 import { getPrivacyConsentStatement, getRequiredPrivacyPurposes } from '@/helpers/common/privacyHelper'
-import { minBirthdateIso, yearsAgoIso } from '@/helpers/common/dateRuleHelper'
+import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 import { toCompanyLinkToken } from '@/helpers/peso/companyLinkHelper'
 import { useCaptcha } from '@/composables/common/useCaptcha'
+import { useReferenceLists } from '@/composables/common/useReferenceLists'
 import type { PrivacyPurpose } from '@/types/common/privacy'
 
 interface PsgcOption {
@@ -48,8 +48,6 @@ export function useSignup() {
   const steps = computed(() => getSignupSteps(selectedRole.value))
   const currentStepMeta = computed(() => steps.value[currentStep.value] ?? steps.value[0])
   const currentStepKey = computed<SignupStepKey>(() => currentStepMeta.value.key)
-  /** Steps shown in the progress indicator (everything after role selection). */
-  const progressSteps = computed(() => steps.value.slice(1).map((meta, index) => ({ ...meta, step: index + 1 })))
   const isLastStep = computed(() => currentStep.value === steps.value.length - 1)
   /** Company owners give only their own details; the NSRP applicant fields are for applicants */
   const isApplicant = computed(() => selectedRole.value === 'applicant')
@@ -79,11 +77,14 @@ export function useSignup() {
     const applicantDetails = isApplicant.value
       ? [v.civil_status, v.religion, v.height_ft ? `${v.height_ft} ft` : '', v.tin && `TIN ${v.tin}`]
       : []
-    return [v.date_of_birth, age.value !== null ? `${age.value} yrs` : '', v.sex, ...applicantDetails]
+    return [formatDisplayDate(v.date_of_birth), age.value !== null ? `${age.value} yrs` : '', v.sex, ...applicantDetails]
       .filter(Boolean)
       .join(' · ')
   })
   const contactSummary = computed(() => [values.value.contact_number, values.value.email].filter(Boolean).join(' · '))
+
+  // Same religion list as the NSRP form (core.religions, readable without an account)
+  const { religionOptions, isLoadingReferenceLists } = useReferenceLists()
 
   // ─── PSGC cascading address ───
   const {
@@ -142,6 +143,7 @@ export function useSignup() {
   }
 
   async function nextStep() {
+    if (isCheckingEmail.value) return
     if (currentStepKey.value === 'role') {
       if (selectedRole.value) currentStep.value++
       return
@@ -151,7 +153,7 @@ export function useSignup() {
     if (!valid) return
 
     if (currentStepKey.value === contactStepKey.value && (await signupStore.isEmailTaken(values.value.email))) {
-      setFieldError('email', 'An account with this email already exists. Sign in instead.')
+      setFieldError('email', 'This email already has an account.')
       return
     }
 
@@ -197,7 +199,7 @@ export function useSignup() {
   const captcha = useCaptcha()
 
   async function handleSubmit() {
-    if (!selectedRole.value || !hasGivenConsent.value || !captcha.isReady.value) return
+    if (isSubmitting.value || !selectedRole.value || !hasGivenConsent.value || !captcha.isReady.value) return
     try {
       await signupStore.submitSignup(
         selectedRole.value,
@@ -214,6 +216,9 @@ export function useSignup() {
     }
   }
 
+  /** The form's submit (Continue / Create account, or Enter in a field) */
+  const submitStep = () => (isLastStep.value ? handleSubmit() : nextStep())
+
   return {
     // Bot protection
     captchaToken: captcha.token,
@@ -228,11 +233,12 @@ export function useSignup() {
     currentStep,
     currentStepKey,
     currentStepMeta,
-    progressSteps,
+    steps,
     isApplicant,
     personalStepKey,
     contactStepKey,
     isLastStep,
+    submitStep,
     nextStep,
     prevStep,
     goToStep,
@@ -245,15 +251,11 @@ export function useSignup() {
     passwordStrength,
     personalSummary,
     contactSummary,
-    // Born at least MIN_SIGNUP_AGE and at most MAX_BIRTHDATE_AGE years ago (dateRuleHelper)
-    maxBirthDate: yearsAgoIso(MIN_SIGNUP_AGE),
-    minBirthDate: minBirthdateIso(),
     minPasswordLength: MIN_PASSWORD_LENGTH,
     // Submit
     isSubmitting,
     isCheckingEmail,
     submitError,
-    handleSubmit,
     // Privacy consent
     consentPurposes,
     consentTicked,
@@ -280,5 +282,7 @@ export function useSignup() {
     SEX_OPTIONS,
     CIVIL_STATUS_OPTIONS,
     SUFFIX_OPTIONS,
+    religionOptions,
+    isLoadingReferenceLists,
   }
 }

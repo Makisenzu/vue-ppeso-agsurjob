@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import SignupCard from '@/components/SignupCard.vue'
+import SignupForm from '@/components/SignupForm.vue'
 </script>
 
 <template>
-  <SignupCard />
+  <SignupForm />
 </template>

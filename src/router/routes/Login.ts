@@ -95,6 +95,18 @@ export const loginRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/landing/PrivacyNotice.vue')
   },
   {
+    // A full page in the same plain layout, which company links also lead to
+    path: '/signup',
+    component: () => import('@/layouts/RegistrationLinkLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'signup',
+        component: SignupView
+      },
+    ]
+  },
+  {
     path: '/',
     component: AuthLayout,
     children: [
@@ -102,11 +114,6 @@ export const loginRoutes: RouteRecordRaw[] = [
         path: 'login',
         name: 'login',
         component: LoginView
-      },
-      {
-        path: 'signup',
-        name: 'signup',
-        component: SignupView
       },
       {
         // Signed-in accounts that haven't accepted the current Privacy Notice are sent here by the router guard

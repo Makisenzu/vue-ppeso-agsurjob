@@ -34,7 +34,9 @@ export type SignupStepKey = 'role' | 'personal' | 'representative' | 'address' |
 export interface SignupStepMeta {
   key: SignupStepKey
   title: string
-  description: string
+  /** Name in the step list */
+  label: string
+  description?: string
 }
 
 // ─── Signup Form Values ───

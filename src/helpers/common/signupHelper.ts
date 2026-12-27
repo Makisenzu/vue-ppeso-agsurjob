@@ -28,12 +28,12 @@ export const MIN_PASSWORD_LENGTH = 15
 // ─── Step Metadata ───
 
 const STEP_META: Record<SignupStepKey, SignupStepMeta> = {
-  role: { key: 'role', title: 'Create an account', description: 'Choose the account type that describes you.' },
-  representative: { key: 'representative', title: 'Your Details', description: 'You represent the company on AGSURJOBS. Your company details come after you sign in.' },
-  personal: { key: 'personal', title: 'Personal Information', description: 'Enter your details exactly as they appear on a valid ID.' },
-  address: { key: 'address', title: 'Address & Contact', description: 'Where you live and how PESO can reach you.' },
-  account: { key: 'account', title: 'Account Credentials', description: 'Choose a username and password for signing in.' },
-  review: { key: 'review', title: 'Review & Submit', description: 'Check your information before creating your account.' },
+  role: { key: 'role', title: 'Create an account', label: 'Account type' },
+  representative: { key: 'representative', title: 'Your details', label: 'Your details', description: 'You represent the company on AGSURJOBS. Your company details come after you sign in.' },
+  personal: { key: 'personal', title: 'Personal information', label: 'Personal information', description: 'Enter your details exactly as they appear on a valid ID.' },
+  address: { key: 'address', title: 'Address and contact', label: 'Address and contact' },
+  account: { key: 'account', title: 'Username and password', label: 'Username and password' },
+  review: { key: 'review', title: 'Review your details', label: 'Review' },
 }
 
 const ROLE_STEPS: Record<SignupRole, SignupStepKey[]> = {
