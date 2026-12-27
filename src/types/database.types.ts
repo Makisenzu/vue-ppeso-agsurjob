@@ -307,6 +307,7 @@ export type Database = {
           is_4ps_beneficiary: boolean | null
           is_former_ofw: boolean | null
           is_ofw: boolean | null
+          is_underemployed: boolean | null
           job_type_preference: string[] | null
           language_proficiencies: Json | null
           middle_name: string | null
@@ -328,9 +329,13 @@ export type Database = {
           suffix: string | null
           surname: string
           tin: string | null
+          underemployment: string | null
+          underemployment_reasons: string[] | null
+          underemployment_wants: string[] | null
           unemployed_reason: string | null
           updated_at: string | null
           vocational_trainings: Json | null
+          weekly_work_hours: string | null
           work_experiences: Json | null
           applicant_skill_sources: {
             skill_key: string
@@ -372,6 +377,7 @@ export type Database = {
           is_4ps_beneficiary?: boolean | null
           is_former_ofw?: boolean | null
           is_ofw?: boolean | null
+          is_underemployed?: boolean | null
           job_type_preference?: string[] | null
           language_proficiencies?: Json | null
           middle_name?: string | null
@@ -393,9 +399,13 @@ export type Database = {
           suffix?: string | null
           surname: string
           tin?: string | null
+          underemployment?: string | null
+          underemployment_reasons?: string[] | null
+          underemployment_wants?: string[] | null
           unemployed_reason?: string | null
           updated_at?: string | null
           vocational_trainings?: Json | null
+          weekly_work_hours?: string | null
           work_experiences?: Json | null
         }
         Update: {
@@ -430,6 +440,7 @@ export type Database = {
           is_4ps_beneficiary?: boolean | null
           is_former_ofw?: boolean | null
           is_ofw?: boolean | null
+          is_underemployed?: boolean | null
           job_type_preference?: string[] | null
           language_proficiencies?: Json | null
           middle_name?: string | null
@@ -451,9 +462,13 @@ export type Database = {
           suffix?: string | null
           surname?: string
           tin?: string | null
+          underemployment?: string | null
+          underemployment_reasons?: string[] | null
+          underemployment_wants?: string[] | null
           unemployed_reason?: string | null
           updated_at?: string | null
           vocational_trainings?: Json | null
+          weekly_work_hours?: string | null
           work_experiences?: Json | null
         }
         Relationships: []
@@ -1329,6 +1344,7 @@ export type Database = {
           is_4ps_beneficiary: boolean | null
           is_former_ofw: boolean | null
           is_ofw: boolean | null
+          is_underemployed: boolean | null
           job_type_preference: string[] | null
           language_proficiencies: Json | null
           middle_name: string | null
@@ -1350,9 +1366,13 @@ export type Database = {
           suffix: string | null
           surname: string
           tin: string | null
+          underemployment: string | null
+          underemployment_reasons: string[] | null
+          underemployment_wants: string[] | null
           unemployed_reason: string | null
           updated_at: string | null
           vocational_trainings: Json | null
+          weekly_work_hours: string | null
           work_experiences: Json | null
         }[]
         SetofOptions: {
@@ -5460,6 +5480,7 @@ export type Database = {
           is_4ps_beneficiary: boolean | null
           is_former_ofw: boolean | null
           is_ofw: boolean | null
+          is_underemployed: boolean | null
           job_type_preference: string[] | null
           language_proficiencies: Json | null
           middle_name: string | null
@@ -5482,9 +5503,13 @@ export type Database = {
           surname: string | null
           tin: string | null
           total_priority_score: number | null
+          underemployment: string | null
+          underemployment_reasons: string[] | null
+          underemployment_wants: string[] | null
           unemployed_reason: string | null
           unemployment_score: number | null
           vocational_trainings: Json | null
+          weekly_work_hours: string | null
           work_experiences: Json | null
         }
         ComputedFields: never
