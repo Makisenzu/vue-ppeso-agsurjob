@@ -95,7 +95,9 @@ When you add a table that holds personal data, add it here.
 
 ### 3.1 Privacy Notice
 
-- Public page `/privacy` (`views/landing/PrivacyNotice.vue`, content in `composables/landing/usePrivacyNotice.ts`).
+- Links in the app open it as a modal over the current page (`App.vue`, through the guard in `router/index.ts`); the public
+  address `/privacy` (`views/landing/PrivacyNotice.vue`) shows it as a page. Both render `components/PrivacyNoticeContent.vue`,
+  with the text in `composables/landing/usePrivacyNotice.ts`.
 - Linked from: signup review step, the consent screen, the landing footer, and Privacy & My Data.
 - It must state: the PIC and DPO contact, data collected, sensitive data, purposes, legal basis, recipients and
   processors (including cross-border storage), retention, security measures, data subject rights, how to exercise them,
