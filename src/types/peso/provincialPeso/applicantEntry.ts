@@ -32,6 +32,7 @@ export interface WorkExperienceItem {
   number_of_months?: string | number
   monthly_salary?: string | number
   status_of_appointment?: string
+  skills_acquired?: string
 }
 
 export interface VocationalTrainingItem {

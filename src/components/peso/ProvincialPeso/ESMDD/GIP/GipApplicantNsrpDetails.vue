@@ -279,6 +279,9 @@ const languageSkills = ['read', 'write', 'speak', 'understand'] as const
                     Appointment: <span class="font-medium text-foreground">{{ work.status_of_appointment }}</span>
                   </template>
                 </p>
+                <p v-if="work.skills_acquired" class="text-xs text-muted-foreground">
+                  Skills: <span class="font-medium text-foreground">{{ work.skills_acquired }}</span>
+                </p>
               </li>
             </ul>
             <p v-else class="text-sm text-muted-foreground">No previous work experience recorded.</p>

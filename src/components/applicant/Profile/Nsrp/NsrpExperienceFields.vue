@@ -124,6 +124,15 @@ const checkRow =
               <FormMessage />
             </FormItem>
           </FormField>
+          <FormField v-slot="{ componentField }" :name="`work_experiences[${index}].skills_acquired`">
+            <FormItem class="col-span-2">
+              <FormLabel>Skills acquired <span class="font-normal text-muted-foreground">{{ optional }}</span></FormLabel>
+              <FormControl>
+                <SkillTextPicker v-bind="componentField" placeholder="Search skills, e.g. bookkeeping, customer service" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
         </div>
       </div>
     </NsrpFieldGroup>

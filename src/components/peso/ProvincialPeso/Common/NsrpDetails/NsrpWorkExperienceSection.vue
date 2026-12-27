@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
+import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Briefcase, Building2, Loader2, MapPin, Pencil, Plus, Save, Trash2, X } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useApplicantNsrpDetailsContext } from '@/composables/peso/provincialPeso/applicantNsrpDetailsContext'
@@ -105,6 +106,9 @@ const {
                 Appointment: <span class="text-foreground font-medium">{{ work.status_of_appointment }}</span>
               </span>
             </div>
+            <p v-if="work.skills_acquired" class="text-xs text-muted-foreground">
+              Skills: <span class="text-foreground font-medium">{{ work.skills_acquired }}</span>
+            </p>
           </div>
         </div>
         <div v-else class="text-center py-6 text-xs text-muted-foreground italic border rounded-lg bg-muted/10">
@@ -185,6 +189,10 @@ const {
                   <option value="Part-Time">Part-Time</option>
                 </select>
               </div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[11px] text-muted-foreground">Skills Acquired</span>
+              <SkillTextPicker v-model="work.skills_acquired" placeholder="e.g. Bookkeeping, Customer Service" size="sm" />
             </div>
           </div>
         </div>

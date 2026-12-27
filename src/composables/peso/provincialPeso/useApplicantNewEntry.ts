@@ -388,6 +388,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       job_title: '',
       number_of_months: '',
       status_of_appointment: '',
+      skills_acquired: '',
     },
   ])
 
@@ -400,6 +401,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       job_title: '',
       number_of_months: '',
       status_of_appointment: '',
+      skills_acquired: '',
     })
   }
 
@@ -653,6 +655,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
         job_title: w.job_title?.trim() || w.position?.trim() || 'Staff',
         number_of_months: w.number_of_months ? Number(w.number_of_months) : null,
         status_of_appointment: w.status_of_appointment?.trim() || 'Permanent',
+        skills_acquired: w.skills_acquired?.trim() || '',
       }))
 
     const cleanVocational = vocationalTrainings.value

@@ -101,6 +101,10 @@ const {
                 </select>
               </div>
             </div>
+            <div class="space-y-1">
+              <span class="text-[11px] text-muted-foreground">Skills Acquired</span>
+              <SkillTextPicker v-model="work.skills_acquired" placeholder="e.g. Bookkeeping, Customer Service" size="sm" />
+            </div>
           </div>
         </div>
       </div>

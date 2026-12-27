@@ -145,7 +145,7 @@ export function describeRegistrationPayload(payload: RegistrationPayload): Summa
       rows: [
         ...entries(p.work_experiences).map((w) => ({
           label: text(w.position || w.job_title),
-          value: [w.company_name, w.inclusive_dates !== 'N/A' ? w.inclusive_dates : null, w.status_of_appointment].filter(Boolean).join(' · ') || '—',
+          value: [w.company_name, w.inclusive_dates !== 'N/A' ? w.inclusive_dates : null, w.status_of_appointment, w.skills_acquired && `Skills: ${w.skills_acquired}`].filter(Boolean).join(' · ') || '—',
         })),
         ...entries(p.vocational_trainings).map((v) => ({
           label: `Training: ${text(v.course_training_title)}`,

@@ -55,6 +55,8 @@ export interface WorkEntryForm {
   number_of_months: string
   monthly_salary: string
   status_of_appointment: string
+  /** Skills gained in the job, comma-separated like a training's */
+  skills_acquired: string
 }
 
 export interface LanguageEntryForm {

@@ -330,6 +330,7 @@ const empty = 'rounded-lg bg-muted/40 px-4 py-5 text-sm text-muted-foreground'
                         .join(' · ')
                     }}
                   </p>
+                  <p v-if="work.skills_acquired" class="text-xs text-muted-foreground">Skills: {{ work.skills_acquired }}</p>
                 </li>
               </ul>
               <p v-else :class="empty">

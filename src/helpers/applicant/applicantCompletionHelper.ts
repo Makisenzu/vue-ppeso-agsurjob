@@ -124,6 +124,7 @@ export const createWorkEntry = (): WorkEntryForm => ({
   number_of_months: '',
   monthly_salary: '',
   status_of_appointment: '',
+  skills_acquired: '',
 })
 
 export const createLanguageEntry = (language = ''): LanguageEntryForm => ({
@@ -377,6 +378,7 @@ const workEntrySchema = z.object({
   number_of_months: optionalAmount('number of months'),
   monthly_salary: z.string(),
   status_of_appointment: z.string(),
+  skills_acquired: text(300),
 })
 
 const languageEntrySchema = z.object({
@@ -527,6 +529,7 @@ export function toCompletionValues(
       number_of_months: str(item.number_of_months),
       monthly_salary: str(item.monthly_salary),
       status_of_appointment: str(item.status_of_appointment),
+      skills_acquired: str(item.skills_acquired),
     })),
     language_proficiencies: languages.length > 0 ? languages : DEFAULT_LANGUAGES.map((name) => createLanguageEntry(name)),
     other_skills: row?.other_skills ?? [],
@@ -619,6 +622,7 @@ export function buildCompletionPatch(values: ApplicantCompletionValues, reachedS
       number_of_months: toNumberOrNull(entry.number_of_months),
       monthly_salary: toNumberOrNull(entry.monthly_salary),
       status_of_appointment: entry.status_of_appointment || 'Permanent',
+      skills_acquired: entry.skills_acquired.trim(),
     }))
 
   const languages = values.language_proficiencies

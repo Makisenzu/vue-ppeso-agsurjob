@@ -123,6 +123,7 @@ export function parseWorkExperiences(workJson: any): WorkExperienceItem[] {
       number_of_months: item.number_of_months || item.months || undefined,
       monthly_salary: item.monthly_salary || item.salary || undefined,
       status_of_appointment: item.status_of_appointment || item.status || undefined,
+      skills_acquired: item.skills_acquired || undefined,
     }))
   }
   return []
