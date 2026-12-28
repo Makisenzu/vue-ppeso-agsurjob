@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { FileCheck, Languages, Plus, Trash2 } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useJobPreferenceLists } from '@/composables/common/useJobPreferenceLists'
+import { LANGUAGE_ABILITIES } from '@/helpers/applicant/applicantCompletionHelper'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
@@ -44,7 +45,7 @@ const { languageOptions, isLoadingLanguages } = useJobPreferenceLists()
     <CardContent class="p-5 space-y-6 text-xs">
       <!-- Eligibilities Section -->
       <div class="space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
           <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
             <FileCheck class="h-3.5 w-3.5 text-primary" />
             Civil Service & Professional Board Eligibilities (max 2)
@@ -159,8 +160,9 @@ const { languageOptions, isLoadingLanguages } = useJobPreferenceLists()
         </div>
 
         <div class="overflow-x-auto border rounded-xl">
-          <Table>
-            <TableHeader class="bg-muted/40">
+          <!-- Phones: each language is a block, as in the applicant's own form (NsrpExperienceFields.vue) -->
+          <Table class="max-sm:block">
+            <TableHeader class="bg-muted/40 max-sm:hidden">
               <TableRow>
                 <TableHead class="text-[11px] font-semibold h-8 py-1 text-left">Language / Dialect</TableHead>
                 <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-20">Read</TableHead>
@@ -170,22 +172,21 @@ const { languageOptions, isLoadingLanguages } = useJobPreferenceLists()
                 <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-14">Action</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              <TableRow v-for="(lang, idx) in languageProficiencies" :key="idx">
-                <TableCell class="py-2 text-left font-medium">{{ lang.language }}</TableCell>
-                <TableCell class="py-2 text-center">
-                  <input type="checkbox" v-model="lang.read" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
+            <TableBody class="max-sm:block">
+              <TableRow v-for="(lang, idx) in languageProficiencies" :key="idx" class="max-sm:grid max-sm:grid-cols-4 max-sm:items-center max-sm:py-1">
+                <TableCell class="py-2 text-left font-medium max-sm:order-1 max-sm:col-span-3 max-sm:whitespace-normal max-sm:px-3">{{ lang.language }}</TableCell>
+                <TableCell v-for="ability in LANGUAGE_ABILITIES" :key="ability" class="py-2 text-center max-sm:order-3 max-sm:p-0">
+                  <label class="max-sm:flex max-sm:min-h-14 max-sm:cursor-pointer max-sm:flex-col max-sm:items-center max-sm:justify-center max-sm:gap-1.5 sm:contents">
+                    <input
+                      type="checkbox"
+                      v-model="lang[ability]"
+                      :aria-label="`${lang.language}: ${ability}`"
+                      class="h-4 w-4 rounded accent-primary text-primary cursor-pointer"
+                    />
+                    <span class="text-xs capitalize text-muted-foreground sm:hidden">{{ ability }}</span>
+                  </label>
                 </TableCell>
-                <TableCell class="py-2 text-center">
-                  <input type="checkbox" v-model="lang.write" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
-                </TableCell>
-                <TableCell class="py-2 text-center">
-                  <input type="checkbox" v-model="lang.speak" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
-                </TableCell>
-                <TableCell class="py-2 text-center">
-                  <input type="checkbox" v-model="lang.understand" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
-                </TableCell>
-                <TableCell class="py-2 text-center">
+                <TableCell class="py-2 text-center max-sm:order-2 max-sm:py-0 max-sm:pr-1 max-sm:text-right">
                   <Button
                     variant="ghost"
                     size="sm"

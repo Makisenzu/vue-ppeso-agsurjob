@@ -239,6 +239,18 @@ const { steps, currentStep, nextStep, prevStep, handleSubmit, isFormSubmitting }
   .link-registration-form :deep(input[type='checkbox']) {
     width: 1.25rem;
     height: 1.25rem;
+    flex-shrink: 0;
+  }
+  .link-registration-form :deep(label:has(input[type='checkbox'])) {
+    min-height: 2.75rem;
+  }
+  .link-registration-form :deep(svg) {
+    flex-shrink: 0;
+  }
+  /* The dropdowns (pickers, year), as tall as the text fields */
+  .link-registration-form :deep(button:is(.w-full, .h-8, .h-9)) {
+    min-height: 2.75rem;
+    font-size: 0.875rem;
   }
   .link-registration-form :deep(button.h-7) {
     min-height: 2.5rem;

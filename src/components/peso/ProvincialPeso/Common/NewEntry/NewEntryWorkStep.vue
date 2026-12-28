@@ -34,7 +34,7 @@ const {
     <CardContent class="p-5 space-y-6 text-xs">
       <!-- Work Experience Section -->
       <div class="space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
           <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
             <Briefcase class="h-3.5 w-3.5 text-primary" />
             Previous Work History (max 3)
@@ -111,7 +111,7 @@ const {
 
       <!-- Technical & Vocational Trainings Section -->
       <div class="space-y-3 pt-4 border-t">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
           <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
             <Award class="h-3.5 w-3.5 text-primary" />
             Technical / Vocational Trainings & Certifications (TESDA) (max 3)

@@ -94,17 +94,17 @@ const {
 
       <!-- 4Ps Beneficiary Section -->
       <div class="p-4 rounded-xl border space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
+        <label class="flex cursor-pointer items-center justify-between gap-3">
+          <span>
             <span class="font-semibold text-foreground text-xs block">Pantawid Pamilyang Pilipino Program (4Ps)</span>
             <span class="text-[11px] text-muted-foreground">Is the applicant an active 4Ps beneficiary?</span>
-          </div>
+          </span>
           <input
             type="checkbox"
             v-model="is4psBeneficiary"
             class="h-4 w-4 rounded accent-primary text-primary focus:ring-ring cursor-pointer"
           />
-        </div>
+        </label>
         <div v-if="is4psBeneficiary" class="pt-2 border-t space-y-1">
           <span class="text-[11px] text-muted-foreground">Household ID No.</span>
           <Input v-model="householdId4ps" placeholder="e.g. 4PS-CARAGA-ADS-12345" class="h-9 text-xs font-mono max-w-sm" />
@@ -113,17 +113,17 @@ const {
 
       <!-- Disability / PWD Section -->
       <div class="p-4 rounded-xl border space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
+        <label class="flex cursor-pointer items-center justify-between gap-3">
+          <span>
             <span class="font-semibold text-foreground text-xs block">Person with Disability (PWD)</span>
             <span class="text-[11px] text-muted-foreground">Does the applicant possess any physical or visual impairment?</span>
-          </div>
+          </span>
           <input
             type="checkbox"
             v-model="hasDisability"
             class="h-4 w-4 rounded accent-primary text-primary focus:ring-ring cursor-pointer"
           />
-        </div>
+        </label>
         <div v-if="hasDisability" class="pt-2 border-t space-y-3">
           <span class="text-[11px] text-muted-foreground block">Disability Types (Select all that apply)</span>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -155,10 +155,10 @@ const {
 
         <!-- Current OFW -->
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
+          <label class="flex cursor-pointer items-center justify-between gap-3">
             <span class="text-muted-foreground">Currently an Active OFW?</span>
             <input type="checkbox" v-model="isOfw" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
-          </div>
+          </label>
           <div v-if="isOfw" class="pt-1">
             <span class="text-[11px] text-muted-foreground">Country of Deployment</span>
             <CapsInput v-model="ofwCountry" placeholder="e.g. United Arab Emirates, Saudi Arabia" class="h-8 text-xs max-w-sm mt-0.5" />
@@ -167,10 +167,10 @@ const {
 
         <!-- Former OFW -->
         <div class="space-y-2 pt-2 border-t">
-          <div class="flex items-center justify-between">
+          <label class="flex cursor-pointer items-center justify-between gap-3">
             <span class="text-muted-foreground">Former / Returned OFW?</span>
             <input type="checkbox" v-model="isFormerOfw" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
-          </div>
+          </label>
           <div v-if="isFormerOfw" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div class="space-y-1">
               <span class="text-[11px] text-muted-foreground">Previous Country</span>
