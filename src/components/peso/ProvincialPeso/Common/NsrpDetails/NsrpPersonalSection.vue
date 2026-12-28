@@ -253,7 +253,7 @@ const {
         </div>
         <div class="space-y-1">
           <span class="text-[11px] text-muted-foreground">Age</span>
-          <Input v-model.number="editAge" type="number" placeholder="Age" class="h-9 text-xs" />
+          <Input :model-value="editAge" disabled class="h-9 text-xs" />
         </div>
         <div class="space-y-1">
           <span class="text-[11px] text-muted-foreground">Sex</span>

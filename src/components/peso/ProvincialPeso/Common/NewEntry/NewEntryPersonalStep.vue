@@ -84,7 +84,7 @@ const {
         />
       </NewEntryField>
       <NewEntryField v-slot="{ id }" label="Age">
-        <Input :id="id" v-model.number="age" type="number" />
+        <Input :id="id" :model-value="age" disabled />
       </NewEntryField>
       <NewEntryField v-slot="{ id }" label="Sex">
         <SearchSelect :id="id" v-model="sex" :options="NEW_ENTRY_SEX_OPTIONS" class="w-full" />

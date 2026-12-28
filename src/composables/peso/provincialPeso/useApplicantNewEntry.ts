@@ -283,6 +283,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       }
     } else {
       dateOfBirth.value = ''
+      age.value = undefined
     }
   }
 

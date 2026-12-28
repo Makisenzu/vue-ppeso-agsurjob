@@ -2,7 +2,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useApplicantEntryStore } from '@/stores/peso/provincialPeso/applicantEntryStore'
-import { formatDateDisplay, getInitials } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
+import { calculateAgeFromDateString, formatDateDisplay, getInitials } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import { usePsgc } from '@/composables/common/usePsgc'
 import { useProfileAvatar } from '@/composables/common/useProfileAvatar'
@@ -401,7 +401,8 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
         editMiddleName.value = a.middleName ?? ''
         editSuffix.value = a.suffix ?? ''
         editDateOfBirth.value = a.dateOfBirth ? a.dateOfBirth.split('T')[0] : ''
-        editAge.value = a.age ?? undefined
+        // From the birthdate: the saved age is from the day it was saved
+        editAge.value = calculateAgeFromDateString(editDateOfBirth.value) ?? a.age ?? undefined
         editSex.value = a.sex
         editCivilStatus.value = a.civilStatus
         editReligion.value = a.religion ?? ''
