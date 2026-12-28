@@ -593,9 +593,10 @@ export const applicantEntryService = {
     const formattedNewProgram = newProgram.trim()
 
     // Add new program if not already present (case-insensitive check)
-    const existsAlready = currentPrograms.some(
-      (p) => p.toUpperCase() === formattedNewProgram.toUpperCase()
-    )
+    // "Others" means no program, so it is never added beside a real one
+    const existsAlready =
+      currentPrograms.some((p) => p.toUpperCase() === formattedNewProgram.toUpperCase()) ||
+      (formattedNewProgram.toUpperCase() === 'OTHERS' && currentPrograms.length > 0)
     const updatedPrograms = existsAlready
       ? currentPrograms
       : [...currentPrograms, formattedNewProgram]

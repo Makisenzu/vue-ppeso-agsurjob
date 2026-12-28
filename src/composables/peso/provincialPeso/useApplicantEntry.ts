@@ -107,6 +107,7 @@ export function useApplicantEntry() {
     { value: 'JobStart', label: 'JobStart' },
     { value: 'DILEEP', label: 'DILEEP' },
     { value: 'TESDA', label: 'TESDA Training' },
+    { value: 'Others', label: 'Others' },
     { value: 'NONE', label: 'No Program Assigned' },
   ]
 
@@ -184,6 +185,7 @@ export function useApplicantEntry() {
     { key: 'JOBSTART', label: 'JobStart' },
     { key: 'DILEEP', label: 'DILEEP' },
     { key: 'TESDA', label: 'TESDA' },
+    { key: 'OTHERS', label: 'Others' },
   ]
 
   const getProgramCategoriesText = (applicant: ApplicantEntryRecord): string => {

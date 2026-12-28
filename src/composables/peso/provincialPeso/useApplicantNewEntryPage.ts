@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import type { DuplicateResolutionAction } from '@/types/peso/provincialPeso/applicantEntry'
-import { useApplicantNewEntry } from '@/composables/peso/provincialPeso/useApplicantNewEntry'
+import { OTHER_PROGRAM, useApplicantNewEntry } from '@/composables/peso/provincialPeso/useApplicantNewEntry'
 
 /**
  * Everything the New Applicant Entry page (ApplicantNewEntry.vue) and its steps (NewEntry/*.vue) use:
@@ -152,6 +152,7 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
 
   const canConfirmDuplicate = computed(() => duplicateAction.value !== 'link_program' || !!duplicateProgram.value)
   const confirmDuplicateLabel = computed(() => {
+    if (duplicateAction.value === 'link_program' && duplicateProgram.value === OTHER_PROGRAM) return 'Use Existing Record'
     if (duplicateAction.value === 'link_program') return duplicateProgram.value ? `Link to ${duplicateProgram.value}` : 'Link to Program'
     return pendingPayload.value ? 'Create New Record' : 'Continue Registration'
   })

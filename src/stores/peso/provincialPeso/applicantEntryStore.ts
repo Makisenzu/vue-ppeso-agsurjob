@@ -262,10 +262,14 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
         .map((r) => r.program)
         .join(', ')
 
-      toastAlert.success(
-        'Applicant Linked to Program',
-        `${updatedRecord.fullName} has been linked to ${newProgram}.${referralInfo ? ` Routed to: ${referralInfo}.` : ''}`
-      )
+      if (newProgram.toUpperCase() === 'OTHERS') {
+        toastAlert.success('Existing Record Kept', `${updatedRecord.fullName} is already in the registry.`)
+      } else {
+        toastAlert.success(
+          'Applicant Linked to Program',
+          `${updatedRecord.fullName} has been linked to ${newProgram}.${referralInfo ? ` Routed to: ${referralInfo}.` : ''}`
+        )
+      }
 
       // If linked to GIP, seamlessly sync GIP store so the new jobseeker is visible without a manual refresh
       if (newProgram.toUpperCase().includes('GIP')) {

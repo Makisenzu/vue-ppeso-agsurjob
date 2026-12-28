@@ -1180,7 +1180,7 @@ export function generateNsrpFormHtml(applicant?: Partial<ApplicantEntryRecord>):
         </div>
         <div style="display: flex; align-items: center; margin-top: 3px;">
           <span class="chk-label"><span class="${chk(Boolean(refOthers))}"></span>Others, specify:</span>
-          <span class="field-val" style="border-bottom: 1px solid #000; flex: 1; margin-left: 4px;">${escapeHtml(refOthers || '')}</span>
+          <span class="field-val" style="border-bottom: 1px solid #000; flex: 1; margin-left: 4px;">${escapeHtml(refOthers && refOthers !== 'others' ? refOthers : '')}</span>
         </div>
       </div>
 

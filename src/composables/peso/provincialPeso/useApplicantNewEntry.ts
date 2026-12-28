@@ -60,6 +60,9 @@ export { JOB_TYPE_OPTIONS }
 const createDefaultLanguages = (): LanguageProficiencyItem[] =>
   DEFAULT_LANGUAGES.map((language) => ({ language, read: true, write: true, speak: true, understand: true }))
 
+/** Not in a program: PESO collected their NSRP form to tag their skills */
+export const OTHER_PROGRAM = 'Others'
+
 export const PROGRAM_OPTIONS: readonly string[] = [
   'SPES',
   'GIP',
@@ -67,6 +70,7 @@ export const PROGRAM_OPTIONS: readonly string[] = [
   'JobStart',
   'DILEEP',
   'TESDA Training',
+  OTHER_PROGRAM,
 ]
 
 export const DOCUMENT_OPTIONS: readonly string[] = [

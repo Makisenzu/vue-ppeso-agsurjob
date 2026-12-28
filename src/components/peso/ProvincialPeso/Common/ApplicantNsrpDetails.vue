@@ -260,6 +260,10 @@ const {
               >
                 TESDA Training
               </Badge>
+              <!-- Others: NSRP form only -->
+              <Badge v-if="record.referredPrograms.some((p) => p.toUpperCase() === 'OTHERS')" variant="secondary" class="text-xs px-2.5 py-0.5 font-semibold">
+                Others
+              </Badge>
               <!-- 4Ps -->
               <Badge
                 v-if="record.is4psBeneficiary"
@@ -288,7 +292,7 @@ const {
               <Badge
                 v-if="
                   !record.referredPrograms.some((p) =>
-                    ['SPES', 'GIP', 'TUPAD', 'JOBSTART', 'DILEEP', 'TESDA'].some((key) => p.toUpperCase().includes(key))
+                    ['SPES', 'GIP', 'TUPAD', 'JOBSTART', 'DILEEP', 'TESDA', 'OTHERS'].some((key) => p.toUpperCase().includes(key))
                   ) &&
                   !record.is4psBeneficiary &&
                   !record.hasDisability &&
