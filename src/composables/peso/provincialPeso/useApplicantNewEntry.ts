@@ -9,6 +9,7 @@ import {
   User,
   Wrench,
 } from '@lucide/vue'
+import { useAuth } from '@/composables/common/useAuth'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import { usePsgc } from '@/composables/common/usePsgc'
 import { useReferenceLists } from '@/composables/common/useReferenceLists'
@@ -501,7 +502,10 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     }
   }
 
-  const assessedByName = ref('Denmark Rivera')
+  // Starts as the signed-in staff member ('User' is the auth store's stand-in for no name)
+  const { displayName } = useAuth()
+  const staffName = () => (displayName.value === 'User' ? '' : displayName.value)
+  const assessedByName = ref(staffName())
   const assessmentDate = ref(todayIso())
 
   // ─── Field errors ───
@@ -746,7 +750,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       documents_submitted: documentsSubmitted.value.length > 0 ? documentsSubmitted.value : null,
 
       // Assessment & Metadata
-      assessed_by_name: assessedByName.value.trim() || 'Provincial PESO Staff',
+      assessed_by_name: assessedByName.value.trim() || staffName() || 'PESO Staff',
       assessment_date: assessmentDate.value || new Date().toISOString().split('T')[0],
     }
   }
@@ -815,7 +819,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     jobTypePreference.value = ['Full-Time']
     referredPrograms.value = []
     documentsSubmitted.value = ['NSRP']
-    assessedByName.value = 'Denmark Rivera'
+    assessedByName.value = staffName()
     assessmentDate.value = todayIso()
     duplicateMatch.value = null
     pendingPayload.value = null
