@@ -8,7 +8,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
-import { X } from '@lucide/vue'
+import { Alert, AlertTitle } from '@/components/ui/alert'
+import { TriangleAlert, X } from '@lucide/vue'
 import { NEW_ENTRY_CIVIL_STATUS_OPTIONS, NEW_ENTRY_SEX_OPTIONS } from '@/helpers/peso/provincialPeso/newEntryOptions'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
@@ -50,6 +51,9 @@ const {
   village,
   addContactNumber,
   removeContactNumber,
+  duplicateNotice,
+  isCheckingDuplicate,
+  reviewDuplicate,
 } = useApplicantNewEntryPageContext()
 </script>
 
@@ -68,6 +72,26 @@ const {
       <NewEntryField v-slot="{ id }" label="Suffix">
         <CapsInput :id="id" v-model="suffix" placeholder="Jr., III" />
       </NewEntryField>
+      <!-- Staff only: never set on the public registration link -->
+      <Alert v-if="duplicateNotice" class="col-span-2 border-warning/50 bg-warning/10">
+        <TriangleAlert class="text-warning!" />
+        <AlertTitle>{{ duplicateNotice.title }}</AlertTitle>
+        <div class="col-start-2 space-y-3">
+          <p v-if="duplicateNotice.name">
+            <span class="font-medium">{{ duplicateNotice.name }}</span>
+            <span class="block text-muted-foreground">{{ duplicateNotice.details }}</span>
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <Button type="button" size="sm" class="max-sm:h-10" :disabled="isCheckingDuplicate" @click="reviewDuplicate">
+              Use this record
+            </Button>
+            <!-- A new tab, so what is typed here stays -->
+            <Button v-if="duplicateNotice.recordLink" type="button" variant="outline" size="sm" class="max-sm:h-10" as-child>
+              <RouterLink :to="duplicateNotice.recordLink" target="_blank">View record</RouterLink>
+            </Button>
+          </div>
+        </div>
+      </Alert>
     </NsrpFieldGroup>
 
     <NsrpFieldGroup title="Personal details" content-class="grid gap-x-3 gap-y-6 @2xl:gap-x-4 @2xl:gap-y-4 grid-cols-2 @3xl:grid-cols-3">

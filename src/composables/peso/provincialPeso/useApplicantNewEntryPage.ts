@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { DuplicateResolutionAction } from '@/types/peso/provincialPeso/applicantEntry'
 import { useApplicantNewEntry } from '@/composables/peso/provincialPeso/useApplicantNewEntry'
 
@@ -21,6 +21,10 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     handleSubmit,
     duplicateMatch,
     isDuplicateModalOpen,
+    pendingPayload,
+    isCheckingDuplicate,
+    duplicateNotice,
+    reviewDuplicate,
     handleDuplicateResolution,
     steps,
     currentStep,
@@ -134,20 +138,26 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
   } = useApplicantNewEntry(options)
 
   const duplicateAction = ref<DuplicateResolutionAction>('link_program')
-  const duplicateProgram = ref<string>('SPES')
+  const duplicateProgram = ref<string>('')
 
   watch(
     () => duplicateMatch.value,
     (match) => {
       if (match) {
         duplicateAction.value = 'link_program'
-        duplicateProgram.value = referredPrograms.value[0] || programOptions[0] || 'SPES'
+        duplicateProgram.value = referredPrograms.value[0] || ''
       }
     }
   )
 
+  const canConfirmDuplicate = computed(() => duplicateAction.value !== 'link_program' || !!duplicateProgram.value)
+  const confirmDuplicateLabel = computed(() => {
+    if (duplicateAction.value === 'link_program') return duplicateProgram.value ? `Link to ${duplicateProgram.value}` : 'Link to Program'
+    return pendingPayload.value ? 'Create New Record' : 'Continue Registration'
+  })
+
   const confirmDuplicateResolution = () => {
-    if (!duplicateMatch.value) return
+    if (!duplicateMatch.value || !canConfirmDuplicate.value) return
     handleDuplicateResolution({
       action: duplicateAction.value,
       targetProgram: duplicateProgram.value,
@@ -169,6 +179,9 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     handleSubmit,
     duplicateMatch,
     isDuplicateModalOpen,
+    isCheckingDuplicate,
+    duplicateNotice,
+    reviewDuplicate,
     handleDuplicateResolution,
     steps,
     currentStep,
@@ -268,5 +281,7 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     duplicateAction,
     duplicateProgram,
     confirmDuplicateResolution,
+    canConfirmDuplicate,
+    confirmDuplicateLabel,
   }
 }

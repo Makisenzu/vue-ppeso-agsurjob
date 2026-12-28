@@ -19,6 +19,7 @@ import NewEntryWorkStep from '@/components/peso/ProvincialPeso/Common/NewEntry/N
 import NewEntrySkillsStep from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntrySkillsStep.vue'
 import NewEntryPreferencesStep from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryPreferencesStep.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
+import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 import { FORM_PAGE_CLASS } from '@/helpers/common/formLayoutHelper'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -53,6 +54,9 @@ const {
   duplicateAction,
   duplicateProgram,
   confirmDuplicateResolution,
+  canConfirmDuplicate,
+  confirmDuplicateLabel,
+  isCheckingDuplicate,
 } = page
 </script>
 
@@ -90,7 +94,10 @@ const {
         <Loader2 v-if="isFormSubmitting" class="size-4 shrink-0 animate-spin" />
         {{ isFormSubmitting ? 'Saving...' : 'Save & Register' }}
       </Button>
-      <Button v-if="!isLastStep" class="h-11 px-6 max-sm:flex-1 max-sm:text-base sm:h-9" @click="nextStep">Next</Button>
+      <Button v-if="!isLastStep" class="h-11 px-6 max-sm:flex-1 max-sm:text-base sm:h-9" :disabled="isCheckingDuplicate" @click="nextStep">
+        <Loader2 v-if="isCheckingDuplicate" class="size-4 shrink-0 animate-spin" />
+        {{ isCheckingDuplicate ? 'Checking...' : 'Next' }}
+      </Button>
     </div>
 
     <!-- ─── Existing Applicant Match Modal (shadcn Dialog) ─── -->
@@ -119,7 +126,7 @@ const {
             </div>
             <div class="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
               <div>
-                <span>DOB:</span> <strong class="text-foreground">{{ duplicateMatch.existingApplicant.date_of_birth || 'N/A' }}</strong>
+                <span>DOB:</span> <strong class="text-foreground">{{ formatDisplayDate(duplicateMatch.existingApplicant.date_of_birth, 'N/A') }}</strong>
               </div>
               <div>
                 <span>Sex:</span> <strong class="text-foreground">{{ duplicateMatch.existingApplicant.sex || 'N/A' }}</strong>
@@ -214,8 +221,8 @@ const {
           <Button variant="outline" size="sm" class="text-xs cursor-pointer" @click="isDuplicateModalOpen = false">
             Cancel
           </Button>
-          <Button size="sm" class="text-xs font-semibold cursor-pointer" @click="confirmDuplicateResolution">
-            {{ duplicateAction === 'link_program' ? `Link to ${duplicateProgram}` : 'Create New Record' }}
+          <Button size="sm" class="text-xs font-semibold cursor-pointer" :disabled="!canConfirmDuplicate" @click="confirmDuplicateResolution">
+            {{ confirmDuplicateLabel }}
           </Button>
         </DialogFooter>
       </DialogContent>

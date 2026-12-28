@@ -1,6 +1,7 @@
 import { computed, nextTick, ref, shallowRef, watch, onMounted, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
+import { watchDebounced } from '@vueuse/core'
 import {
   Briefcase,
   Compass,
@@ -13,6 +14,7 @@ import { useAuth } from '@/composables/common/useAuth'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 import { usePsgc } from '@/composables/common/usePsgc'
 import { useReferenceLists } from '@/composables/common/useReferenceLists'
+import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 import { birthdateIssue, isFutureDay, todayIso } from '@/helpers/common/dateRuleHelper'
 import { DEFAULT_LANGUAGES, JOB_TYPE_OPTIONS } from '@/helpers/common/jobPreferenceHelper'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
@@ -33,6 +35,7 @@ import {
   parseMMDDYYYYToISO,
   parseISOToMMDDYYYY,
   calculateAgeFromDateString,
+  parseApplicantAddress,
 } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { registeredElsewhereMessage } from '@/helpers/peso/pesoScopeHelper'
@@ -578,13 +581,8 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     return reportErrors(errors)
   }
 
-  const nextStep = () => {
-    if (validateStep(currentStep.value)) {
-      if (currentStep.value < steps.length) {
-        currentStep.value++
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      }
-    }
+  const nextStep = async () => {
+    if (currentStep.value < steps.length && validateStep(currentStep.value)) await leaveStepTo(currentStep.value + 1)
   }
 
   const prevStep = () => {
@@ -594,12 +592,19 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     }
   }
 
-  const goToStep = (stepNum: number) => {
+  const goToStep = async (stepNum: number) => {
     if (stepNum < currentStep.value) {
       currentStep.value = stepNum
-    } else if (validateStep(currentStep.value)) {
-      currentStep.value = stepNum
+    } else if (stepNum > currentStep.value && validateStep(currentStep.value)) {
+      await leaveStepTo(stepNum)
     }
+  }
+
+  /** Moves forward; leaving step 1 first settles whether the jobseeker is already registered */
+  const leaveStepTo = async (stepNum: number) => {
+    if (currentStep.value === 1 && !(await settleDuplicate(stepNum))) return
+    currentStep.value = stepNum
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   // ─── Final Payload Construction ───
@@ -824,13 +829,129 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     assessmentDate.value = todayIso()
     duplicateMatch.value = null
     pendingPayload.value = null
+    pendingStep.value = null
+    clearedKey.value = ''
+    earlyCheck.value = null
     isDuplicateModalOpen.value = false
   }
 
   // ─── Duplicate Checker State ───
   const duplicateMatch = shallowRef<ExistingApplicantMatch | null>(null)
   const isDuplicateModalOpen = ref<boolean>(false)
+  // What the match dialog holds back until staff decide: saving the form, or opening a step
   const pendingPayload = shallowRef<ApplicantInsert | null>(null)
+  const pendingStep = ref<number | null>(null)
+
+  const duplicateCriteria = computed(() => ({
+    firstName: firstName.value.trim(),
+    surname: surname.value.trim(),
+    middleName: middleName.value.trim() || undefined,
+    dateOfBirth: dateOfBirth.value || undefined,
+  }))
+  /** Same person typed the same way; case is ignored because fields are re-cased on blur */
+  const criteriaKey = computed(() => {
+    const { firstName: first, surname: last, middleName: middle, dateOfBirth: birthdate } = duplicateCriteria.value
+    return first && last ? [first, last, middle, birthdate].join('|').toLowerCase() : ''
+  })
+  // Staff said the typed person is not the match, so Next and Save don't ask again
+  const clearedKey = ref('')
+
+  const isCheckingDuplicate = ref(false)
+  const earlyCheck = shallowRef<{ key: string; match: ExistingApplicantMatch | null; towns: string[] } | null>(null)
+  let earlyCheckId = 0
+
+  /** Looks the name up while staff type it. Read only: a jobseeker of another office is taken on in findDuplicate */
+  const checkWhileEncoding = async () => {
+    const key = criteriaKey.value
+    if (isPublicForm || !key || key === earlyCheck.value?.key) return
+    const checkId = ++earlyCheckId
+    const criteria = duplicateCriteria.value
+    const match = await store.checkApplicantDuplicate(criteria)
+    const towns =
+      !match && isMunicipal.value && criteria.dateOfBirth
+        ? await store.findRegisteredElsewhere(criteria.firstName, criteria.surname, criteria.dateOfBirth)
+        : []
+    if (checkId === earlyCheckId) earlyCheck.value = { key, match, towns }
+  }
+  watchDebounced(criteriaKey, checkWhileEncoding, { debounce: 500 })
+
+  /** The notice under the name fields; gone once the name changes or staff say it is someone else */
+  const duplicateNotice = computed(() => {
+    const check = earlyCheck.value
+    if (!check || check.key !== criteriaKey.value || check.key === clearedKey.value) return null
+    if (check.match) {
+      const { existingApplicant: found, existingPrograms } = check.match
+      return {
+        title: 'This applicant is already registered',
+        name: [found.first_name, found.middle_name, found.surname, found.suffix].filter(Boolean).join(' '),
+        details: [
+          formatDisplayDate(found.date_of_birth, 'No birthdate'),
+          parseApplicantAddress(found.address).municipality,
+          existingPrograms.join(', '),
+        ].filter(Boolean).join(' · '),
+        recordLink: { name: pesoRoute('provincial-peso-entry-details'), params: { id: found.id } },
+      }
+    }
+    if (check.towns.length > 0) {
+      return { title: `This applicant is already registered in ${check.towns.join(', ')}`, name: '', details: '', recordLink: null }
+    }
+    return null
+  })
+
+  /** The registered jobseeker who matches; 'unresolved' when there is one this office can't open (staff are told) */
+  const findDuplicate = async (
+    criteria: { firstName: string; surname: string; middleName?: string; dateOfBirth?: string },
+  ): Promise<ExistingApplicantMatch | 'unresolved' | null> => {
+    const match = await store.checkApplicantDuplicate(criteria)
+    if (match || !isMunicipal.value || !criteria.dateOfBirth) return match
+
+    // A Municipal PESO serves anyone who comes to its office (migration 171). Someone already in the registry that
+    // it doesn't serve yet is taken on, then shown like any other match, so no second record is made.
+    const { firstName: first, surname: last, dateOfBirth: birthdate } = criteria
+    const towns = await store.findRegisteredElsewhere(first, last, birthdate)
+    if (towns.length === 0) return null
+    const servedId = await store.serveRegisteredApplicant(first, last, birthdate).catch(() => null)
+    const served = servedId ? await store.checkApplicantDuplicate(criteria) : null
+    if (served) return served
+    toastAlert.error('Already registered', registeredElsewhereMessage(towns))
+    return 'unresolved'
+  }
+
+  const askAboutDuplicate = (match: ExistingApplicantMatch, pending: { payload?: ApplicantInsert; step?: number }) => {
+    pendingPayload.value = pending.payload ?? null
+    pendingStep.value = pending.step ?? null
+    duplicateMatch.value = match
+    isDuplicateModalOpen.value = true
+  }
+
+  /** True when step 1 may be left; otherwise the match dialog is open, or staff were told why not */
+  const settleDuplicate = async (stepNum: number): Promise<boolean> => {
+    const key = criteriaKey.value
+    if (isPublicForm || key === clearedKey.value) return true
+    if (isCheckingDuplicate.value) return false
+    isCheckingDuplicate.value = true
+    try {
+      const found = await findDuplicate(duplicateCriteria.value)
+      if (found === 'unresolved' || key !== criteriaKey.value) return false
+      if (!found) return true
+      askAboutDuplicate(found, { step: stepNum })
+      return false
+    } finally {
+      isCheckingDuplicate.value = false
+    }
+  }
+
+  /** "Use this record" on the notice */
+  const reviewDuplicate = async () => {
+    if (isCheckingDuplicate.value) return
+    isCheckingDuplicate.value = true
+    try {
+      const found = earlyCheck.value?.match ?? (await findDuplicate(duplicateCriteria.value))
+      if (found && found !== 'unresolved') askAboutDuplicate(found, {})
+    } finally {
+      isCheckingDuplicate.value = false
+    }
+  }
 
   /** Dates of things that already happened can't be in the future */
   const futureDateError = (): { key: string; step: number; message: string } | null => {
@@ -859,38 +980,12 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
 
     if (options?.publicForm) return await submitPublicForm(payload, options.publicForm)
 
-    // Check if applicant already exists in applicants.applicants
-    const duplicateQuery = {
-      firstName: payload.first_name,
-      surname: payload.surname,
-      middleName: payload.middle_name || undefined,
-      dateOfBirth: payload.date_of_birth,
-    }
-    const match = await store.checkApplicantDuplicate(duplicateQuery)
-
-    if (match) {
-      pendingPayload.value = payload
-      duplicateMatch.value = match
-      isDuplicateModalOpen.value = true
-      return null
-    }
-
-    // A Municipal PESO serves anyone who comes to its office (migration 171). Someone already in the registry that
-    // it doesn't serve yet is taken on, then shown like any other match, so no second record is made.
-    if (isMunicipal.value) {
-      const towns = await store.findRegisteredElsewhere(payload.first_name, payload.surname, payload.date_of_birth)
-      if (towns.length > 0) {
-        const servedId = await store
-          .serveRegisteredApplicant(payload.first_name, payload.surname, payload.date_of_birth)
-          .catch(() => null)
-        const served = servedId ? await store.checkApplicantDuplicate(duplicateQuery) : null
-        if (!served) {
-          toastAlert.error('Already registered', registeredElsewhereMessage(towns))
-          return null
-        }
-        pendingPayload.value = payload
-        duplicateMatch.value = served
-        isDuplicateModalOpen.value = true
+    // Checked again unless staff already answered for this person: someone may have been registered meanwhile
+    if (criteriaKey.value !== clearedKey.value) {
+      const found = await findDuplicate(duplicateCriteria.value)
+      if (found === 'unresolved') return null
+      if (found) {
+        askAboutDuplicate(found, { payload })
         return null
       }
     }
@@ -936,8 +1031,11 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       }
     } else if (choice.action === 'create_new') {
       isDuplicateModalOpen.value = false
+      clearedKey.value = criteriaKey.value
       if (pendingPayload.value) {
         await executeSubmission(pendingPayload.value)
+      } else if (pendingStep.value) {
+        await leaveStepTo(pendingStep.value)
       }
     } else {
       isDuplicateModalOpen.value = false
@@ -1082,6 +1180,10 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     // Duplicate Check & Resolution
     duplicateMatch,
     isDuplicateModalOpen,
+    pendingPayload,
+    isCheckingDuplicate,
+    duplicateNotice,
+    reviewDuplicate,
     handleDuplicateResolution,
   }
 }
