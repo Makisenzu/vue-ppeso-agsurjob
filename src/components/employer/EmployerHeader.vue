@@ -25,7 +25,7 @@ import {
 import GoeyNav from '@/components/GoeyNav.vue'
 import NotificationBell from '@/components/NotificationBell.vue'
 import { useEmployerNavigation } from '@/composables/employer/useEmployerNavigation'
-import agsurLogo from '@/assets/images/agsur-logo.png'
+import agsurLogo from '@/assets/images/agsur-logo.webp'
 import agsurSeal from '@/assets/images/agsur.png'
 
 const {

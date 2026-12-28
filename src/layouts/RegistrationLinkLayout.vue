@@ -4,7 +4,7 @@ import { RouterLink, RouterView } from 'vue-router'
 import { useColorMode } from '@vueuse/core'
 import { Moon, Sun } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import agsurLogo from '@/assets/images/agsur-logo.png'
+import agsurLogo from '@/assets/images/agsur-logo.webp'
 import agsurSeal from '@/assets/images/agsur.png'
 
 // A registration link's own frame (migration 170): only the brand, no site navigation, so the form stays the focus

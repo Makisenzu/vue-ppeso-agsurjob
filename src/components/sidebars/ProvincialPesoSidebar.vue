@@ -106,7 +106,7 @@ const {
       <SidebarHeader class="p-2 flex items-center w-full transition-all duration-200">
   
         <div v-if="state === 'expanded'" class="w-full max-w-50 flex justify-start mr-auto p-2">
-          <img src="/src/assets/images/agsur-logo.png" alt="AGSURJOBS Logo" class="dark:hidden w-full h-auto object-contain">
+          <img src="/src/assets/images/agsur-logo.webp" alt="AGSURJOBS Logo" class="dark:hidden w-full h-auto object-contain">
           <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="hidden dark:block size-8 object-contain">
         </div>
         <div v-else class="flex items-center justify-center size-8 mx-auto overflow-hidden">
