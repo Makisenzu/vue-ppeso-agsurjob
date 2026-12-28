@@ -35,7 +35,7 @@ const {
       <Card class="min-h-0 gap-0 overflow-hidden py-0">
         <CardContent class="min-h-0 flex-1 overflow-auto p-0">
           <SwipeCardList
-            class="p-3 md:hidden"
+            class="p-3 xl:hidden"
             :items="municipalityRows"
             :item-key="(row) => row.name"
             :card="getCard"
@@ -49,7 +49,7 @@ const {
             </template>
           </SwipeCardList>
 
-          <div class="hidden md:block">
+          <div class="hidden xl:block">
             <Table>
               <TableHeader class="sticky top-0 z-10 bg-muted">
                 <TableRow>

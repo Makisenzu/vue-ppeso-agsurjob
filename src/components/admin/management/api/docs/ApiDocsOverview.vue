@@ -73,7 +73,7 @@ const {
     <section id="requests" class="flex scroll-mt-6 flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Requests</h2>
       <div class="rounded-md border bg-card">
-        <Table>
+        <Table class="table-stack">
           <TableHeader>
             <TableRow>
               <TableHead class="text-center">Method</TableHead>
@@ -83,9 +83,9 @@ const {
           </TableHeader>
           <TableBody>
             <TableRow v-for="route in routes" :key="`${route.method} ${route.path}`">
-              <TableCell class="text-center font-mono text-xs">{{ route.method }}</TableCell>
+              <TableCell data-label="Method" class="text-center font-mono text-xs">{{ route.method }}</TableCell>
               <TableCell class="text-left font-mono text-xs">{{ route.path }}</TableCell>
-              <TableCell class="text-left text-sm">{{ route.summary }}</TableCell>
+              <TableCell data-label="Action" class="text-left text-sm">{{ route.summary }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
@@ -97,7 +97,7 @@ const {
     <section id="listing" class="flex scroll-mt-6 flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Filters and paging</h2>
       <div class="rounded-md border bg-card">
-        <Table>
+        <Table class="table-stack">
           <TableHeader>
             <TableRow>
               <TableHead class="text-left">Parameter</TableHead>
@@ -108,8 +108,8 @@ const {
           <TableBody>
             <TableRow v-for="parameter in listParameters" :key="parameter.name">
               <TableCell class="text-left font-mono text-xs">{{ parameter.name }}</TableCell>
-              <TableCell class="text-center font-mono text-xs text-muted-foreground">{{ parameter.type }}</TableCell>
-              <TableCell class="text-left text-sm">{{ parameter.description }}</TableCell>
+              <TableCell data-label="Type" class="text-center font-mono text-xs text-muted-foreground">{{ parameter.type }}</TableCell>
+              <TableCell data-label="Use" class="text-left text-sm">{{ parameter.description }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
@@ -122,7 +122,7 @@ const {
     <section id="errors" class="flex scroll-mt-6 flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Errors</h2>
       <div class="rounded-md border bg-card">
-        <Table>
+        <Table class="table-stack">
           <TableHeader>
             <TableRow>
               <TableHead class="text-center">Status</TableHead>
@@ -131,7 +131,7 @@ const {
           </TableHeader>
           <TableBody>
             <TableRow v-for="code in statusCodes" :key="code.status">
-              <TableCell class="text-center font-mono text-xs">{{ code.status }}</TableCell>
+              <TableCell data-label="Status" class="text-center font-mono text-xs">{{ code.status }}</TableCell>
               <TableCell class="text-left text-sm">{{ code.meaning }}</TableCell>
             </TableRow>
           </TableBody>

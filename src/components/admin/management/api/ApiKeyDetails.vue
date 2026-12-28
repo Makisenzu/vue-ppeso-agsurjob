@@ -143,7 +143,7 @@ const {
           </EmptyHeader>
         </Empty>
         <div v-else class="rounded-md border bg-card">
-          <Table>
+          <Table class="table-stack">
             <TableHeader>
               <TableRow>
                 <TableHead class="text-center">Method</TableHead>
@@ -155,11 +155,11 @@ const {
             </TableHeader>
             <TableBody>
               <TableRow v-for="log in logRows" :key="log.id">
-                <TableCell class="text-center font-mono text-xs">{{ log.method }}</TableCell>
+                <TableCell data-label="Method" class="text-center font-mono text-xs">{{ log.method }}</TableCell>
                 <TableCell class="max-w-xs truncate text-left font-mono text-xs">{{ log.endpoint }}</TableCell>
-                <TableCell class="text-center font-mono text-xs" :class="log.statusClass">{{ log.status }}</TableCell>
-                <TableCell class="text-center tabular-nums text-xs">{{ log.row_count ?? '—' }}</TableCell>
-                <TableCell class="text-center text-xs text-muted-foreground whitespace-nowrap">{{ log.calledAt }}</TableCell>
+                <TableCell data-label="Status" class="text-center font-mono text-xs" :class="log.statusClass">{{ log.status }}</TableCell>
+                <TableCell data-label="Rows" class="text-center tabular-nums text-xs">{{ log.row_count ?? '—' }}</TableCell>
+                <TableCell data-label="When" class="text-center text-xs text-muted-foreground whitespace-nowrap">{{ log.calledAt }}</TableCell>
               </TableRow>
             </TableBody>
           </Table>

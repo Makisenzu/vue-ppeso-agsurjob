@@ -56,7 +56,7 @@ const { keyRows, isLoading, getCard, getSwipeActions } = useApiKeys()
     <Card v-else class="gap-0 py-0">
       <CardContent class="p-0">
         <SwipeCardList
-          class="p-3 md:hidden"
+          class="p-3 xl:hidden"
           :items="keyRows"
           :item-key="(row) => row.id"
           :card="getCard"
@@ -64,7 +64,7 @@ const { keyRows, isLoading, getCard, getSwipeActions } = useApiKeys()
           primary-tone="primary"
           hint="Swipe left on a key to manage it."
         />
-        <div class="hidden overflow-x-auto md:block">
+        <div class="hidden overflow-x-auto xl:block">
           <Table>
             <TableHeader class="bg-muted/40">
               <TableRow>

@@ -31,13 +31,13 @@ const { municipality, barangayRows, isLoading, getCard, refresh } = useMunicipal
       <CardContent class="p-0">
         <div class="border-b px-4 py-3 text-sm text-muted-foreground">{{ barangayRows.length }} barangay{{ barangayRows.length === 1 ? '' : 's' }}</div>
 
-        <SwipeCardList class="p-3 md:hidden" :items="barangayRows" :item-key="(row) => row.name" :card="getCard" :loading="isLoading">
+        <SwipeCardList class="p-3 xl:hidden" :items="barangayRows" :item-key="(row) => row.name" :card="getCard" :loading="isLoading">
           <template #empty>
             <p class="py-8 text-center text-sm text-muted-foreground">No barangays to show.</p>
           </template>
         </SwipeCardList>
 
-        <div class="hidden overflow-x-auto md:block">
+        <div class="hidden overflow-x-auto xl:block">
           <Table>
             <TableHeader class="bg-muted/40">
               <TableRow>

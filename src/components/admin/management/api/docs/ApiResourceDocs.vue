@@ -44,7 +44,7 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
     <section class="flex flex-col gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Fields</h2>
       <div class="rounded-md border bg-card">
-        <Table>
+        <Table class="table-stack">
           <TableHeader>
             <TableRow>
               <TableHead class="text-left">Field</TableHead>
@@ -61,11 +61,11 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
                   <span v-if="field.isPrimaryKey" class="text-xs text-muted-foreground">· Primary key</span>
                 </div>
               </TableCell>
-              <TableCell class="text-center font-mono text-xs text-muted-foreground" :title="field.rawType">{{ field.type }}</TableCell>
-              <TableCell class="text-center text-xs" :class="field.usage === 'Required' ? 'font-medium' : 'text-muted-foreground'">
+              <TableCell data-label="Type" class="text-center font-mono text-xs text-muted-foreground" :title="field.rawType">{{ field.type }}</TableCell>
+              <TableCell data-label="On create" class="text-center text-xs" :class="field.usage === 'Required' ? 'font-medium' : 'text-muted-foreground'">
                 {{ field.usage }}
               </TableCell>
-              <TableCell class="text-left text-xs text-muted-foreground">{{ field.notes || '—' }}</TableCell>
+              <TableCell data-label="Notes" class="text-left text-xs text-muted-foreground">{{ field.notes || '—' }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
@@ -94,7 +94,7 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
           </p>
 
           <div v-if="endpoint.parameters.length" class="rounded-md border">
-            <Table>
+            <Table class="table-stack">
               <TableHeader>
                 <TableRow>
                   <TableHead class="text-left">Parameter</TableHead>
@@ -107,8 +107,8 @@ const { header, fields, endpoints, codeLanguages, codeLanguage, setCodeLanguage,
                   <TableCell class="text-left font-mono text-xs">
                     {{ parameter.name }}<span v-if="parameter.required" class="text-destructive">*</span>
                   </TableCell>
-                  <TableCell class="text-center font-mono text-xs text-muted-foreground">{{ parameter.type }}</TableCell>
-                  <TableCell class="text-left text-xs">{{ parameter.description }}</TableCell>
+                  <TableCell data-label="Type" class="text-center font-mono text-xs text-muted-foreground">{{ parameter.type }}</TableCell>
+                  <TableCell data-label="Use" class="text-left text-xs">{{ parameter.description }}</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
