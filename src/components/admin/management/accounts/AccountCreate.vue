@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ArrowLeft, Loader2 } from '@lucide/vue'
-import CaptchaWidget from '@/components/CaptchaWidget.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -22,7 +21,6 @@ const {
   birthdateMin,
   birthdateMax,
   birthdateError,
-  captcha,
   isSubmitting,
   submit,
 } = useAccountCreate()
@@ -174,13 +172,12 @@ const {
       </Card>
 
       <!-- Bot protection; renders nothing until Turnstile is configured -->
-      <CaptchaWidget v-if="isAccountReady && captcha.isEnabled" :key="captcha.resetKey.value" v-model="captcha.token.value" />
 
       <div class="flex justify-end gap-2">
         <Button type="button" variant="outline" class="cursor-pointer" :disabled="isSubmitting" as-child>
           <AppLink :to="{ name: 'accounts' }">Cancel</AppLink>
         </Button>
-        <Button type="submit" class="cursor-pointer" :disabled="isSubmitting || !isAccountReady || hasConflict || !captcha.isReady.value">
+        <Button type="submit" class="cursor-pointer" :disabled="isSubmitting || !isAccountReady || hasConflict">
           <Loader2 v-if="isSubmitting" class="size-4 animate-spin" />
           Create Account
         </Button>

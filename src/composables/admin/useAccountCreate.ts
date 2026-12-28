@@ -1,7 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { useCaptcha } from '@/composables/common/useCaptcha'
 import { usePsgc } from '@/composables/common/usePsgc'
 import { getAllProvinces } from '@/helpers/common/psgcHelpers'
 import { birthdateIssue, minBirthdateIso, todayIso } from '@/helpers/common/dateRuleHelper'
@@ -213,12 +212,9 @@ export function useAccountCreate() {
   // Birthdate: optional, but not in the future nor more than 100 years ago
   const birthdateError = computed(() => birthdateIssue(form.value.birthdate))
 
-  // Bot protection: once Supabase CAPTCHA is on, admin-created sign-ups need a token too
-  const captcha = useCaptcha()
-
   async function submit() {
     const { role } = form.value
-    if (!role || !isAccountReady.value || birthdateError.value || !captcha.isReady.value) return
+    if (!role || !isAccountReady.value || birthdateError.value) return
     if (isPesoAccount.value) {
       if (isChecking.value) return
       isChecking.value = true
@@ -232,12 +228,10 @@ export function useAccountCreate() {
       }
     }
     try {
-      await store.createAccount({ ...form.value, role, captchaToken: captcha.token.value ?? undefined })
+      await store.createAccount({ ...form.value, role })
       await router.push({ name: 'accounts' })
     } catch {
       // The store already showed the error; the form keeps what was typed
-    } finally {
-      captcha.reset() // Turnstile tokens are single-use
     }
   }
 
@@ -253,7 +247,6 @@ export function useAccountCreate() {
     birthdateMin: minBirthdateIso(),
     birthdateMax: todayIso(),
     birthdateError,
-    captcha,
     isSubmitting: computed(() => isSubmitting.value || isChecking.value),
     submit,
   }

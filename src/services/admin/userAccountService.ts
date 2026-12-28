@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
 import { getOrSetPersistentCache, removePersistentCacheValue } from '@/helpers/common/persistentCache'
 import type { Database } from '@/types/database.types'
@@ -13,11 +12,10 @@ import type {
   ProfileLocationRow,
   ProfileRow,
 } from '@/types/admin/userAccounts'
+import { readFunctionError } from '@/helpers/common/supabaseRequestHelper'
 import { isPesoRole } from '@/helpers/admin/userAccountsHelper'
 import { assertStatusRemarks, normalizeStatusRemarks } from '@/helpers/common/statusRemarksHelper'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
 // Account counts per place (Geographic map / Municipality page); every account write below clears it
 const USER_ACCOUNTS_CACHE_KEY = 'admin:user-accounts:locations'
 const USER_ACCOUNTS_CACHE_TTL_MS = 1000 * 60 * 15
@@ -148,38 +146,19 @@ export const userAccountService = {
   },
 
   async createProfile(payload: CreateAccountPayload): Promise<ProfileRow> {
-    // Use a separate Supabase client instance with persistSession disabled
-    // so signUp does not change or overwrite the currently logged in admin session.
-    const tempClient = createClient<Database>(supabaseUrl, supabasePublishableKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-    })
-
-    // 1. Create account in auth table using isolated client
-    const { data: authData, error: authError } = await tempClient.auth.signUp({
-      email: payload.email,
-      password: payload.password,
-      options: {
-        captchaToken: payload.captchaToken,
-        data: {
-          role: payload.role,
-          firstname: payload.firstname,
-          lastname: payload.lastname,
-          username: payload.username,
-        },
-      },
-    })
-
-    if (authError) {
-      throw new Error(authError.message || 'Failed to create user authentication account')
-    }
-
-    const userId = authData.user?.id
-    if (!userId) {
-      throw new Error('No user ID returned from authentication signup')
+    // 1. The login, created on the server: already confirmed and without an email, as PESO office addresses have
+    //    no mailbox, and the admin's own session is left alone
+    const { data: created, error: createError } = await supabase.functions.invoke<{ userId?: string; error?: string }>(
+      'admin-create-account',
+      { body: { email: payload.email, password: payload.password } },
+    )
+    const userId = created?.userId
+    if (createError || !userId) {
+      throw new Error(
+        (await readFunctionError(createError, 'Creating accounts is not set up yet (Edge Function not deployed).')) ||
+          created?.error ||
+          'Failed to create the account.',
+      )
     }
 
     // 2. Insert profile record into core.profiles with the matching auth user ID
