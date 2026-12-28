@@ -46,11 +46,11 @@ const checkRow =
 </script>
 
 <template>
-  <div :class="flat ? 'space-y-8' : 'divide-y *:py-6 *:first:pt-0 *:last:pb-0 sm:*:py-8'">
+  <div :class="flat ? 'space-y-8' : 'max-sm:*:border-t max-sm:*:pt-8 max-sm:*:pb-10 sm:divide-y sm:*:py-8 sm:*:first:pt-0 sm:*:last:pb-0'">
     <NsrpFieldGroup
       title="About you"
       :description="aboutDescription"
-      content-class="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-4"
+      content-class="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-4"
       :flat="flat"
     >
       <FormField v-if="needsPersonal('date_of_birth')" v-slot="{ componentField }" name="date_of_birth">
@@ -120,7 +120,7 @@ const checkRow =
 
     <NsrpFieldGroup
       title="Employment status"
-      content-class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+      content-class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 sm:gap-y-4"
       :flat="flat"
     >
       <FormField v-slot="{ componentField }" name="employment_status">

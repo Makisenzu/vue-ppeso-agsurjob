@@ -1,6 +1,7 @@
 {
   "kept": {
     "Already have an account? Log in": "The link to the login page, not a description",
+    "Finish this to search jobs and apply to programs. Your answers are saved after every step.": "Says jobs and programs stay locked until this is finished; same text the desktop header already shows",
     "Signed in as {{ googleEmail }}. Use another account": "Says which Google account is being signed up and is the only way to switch it",
     "You have a job but want more hours, another job or better pay.": "Defines underemployed, which applicants must understand to answer Yes or No correctly",
     "{{ hiddenCount }} more, type to narrow the list": "States a limit: only 50 matches are drawn, the rest need a search",

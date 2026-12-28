@@ -47,7 +47,7 @@ const optional = '(optional)'
 </script>
 
 <template>
-  <div :class="flat ? 'space-y-8' : 'divide-y *:py-6 *:first:pt-0 *:last:pb-0 sm:*:py-8'">
+  <div :class="flat ? 'space-y-8' : 'max-sm:*:border-t max-sm:*:pt-8 max-sm:*:pb-10 sm:divide-y sm:*:py-8 sm:*:first:pt-0 sm:*:last:pb-0'">
     <NsrpFieldGroup
       title="Educational background"
       description="Add every level you attended, starting with the highest."
