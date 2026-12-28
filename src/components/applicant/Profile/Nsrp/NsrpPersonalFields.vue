@@ -10,7 +10,7 @@ import ReferencePicker from '@/components/ReferencePicker.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 
 defineProps<{
-  /** Groups render flat inside a parent card (profile editor) instead of as separate cards (wizard). */
+  /** Profile editor: smaller headings and no lines between the groups (the wizard has both). */
   flat?: boolean
   aboutDescription?: string
 }>()
@@ -46,7 +46,7 @@ const checkRow =
 </script>
 
 <template>
-  <div :class="flat ? 'space-y-8' : 'space-y-4 sm:space-y-6'">
+  <div :class="flat ? 'space-y-8' : 'divide-y *:py-6 *:first:pt-0 *:last:pb-0 sm:*:py-8'">
     <NsrpFieldGroup
       title="About you"
       :description="aboutDescription"

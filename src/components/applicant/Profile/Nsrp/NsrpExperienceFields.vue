@@ -14,7 +14,7 @@ import NsrpFieldGroup from '@/components/applicant/Profile/Nsrp/NsrpFieldGroup.v
 import SearchSelect from '@/components/SearchSelect.vue'
 
 defineProps<{
-  /** Groups render flat inside a parent card (profile editor) instead of as separate cards (wizard). */
+  /** Profile editor: smaller headings and no lines between the groups (the wizard has both). */
   flat?: boolean
 }>()
 
@@ -42,7 +42,7 @@ const checkRow =
 </script>
 
 <template>
-  <div :class="flat ? 'space-y-8' : 'space-y-4 sm:space-y-6'">
+  <div :class="flat ? 'space-y-8' : 'divide-y *:py-6 *:first:pt-0 *:last:pb-0 sm:*:py-8'">
     <NsrpFieldGroup
       title="Work experience"
       description="Your 3 most recent jobs, latest first."
@@ -157,8 +157,9 @@ const checkRow =
         {{ listError('language_proficiencies') }}
       </p>
       <div class="overflow-x-auto rounded-lg border">
-        <Table>
-          <TableHeader class="bg-muted/40">
+        <!-- Phones: each language is a block (name and remove, then its labelled abilities), so nothing scrolls sideways -->
+        <Table class="max-sm:block">
+          <TableHeader class="bg-muted/40 max-sm:hidden">
             <TableRow>
               <TableHead class="min-w-36 text-left text-xs font-semibold">Language / dialect</TableHead>
               <TableHead v-for="ability in languageAbilities" :key="ability" class="w-20 text-center text-xs font-semibold capitalize">
@@ -167,21 +168,22 @@ const checkRow =
               <TableHead class="w-12"><span class="sr-only">Remove</span></TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
-            <TableRow v-for="(entry, index) in languageFields" :key="entry.key">
-              <TableCell class="text-left font-medium text-foreground">{{ entry.value.language }}</TableCell>
-              <TableCell v-for="ability in languageAbilities" :key="ability" class="p-0">
+          <TableBody class="max-sm:block">
+            <TableRow v-for="(entry, index) in languageFields" :key="entry.key" class="max-sm:grid max-sm:grid-cols-4 max-sm:items-center max-sm:py-1">
+              <TableCell class="text-left font-medium text-foreground max-sm:order-1 max-sm:col-span-3 max-sm:whitespace-normal max-sm:px-3">{{ entry.value.language }}</TableCell>
+              <TableCell v-for="ability in languageAbilities" :key="ability" class="p-0 max-sm:order-3">
                 <FormField v-slot="{ value, handleChange }" :name="`language_proficiencies[${index}].${ability}`">
-                  <label class="mx-auto flex size-11 cursor-pointer items-center justify-center sm:size-9">
+                  <label class="mx-auto flex cursor-pointer items-center justify-center max-sm:min-h-14 max-sm:w-full max-sm:flex-col max-sm:gap-1.5 sm:size-9">
                     <Checkbox
                       :model-value="value"
                       :aria-label="`${entry.value.language}: ${ability}`"
                       @update:model-value="handleChange"
                     />
+                    <span class="text-xs capitalize text-muted-foreground sm:hidden">{{ ability }}</span>
                   </label>
                 </FormField>
               </TableCell>
-              <TableCell class="p-0 text-center">
+              <TableCell class="p-0 text-center max-sm:order-2 max-sm:pr-1 max-sm:text-right">
                 <Button
                   type="button"
                   variant="ghost"
@@ -194,8 +196,8 @@ const checkRow =
                 </Button>
               </TableCell>
             </TableRow>
-            <TableRow v-if="languageFields.length === 0">
-              <TableCell :colspan="languageAbilities.length + 2" class="py-6 text-center text-sm text-muted-foreground">
+            <TableRow v-if="languageFields.length === 0" class="max-sm:block">
+              <TableCell :colspan="languageAbilities.length + 2" class="py-6 max-sm:block text-center text-sm text-muted-foreground">
                 No languages added.
               </TableCell>
             </TableRow>

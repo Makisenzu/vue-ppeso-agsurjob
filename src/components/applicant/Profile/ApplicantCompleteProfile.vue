@@ -2,6 +2,7 @@
 import { Check, Loader2 } from '@lucide/vue'
 import { useApplicantCompletion } from '@/composables/applicant/useApplicantCompletion'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Stepper,
@@ -82,43 +83,43 @@ const {
     </div>
 
     <!-- Loading -->
-    <div v-if="isLoading" class="space-y-6">
-      <Skeleton v-for="n in 3" :key="n" class="h-48 w-full rounded-xl" />
-    </div>
+    <Skeleton v-if="isLoading" class="h-144 w-full rounded-xl" />
 
     <form v-else class="pb-24 sm:pb-0" @submit.prevent="saveAndContinue">
-      <div
+      <Card
         :key="currentStepKey"
-        class="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none sm:space-y-6"
+        class="animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none"
       >
-        <!-- Field sections are shared with the profile page editor (components/applicant/Profile/Nsrp) -->
-        <NsrpPersonalFields
-          v-if="currentStepKey === 'personal'"
-          :about-description="
-            record ? 'Details not yet on your record.' : 'We could not find your applicant record, so please confirm these details.'
-          "
-        />
-        <NsrpEducationFields v-else-if="currentStepKey === 'education'" />
-        <NsrpExperienceFields v-else-if="currentStepKey === 'experience'" />
-        <NsrpPreferenceFields v-else />
-      </div>
+        <CardContent>
+          <!-- Field sections are shared with the profile page editor (components/applicant/Profile/Nsrp) -->
+          <NsrpPersonalFields
+            v-if="currentStepKey === 'personal'"
+            :about-description="
+              record ? 'Details not yet on your record.' : 'We could not find your applicant record, so please confirm these details.'
+            "
+          />
+          <NsrpEducationFields v-else-if="currentStepKey === 'education'" />
+          <NsrpExperienceFields v-else-if="currentStepKey === 'experience'" />
+          <NsrpPreferenceFields v-else />
+        </CardContent>
+      </Card>
 
       <!-- ─── Actions (fixed on mobile, inline on desktop) ─── -->
       <div
-        class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-[auto_1fr] gap-3 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur supports-backdrop-filter:bg-background/80
-          sm:static sm:z-auto sm:mt-6 sm:flex sm:justify-between sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+        class="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]
+          sm:static sm:z-auto sm:mt-6 sm:justify-between sm:border-0 sm:bg-transparent sm:p-0"
       >
         <Button
           type="button"
           variant="outline"
           class="h-11 px-5 sm:h-9 sm:px-4"
-          :class="currentStep === 0 && 'invisible'"
+          :class="currentStep === 0 && 'max-sm:hidden sm:invisible'"
           :disabled="isSubmitting"
           @click="prevStep"
         >
           Back
         </Button>
-        <Button type="submit" class="h-11 text-base sm:h-9 sm:text-sm" :disabled="isSubmitting">
+        <Button type="submit" class="h-11 text-base max-sm:flex-1 sm:h-9 sm:text-sm" :disabled="isSubmitting">
           <Loader2 v-if="isSubmitting" class="size-4 shrink-0 animate-spin" />
           {{ isSubmitting ? 'Saving...' : isLastStep ? 'Finish' : 'Save and continue' }}
         </Button>

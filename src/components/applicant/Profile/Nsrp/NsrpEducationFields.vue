@@ -16,7 +16,7 @@ import ReferencePicker from '@/components/ReferencePicker.vue'
 import YearPickerField from '@/components/YearPickerField.vue'
 
 defineProps<{
-  /** Groups render flat inside a parent card (profile editor) instead of as separate cards (wizard). */
+  /** Profile editor: smaller headings and no lines between the groups (the wizard has both). */
   flat?: boolean
 }>()
 
@@ -47,7 +47,7 @@ const optional = '(optional)'
 </script>
 
 <template>
-  <div :class="flat ? 'space-y-8' : 'space-y-4 sm:space-y-6'">
+  <div :class="flat ? 'space-y-8' : 'divide-y *:py-6 *:first:pt-0 *:last:pb-0 sm:*:py-8'">
     <NsrpFieldGroup
       title="Educational background"
       description="Add every level you attended, starting with the highest."
