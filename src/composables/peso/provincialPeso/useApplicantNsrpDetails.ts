@@ -291,7 +291,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
       inclusive_dates: '',
       number_of_months: undefined,
       monthly_salary: undefined,
-      status_of_appointment: 'Permanent',
+      status_of_appointment: '',
       skills_acquired: '',
     })
   }
@@ -669,7 +669,7 @@ export function useApplicantNsrpDetails(options?: UseApplicantNsrpDetailsOptions
             inclusive_dates: w.inclusive_dates?.trim() || 'N/A',
             number_of_months: w.number_of_months ? Number(w.number_of_months) : null,
             monthly_salary: w.monthly_salary ? Number(w.monthly_salary) : null,
-            status_of_appointment: w.status_of_appointment?.trim() || 'Permanent',
+            status_of_appointment: w.status_of_appointment?.trim() || '',
             skills_acquired: w.skills_acquired?.trim() || '',
           }))
         return {

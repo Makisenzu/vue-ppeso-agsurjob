@@ -621,7 +621,7 @@ export function buildCompletionPatch(values: ApplicantCompletionValues, reachedS
       inclusive_dates: entry.inclusive_dates.trim(),
       number_of_months: toNumberOrNull(entry.number_of_months),
       monthly_salary: toNumberOrNull(entry.monthly_salary),
-      status_of_appointment: entry.status_of_appointment || 'Permanent',
+      status_of_appointment: entry.status_of_appointment,
       skills_acquired: entry.skills_acquired.trim(),
     }))
 

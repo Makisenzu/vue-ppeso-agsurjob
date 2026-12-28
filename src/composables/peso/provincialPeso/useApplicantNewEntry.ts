@@ -650,7 +650,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
         position: w.position?.trim() || w.job_title?.trim() || 'Staff',
         job_title: w.job_title?.trim() || w.position?.trim() || 'Staff',
         number_of_months: w.number_of_months ? Number(w.number_of_months) : null,
-        status_of_appointment: w.status_of_appointment?.trim() || 'Permanent',
+        status_of_appointment: w.status_of_appointment?.trim() || '',
         skills_acquired: w.skills_acquired?.trim() || '',
       }))
 
