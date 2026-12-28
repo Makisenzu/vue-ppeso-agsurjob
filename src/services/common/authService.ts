@@ -56,6 +56,9 @@ export const INACTIVE_ACCOUNT_MESSAGE = 'Your account is inactive. Please contac
 /** Supabase Auth refuses banned logins: only members removed from their company are banned (migration 083) */
 export const REMOVED_MEMBER_MESSAGE = 'You were removed from your company. Ask the owner to invite you again.'
 
+/** Where a link in an email comes back to; each must be in Supabase → Authentication → Redirect URLs */
+const appUrl = (path: string) => new URL(`${import.meta.env.BASE_URL}${path}`, window.location.origin).href
+
 export const DELETED_ACCOUNT_MESSAGE = 'This account no longer exists.'
 /** /login?error=… after a deleted account was signed out */
 export const ACCOUNT_DELETED_CODE = 'account_deleted'
@@ -77,6 +80,21 @@ export const authService = {
       throw new Error(profile?.role === 'company_member' ? REMOVED_MEMBER_MESSAGE : INACTIVE_ACCOUNT_MESSAGE)
     }
     return data
+  },
+
+  /** Emails a link to /reset-password. Supabase answers the same whether or not the account exists. */
+  async sendPasswordReset(email: string, captcha: { captchaToken?: string } = {}) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: appUrl('reset-password'), ...captcha })
+    if (error) throw error
+  },
+
+  /** Sets the signed-in account's password and signs it out everywhere else */
+  async changePassword(password: string) {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error?.code === 'same_password') throw new Error('Use a password different from your old one.')
+    if (error) throw error
+    const { error: signOutError } = await supabase.auth.signOut({ scope: 'others' })
+    if (signOutError) console.error('Signing out the other sessions failed:', signOutError)
   },
 
   async logout() {

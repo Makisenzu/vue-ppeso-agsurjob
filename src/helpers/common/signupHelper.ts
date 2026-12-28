@@ -180,15 +180,20 @@ const usernameSchema = z.object({
     .regex(USERNAME_PATTERN, 'Letters, numbers, dots and underscores only.'),
 })
 
-const accountSchema = usernameSchema
-  .extend({
-    password: z.string().min(MIN_PASSWORD_LENGTH, `At least ${MIN_PASSWORD_LENGTH} characters.`),
-    confirm_password: z.string().min(1, REQUIRED),
-  })
-  .refine((values) => values.password === values.confirm_password, {
-    message: 'Passwords do not match.',
-    path: ['confirm_password'],
-  })
+const passwordFields = {
+  password: z
+    .string({ required_error: REQUIRED })
+    .min(MIN_PASSWORD_LENGTH, `At least ${MIN_PASSWORD_LENGTH} characters.`),
+  confirm_password: z.string({ required_error: REQUIRED }).min(1, REQUIRED),
+}
+const passwordsMatch = (values: { password: string; confirm_password: string }) =>
+  values.password === values.confirm_password
+const passwordMismatch = { message: 'Passwords do not match.', path: ['confirm_password'] }
+
+const accountSchema = usernameSchema.extend(passwordFields).refine(passwordsMatch, passwordMismatch)
+
+/** The reset-password page */
+export const newPasswordSchema = z.object(passwordFields).refine(passwordsMatch, passwordMismatch)
 
 /** Company owner's own details: name, birth date and sex (core.profiles) plus how to reach them */
 const representativeSchema = personalSchema

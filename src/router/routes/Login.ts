@@ -116,6 +116,17 @@ export const loginRoutes: RouteRecordRaw[] = [
         component: LoginView
       },
       {
+        path: 'forgot-password',
+        name: 'forgot-password',
+        component: () => import('@/components/ForgotPassword.vue')
+      },
+      {
+        // Opened by the emailed link, which signs the person in. Not requiresAuth: an expired link arrives signed out
+        path: 'reset-password',
+        name: 'reset-password',
+        component: () => import('@/components/ResetPassword.vue')
+      },
+      {
         // Signed-in accounts that haven't accepted the current Privacy Notice are sent here by the router guard
         path: 'privacy/consent',
         name: 'privacy-consent',

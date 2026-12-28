@@ -64,10 +64,13 @@ router.beforeEach((to, from) => {
 router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()
   await authStore.init()
-
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
 
-  if (to.name === 'login' && to.hash && !authStore.isAuthenticated) {
+  if (to.name === 'reset-password') {
+    // The emailed link signs the person in; its tokens must not stay in the address
+    if (to.hash) next({ name: 'reset-password', replace: true })
+    else next()
+  } else if (to.name === 'login' && to.hash && !authStore.isAuthenticated) {
     // Back from Google without a session: keep only the error code, never the tokens, in the address
     const result = new URLSearchParams(to.hash.slice(1))
     const query = result.has('error') ? { error: result.get('error_code') || 'cancelled' } : {}
