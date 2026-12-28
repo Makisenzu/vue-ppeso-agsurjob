@@ -129,6 +129,12 @@ export const loginRoutes: RouteRecordRaw[] = [
         name: 'accept-invite',
         component: () => import('@/components/AcceptInvitation.vue'),
       },
+      {
+        // Any address no other route has
+        path: ':pathMatch(.*)*',
+        name: 'not-found',
+        component: () => import('@/components/PageNotFound.vue')
+      },
     ]
   },
 ]
