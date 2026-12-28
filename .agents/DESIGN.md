@@ -212,9 +212,9 @@ A long add or edit form goes in a `Sheet` (side drawer), never a `Dialog`. A for
 
 Short forms (a few fields that always fit) and confirmations stay in a `Dialog` / `AlertDialog`.
 
-> **Exception: GIP appointment renewal is a full page, not a sheet.** Renewing or concluding a GIP intern's appointment (`GipRenewAppointment.vue`, route `provincial-peso-gip-renew` at `/gip/details/:id/renew`) shows the current appointment, its history and the decision form side by side, which is too much for a drawer. Open it with `router.push`, carrying the details page's query so Back / Cancel / Save return to the same filtered list. The intern comes from the route id, so the page also works after a reload or from a shared link. Lay it out like Deploy Intern (`GipAddIntern.vue`): a header with a Back button, then `Card`s, with the form actions in a normal footer row (no sticky sheet footer). Pick-one fields on this page, such as the concluding status, use a dropdown (5.2), not radio cards. The renewed term's start date cannot be before the day after the intern's latest term ends (enforced by the calendar's `min-value` and the form schema).
+> **Exception: GIP appointment renewal is a full page, not a sheet.** Renewing or concluding a GIP intern's appointment (`GipRenewAppointment.vue`, route `provincial-peso-gip-renew` at `/gip/details/:id/renew`) shows the current appointment, its history and the decision form side by side, which is too much for a drawer. Open it with `router.push`, carrying the details page's query so Back / Cancel / Save return to the same filtered list. The intern comes from the route id, so the page also works after a reload or from a shared link. It still has the older layout: a header with a Back button, then `Card`s, with the form actions in a normal footer row (section 12.1 applies when it is reworked). Pick-one fields on this page, such as the concluding status, use a dropdown (5.2), not radio cards. The renewed term's start date cannot be before the day after the intern's latest term ends (enforced by the calendar's `min-value` and the form schema).
 >
-> **Job fair forms are full pages, not dialogs or sheets:** Add / Edit Employer (`JobFairEmployerForm.vue`), Add / Edit Attendee (`JobFairAttendeeForm.vue`) and Record / Edit Hire (`JobFairHireForm.vue`) and an employer's Add / Edit Vacancy (`JobFairVacancyForm.vue`). One page serves both modes: the `…/new` route adds, the `…/:id/edit` route edits, and the record comes from the route, so the page works after a reload or from a shared link. The page's composable loads what it needs, and saving or Cancel returns where the form was opened from: the job fair page on the same tab (`?tab=`, via `jobFairSectionRoute`), or the employer's vacancies. Layout: Back link, a page header, the fields in sections split by `Separator` (no `Card`), then Cancel / Save in a footer row. The `.vue` files only render: field lists, options and formatting come from the composable.
+> **Job fair forms are full pages, not dialogs or sheets:** Add / Edit Employer (`JobFairEmployerForm.vue`), Add / Edit Attendee (`JobFairAttendeeForm.vue`) and Record / Edit Hire (`JobFairHireForm.vue`) and an employer's Add / Edit Vacancy (`JobFairVacancyForm.vue`). One page serves both modes: the `…/new` route adds, the `…/:id/edit` route edits, and the record comes from the route, so the page works after a reload or from a shared link. The page's composable loads what it needs, and saving or Cancel returns where the form was opened from: the job fair page on the same tab (`?tab=`, via `jobFairSectionRoute`), or the employer's vacancies. Layout: a Back link, then the standard form layout (section 12.1). The `.vue` files only render: field lists, options and formatting come from the composable.
 >
 > **Viewing a GIP intern is a full page too, not a dialog:** `GipInternDetails.vue`, route `provincial-peso-gip-intern` at `/gip/details/:id` (Renew Appointment is nested under it). It holds the read-only deployment details, documents and the inline edit form; the registry's pencil button opens it with `?edit=1`, which starts edit mode and is then dropped from the URL.
 
@@ -625,8 +625,8 @@ These use sidebar-specific semantic tokens, not hardcoded colors.
 >     iOS zoom in on focus. Use `type="tel"` / `inputmode="numeric"` / `type="email"` so phones show the right keyboard.
 > 12. **Long lists page on the server** (BACKEND.md §19) — a phone on mobile data must never download a whole table.
 >     Show a skeleton while a page loads and keep pagination controls at least 40px tall.
-> 13. **Multi-step forms show the step title on phones** when the stepper hides its labels (`sm:hidden` "2. Requirements"),
->     as the GIP application form does.
+> 13. **Multi-step forms show the step title on phones** when the stepper hides its labels: the standard form
+>     layout (section 12.1) makes the step's name the title.
 
 ---
 
@@ -652,6 +652,40 @@ Forms use **vee-validate** + **zod** for validation with shadcn-vue form compone
 > 1. **Always use** `<FormField>`, `<FormItem>`, `<FormLabel>`, `<FormControl>`, `<FormMessage>` from shadcn-vue.
 > 2. **Validation schemas** use `zod` and are connected via `@vee-validate/zod`.
 > 3. Form error messages are rendered by `<FormMessage/>` — never build custom error displays.
+
+### 12.1 Standard Form Layout — MANDATORY
+
+Every fillable form that has its own page (sign-up, profile, application, survey, registration, a staff add / edit page)
+uses the layout of the sign-up page and Complete NSRP Profile. Copy from these, don't invent another one:
+
+- `src/components/SignupForm.vue`: a multi-step form with step bars only.
+- `src/components/applicant/Profile/ApplicantCompleteProfile.vue`: the same with a numbered stepper.
+- `src/components/applicant/Profile/Nsrp/NsrpFieldGroup.vue`: one section (heading beside its fields).
+
+From top to bottom:
+
+| Part | How |
+| ---- | --- |
+| **Page** | `mx-auto w-full max-w-4xl`, directly on the page background. **No `Card` around the form or its sections.** |
+| **Progress** (2+ steps only) | Phones: one bar per step (`grid auto-cols-fr grid-flow-col gap-2`, `border-t-3`, `border-primary` up to the current step), step names `sr-only`. From `sm`: the numbered `Stepper` with step names; a finished step can be clicked. A short form everyone knows, like sign-up, may keep the bars at every width. |
+| **Title** | `mt-4 mb-8 sm:mt-10`. The current step's name, `text-2xl font-bold tracking-tight sm:text-3xl`. The form's own name goes above it in `text-xs sm:text-sm text-muted-foreground` when the step name doesn't say it. A one-step form shows its own name as the title. |
+| **Section** | `grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-10`: heading (`text-sm font-semibold`) on the left, fields on the right; stacked below `md`. A section's Add button sits under its heading. |
+| **Fields** | 1 column on phones (2 for short pairs like Middle name / Suffix), 2 to 3 from `sm`, `gap-x-3 sm:gap-x-4`, `gap-y-8` when errors sit in the gap, else `gap-y-6 sm:gap-y-4`. |
+| **Repeated entries** (schools, jobs) | The only boxes in the form: `rounded-lg border p-4` each, with its number and a remove button. |
+| **Actions** | One row under a line: Back / Cancel on the left, the main button on the right (`ml-auto px-6`). Phones: `sticky bottom-0 bg-background border-t` with the safe-area padding, `h-11`, main button `flex-1`. No Back on the first step. |
+
+Rules:
+
+- Required fields have a red `*` after the label. An error shows under its field and doesn't push the form around
+  (`SignupForm.vue` places it in the row gap).
+- Phones: inputs and pickers `h-11` with 16px text (section 11).
+- Anything with a fixed list of answers is a dropdown (5.2); yes / no is a `Switch`; several answers are checkbox rows.
+- Keep about 2 to 4 sections per step. A step that needs much more is two steps.
+- Section headings carry the grouping: no icons, no colored panels, and no description unless it passes section 16.6.
+- **Not covered:** a short dialog form or a long side-sheet form (5.1), login and password pages, and toolbar filters.
+  In a sheet, keep the plain sections split by lines and the pinned footer, stacked instead of side by side.
+- Older form pages still in cards move to this layout when they are reworked, or when the user asks. Moving one changes
+  the layout only: fields, validation and what is saved stay the same.
 
 ---
 
@@ -1012,6 +1046,7 @@ Every description in the UI (page header subtitles, `CardDescription`, `DialogDe
 | Deep nesting of `div > div > div` for spacing         | Use `space-y-*`, `gap-*`, or `Card`/`Separator` for structure     |
 | Custom-built modal/dialog component                   | Use shadcn `Dialog` or `AlertDialog` inline (see Section 5.1)     |
 | `window.confirm()` or `window.alert()`                | Use `AlertDialog` for confirms, `useToastAlert()` for feedback     |
+| A form page inside a `Card`, or one card per section  | The standard form layout (see Section 12.1)                        |
 | Showing all 20+ fields in a flat list                 | Group with `Card` sections or `Accordion`, use progressive disclosure |
 | Spinner for everything                                | `Skeleton` for content, `Loader2` for buttons, `Progress` for uploads |
 | Hardcoded `bg-orange-500/10 text-orange-700` colors   | Define a semantic token or use existing design tokens              |
