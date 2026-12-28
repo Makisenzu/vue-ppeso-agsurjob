@@ -13,6 +13,9 @@ const { agsurlogo,
         passwordError, 
         handleLogin, 
         handleGoogleLogin,
+        canResendConfirmation,
+        isResending,
+        resendConfirmation,
         captchaToken,
         captchaResetKey,
         isCaptchaReady,
@@ -83,6 +86,15 @@ const { agsurlogo,
           <!-- Bot protection; renders nothing until Turnstile is configured -->
           <CaptchaWidget :key="captchaResetKey" v-model="captchaToken" />
           <p v-if="loginError" class="text-sm text-destructive text-center">{{ loginError }}</p>
+          <Button
+            v-if="canResendConfirmation"
+            type="button"
+            variant="outline"
+            :disabled="isResending || !isCaptchaReady"
+            @click="resendConfirmation"
+          >
+            {{ isResending ? 'Sending…' : 'Send a new link' }}
+          </Button>
         </div>
       </form>
     </CardContent>

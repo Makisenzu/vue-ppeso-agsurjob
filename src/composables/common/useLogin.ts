@@ -1,6 +1,14 @@
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ACCOUNT_DELETED_CODE, authService, DELETED_ACCOUNT_MESSAGE, INACTIVE_ACCOUNT_MESSAGE } from '@/services/common/authService'
+import {
+  ACCOUNT_DELETED_CODE,
+  authService,
+  DELETED_ACCOUNT_MESSAGE,
+  EMAIL_NOT_CONFIRMED_CODE,
+  EMAIL_NOT_CONFIRMED_MESSAGE,
+  INACTIVE_ACCOUNT_MESSAGE,
+} from '@/services/common/authService'
+import { useToastAlert } from '@/composables/common/useToastAlert'
 import { googleAuthService, googleSignInErrorMessage } from '@/services/common/googleAuthService'
 import { useAuthStore } from '@/stores/common/auth'
 import { getDashboardRouteForRole } from '@/router'
@@ -32,6 +40,9 @@ const emailOrUsername = ref('')
 const password = ref('')
 const isLoading = ref(false)
 const loginError = ref('')
+/** The login was refused because the email isn't confirmed yet */
+const canResendConfirmation = ref(false)
+const isResending = ref(false)
 
 // Bot protection (Turnstile); a no-op until VITE_TURNSTILE_SITE_KEY is set
 const captcha = useCaptcha()
@@ -39,7 +50,10 @@ const captcha = useCaptcha()
 const emailError = ref('')
 const passwordError = ref('')
 
-watch(emailOrUsername, () => { emailError.value = '' })
+watch(emailOrUsername, () => {
+  emailError.value = ''
+  canResendConfirmation.value = false
+})
 watch(password, () => { passwordError.value = '' })
 
 export function useLogin() {
@@ -48,6 +62,7 @@ export function useLogin() {
   router.push('/signup')
   }
   const authStore = useAuthStore()
+  const toastAlert = useToastAlert()
 
   // Signed out because the account was deleted, back from Google without signing in, or signed in to an inactive
   // account (the store ended the session)
@@ -73,6 +88,7 @@ export function useLogin() {
   // Enter pressed again while a login is under way
   if (isLoading.value) return
   loginError.value = ''
+  canResendConfirmation.value = false
 
   if (!emailOrUsername.value.trim()) {
     emailError.value = 'Email is required.'
@@ -100,13 +116,33 @@ export function useLogin() {
     await authStore.init(authStore.profile?.id !== user.id)
     await router.push(getDashboardRouteForRole(authStore.userRole))
   } catch (error: any) {
-    loginError.value = error?.message || 'Invalid email or password.'
+    canResendConfirmation.value = error?.code === EMAIL_NOT_CONFIRMED_CODE
+    loginError.value = canResendConfirmation.value
+      ? EMAIL_NOT_CONFIRMED_MESSAGE
+      : error?.message || 'Invalid email or password.'
     // Turnstile tokens are single-use: get a fresh one for the next attempt
     captcha.reset()
   } finally {
     isLoading.value = false
   }
   }
+
+  const resendConfirmation = async () => {
+    if (isResending.value || !captcha.isReady.value) return
+    isResending.value = true
+    try {
+      await authService.resendConfirmation(emailOrUsername.value.trim(), captcha.authOptions.value)
+      loginError.value = ''
+      canResendConfirmation.value = false
+      toastAlert.success('Link sent', 'Check your email, and your spam folder too.')
+    } catch (error) {
+      loginError.value = (error instanceof Error && error.message) || 'The link could not be sent. Please try again.'
+    } finally {
+      captcha.reset()
+      isResending.value = false
+    }
+  }
+
     return {
         agsurlogo,
         pesologo,
@@ -118,6 +154,9 @@ export function useLogin() {
         passwordError,
         handleLogin,
         handleGoogleLogin,
+        canResendConfirmation,
+        isResending,
+        resendConfirmation,
         captchaToken: captcha.token,
         captchaResetKey: captcha.resetKey,
         isCaptchaReady: captcha.isReady,

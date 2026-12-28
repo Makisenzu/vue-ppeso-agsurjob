@@ -230,19 +230,29 @@ export function useSignup() {
   // ─── Submission ───
   // Bot protection (Turnstile) on the last step; a no-op until VITE_TURNSTILE_SITE_KEY is set
   const captcha = useCaptcha()
+  /** Where the confirmation link went; empty until then (never set while "Confirm email" is off) */
+  const confirmationSentTo = ref('')
   /** Google already checked its accounts */
   const isCaptchaReady = computed(() => isGoogle || captcha.isReady.value)
 
   async function handleSubmit() {
     if (isSubmitting.value || !selectedRole.value || !hasGivenConsent.value || !isCaptchaReady.value) return
     try {
-      await signupStore.submitSignup(
+      const result = await signupStore.submitSignup(
         selectedRole.value,
         values.value,
         consentPurposes.value.map(({ purpose }) => purpose),
         captcha.token.value ?? undefined,
         companyLinkToken,
       )
+      if (result === 'confirm-email') {
+        confirmationSentTo.value = values.value.email.trim()
+        // This page stays open, so the password goes now
+        setFieldValue('password', '', false)
+        setFieldValue('confirm_password', '', false)
+        window.scrollTo({ top: 0 })
+        return
+      }
       // Navigating away unmounts the card, which discards the form (and the password) with it
       router.push('/login')
     } catch {
@@ -296,6 +306,7 @@ export function useSignup() {
     isSubmitting,
     isCheckingEmail,
     submitError,
+    confirmationSentTo,
     // Privacy consent
     consentPurposes,
     consentTicked,

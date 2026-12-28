@@ -47,6 +47,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isAccountDeleted = ref(false)
   /** Signed in, but core.profiles has no row for the account (false when the lookup failed) */
   const hasNoProfile = ref(false)
+  const hasPendingSignupFailed = ref(false)
   /**
    * Set while the user signs out. A full page load to the login page follows, which discards every store, so
    * the profile shown in the shell (name, verified badge) is left as is until then instead of flashing the
@@ -57,9 +58,20 @@ export const useAuthStore = defineStore('auth', () => {
   // ─── Computed ───
   const isAuthenticated = computed(() => !!session.value)
 
-  /** Signed in with Google for the first time: the sign-up form still has to be filled in (router guard) */
+  /** The email was just confirmed: the profile from the sign-up form is still to be saved (init) */
+  const hasPendingSignup = computed(
+    () => isAuthenticated.value && hasNoProfile.value && !!user.value?.user_metadata?.signup && !hasPendingSignupFailed.value,
+  )
+
+  /**
+   * The sign-up form still has to be filled in (router guard): signed in with Google for the first time, or the
+   * details of a confirmed sign-up couldn't be saved (a username taken meanwhile)
+   */
   const needsSignup = computed(
-    () => isAuthenticated.value && hasNoProfile.value && !!user.value?.app_metadata?.providers?.includes('google'),
+    () =>
+      isAuthenticated.value &&
+      hasNoProfile.value &&
+      (hasPendingSignupFailed.value || !!user.value?.app_metadata?.providers?.includes('google')),
   )
 
   const userEmail = computed(() => user.value?.email || '')
@@ -162,6 +174,7 @@ export const useAuthStore = defineStore('auth', () => {
   function clearSessionData() {
     profile.value = null
     hasNoProfile.value = false
+    hasPendingSignupFailed.value = false
     applicantProfile.value = null
     employerProfile.value = null
     employerEstablishment.value = null
@@ -239,6 +252,18 @@ export const useAuthStore = defineStore('auth', () => {
       await authService.logout().catch(error => console.error('Inactive account sign-out failed:', error))
     }
 
+    if (hasPendingSignup.value && user.value) {
+      const pendingUser = user.value
+      try {
+        const { pendingSignupService } = await import('@/services/common/pendingSignupService')
+        await pendingSignupService.finish(pendingUser)
+        await hydrateUserData(pendingUser.id, true)
+      } catch (error) {
+        console.error('Finishing the sign-up failed:', error)
+        hasPendingSignupFailed.value = true
+      }
+    }
+
     // Signed in without a profile: a deleted account, or a new one that hasn't finished signing up
     if (!profile.value) await endSessionIfGone()
 
@@ -289,6 +314,7 @@ export const useAuthStore = defineStore('auth', () => {
     isSigningOut,
     // Computed
     isAuthenticated,
+    hasPendingSignup,
     needsSignup,
     userEmail,
     userRole,

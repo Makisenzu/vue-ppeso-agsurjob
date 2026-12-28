@@ -56,8 +56,13 @@ export const INACTIVE_ACCOUNT_MESSAGE = 'Your account is inactive. Please contac
 /** Supabase Auth refuses banned logins: only members removed from their company are banned (migration 083) */
 export const REMOVED_MEMBER_MESSAGE = 'You were removed from your company. Ask the owner to invite you again.'
 
+/** Supabase refuses the login until the address is confirmed (only while "Confirm email" is on) */
+export const EMAIL_NOT_CONFIRMED_CODE = 'email_not_confirmed'
+export const EMAIL_NOT_CONFIRMED_MESSAGE = 'Confirm your email first, using the link we sent you.'
+
 /** Where a link in an email comes back to; each must be in Supabase → Authentication → Redirect URLs */
 const appUrl = (path: string) => new URL(`${import.meta.env.BASE_URL}${path}`, window.location.origin).href
+export const emailConfirmedUrl = () => appUrl('login')
 
 export const DELETED_ACCOUNT_MESSAGE = 'This account no longer exists.'
 /** /login?error=… after a deleted account was signed out */
@@ -95,6 +100,15 @@ export const authService = {
     if (error) throw error
     const { error: signOutError } = await supabase.auth.signOut({ scope: 'others' })
     if (signOutError) console.error('Signing out the other sessions failed:', signOutError)
+  },
+
+  async resendConfirmation(email: string, captcha: { captchaToken?: string } = {}) {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: emailConfirmedUrl(), ...captcha },
+    })
+    if (error) throw error
   },
 
   async logout() {

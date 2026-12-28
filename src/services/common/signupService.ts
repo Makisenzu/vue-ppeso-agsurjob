@@ -21,6 +21,11 @@ export const signupService = {
     return result
   },
 
+  async clearPendingSignup(): Promise<void> {
+    const { error } = await supabase.auth.updateUser({ data: { signup: null } })
+    if (error) throw error
+  },
+
   async insertProfile(profileData: ProfileInsert): Promise<ProfileRow> {
     const { data, error } = await supabase
       .schema('core')

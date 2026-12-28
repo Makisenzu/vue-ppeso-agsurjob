@@ -64,6 +64,9 @@ router.beforeEach((to, from) => {
 router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()
   await authStore.init()
+  // Confirmed in another tab while this one was open: save the sign-up details before going on
+  if (authStore.hasPendingSignup) await authStore.init(true)
+
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
 
   if (to.name === 'reset-password') {
@@ -71,7 +74,7 @@ router.beforeEach(async (to, _from, next) => {
     if (to.hash) next({ name: 'reset-password', replace: true })
     else next()
   } else if (to.name === 'login' && to.hash && !authStore.isAuthenticated) {
-    // Back from Google without a session: keep only the error code, never the tokens, in the address
+    // Back from Google or an email link without a session: keep only the error code, never the tokens, in the address
     const result = new URLSearchParams(to.hash.slice(1))
     const query = result.has('error') ? { error: result.get('error_code') || 'cancelled' } : {}
     next({ name: 'login', query, replace: true })

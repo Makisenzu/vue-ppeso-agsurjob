@@ -70,6 +70,15 @@ export interface SignupFormValues {
   confirm_password: string
 }
 
+/**
+ * Kept in the account's metadata (`signup`) until its email is confirmed: there is no session to save the profile
+ * with before that. Cleared once the profile exists.
+ */
+export interface PendingSignup {
+  role: SignupRole
+  values: Omit<SignupFormValues, 'password' | 'confirm_password'>
+}
+
 /** Shape stored in `applicants.applicants.address` (same keys as the PESO applicant entry form). */
 export interface ApplicantAddressJson {
   street?: string

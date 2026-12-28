@@ -53,6 +53,7 @@ const {
   isSubmitting,
   isCheckingEmail,
   submitError,
+  confirmationSentTo,
   captchaToken,
   captchaResetKey,
   isCaptchaReady,
@@ -93,7 +94,15 @@ const SECTION = 'grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-
     An error sits in the gap under its field (form-message rules), so showing one never moves the form.
     Phones: 44px touch targets, 16px text (no iOS zoom) and a sticky action bar.
   -->
+  <main v-if="confirmationSentTo" id="main" class="mx-auto w-full max-w-4xl space-y-6 px-4 py-12 sm:px-6">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Confirm your email</h1>
+    <p class="text-sm break-words" role="status">
+      Open the link we sent to <span class="font-semibold">{{ confirmationSentTo }}</span> to finish signing up. Check your spam folder too.
+    </p>
+    <Button variant="outline" class="max-sm:h-11 max-sm:w-full" @click="handleBack">Back to login</Button>
+  </main>
   <main
+    v-else
     id="main"
     :class="[
       'mx-auto flex w-full max-w-4xl flex-col px-4 pt-6 sm:px-6 sm:py-12',

@@ -6,9 +6,12 @@ export interface GoogleName {
   lastName: string
 }
 
-/** Message for the error code Supabase sends back to /login when a Google sign-in didn't go through */
-export const googleSignInErrorMessage = (code: string) =>
-  code === 'user_banned' ? REMOVED_MEMBER_MESSAGE : 'Google sign-in was not completed. Please try again.'
+/** Message for the error code Supabase sends back to /login: a Google sign-in, or an email's confirmation link */
+export const googleSignInErrorMessage = (code: string) => {
+  if (code === 'user_banned') return REMOVED_MEMBER_MESSAGE
+  if (code === 'otp_expired') return 'That link has expired or was already used. Try logging in.'
+  return 'Google sign-in was not completed. Please try again.'
+}
 
 export const googleAuthService = {
   /**
