@@ -49,6 +49,17 @@ Rules:
 - `TableHead` / `TableCell` in `src/components/ui/table` center by default and `renderRowActions` centers its buttons. Flex content in a cell needs `justify-center` (a row) or `items-center` (a column), and a box with a max width needs `mx-auto`.
 - The main name column (the person, company or title that identifies the row, often with a second line under it) is left-aligned: `text-left` on its header and its cells; in TanStack column defs wrap the header in `leftAligned()` from `src/helpers/common/tableAlignHelper.ts`. Long free text (descriptions, notes, addresses) is left-aligned the same way.
 
+## Responsive on every screen
+
+Every page works on a phone, a tablet and a desktop. Many applicants only have a phone. The full rules are in `.agents/DESIGN.md` section 11 (tables on phones: section 13.2); read them before building or changing a screen.
+
+Rules:
+- Mobile-first: default classes are for phones, then `sm:`, `md:`, `lg:`.
+- Check every new or changed screen at 360px wide, and on desktop, before calling it done: no sideways scrolling (the page or a table inside it), nothing cut off or overlapping.
+- Data tables become swipeable cards below `xl`; a small table without a card list uses `class="table-stack"` with a `data-label` on each cell.
+- Buttons, checkbox rows and other touch targets are at least 40px tall on phones, and input text is 16px so iOS doesn't zoom in.
+- Toolbars stack, form grids collapse to one column, dialogs fit the screen, and sheets are full width on phones.
+
 ## Redeploy Edge Functions after changing them
 
 A change to an Edge Function is not done until it is deployed: the user doesn't want to redeploy by hand.

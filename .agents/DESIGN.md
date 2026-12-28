@@ -613,7 +613,7 @@ These use sidebar-specific semantic tokens, not hardcoded colors.
 > 1. All layouts must be mobile-first (default classes = mobile).
 > 2. Sidebar collapses on mobile via `SidebarProvider` built-in behavior.
 > 3. Content must use `overflow-x-hidden` and `min-w-0` to prevent horizontal overflow.
-> 4. **Data tables become swipeable cards below `md`** — never a sideways-scrolling table on a phone. See Section 13.2. The bulk action bar (Section 13.1) stays above both views.
+> 4. **Data tables become swipeable cards below `xl`** (beside the sidebar, a table needs a laptop's width) — never a sideways-scrolling table on a phone. See Section 13.2. The bulk action bar (Section 13.1) stays above both views.
 > 5. **Touch targets are at least 40px tall** on mobile (buttons, row actions, pagination).
 > 6. **Toolbars stack on mobile**: `flex flex-col gap-2 sm:flex-row`, with search and filters `w-full sm:w-auto`.
 > 7. **Dialogs fit the screen**: `max-h-[90vh] overflow-y-auto`, and multi-column form grids collapse to one column (`grid gap-4 sm:grid-cols-2`).
@@ -731,7 +731,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 
 ### 13.2 Mobile Card View with `SwipeRow` — MANDATORY
 
-Below `md` (768px), every data table renders as a **list of cards** using [`SwipeRow`](file:///c:/Users/Denmark%20B.%20Rivera/OneDrive/Documents/Work/vue-agsurjobs/src/components/SwipeRow.vue). The user swipes a card left to reveal **View** and **Delete** (plus Edit or other row actions when the table has them). From `md` up, the normal `<Table>` is shown.
+Below `xl` (1280px), every data table renders as a **list of cards** using [`SwipeRow`](file:///c:/Users/Denmark%20B.%20Rivera/OneDrive/Documents/Work/vue-agsurjobs/src/components/SwipeRow.vue). The user swipes a card left to reveal **View** and **Delete** (plus Edit or other row actions when the table has them). From `md` up, the normal `<Table>` is shown.
 
 #### How it fits together
 
@@ -739,7 +739,7 @@ Below `md` (768px), every data table renders as a **list of cards** using [`Swip
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **One data source**       | Both views loop over `table.getRowModel().rows`, so search, filters, sorting, pagination, and selection are shared. Never fetch or filter separately for mobile.                       |
 | **Swipe actions** (composable) | `getRowSwipeActions(row): SwipeAction[]` lives in the composable next to the column definitions and calls the **same handlers** as the desktop row actions. Not in the `.vue` file. |
-| **Component**             | Table wrapped in `hidden md:block`; card list in `md:hidden`. Pagination and the bulk action bar sit outside both, so they're shared.                                               |
+| **Component**             | Table wrapped in `hidden xl:block`; card list in `xl:hidden`. A small table without a card list uses `class="table-stack"` with a `data-label` on every cell but the title. Pagination and the bulk action bar sit outside both, so they're shared.                                               |
 
 #### Action rules
 
@@ -791,7 +791,7 @@ function getRowSwipeActions(row: JobFairRow): SwipeAction[] {
 
 ```vue
 <SwipeCardList
-  class="md:hidden"
+  class="xl:hidden"
   :items="table.getRowModel().rows"
   :item-key="(row) => row.id"
   :card="(row) => getRowCard(row.original)"
@@ -817,7 +817,7 @@ Use `primary-tone="primary"` when the outer-edge action isn't destructive (e.g. 
 </div>
 
 <!-- Mobile -->
-<div class="grid gap-2 md:hidden">
+<div class="grid gap-2 xl:hidden">
   <p class="text-xs text-muted-foreground">Swipe left on a row for actions.</p>
   <div v-for="row in table.getRowModel().rows" :key="row.id" class="flex items-center gap-3">
     <Checkbox
@@ -1019,7 +1019,7 @@ Every description in the UI (page header subtitles, `CardDescription`, `DialogDe
 | Adding `border` + `rounded` + `shadow` to everything  | Use `Card` when elevation is needed; plain containers otherwise    |
 | Avatar/initials on every list item in a dialog        | Only use Avatars in primary lists (member lists, profiles)         |
 | Multi-sentence descriptions, filler, restating titles | One short, on-point sentence — or none (see Section 16.6)          |
-| Sideways-scrolling `<Table>` on a phone               | Swipeable `SwipeRow` cards below `md` (see Section 13.2)           |
+| Sideways-scrolling `<Table>` on a phone               | Swipeable `SwipeRow` cards below `xl` (see Section 13.2)           |
 | Pills on every value, count, or tag                   | Plain text; a pill only where it earns its place (see Section 16.8) |
 
 > [!CAUTION]
