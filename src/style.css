@@ -317,6 +317,90 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   Phones and tablets (DESIGN.md §11)
+   ═══════════════════════════════════════════════════════════════ */
+
+@layer components {
+  /* A grid without columns lets one long line stretch it past the screen; this keeps it at its parent's width.
+     Any grid-cols-* class still wins */
+  .grid:not([class*='grid-flow-col'], [class*='auto-cols']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Table with class="table-stack": below xl each row becomes a block, one line per cell, named by its data-label.
+   The cell without a data-label is the row's title. For tables without a SwipeCardList */
+@media (width < 80rem) {
+  .table-stack,
+  .table-stack > tbody,
+  .table-stack > tbody > tr,
+  .table-stack > tbody > tr > td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .table-stack > thead {
+    display: none;
+  }
+  .table-stack > tbody > tr {
+    padding: 0.75rem 1rem;
+  }
+  .table-stack > tbody > tr > td {
+    padding: 0.25rem 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table-stack > tbody > tr > td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: right;
+  }
+  .table-stack > tbody > tr > td[data-label] > * {
+    margin-inline: 0;
+  }
+  .table-stack > tbody > tr > td[data-label] > .flex-col {
+    align-items: flex-end;
+  }
+  .table-stack > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+}
+
+@layer base {
+  .group\/button {
+    position: relative;
+  }
+}
+
+/* Phones: 16px text so iPhones don't zoom into a field on tap, and controls at least 40px tall.
+   Icon buttons keep their size; only the area that takes the tap grows */
+@media (width < 40rem) {
+  input:not([type='checkbox'], [type='radio'], [type='file']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  .group\/button:not([data-size^='icon'], [data-size='xs'], [data-variant='link'], [class*=' size-'], [class*=' h-auto'], [class*=' p-0']),
+  [data-slot='input'],
+  [data-slot='native-select'],
+  [data-slot='select-trigger'] {
+    min-height: 2.5rem;
+  }
+  .group\/button:is([data-size^='icon'], [data-size='xs'], [class*=' size-'], [class*=' p-0'])::after {
+    content: '';
+    position: absolute;
+    inset: -0.25rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
    Mapbox GL UI Custom Styling (Theme-aware & Dark Mode Native)
    ═══════════════════════════════════════════════════════════════ */
 .mapboxgl-popup {
