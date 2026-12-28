@@ -1170,6 +1170,22 @@ export type Database = {
         }
         Returns: string
       }
+      report_answer_base: {
+        Args: { p_from: string; p_municipality: string; p_to: string }
+        Returns: {
+          applicant_id: string
+          area_key: string
+          area_label: string
+          area_order: number
+          is_employed: boolean
+          is_underemployed: boolean
+          job_types: string[]
+          local_locations: string[]
+          overseas_locations: string[]
+          underemployment_reasons: string[]
+          underemployment_wants: string[]
+        }[]
+      }
       report_applicant_base: {
         Args: { p_from: string; p_municipality: string; p_to: string }
         Returns: {
@@ -1232,7 +1248,19 @@ export type Database = {
           area: string
           employed: number
           total: number
+          underemployed: number
           unemployed: number
+        }[]
+      }
+      report_applicants_by_job_preference: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          area: string
+          either: number
+          full_time: number
+          part_time: number
+          total: number
+          unspecified: number
         }[]
       }
       report_applicants_by_sector: {
@@ -1281,6 +1309,15 @@ export type Database = {
           unemployed: number
         }[]
       }
+      report_preferred_work_locations: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          jobseekers: number
+          location: string
+          scope: string
+          unemployed: number
+        }[]
+      }
       report_registration_trend: {
         Args: { p_from: string; p_municipality?: string; p_to: string }
         Returns: {
@@ -1291,6 +1328,14 @@ export type Database = {
         }[]
       }
       report_town: { Args: { p_municipality: string }; Returns: string }
+      report_underemployment_answers: {
+        Args: { p_from: string; p_municipality?: string; p_to: string }
+        Returns: {
+          answer: string
+          applicants: number
+          question: string
+        }[]
+      }
       report_unemployed_by_duration: {
         Args: { p_from: string; p_municipality?: string; p_to: string }
         Returns: {
@@ -2204,6 +2249,7 @@ export type Database = {
     }
     Functions: {
       accept_privacy_notice: { Args: { p_purposes: string[] }; Returns: Json }
+      account_in_my_office: { Args: { p_profile_id: string }; Returns: boolean }
       add_skill_from_wording: {
         Args: { p_category: string; p_name: string; p_wording: string }
         Returns: number
@@ -2327,6 +2373,7 @@ export type Database = {
         Args: { p_profile_id: string; p_role: string }
         Returns: boolean
       }
+      document_in_my_office: { Args: { p_path: string }; Returns: boolean }
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
       get_user_emails: {
         Args: Record<PropertyKey, never>
@@ -2337,6 +2384,11 @@ export type Database = {
       }
       has_role: { Args: { p_roles: string[] }; Returns: boolean }
       is_authorship_column: { Args: { p_column: string }; Returns: boolean }
+      is_document_locked: { Args: { p_path: string }; Returns: boolean }
+      is_inactive_account: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_my_town: { Args: { p_place: string }; Returns: boolean }
       merge_skills: {
         Args: { p_from: number; p_into: number }
@@ -3136,6 +3188,15 @@ export type Database = {
       }
       is_company_member: { Args: { p_company_id: string }; Returns: boolean }
       is_company_owner: { Args: { p_company_id: string }; Returns: boolean }
+      is_same_establishment: {
+        Args: {
+          p_given_name: string
+          p_given_tin: string
+          p_name: string
+          p_tin: string
+        }
+        Returns: boolean
+      }
       list_company_members: {
         Args: Record<PropertyKey, never>
         Returns: {
