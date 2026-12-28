@@ -8,8 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
-import { Alert, AlertTitle } from '@/components/ui/alert'
-import { TriangleAlert, X } from '@lucide/vue'
+import { X } from '@lucide/vue'
 import { NEW_ENTRY_CIVIL_STATUS_OPTIONS, NEW_ENTRY_SEX_OPTIONS } from '@/helpers/peso/provincialPeso/newEntryOptions'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
@@ -73,25 +72,30 @@ const {
         <CapsInput :id="id" v-model="suffix" placeholder="Jr., III" />
       </NewEntryField>
       <!-- Staff only: never set on the public registration link -->
-      <Alert v-if="duplicateNotice" class="col-span-2 border-warning/50 bg-warning/10">
-        <TriangleAlert class="text-warning!" />
-        <AlertTitle>{{ duplicateNotice.title }}</AlertTitle>
-        <div class="col-start-2 space-y-3">
-          <p v-if="duplicateNotice.name">
-            <span class="font-medium">{{ duplicateNotice.name }}</span>
-            <span class="block text-muted-foreground">{{ duplicateNotice.details }}</span>
+      <div
+        v-if="duplicateNotice"
+        role="status"
+        class="col-span-2 flex animate-in flex-col gap-3 rounded-lg border border-yellow-500 py-3 pr-3 pl-4 duration-200 fade-in motion-reduce:animate-none @xl:flex-row @xl:items-center @xl:justify-between"
+      >
+        <div class="min-w-0 space-y-0.5 text-sm">
+          <p class="flex items-center gap-2 font-medium">
+            <span class="size-2 shrink-0 rounded-full bg-yellow-500" aria-hidden="true" />
+            {{ duplicateNotice.title }}
           </p>
-          <div class="flex flex-wrap gap-2">
-            <Button type="button" size="sm" class="max-sm:h-10" :disabled="isCheckingDuplicate" @click="reviewDuplicate">
-              Use this record
-            </Button>
-            <!-- A new tab, so what is typed here stays -->
-            <Button v-if="duplicateNotice.recordLink" type="button" variant="outline" size="sm" class="max-sm:h-10" as-child>
-              <RouterLink :to="duplicateNotice.recordLink" target="_blank">View record</RouterLink>
-            </Button>
-          </div>
+          <p v-if="duplicateNotice.name" class="pl-4 text-muted-foreground">
+            {{ duplicateNotice.name }} · {{ duplicateNotice.birthdate }}
+          </p>
         </div>
-      </Alert>
+        <div class="flex shrink-0 gap-2 max-sm:*:flex-1">
+          <!-- A new tab, so what is typed here stays -->
+          <Button v-if="duplicateNotice.recordLink" type="button" variant="ghost" size="sm" class="max-sm:h-10" as-child>
+            <RouterLink :to="duplicateNotice.recordLink" target="_blank">View</RouterLink>
+          </Button>
+          <Button type="button" variant="outline" size="sm" class="max-sm:h-10" :disabled="isCheckingDuplicate" @click="reviewDuplicate">
+            Use this record
+          </Button>
+        </div>
+      </div>
     </NsrpFieldGroup>
 
     <NsrpFieldGroup title="Personal details" content-class="grid gap-x-3 gap-y-6 @2xl:gap-x-4 @2xl:gap-y-4 grid-cols-2 @3xl:grid-cols-3">

@@ -35,7 +35,6 @@ import {
   parseMMDDYYYYToISO,
   parseISOToMMDDYYYY,
   calculateAgeFromDateString,
-  parseApplicantAddress,
 } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { registeredElsewhereMessage } from '@/helpers/peso/pesoScopeHelper'
@@ -884,20 +883,16 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     const check = earlyCheck.value
     if (!check || check.key !== criteriaKey.value || check.key === clearedKey.value) return null
     if (check.match) {
-      const { existingApplicant: found, existingPrograms } = check.match
+      const found = check.match.existingApplicant
       return {
         title: 'This applicant is already registered',
         name: [found.first_name, found.middle_name, found.surname, found.suffix].filter(Boolean).join(' '),
-        details: [
-          formatDisplayDate(found.date_of_birth, 'No birthdate'),
-          parseApplicantAddress(found.address).municipality,
-          existingPrograms.join(', '),
-        ].filter(Boolean).join(' · '),
+        birthdate: formatDisplayDate(found.date_of_birth, 'No birthdate'),
         recordLink: { name: pesoRoute('provincial-peso-entry-details'), params: { id: found.id } },
       }
     }
     if (check.towns.length > 0) {
-      return { title: `This applicant is already registered in ${check.towns.join(', ')}`, name: '', details: '', recordLink: null }
+      return { title: `This applicant is already registered in ${check.towns.join(', ')}`, name: '', birthdate: '', recordLink: null }
     }
     return null
   })
