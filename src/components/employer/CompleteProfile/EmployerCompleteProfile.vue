@@ -279,14 +279,14 @@ const {
 
       <!-- ─── Actions (fixed on mobile, inline on desktop) ─── -->
       <div
-        class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-[auto_1fr] gap-3 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur supports-backdrop-filter:bg-background/80
-          sm:static sm:z-auto sm:mt-6 sm:flex sm:justify-between sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+        class="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]
+          sm:static sm:z-auto sm:mt-6 sm:justify-between sm:border-0 sm:bg-transparent sm:p-0"
       >
         <Button
           type="button"
           variant="outline"
           class="h-11 px-5 sm:h-9 sm:px-4"
-          :class="currentStep === 0 && 'invisible'"
+          :class="currentStep === 0 && 'max-sm:hidden sm:invisible'"
           :disabled="isSubmitting"
           @click="prevStep"
         >
@@ -295,14 +295,14 @@ const {
         <Button
           v-if="!isLastStep"
           type="submit"
-          class="h-11 text-base sm:h-9 sm:text-sm"
+          class="h-11 text-base max-sm:flex-1 sm:h-9 sm:text-sm"
           :disabled="isCheckingEstablishment"
         >
           <Loader2 v-if="isCheckingEstablishment" class="size-4 shrink-0 animate-spin" />
           {{ isCheckingEstablishment ? 'Checking...' : 'Continue' }}
           <ChevronRight v-if="!isCheckingEstablishment" class="size-4 shrink-0" />
         </Button>
-        <Button v-else type="submit" class="h-11 text-base sm:h-9 sm:text-sm" :disabled="isSubmitting">
+        <Button v-else type="submit" class="h-11 text-base max-sm:flex-1 sm:h-9 sm:text-sm" :disabled="isSubmitting">
           <Loader2 v-if="isSubmitting" class="size-4 shrink-0 animate-spin" />
           {{ isSubmitting ? 'Submitting...' : 'Submit to PESO' }}
         </Button>

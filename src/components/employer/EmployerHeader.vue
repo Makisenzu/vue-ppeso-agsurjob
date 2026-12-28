@@ -56,11 +56,11 @@ const {
        re-renders every scroll frame and was the main source of scroll jank.
        overflow-hidden: GoeyNav's blend-mode canvas would otherwise show as a box outside the header -->
   <header class="sticky top-0 z-50 w-full overflow-hidden border-b border-border bg-background">
-    <div class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-      <!-- Brand -->
-      <AppLink :to="{ name: 'employer-dashboard' }" class="flex shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <img :src="agsurLogo" alt="AGSURJOBS" class="h-9 w-auto object-contain dark:hidden" />
-        <img :src="agsurLogoDark" alt="AGSURJOBS" class="hidden h-9 w-auto object-contain dark:block" />
+    <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
+      <!-- Brand: on phones the logo shrinks so every button on the right fits -->
+      <AppLink :to="{ name: 'employer-dashboard' }" class="flex min-w-0 items-center md:shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <img :src="agsurLogo" alt="AGSURJOBS" class="h-9 w-auto min-w-0 object-contain object-left dark:hidden" />
+        <img :src="agsurLogoDark" alt="AGSURJOBS" class="hidden h-9 w-auto min-w-0 object-contain object-left dark:block" />
       </AppLink>
 
       <!-- Desktop navigation -->
@@ -75,7 +75,7 @@ const {
       </div>
 
       <!-- Actions -->
-      <div class="ml-auto flex items-center gap-1 md:ml-0">
+      <div class="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
         <NotificationBell :to="{ name: 'employer-notifications' }" />
         <Button variant="ghost" size="icon-sm" title="Toggle color theme" aria-label="Toggle color theme" @click="toggleTheme">
           <component :is="isDark ? Sun : Moon" class="size-4" />

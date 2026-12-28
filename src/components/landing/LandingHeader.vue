@@ -27,14 +27,14 @@ const { navLinks, activeNavIndex, mobileOpen, isDark, isSignedIn, toggleTheme, c
   <!-- Solid background + overflow-hidden: GoeyNav's blend-mode canvas would otherwise show as a box outside the header -->
   <header class="sticky top-0 z-40 w-full overflow-hidden border-b border-border bg-background">
     <div class="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
-      <!-- Brand -->
-      <AppLink to="/" class="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <img :src="agsurLogo" alt="AGSURJOBS" class="h-9 w-auto shrink-0 object-contain dark:hidden" />
-        <img :src="agsurLogoDark" alt="AGSURJOBS" class="hidden h-9 w-auto shrink-0 object-contain dark:block" />
+      <!-- Brand: on phones the logo shrinks so every button on the right fits -->
+      <AppLink to="/" class="flex min-w-0 items-center xl:shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <img :src="agsurLogo" alt="AGSURJOBS" class="h-9 w-auto min-w-0 object-contain object-left dark:hidden" />
+        <img :src="agsurLogoDark" alt="AGSURJOBS" class="hidden h-9 w-auto min-w-0 object-contain object-left dark:block" />
       </AppLink>
 
       <!-- Desktop navigation -->
-      <div class="ml-auto hidden items-center gap-2 md:flex">
+      <div class="ml-auto hidden items-center gap-2 xl:flex">
         <!-- Links with children render as GoeyNav dropdowns; opening one moves the gooey pill onto it -->
         <GoeyNav
           :items="navLinks"
@@ -51,7 +51,7 @@ const { navLinks, activeNavIndex, mobileOpen, isDark, isSignedIn, toggleTheme, c
       </div>
 
       <!-- Actions -->
-      <div class="flex items-center gap-2">
+      <div class="flex shrink-0 items-center gap-2">
         <Button variant="ghost" size="icon-sm" title="Toggle color theme" aria-label="Toggle color theme" @click="toggleTheme">
           <component :is="isDark ? Sun : Moon" class="size-4" />
         </Button>
@@ -72,7 +72,7 @@ const { navLinks, activeNavIndex, mobileOpen, isDark, isSignedIn, toggleTheme, c
         <!-- Mobile menu -->
         <Sheet v-model:open="mobileOpen">
           <SheetTrigger as-child>
-            <Button variant="ghost" size="icon" class="md:hidden" aria-label="Open menu">
+            <Button variant="ghost" size="icon" class="xl:hidden" aria-label="Open menu">
               <Menu class="size-5" />
             </Button>
           </SheetTrigger>
