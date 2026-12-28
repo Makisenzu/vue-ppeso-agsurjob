@@ -1,9 +1,13 @@
 <script setup lang="ts">
 // ApplicantNewEntry.vue — step 2: DOLE status and beneficiary classifications
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import NsrpFieldGroup from '@/components/applicant/Profile/Nsrp/NsrpFieldGroup.vue'
+import NewEntryField from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryField.vue'
+import NewEntryChecklist from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryChecklist.vue'
 import CapsInput from '@/components/CapsInput.vue'
 import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import SearchSelect from '@/components/SearchSelect.vue'
+import { NEW_ENTRY_EMPLOYMENT_STATUS_OPTIONS, NEW_ENTRY_EMPLOYMENT_TYPE_OPTIONS } from '@/helpers/peso/provincialPeso/newEntryOptions'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
@@ -32,164 +36,88 @@ const {
 </script>
 
 <template>
-  <Card v-show="currentStep === 2" class="border shadow-xs">
-    <CardHeader class="pb-4 border-b bg-muted/20">
-      <CardTitle class="text-base font-semibold flex items-center gap-2">
-        <span>Step 2: DOLE Status & Beneficiary Classifications</span>
-      </CardTitle>
-    </CardHeader>
-    <CardContent class="p-5 space-y-5 text-xs">
-      <!-- Employment Disposition -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="space-y-1">
-          <span class="text-[11px] text-muted-foreground">Employment Status <span class="text-destructive">*</span></span>
-          <select
-            v-model="employmentStatus"
-            class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground"
-          >
-            <option value="Unemployed">Unemployed</option>
-            <option value="Employed">Employed</option>
-            <option value="Self-Employed">Self-Employed</option>
-          </select>
-        </div>
-        <div v-if="employmentStatus === 'Employed'" class="space-y-1">
-          <span class="text-[11px] text-muted-foreground">Employment Type <span class="text-destructive">*</span></span>
-          <select
-            v-model="employmentType"
-            class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground"
-          >
-            <option value="Wage employed">Wage Employed</option>
-            <option value="Self-employed">Self-Employed</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Conditional: Unemployed Details -->
-      <div v-if="employmentStatus === 'Unemployed'" class="p-3.5 rounded-xl border bg-muted/15 space-y-3">
-        <span class="font-semibold text-foreground text-xs block">Unemployment Background</span>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <span class="text-[11px] text-muted-foreground">Reason for Unemployment</span>
-            <SearchSelect
-              :model-value="unemployedReason"
-              :options="unemployedReasonOptions"
-              placeholder="Select reason"
-              search-placeholder="Search reason..."
-              class="w-full h-9 text-xs"
-              @update:model-value="unemployedReason = String($event)"
-            />
-          </div>
-          <div class="space-y-1">
-            <span class="text-[11px] text-muted-foreground">Months Looking for Work</span>
-            <Input v-model.number="monthsLookingForWork" type="number" min="0" placeholder="e.g. 6" class="h-9 text-xs" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Conditional: Self-Employed Details -->
-      <div v-if="employmentStatus === 'Self-Employed' || (employmentStatus === 'Employed' && employmentType === 'Self-employed')" class="p-3.5 rounded-xl border bg-muted/15 space-y-2">
-        <span class="font-semibold text-foreground text-xs block">Self-Employment Classification</span>
-        <CapsInput v-model="selfEmployedType" placeholder="e.g. Sari-sari Store Vendor, Farmer, Freelance Programmer" class="h-9 text-xs" />
-      </div>
-
-      <!-- 4Ps Beneficiary Section -->
-      <div class="p-4 rounded-xl border space-y-3">
-        <label class="flex cursor-pointer items-center justify-between gap-3">
-          <span>
-            <span class="font-semibold text-foreground text-xs block">Pantawid Pamilyang Pilipino Program (4Ps)</span>
-            <span class="text-[11px] text-muted-foreground">Is the applicant an active 4Ps beneficiary?</span>
-          </span>
-          <input
-            type="checkbox"
-            v-model="is4psBeneficiary"
-            class="h-4 w-4 rounded accent-primary text-primary focus:ring-ring cursor-pointer"
+  <div v-show="currentStep === 2" class="*:border-t *:pt-8 *:pb-10">
+    <NsrpFieldGroup title="Employment" content-class="grid gap-x-3 gap-y-6 @2xl:gap-x-4 @2xl:gap-y-4 @md:grid-cols-2">
+      <NewEntryField v-slot="{ id }" label="Employment status" required>
+        <SearchSelect :id="id" v-model="employmentStatus" :options="NEW_ENTRY_EMPLOYMENT_STATUS_OPTIONS" class="w-full" />
+      </NewEntryField>
+      <NewEntryField v-if="employmentStatus === 'Employed'" v-slot="{ id }" label="Employment type" required>
+        <SearchSelect
+          :id="id"
+          :model-value="employmentType"
+          :options="NEW_ENTRY_EMPLOYMENT_TYPE_OPTIONS"
+          class="w-full"
+          @update:model-value="employmentType = $event as typeof employmentType"
+        />
+      </NewEntryField>
+      <template v-if="employmentStatus === 'Unemployed'">
+        <NewEntryField v-slot="{ id }" label="Reason for unemployment">
+          <SearchSelect
+            :id="id"
+            :model-value="unemployedReason"
+            :options="unemployedReasonOptions"
+            placeholder="Select reason"
+            search-placeholder="Search reason..."
+            class="w-full"
+            @update:model-value="unemployedReason = String($event)"
           />
-        </label>
-        <div v-if="is4psBeneficiary" class="pt-2 border-t space-y-1">
-          <span class="text-[11px] text-muted-foreground">Household ID No.</span>
-          <Input v-model="householdId4ps" placeholder="e.g. 4PS-CARAGA-ADS-12345" class="h-9 text-xs font-mono max-w-sm" />
-        </div>
+        </NewEntryField>
+        <NewEntryField v-slot="{ id }" label="Months looking for work">
+          <Input :id="id" v-model.number="monthsLookingForWork" type="number" min="0" placeholder="6" />
+        </NewEntryField>
+      </template>
+      <NewEntryField
+        v-if="employmentStatus === 'Self-Employed' || (employmentStatus === 'Employed' && employmentType === 'Self-employed')"
+        v-slot="{ id }"
+        label="Type of self-employment"
+      >
+        <CapsInput :id="id" v-model="selfEmployedType" placeholder="Sari-sari store, farmer, freelancer" />
+      </NewEntryField>
+    </NsrpFieldGroup>
+
+    <NsrpFieldGroup title="4Ps" content-class="space-y-4">
+      <label class="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium sm:min-h-9">
+        Active 4Ps beneficiary
+        <Switch v-model="is4psBeneficiary" />
+      </label>
+      <NewEntryField v-if="is4psBeneficiary" v-slot="{ id }" label="Household ID no.">
+        <Input :id="id" v-model="householdId4ps" />
+      </NewEntryField>
+    </NsrpFieldGroup>
+
+    <NsrpFieldGroup title="Disability" content-class="space-y-4">
+      <label class="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium sm:min-h-9">
+        Person with disability (PWD)
+        <Switch v-model="hasDisability" />
+      </label>
+      <template v-if="hasDisability">
+        <NewEntryChecklist :options="disabilityOptions" :selected="selectedDisabilities" @toggle="toggleDisability" />
+        <NewEntryField v-slot="{ id }" label="Other disability">
+          <CapsInput :id="id" v-model="disabilityOthers" />
+        </NewEntryField>
+      </template>
+    </NsrpFieldGroup>
+
+    <NsrpFieldGroup title="Overseas work" content-class="space-y-4">
+      <label class="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium sm:min-h-9">
+        Currently an OFW
+        <Switch v-model="isOfw" />
+      </label>
+      <NewEntryField v-if="isOfw" v-slot="{ id }" label="Country of deployment">
+        <CapsInput :id="id" v-model="ofwCountry" placeholder="Saudi Arabia" />
+      </NewEntryField>
+      <label class="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium sm:min-h-9">
+        Former OFW
+        <Switch v-model="isFormerOfw" />
+      </label>
+      <div v-if="isFormerOfw" class="grid gap-x-3 gap-y-6 @2xl:gap-x-4 @2xl:gap-y-4 @md:grid-cols-2">
+        <NewEntryField v-slot="{ id }" label="Previous country">
+          <CapsInput :id="id" v-model="formerOfwCountry" placeholder="Taiwan" />
+        </NewEntryField>
+        <NewEntryField v-slot="{ id, invalid }" label="Date of return" :error="fieldErrors.formerOfwReturnDate">
+          <Input :id="id" v-model="formerOfwReturnDate" type="date" :max="todayMax" class="block" :aria-invalid="invalid" />
+        </NewEntryField>
       </div>
-
-      <!-- Disability / PWD Section -->
-      <div class="p-4 rounded-xl border space-y-3">
-        <label class="flex cursor-pointer items-center justify-between gap-3">
-          <span>
-            <span class="font-semibold text-foreground text-xs block">Person with Disability (PWD)</span>
-            <span class="text-[11px] text-muted-foreground">Does the applicant possess any physical or visual impairment?</span>
-          </span>
-          <input
-            type="checkbox"
-            v-model="hasDisability"
-            class="h-4 w-4 rounded accent-primary text-primary focus:ring-ring cursor-pointer"
-          />
-        </label>
-        <div v-if="hasDisability" class="pt-2 border-t space-y-3">
-          <span class="text-[11px] text-muted-foreground block">Disability Types (Select all that apply)</span>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <label
-              v-for="d in disabilityOptions"
-              :key="d"
-              class="flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-colors hover:bg-muted/40"
-              :class="selectedDisabilities.includes(d) ? 'bg-primary/10 border-primary/40 font-medium' : ''"
-            >
-              <input
-                type="checkbox"
-                :checked="selectedDisabilities.includes(d)"
-                class="h-3.5 w-3.5 rounded accent-primary text-primary"
-                @change="toggleDisability(d)"
-              />
-              <span class="text-[11px]">{{ d }}</span>
-            </label>
-          </div>
-          <div class="space-y-1">
-            <span class="text-[11px] text-muted-foreground">Other Disability Specifications</span>
-            <CapsInput v-model="disabilityOthers" placeholder="Additional details or specific condition" class="h-8 text-xs" />
-          </div>
-        </div>
-      </div>
-
-      <!-- OFW History Section -->
-      <div class="p-4 rounded-xl border space-y-4">
-        <span class="font-semibold text-foreground text-xs block">Overseas Filipino Worker (OFW) Profile</span>
-
-        <!-- Current OFW -->
-        <div class="space-y-2">
-          <label class="flex cursor-pointer items-center justify-between gap-3">
-            <span class="text-muted-foreground">Currently an Active OFW?</span>
-            <input type="checkbox" v-model="isOfw" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
-          </label>
-          <div v-if="isOfw" class="pt-1">
-            <span class="text-[11px] text-muted-foreground">Country of Deployment</span>
-            <CapsInput v-model="ofwCountry" placeholder="e.g. United Arab Emirates, Saudi Arabia" class="h-8 text-xs max-w-sm mt-0.5" />
-          </div>
-        </div>
-
-        <!-- Former OFW -->
-        <div class="space-y-2 pt-2 border-t">
-          <label class="flex cursor-pointer items-center justify-between gap-3">
-            <span class="text-muted-foreground">Former / Returned OFW?</span>
-            <input type="checkbox" v-model="isFormerOfw" class="h-4 w-4 rounded accent-primary text-primary cursor-pointer" />
-          </label>
-          <div v-if="isFormerOfw" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div class="space-y-1">
-              <span class="text-[11px] text-muted-foreground">Previous Country</span>
-              <CapsInput v-model="formerOfwCountry" placeholder="e.g. Taiwan, Singapore" class="h-8 text-xs" />
-            </div>
-            <div class="space-y-1">
-              <span class="text-[11px] text-muted-foreground">Date of Return to Philippines</span>
-              <Input
-                v-model="formerOfwReturnDate"
-                type="date"
-                :max="todayMax"
-                class="h-8 text-xs"
-                :aria-invalid="!!fieldErrors.formerOfwReturnDate || undefined"
-              />
-              <p v-if="fieldErrors.formerOfwReturnDate" class="text-[11px] text-destructive">{{ fieldErrors.formerOfwReturnDate }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </CardContent>
-  </Card>
+    </NsrpFieldGroup>
+  </div>
 </template>

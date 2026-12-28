@@ -79,10 +79,6 @@ export function useLinkRegistration() {
     publicForm: { onSubmit: sendForm },
   })
 
-  // Phones show the open step and a progress bar instead of the full step list
-  const currentStepTitle = computed(() => page.steps.find((s) => s.step === page.currentStep.value)?.title ?? '')
-  const progressPercent = computed(() => Math.round((page.currentStep.value / page.steps.length) * 100))
-
   // A town's link: start the address on that town
   watch(
     [officeTown, page.psgcCities],
@@ -134,7 +130,5 @@ export function useLinkRegistration() {
     captchaToken,
     captchaResetKey,
     registerAnother,
-    currentStepTitle,
-    progressPercent,
   }
 }

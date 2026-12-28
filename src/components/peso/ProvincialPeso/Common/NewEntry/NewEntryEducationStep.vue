@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // ApplicantNewEntry.vue — step 3: educational background
+import NsrpFieldGroup from '@/components/applicant/Profile/Nsrp/NsrpFieldGroup.vue'
+import NewEntryField from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryField.vue'
+import NewEntryRecord from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryRecord.vue'
 import ReferencePicker from '@/components/ReferencePicker.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Switch } from '@/components/ui/switch'
 import CapsInput from '@/components/CapsInput.vue'
 import YearPickerField from '@/components/YearPickerField.vue'
-import { Plus, Trash2 } from '@lucide/vue'
 import { useApplicantNewEntryPageContext } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 
 const {
@@ -23,105 +25,60 @@ const {
 </script>
 
 <template>
-  <Card v-show="currentStep === 3" class="border shadow-xs">
-    <CardHeader class="pb-4 border-b bg-muted/20">
-      <div class="flex items-center justify-between">
-        <div>
-          <CardTitle class="text-base font-semibold flex items-center gap-2">
-            <span>Step 3: Educational Background</span>
-          </CardTitle>
-        </div>
-        <Button size="sm" variant="outline" class="h-8 text-xs gap-1.5 cursor-pointer" @click="addEducationRow">
-          <Plus class="h-3.5 w-3.5" />
-          <span>Add Record</span>
-        </Button>
-      </div>
-    </CardHeader>
-    <CardContent class="p-5 space-y-5 text-xs">
-      <!-- Currently in school checkbox -->
-      <div class="flex items-center gap-2 p-3 rounded-lg border bg-muted/10">
-        <input
-          type="checkbox"
-          v-model="currentlyInSchool"
-          id="inSchool"
-          class="h-4 w-4 rounded accent-primary text-primary cursor-pointer"
-        />
-        <label for="inSchool" class="font-medium text-foreground cursor-pointer">
-          Applicant is currently enrolled in school / pursuing a degree
-        </label>
-      </div>
-
-      <!-- Dynamic Education Rows -->
-      <div class="space-y-4">
-        <div
-          v-for="(edu, idx) in educationalBackground"
-          :key="idx"
-          class="p-4 rounded-xl border bg-card/60 space-y-3 relative group"
-        >
-          <div class="flex items-center justify-between border-b pb-2">
-            <span class="font-semibold text-primary text-xs">Record #{{ idx + 1 }}</span>
-            <Button
-              v-if="educationalBackground.length > 1"
-              variant="ghost"
-              size="sm"
-              class="h-7 w-7 p-0 text-muted-foreground hover:text-destructive cursor-pointer"
-              @click="removeEducationRow(idx)"
-            >
-              <Trash2 class="h-3.5 w-3.5" />
-            </Button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="space-y-1">
-              <span class="text-[11px] text-muted-foreground">Education Level</span>
-              <SearchSelect
-                v-model="edu.level"
-                :options="educationLevelOptions"
-                placeholder="Select level"
-                search-placeholder="Search level..."
-                size="sm"
-                class="w-full h-8 text-xs"
-              />
-            </div>
-            <div class="space-y-1 sm:col-span-2">
-              <span class="text-[11px] text-muted-foreground">School / University Name</span>
-              <CapsInput v-model="edu.school" placeholder="e.g. Agusan del Sur State College of Agriculture and Technology (ASSCAT)" class="h-8 text-xs" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div class="space-y-1 sm:col-span-2">
-              <span class="text-[11px] text-muted-foreground">Course / Degree / Track</span>
-              <ReferencePicker
-                caps
-                v-if="getCourseOptions(edu.level)"
-                :key="`course-${formResetCount}-${idx}-${edu.level}`"
-                v-model="edu.course"
-                :options="getCourseOptions(edu.level) ?? []"
-                :loading="isLoadingReferenceLists"
-                placeholder="Select course / strand"
-                search-placeholder="Search name or abbreviation (e.g. BSIT)..."
-                specify-placeholder="Specify course / degree / track"
-                class="h-8 text-xs"
-              />
-              <CapsInput v-else v-model="edu.course" placeholder="Not applicable for this level" class="h-8 text-xs" />
-            </div>
-            <div class="space-y-1">
-              <span class="text-[11px] text-muted-foreground">Year Graduated</span>
-              <YearPickerField v-model="edu.year_graduated" class="h-8 text-xs" />
-            </div>
-            <div class="space-y-1">
-              <span class="text-[11px] text-muted-foreground">Awards / Honors</span>
-              <CapsInput v-model="edu.awards" placeholder="e.g. Cum Laude" class="h-8 text-xs" />
-            </div>
-          </div>
-
-          <div class="space-y-1">
-            <span class="text-[11px] text-muted-foreground">Undergraduate Level Reached (if non-graduate)</span>
-            <CapsInput v-model="edu.undergraduate_level_reached" placeholder="e.g. 3rd Year Completed" class="h-8 text-xs" />
-          </div>
-        </div>
-      </div>
-    </CardContent>
-  </Card>
+  <div v-show="currentStep === 3" class="*:border-t *:pt-8 *:pb-10">
+    <NsrpFieldGroup title="Schools" content-class="space-y-4">
+      <template #action>
+        <Button type="button" variant="outline" size="sm" class="max-sm:h-10" @click="addEducationRow">Add school</Button>
+      </template>
+      <label class="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium sm:min-h-9">
+        Currently in school
+        <Switch v-model="currentlyInSchool" />
+      </label>
+      <NewEntryRecord
+        v-for="(edu, idx) in educationalBackground"
+        :key="idx"
+        :title="`School ${idx + 1}`"
+        :removable="educationalBackground.length > 1"
+        @remove="removeEducationRow(idx)"
+      >
+        <NewEntryField v-slot="{ id }" label="Level">
+          <SearchSelect
+            :id="id"
+            v-model="edu.level"
+            :options="educationLevelOptions"
+            placeholder="Select level"
+            search-placeholder="Search level..."
+            class="w-full"
+          />
+        </NewEntryField>
+        <NewEntryField v-slot="{ id }" label="School">
+          <CapsInput :id="id" v-model="edu.school" placeholder="ASSCAT" />
+        </NewEntryField>
+        <NewEntryField v-slot="{ id }" label="Course / Strand" class="@md:col-span-2">
+          <ReferencePicker
+            v-if="getCourseOptions(edu.level)"
+            :id="id"
+            caps
+            :key="`course-${formResetCount}-${idx}-${edu.level}`"
+            v-model="edu.course"
+            :options="getCourseOptions(edu.level) ?? []"
+            :loading="isLoadingReferenceLists"
+            placeholder="Select course / strand"
+            search-placeholder="Search name or abbreviation (e.g. BSIT)..."
+            specify-placeholder="Specify course / degree / track"
+          />
+          <CapsInput v-else :id="id" v-model="edu.course" placeholder="Not applicable for this level" />
+        </NewEntryField>
+        <NewEntryField v-slot="{ id }" label="Year graduated">
+          <YearPickerField :id="id" v-model="edu.year_graduated" class="max-sm:h-11 max-sm:text-base" />
+        </NewEntryField>
+        <NewEntryField v-slot="{ id }" label="Awards / Honors">
+          <CapsInput :id="id" v-model="edu.awards" placeholder="Cum Laude" />
+        </NewEntryField>
+        <NewEntryField v-slot="{ id }" label="Level reached, if not graduated" class="@md:col-span-2">
+          <CapsInput :id="id" v-model="edu.undergraduate_level_reached" placeholder="3rd Year" />
+        </NewEntryField>
+      </NewEntryRecord>
+    </NsrpFieldGroup>
+  </div>
 </template>

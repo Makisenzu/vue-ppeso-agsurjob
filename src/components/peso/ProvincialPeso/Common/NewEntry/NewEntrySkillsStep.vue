@@ -1,13 +1,17 @@
 <script setup lang="ts">
 // ApplicantNewEntry.vue — step 5: eligibilities, skills and languages
+import NsrpFieldGroup from '@/components/applicant/Profile/Nsrp/NsrpFieldGroup.vue'
+import NewEntryField from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryField.vue'
+import NewEntryRecord from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryRecord.vue'
+import NewEntryChecklist from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryChecklist.vue'
 import ReferenceAddPicker from '@/components/ReferenceAddPicker.vue'
 import ReferencePicker from '@/components/ReferencePicker.vue'
 import SkillTextPicker from '@/components/SkillTextPicker.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { FileCheck, Languages, Plus, Trash2 } from '@lucide/vue'
+import { Trash2 } from '@lucide/vue'
 import { isNsrpListFull } from '@/helpers/common/nsrpLimits'
 import { useJobPreferenceLists } from '@/composables/common/useJobPreferenceLists'
 import { LANGUAGE_ABILITIES } from '@/helpers/applicant/applicantCompletionHelper'
@@ -36,171 +40,109 @@ const { languageOptions, isLoadingLanguages } = useJobPreferenceLists()
 </script>
 
 <template>
-  <Card v-show="currentStep === 5" class="border shadow-xs">
-    <CardHeader class="pb-4 border-b bg-muted/20">
-      <CardTitle class="text-base font-semibold flex items-center gap-2">
-        <span>Step 5: Eligibilities, Skills & Language Proficiencies</span>
-      </CardTitle>
-    </CardHeader>
-    <CardContent class="p-5 space-y-6 text-xs">
-      <!-- Eligibilities Section -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between gap-3">
-          <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
-            <FileCheck class="h-3.5 w-3.5 text-primary" />
-            Civil Service & Professional Board Eligibilities (max 2)
-          </span>
-          <Button size="sm" variant="outline" class="h-7 text-xs gap-1 cursor-pointer" :disabled="isNsrpListFull('eligibilities', eligibilities.length)" @click="addEligibilityRow">
-            <Plus class="h-3 w-3" />
-            <span>Add Eligibility</span>
-          </Button>
-        </div>
-
-        <div v-if="eligibilities.length === 0" class="text-center py-4 text-muted-foreground italic border rounded-lg">
-          No formal civil service or board eligibilities recorded.
-        </div>
-
-        <div v-else class="space-y-3">
-          <div
-            v-for="(el, idx) in eligibilities"
-            :key="idx"
-            class="p-3.5 rounded-xl border bg-card/60 space-y-2.5"
-          >
-            <div class="flex items-center justify-between border-b pb-1.5">
-              <span class="font-semibold text-primary text-xs">Eligibility #{{ idx + 1 }}</span>
-              <Button
-                variant="ghost"
-                size="sm"
-                class="h-6 w-6 p-0 text-muted-foreground hover:text-destructive cursor-pointer"
-                @click="removeEligibilityRow(idx)"
-              >
-                <Trash2 class="h-3 w-3" />
-              </Button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="space-y-1">
-                <span class="text-[11px] text-muted-foreground">Title / Exam Name</span>
-                <ReferencePicker
-                  caps
-                  :key="`eligibility-${formResetCount}-${idx}`"
-                  v-model="el.eligibility_title"
-                  :options="eligibilityTitleOptions"
-                  :loading="isLoadingReferenceLists"
-                  placeholder="Select eligibility / license"
-                  search-placeholder="Search name or abbreviation (e.g. CSE-PRO, LPT)..."
-                  specify-placeholder="Specify eligibility / license"
-                  class="h-8 text-xs"
-                />
-              </div>
-              <div class="space-y-1">
-                <span class="text-[11px] text-muted-foreground">Date of Examination</span>
-                <Input
-                  v-model="el.date_of_examination"
-                  type="date"
-                  :max="todayMax"
-                  class="h-8 text-xs"
-                  :aria-invalid="!!fieldErrors[`eligibilityDate-${idx}`] || undefined"
-                />
-                <p v-if="fieldErrors[`eligibilityDate-${idx}`]" class="text-[11px] text-destructive">
-                  {{ fieldErrors[`eligibilityDate-${idx}`] }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Other Skills Acquired Without Certificate (NSRP Section VIII) -->
-      <div class="space-y-2.5 pt-4 border-t">
-        <span class="font-semibold text-foreground text-xs block">Other Skills Acquired Without Certificate</span>
-        <span class="text-[11px] text-muted-foreground block -mt-1">Select all applicable skills from the NSRP standard list below.</span>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <label
-            v-for="skill in skillOptions"
-            :key="skill"
-            class="flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-colors hover:bg-muted/40"
-            :class="otherSkills.includes(skill) ? 'bg-primary/10 border-primary/40 font-medium' : ''"
-          >
-            <input
-              type="checkbox"
-              :checked="otherSkills.includes(skill)"
-              class="h-3.5 w-3.5 rounded accent-primary text-primary"
-              @change="toggleSkillOption(skill)"
-            />
-            <span class="text-[11px]">{{ skill }}</span>
-          </label>
-        </div>
-
-        <div class="pt-2 space-y-1">
-          <span class="text-[11px] text-muted-foreground">Others (Specify)</span>
-          <SkillTextPicker v-model="otherSkillsSpecified" size="sm" />
-        </div>
-      </div>
-
-      <!-- Language Proficiencies Table -->
-      <div class="space-y-3 pt-4 border-t">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <span class="font-semibold text-foreground text-xs flex items-center gap-1.5">
-            <Languages class="h-3.5 w-3.5 text-primary" />
-            Language & Dialect Proficiencies
-          </span>
-          <ReferenceAddPicker
-            class="w-full sm:w-60"
-            size="sm"
-            :options="languageOptions"
-            :taken="languageProficiencies.map((lang) => lang.language ?? '')"
-            :loading="isLoadingLanguages"
-            placeholder="Add language / dialect"
-            search-placeholder="Search language..."
-            specify-placeholder="Specify language / dialect"
-            @add="addLanguage"
+  <div v-show="currentStep === 5" class="*:border-t *:pt-8 *:pb-10">
+    <NsrpFieldGroup title="Eligibility / License (max 2)" content-class="space-y-3">
+      <template #action>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          class="max-sm:h-10"
+          :disabled="isNsrpListFull('eligibilities', eligibilities.length)"
+          @click="addEligibilityRow"
+        >
+          Add eligibility
+        </Button>
+      </template>
+      <p v-if="eligibilities.length === 0" class="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
+        No eligibility added.
+      </p>
+      <NewEntryRecord
+        v-for="(el, idx) in eligibilities"
+        :key="idx"
+        :title="`Eligibility ${idx + 1}`"
+        @remove="removeEligibilityRow(idx)"
+      >
+        <NewEntryField v-slot="{ id }" label="Eligibility / License">
+          <ReferencePicker
+            :id="id"
+            caps
+            :key="`eligibility-${formResetCount}-${idx}`"
+            v-model="el.eligibility_title"
+            :options="eligibilityTitleOptions"
+            :loading="isLoadingReferenceLists"
+            placeholder="Select eligibility / license"
+            search-placeholder="Search name or abbreviation (e.g. CSE-PRO, LPT)..."
+            specify-placeholder="Specify eligibility / license"
           />
-        </div>
+        </NewEntryField>
+        <NewEntryField v-slot="{ id, invalid }" label="Date of examination" :error="fieldErrors[`eligibilityDate-${idx}`]">
+          <Input :id="id" v-model="el.date_of_examination" type="date" :max="todayMax" class="block" :aria-invalid="invalid" />
+        </NewEntryField>
+      </NewEntryRecord>
+    </NsrpFieldGroup>
 
-        <div class="overflow-x-auto border rounded-xl">
-          <!-- Phones: each language is a block, as in the applicant's own form (NsrpExperienceFields.vue) -->
-          <Table class="max-sm:block">
-            <TableHeader class="bg-muted/40 max-sm:hidden">
-              <TableRow>
-                <TableHead class="text-[11px] font-semibold h-8 py-1 text-left">Language / Dialect</TableHead>
-                <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-20">Read</TableHead>
-                <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-20">Write</TableHead>
-                <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-20">Speak</TableHead>
-                <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-20">Understand</TableHead>
-                <TableHead class="text-[11px] font-semibold h-8 py-1 text-center w-14">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody class="max-sm:block">
-              <TableRow v-for="(lang, idx) in languageProficiencies" :key="idx" class="max-sm:grid max-sm:grid-cols-4 max-sm:items-center max-sm:py-1">
-                <TableCell class="py-2 text-left font-medium max-sm:order-1 max-sm:col-span-3 max-sm:whitespace-normal max-sm:px-3">{{ lang.language }}</TableCell>
-                <TableCell v-for="ability in LANGUAGE_ABILITIES" :key="ability" class="py-2 text-center max-sm:order-3 max-sm:p-0">
-                  <label class="max-sm:flex max-sm:min-h-14 max-sm:cursor-pointer max-sm:flex-col max-sm:items-center max-sm:justify-center max-sm:gap-1.5 sm:contents">
-                    <input
-                      type="checkbox"
-                      v-model="lang[ability]"
-                      :aria-label="`${lang.language}: ${ability}`"
-                      class="h-4 w-4 rounded accent-primary text-primary cursor-pointer"
-                    />
-                    <span class="text-xs capitalize text-muted-foreground sm:hidden">{{ ability }}</span>
-                  </label>
-                </TableCell>
-                <TableCell class="py-2 text-center max-sm:order-2 max-sm:py-0 max-sm:pr-1 max-sm:text-right">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    class="h-6 w-6 p-0 text-muted-foreground hover:text-destructive cursor-pointer"
-                    @click="removeLanguage(idx)"
-                  >
-                    <Trash2 class="h-3 w-3" />
-                  </Button>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
+    <NsrpFieldGroup title="Other skills without certificate" content-class="space-y-4">
+      <NewEntryChecklist :options="skillOptions" :selected="otherSkills" @toggle="toggleSkillOption" />
+      <NewEntryField v-slot="{ id }" label="Others">
+        <SkillTextPicker :id="id" v-model="otherSkillsSpecified" />
+      </NewEntryField>
+    </NsrpFieldGroup>
+
+    <NsrpFieldGroup title="Languages / Dialects" content-class="@container space-y-3">
+      <ReferenceAddPicker
+        class="@md:max-w-xs"
+        :options="languageOptions"
+        :taken="languageProficiencies.map((lang) => lang.language ?? '')"
+        :loading="isLoadingLanguages"
+        placeholder="Add language / dialect"
+        search-placeholder="Search language..."
+        specify-placeholder="Specify language / dialect"
+        @add="addLanguage"
+      />
+      <div class="overflow-x-auto rounded-lg border">
+        <!-- Narrow: each language is a block, as in the applicant's own form (NsrpExperienceFields.vue) -->
+        <Table class="@max-lg:block">
+          <TableHeader class="bg-muted/40 @max-lg:hidden">
+            <TableRow>
+              <TableHead class="text-left text-xs font-semibold">Language / Dialect</TableHead>
+              <TableHead v-for="ability in LANGUAGE_ABILITIES" :key="ability" class="w-20 text-xs font-semibold capitalize">
+                {{ ability }}
+              </TableHead>
+              <TableHead class="w-12"><span class="sr-only">Remove</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody class="@max-lg:block">
+            <TableRow
+              v-for="(lang, idx) in languageProficiencies"
+              :key="idx"
+              class="@max-lg:grid @max-lg:grid-cols-4 @max-lg:items-center @max-lg:py-1"
+            >
+              <TableCell class="text-left font-medium @max-lg:order-1 @max-lg:col-span-3 @max-lg:px-3">{{ lang.language }}</TableCell>
+              <TableCell v-for="ability in LANGUAGE_ABILITIES" :key="ability" class="p-0 @max-lg:order-3">
+                <label
+                  class="mx-auto flex size-9 cursor-pointer items-center justify-center @max-lg:h-auto @max-lg:min-h-14 @max-lg:w-full @max-lg:flex-col @max-lg:gap-1.5"
+                >
+                  <Checkbox v-model="lang[ability]" :aria-label="`${lang.language}: ${ability}`" />
+                  <span class="text-xs text-muted-foreground capitalize @lg:hidden">{{ ability }}</span>
+                </label>
+              </TableCell>
+              <TableCell class="p-0 text-center @max-lg:order-2 @max-lg:pr-1 @max-lg:text-right">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  class="size-9 text-muted-foreground hover:text-destructive max-sm:size-11"
+                  :aria-label="`Remove ${lang.language}`"
+                  @click="removeLanguage(idx)"
+                >
+                  <Trash2 class="size-4 shrink-0" />
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
       </div>
-    </CardContent>
-  </Card>
+    </NsrpFieldGroup>
+  </div>
 </template>

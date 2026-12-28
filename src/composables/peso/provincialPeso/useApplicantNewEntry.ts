@@ -162,42 +162,38 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     {
       step: 1,
       title: 'Personal Info',
-      description: 'Name, DOB, Civil Status & Address',
       icon: User,
     },
     {
       step: 2,
       title: 'DOLE Status',
-      description: 'Employment, 4Ps, PWD & OFW',
       icon: Briefcase,
     },
     {
       step: 3,
       title: 'Education',
-      description: 'School, Degree & Attainment',
       icon: GraduationCap,
     },
     {
       step: 4,
       title: 'Work & Training',
-      description: 'Experience & Technical Certs',
       icon: Wrench,
     },
     {
       step: 5,
       title: 'Skills & Languages',
-      description: 'Eligibilities, Skills & Dialects',
       icon: Sparkles,
     },
     {
       step: 6,
       title: 'Preferences & Review',
-      description: isPublicForm ? 'Job Targets & Submit' : 'Job Targets, Assessment & Submit',
       icon: Compass,
     },
   ]
 
   const currentStep = ref(1)
+  const currentStepTitle = computed(() => steps[currentStep.value - 1]?.title ?? '')
+  const isLastStep = computed(() => currentStep.value === steps.length)
 
   // ─── PSGC Cascading Address ───
   const {
@@ -509,7 +505,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const assessmentDate = ref(todayIso())
 
   // ─── Field errors ───
-  // The registration link form shows every problem on its field, in red; the office form keeps its pop-up
+  // Every problem shows on its field, in red
   const fieldErrors = ref<Record<string, string>>({})
 
   const clearFieldError = (key: string) => {
@@ -529,14 +525,9 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
 
   /** True when there is nothing to report */
   const reportErrors = (errors: Record<string, string>): boolean => {
-    const keys = Object.keys(errors)
-    if (keys.length === 0) return true
-    if (isPublicForm) {
-      fieldErrors.value = { ...fieldErrors.value, ...errors }
-      focusFirstFieldError()
-    } else {
-      toastAlert.error('Validation Error', errors[keys[0]!]!)
-    }
+    if (Object.keys(errors).length === 0) return true
+    fieldErrors.value = { ...fieldErrors.value, ...errors }
+    focusFirstFieldError()
     return false
   }
 
@@ -549,6 +540,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     [selectedBarangay, 'barangay'],
     [primaryContactNumber, 'primaryContactNumber'],
     [formerOfwReturnDate, 'formerOfwReturnDate'],
+    [assessmentDate, 'assessmentDate'],
   ]
   for (const [source, key] of clearedOnChange) watch(source, () => clearFieldError(key))
   watch(
@@ -853,7 +845,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const handleSubmit = async () => {
     const dateError = futureDateError()
     if (dateError) {
-      if (isPublicForm) currentStep.value = dateError.step
+      currentStep.value = dateError.step
       reportErrors({ [dateError.key]: dateError.message })
       return null
     }
@@ -967,6 +959,8 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     handleCancel,
     steps,
     currentStep,
+    currentStepTitle,
+    isLastStep,
     nextStep,
     prevStep,
     goToStep,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, CheckCircle2, Link2Off, Loader2, Phone, Send, UserPlus } from '@lucide/vue'
+import { CheckCircle2, Link2Off, Loader2, Phone, UserPlus } from '@lucide/vue'
 import CaptchaWidget from '@/components/CaptchaWidget.vue'
 import NewEntryStepper from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryStepper.vue'
 import NewEntryPersonalStep from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryPersonalStep.vue'
@@ -13,6 +13,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
+import { FORM_PAGE_CLASS } from '@/helpers/common/formLayoutHelper'
 import { provideApplicantNewEntryPage } from '@/composables/peso/provincialPeso/applicantNewEntryPageContext'
 import { useLinkRegistration } from '@/composables/landing/useLinkRegistration'
 
@@ -31,13 +32,11 @@ const {
   captchaToken,
   captchaResetKey,
   registerAnother,
-  currentStepTitle,
-  progressPercent,
 } = useLinkRegistration()
 // The step components read and edit the same form
 provideApplicantNewEntryPage(page)
 
-const { steps, currentStep, nextStep, prevStep, handleSubmit, isFormSubmitting } = page
+const { currentStep, currentStepTitle, isLastStep, nextStep, prevStep, handleSubmit, isFormSubmitting } = page
 </script>
 
 <template>
@@ -128,139 +127,62 @@ const { steps, currentStep, nextStep, prevStep, handleSubmit, isFormSubmitting }
         </Button>
       </section>
 
-      <div v-else class="flex flex-col gap-4 sm:gap-6">
-        <header>
-          <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Jobseeker Registration</h1>
+      <!-- Standard form page (DESIGN.md 12.1), same steps as the office's Register New Jobseeker -->
+      <div v-else :class="FORM_PAGE_CLASS">
+        <NewEntryStepper />
+
+        <header class="mt-4 mb-8 space-y-1 sm:mt-10">
+          <h1 class="text-xs font-medium text-muted-foreground sm:text-sm">Jobseeker Registration</h1>
+          <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ currentStepTitle }}</h2>
         </header>
 
-        <!-- Phones and tablets: the open step and progress, instead of the full step list -->
-        <div class="flex flex-col gap-2 lg:hidden">
-          <div class="flex items-baseline justify-between gap-3">
-            <span class="text-sm font-semibold">{{ currentStepTitle }}</span>
-            <span class="shrink-0 text-xs text-muted-foreground tabular-nums">Step {{ currentStep }} of {{ steps.length }}</span>
-          </div>
-          <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-            <div class="h-full rounded-full bg-primary transition-all duration-300" :style="{ width: `${progressPercent}%` }" />
+        <NewEntryPersonalStep />
+        <NewEntryEmploymentStep />
+        <NewEntryEducationStep />
+        <NewEntryWorkStep />
+        <NewEntrySkillsStep />
+        <NewEntryPreferencesStep />
+
+        <!-- Consent, security check and the hidden field, before sending -->
+        <div v-show="isLastStep" class="flex flex-col gap-4 border-t pt-8 pb-10 text-sm">
+          <label class="flex cursor-pointer items-start gap-3">
+            <Checkbox v-model="consent" class="mt-0.5" />
+            <span>
+              I agree that the PESO may collect and use the information above to register me as a jobseeker,
+              as described in the
+              <RouterLink :to="{ name: 'privacy-notice' }" class="font-medium text-primary underline underline-offset-4">
+                Privacy Notice</RouterLink>.
+            </span>
+          </label>
+          <CaptchaWidget :key="captchaResetKey" v-model="captchaToken" />
+          <p v-if="sendError" role="alert" class="text-sm text-destructive">{{ sendError }}</p>
+          <p v-else-if="!isCaptchaEnabled" class="text-xs text-destructive">
+            Online registration is not set up yet. Please register at the PESO office.
+          </p>
+          <!-- Not for people: left empty by anyone who fills in the form on screen -->
+          <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+            <label for="reg-website">Website</label>
+            <input id="reg-website" v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" />
           </div>
         </div>
 
-        <div class="link-registration-form grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <div class="hidden lg:contents">
-            <NewEntryStepper />
-          </div>
-
-          <div class="space-y-6 lg:col-span-8 xl:col-span-9">
-            <NewEntryPersonalStep />
-            <NewEntryEmploymentStep />
-            <NewEntryEducationStep />
-            <NewEntryWorkStep />
-            <NewEntrySkillsStep />
-            <NewEntryPreferencesStep />
-
-            <!-- Consent, security check and the hidden field, before sending -->
-            <Card v-show="currentStep === steps.length" class="border shadow-xs">
-              <CardContent class="flex flex-col gap-4 text-sm">
-                <label class="flex cursor-pointer items-start gap-3">
-                  <Checkbox v-model="consent" class="mt-0.5" />
-                  <span>
-                    I agree that the PESO may collect and use the information above to register me as a jobseeker,
-                    as described in the
-                    <RouterLink :to="{ name: 'privacy-notice' }" class="font-medium text-primary underline underline-offset-4">
-                      Privacy Notice</RouterLink>.
-                  </span>
-                </label>
-                <CaptchaWidget :key="captchaResetKey" v-model="captchaToken" />
-                <p v-if="sendError" role="alert" class="text-sm text-destructive">{{ sendError }}</p>
-                <p v-else-if="!isCaptchaEnabled" class="text-xs text-destructive">
-                  Online registration is not set up yet. Please register at the PESO office.
-                </p>
-                <!-- Not for people: left empty by anyone who fills in the form on screen -->
-                <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
-                  <label for="reg-website">Website</label>
-                  <input id="reg-website" v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <!-- Phones: stays at the bottom of the screen while scrolling a step -->
-            <div
-              class="sticky bottom-0 z-30 -mx-4 flex items-center justify-between gap-3 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:pt-2 sm:backdrop-blur-none"
-            >
-              <Button
-                variant="outline"
-                class="h-11 cursor-pointer gap-1.5 text-sm sm:h-9 sm:text-xs"
-                :disabled="currentStep === 1"
-                @click="prevStep"
-              >
-                <ArrowLeft class="size-4 sm:size-3.5" />
-                <span class="sm:hidden">Back</span>
-                <span class="hidden sm:inline">Previous Step</span>
-              </Button>
-              <Button
-                v-if="currentStep < steps.length"
-                class="h-11 flex-1 cursor-pointer gap-1.5 text-sm font-semibold shadow-xs sm:h-9 sm:flex-none sm:text-xs"
-                @click="nextStep"
-              >
-                <span>Next Step</span>
-                <ArrowRight class="size-4 sm:size-3.5" />
-              </Button>
-              <Button
-                v-else
-                class="h-11 flex-1 cursor-pointer gap-1.5 text-sm font-semibold shadow-xs sm:h-9 sm:flex-none sm:text-xs"
-                :disabled="isFormSubmitting || !consent"
-                @click="handleSubmit"
-              >
-                <Loader2 v-if="isFormSubmitting" class="size-4 animate-spin" />
-                <Send v-else class="size-4" />
-                <span>Send Registration</span>
-              </Button>
-            </div>
-          </div>
+        <div
+          class="sticky bottom-0 z-20 -mx-4 flex gap-3 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]
+            sm:static sm:z-auto sm:mx-0 sm:px-0 sm:py-6"
+        >
+          <Button v-if="currentStep > 1" variant="outline" class="h-11 px-5 sm:h-9 sm:px-4" @click="prevStep">Back</Button>
+          <Button v-if="!isLastStep" class="ml-auto h-11 px-6 max-sm:flex-1 max-sm:text-base sm:h-9" @click="nextStep">Next</Button>
+          <Button
+            v-else
+            class="ml-auto h-11 px-6 max-sm:flex-1 max-sm:text-base sm:h-9"
+            :disabled="isFormSubmitting || !consent"
+            @click="handleSubmit"
+          >
+            <Loader2 v-if="isFormSubmitting" class="size-4 shrink-0 animate-spin" />
+            {{ isFormSubmitting ? 'Sending...' : 'Send Registration' }}
+          </Button>
         </div>
       </div>
     </main>
   </div>
 </template>
-
-<style scoped>
-/* Phones only, this page only (the office's Entry of Applicants form keeps its compact look):
-   16px text so iPhones don't zoom into a field on tap, and fields and buttons big enough to tap */
-@media (width < 40rem) {
-  .link-registration-form :deep(input:not([type='checkbox']):not([type='radio']):not([type='hidden'])),
-  .link-registration-form :deep(textarea),
-  .link-registration-form :deep(select) {
-    min-height: 2.75rem;
-    font-size: 16px;
-  }
-  .link-registration-form :deep([data-slot='select-trigger']),
-  .link-registration-form :deep([role='combobox']) {
-    min-height: 2.75rem;
-  }
-  .link-registration-form :deep(input[type='checkbox']) {
-    width: 1.25rem;
-    height: 1.25rem;
-    flex-shrink: 0;
-  }
-  .link-registration-form :deep(label:has(input[type='checkbox'])) {
-    min-height: 2.75rem;
-  }
-  .link-registration-form :deep(svg) {
-    flex-shrink: 0;
-  }
-  /* The dropdowns (pickers, year), as tall as the text fields */
-  .link-registration-form :deep(button:is(.w-full, .h-8, .h-9)) {
-    min-height: 2.75rem;
-    font-size: 0.875rem;
-  }
-  .link-registration-form :deep(button.h-7) {
-    min-height: 2.5rem;
-  }
-  .link-registration-form :deep(button.h-6.w-6) {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-  .link-registration-form :deep(.text-\[11px\]) {
-    font-size: 0.8125rem;
-  }
-}
-</style>

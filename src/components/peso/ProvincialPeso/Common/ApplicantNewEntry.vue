@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
   Loader2,
-  Save,
   AlertTriangle,
   Link2,
   UserPlus,
@@ -23,6 +19,7 @@ import NewEntryWorkStep from '@/components/peso/ProvincialPeso/Common/NewEntry/N
 import NewEntrySkillsStep from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntrySkillsStep.vue'
 import NewEntryPreferencesStep from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryPreferencesStep.vue'
 import SearchSelect from '@/components/SearchSelect.vue'
+import { FORM_PAGE_CLASS } from '@/helpers/common/formLayoutHelper'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
@@ -43,8 +40,9 @@ const {
   isFormSubmitting,
   handleCancel,
   handleSubmit,
-  steps,
   currentStep,
+  currentStepTitle,
+  isLastStep,
   nextStep,
   prevStep,
   duplicateMatch,
@@ -59,110 +57,40 @@ const {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6 pb-16">
-    <!-- ─── Header & Navigation ─── -->
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div class="space-y-1">
-        <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl mt-1">
-          Register New Jobseeker
-        </h1>
-      </div>
+  <!-- Standard form page (DESIGN.md 12.1), for the PPESO and MPESO -->
+  <div class="sm:py-6" :class="FORM_PAGE_CLASS">
+    <NewEntryStepper />
 
-      <!-- Action Buttons in Header -->
-      <div class="flex items-center gap-2 self-start sm:self-auto">
-        <Button
-          variant="outline"
-          size="sm"
-          class="h-9 text-xs cursor-pointer shadow-xs"
-          @click="handleCancel"
-        >
-          Cancel
-        </Button>
-        <Button
-          size="sm"
-          class="h-9 gap-1.5 text-xs font-semibold cursor-pointer shadow-xs"
-          :disabled="isFormSubmitting"
-          @click="handleSubmit"
-        >
-          <Loader2 v-if="isFormSubmitting" class="h-4 w-4 animate-spin" />
-          <Save v-else class="h-4 w-4" />
-          <span>Save & Register</span>
-        </Button>
-      </div>
-    </div>
+    <header class="mt-4 mb-8 space-y-1 sm:mt-10">
+      <h1 class="text-xs font-medium text-muted-foreground sm:text-sm">Register New Jobseeker</h1>
+      <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ currentStepTitle }}</h2>
+    </header>
 
-    <!-- ─── Two-Column Form Layout with Vertical Stepper ─── -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- ─── Left Column: Vertical Stepper Navigation (Sticky) ─── -->
-      <NewEntryStepper />
+    <NewEntryPersonalStep />
+    <NewEntryEmploymentStep />
+    <NewEntryEducationStep />
+    <NewEntryWorkStep />
+    <NewEntrySkillsStep />
+    <NewEntryPreferencesStep />
 
-      <!-- ─── Right Column: Active Form Step ─── -->
-      <div class="lg:col-span-8 xl:col-span-9 space-y-6">
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <!-- STEP 1: Personal Information & Residential Address             -->
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <NewEntryPersonalStep />
-
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <!-- STEP 2: DOLE Status & Beneficiary Classifications             -->
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <NewEntryEmploymentStep />
-
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <!-- STEP 3: Educational Background                                 -->
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <NewEntryEducationStep />
-
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <!-- STEP 4: Work Experience & Vocational Trainings                 -->
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <NewEntryWorkStep />
-
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <!-- STEP 5: Eligibilities, Skills & Languages                     -->
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <NewEntrySkillsStep />
-
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <!-- STEP 6: Job Preferences & Evaluation Assessment                -->
-        <!-- ════════════════════════════════════════════════════════════════ -->
-        <NewEntryPreferencesStep />
-
-        <!-- ─── Bottom Navigation Actions Bar ─── -->
-        <div class="flex items-center justify-between gap-3 pt-2">
-          <Button
-            variant="outline"
-            class="gap-1.5 text-xs h-9 cursor-pointer"
-            :disabled="currentStep === 1"
-            @click="prevStep"
-          >
-            <ArrowLeft class="h-3.5 w-3.5" />
-            <span>Previous Step</span>
-          </Button>
-
-          <div class="flex items-center gap-2">
-            <Button
-              v-if="currentStep < steps.length"
-              class="gap-1.5 text-xs h-9 font-semibold cursor-pointer shadow-xs"
-              @click="nextStep"
-            >
-              <span>Next Step</span>
-              <ArrowRight class="h-3.5 w-3.5" />
-            </Button>
-
-            <Button
-              v-else
-              class="gap-1.5 text-xs h-9 font-semibold cursor-pointer shadow-xs"
-              :disabled="isFormSubmitting"
-              @click="handleSubmit"
-            >
-              <Loader2 v-if="isFormSubmitting" class="h-4 w-4 animate-spin" />
-              <CheckCircle2 v-else class="h-4 w-4" />
-              <span>Complete & Submit Registration</span>
-            </Button>
-          </div>
-        </div>
-      </div>
+    <!-- ─── Actions (sticky on phones). Staff can save from any step once step 1 is complete ─── -->
+    <div
+      class="sticky bottom-0 z-20 -mx-4 flex gap-3 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]
+        sm:static sm:z-auto sm:mx-0 sm:px-0 sm:py-6"
+    >
+      <Button v-if="currentStep === 1" variant="outline" class="h-11 sm:h-9" @click="handleCancel">Cancel</Button>
+      <Button v-else variant="outline" class="h-11 sm:h-9" @click="prevStep">Back</Button>
+      <Button
+        :variant="isLastStep ? 'default' : 'outline'"
+        class="ml-auto h-11 sm:h-9"
+        :class="isLastStep && 'px-6 max-sm:flex-1 max-sm:text-base'"
+        :disabled="isFormSubmitting"
+        @click="handleSubmit"
+      >
+        <Loader2 v-if="isFormSubmitting" class="size-4 shrink-0 animate-spin" />
+        {{ isFormSubmitting ? 'Saving...' : 'Save & Register' }}
+      </Button>
+      <Button v-if="!isLastStep" class="h-11 px-6 max-sm:flex-1 max-sm:text-base sm:h-9" @click="nextStep">Next</Button>
     </div>
 
     <!-- ─── Existing Applicant Match Modal (shadcn Dialog) ─── -->
