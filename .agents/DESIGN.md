@@ -660,19 +660,20 @@ uses the layout of the sign-up page and Complete NSRP Profile. Copy from these, 
 
 - `src/components/SignupForm.vue`: a multi-step form with step bars only.
 - `src/components/applicant/Profile/ApplicantCompleteProfile.vue`: the same with a numbered stepper.
+- `src/components/peso/ProvincialPeso/Common/ApplicantNewEntry.vue`: a staff form beside a sidebar.
 - `src/components/applicant/Profile/Nsrp/NsrpFieldGroup.vue`: one section (heading beside its fields).
 
 From top to bottom:
 
 | Part | How |
 | ---- | --- |
-| **Page** | `mx-auto w-full max-w-4xl`, directly on the page background. **No `Card` around the form or its sections.** |
+| **Page** | `FORM_PAGE_CLASS` (`src/helpers/common/formLayoutHelper.ts`: `max-w-4xl`, a `@container`, 44px phone inputs), directly on the page background. **No `Card` around the form or its sections.** |
 | **Progress** (2+ steps only) | Phones: one bar per step (`grid auto-cols-fr grid-flow-col gap-2`, `border-t-3`, `border-primary` up to the current step), step names `sr-only`. From `sm`: the numbered `Stepper` with step names; a finished step can be clicked. A short form everyone knows, like sign-up, may keep the bars at every width. |
 | **Title** | `mt-4 mb-8 sm:mt-10`. The current step's name, `text-2xl font-bold tracking-tight sm:text-3xl`. The form's own name goes above it in `text-xs sm:text-sm text-muted-foreground` when the step name doesn't say it. A one-step form shows its own name as the title. |
-| **Section** | `grid gap-5 border-t pt-8 pb-10 md:grid-cols-[11rem_1fr] md:gap-10`: heading (`text-sm font-semibold`) on the left, fields on the right; stacked below `md`. A section's Add button sits under its heading. |
-| **Fields** | 1 column on phones (2 for short pairs like Middle name / Suffix), 2 to 3 from `sm`, `gap-x-3 sm:gap-x-4`, `gap-y-8` when errors sit in the gap, else `gap-y-6 sm:gap-y-4`. |
+| **Section** | `NsrpFieldGroup` under a `border-t pt-8 pb-10` line (`@2xl:grid-cols-[11rem_1fr] @2xl:gap-10`; the form's own width decides, since staff pages have a sidebar): heading (`text-sm font-semibold`) on the left, fields on the right; stacked when narrow. A section's Add button sits under its heading. |
+| **Fields** | 1 column on phones (2 for short pairs like Middle name / Suffix), 2 from `@md`, 3 from `@3xl` (container sizes), `gap-x-3 sm:gap-x-4`, `gap-y-8` when errors sit in the gap, else `gap-y-6 sm:gap-y-4`. |
 | **Repeated entries** (schools, jobs) | The only boxes in the form: `rounded-lg border p-4` each, with its number and a remove button. |
-| **Actions** | One row under a line: Back / Cancel on the left, the main button on the right (`ml-auto px-6`). Phones: `sticky bottom-0 bg-background border-t` with the safe-area padding, `h-11`, main button `flex-1`. No Back on the first step. |
+| **Actions** | One row under a line: Back / Cancel on the left, the main button on the right (`ml-auto px-6`). A staff form that can be saved early has an outline Save beside Next. Phones: `sticky bottom-0 bg-background border-t` with the safe-area padding, `h-11`, main button `flex-1`. No Back on the first step. |
 
 Rules:
 

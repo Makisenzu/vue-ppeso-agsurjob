@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FORM_PAGE_CLASS } from '@/helpers/common/formLayoutHelper'
 import { Check, Loader2 } from '@lucide/vue'
 import { useApplicantCompletion } from '@/composables/applicant/useApplicantCompletion'
 import { Button } from '@/components/ui/button'
@@ -38,10 +39,8 @@ const {
     split by lines, no card. Phones: 44px inputs, 16px select text (no iOS zoom) and a sticky action bar.
   -->
   <div
-    class="mx-auto w-full max-w-4xl sm:py-6 **:data-[slot=native-select-wrapper]:w-full!
-      max-sm:[&_input:not([type=checkbox])]:h-11 max-sm:[&_[data-slot=select-trigger]]:h-11! max-sm:[&_[data-slot=select-trigger]]:text-base
-      max-sm:[&_button[aria-haspopup=listbox]]:h-11! max-sm:[&_button[aria-haspopup=listbox]]:text-base
-      max-sm:[&_button[data-slot=form-control]:not([role=checkbox],[role=switch])]:h-11! max-sm:[&_button[data-slot=form-control]:not([role=checkbox],[role=switch])]:text-base"
+    class="sm:py-6 **:data-[slot=native-select-wrapper]:w-full!"
+    :class="FORM_PAGE_CLASS"
   >
     <!-- ─── Progress: a bar per step on phones, the numbered stepper from sm up ─── -->
     <ol class="grid auto-cols-fr grid-flow-col gap-2 pt-2 sm:hidden" aria-label="Steps">
