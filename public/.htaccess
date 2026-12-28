@@ -1,0 +1,11 @@
+# Hostinger (Apache / LiteSpeed): every page of the app is index.html, so opening or refreshing an inner page works.
+# Real files are served as they are; a missing one under /assets/ stays a 404 instead of returning the page.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  RewriteRule ^assets/ - [R=404,L]
+  RewriteRule ^ index.html [L]
+</IfModule>
