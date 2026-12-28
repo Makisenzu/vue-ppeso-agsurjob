@@ -26,7 +26,7 @@ import GoeyNav from '@/components/GoeyNav.vue'
 import NotificationBell from '@/components/NotificationBell.vue'
 import { useApplicantNavigation } from '@/composables/applicant/useApplicantNavigation'
 import agsurLogo from '@/assets/images/agsur-logo.webp'
-import agsurSeal from '@/assets/images/agsur.png'
+import agsurLogoDark from '@/assets/images/agsur-logo-dark.webp'
 
 const {
   navItems,
@@ -60,7 +60,7 @@ const {
       <!-- Brand -->
       <AppLink :to="{ name: 'home' }" class="flex shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <img :src="agsurLogo" alt="AGSURJOBS" class="h-9 w-auto object-contain dark:hidden" />
-        <img :src="agsurSeal" alt="AGSURJOBS" class="hidden size-9 object-contain dark:block" />
+        <img :src="agsurLogoDark" alt="AGSURJOBS" class="hidden h-9 w-auto object-contain dark:block" />
       </AppLink>
 
       <!-- Desktop navigation -->

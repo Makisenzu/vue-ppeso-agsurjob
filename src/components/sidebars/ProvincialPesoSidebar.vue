@@ -107,7 +107,7 @@ const {
   
         <div v-if="state === 'expanded'" class="w-full max-w-50 flex justify-start mr-auto p-2">
           <img src="/src/assets/images/agsur-logo.webp" alt="AGSURJOBS Logo" class="dark:hidden w-full h-auto object-contain">
-          <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="hidden dark:block size-8 object-contain">
+          <img src="/src/assets/images/agsur-logo-dark.webp" alt="AGSURJOBS Logo" class="hidden dark:block w-full h-auto object-contain">
         </div>
         <div v-else class="flex items-center justify-center size-8 mx-auto overflow-hidden">
           <img src="/src/assets/images/agsur.png" alt="AGSURJOBS Seal" class="size-full object-contain">

@@ -18,7 +18,7 @@ import GoeyNav from '@/components/GoeyNav.vue'
 import LandingLink from '@/components/landing/LandingLink.vue'
 import { useLandingNavigation } from '@/composables/landing/useLandingNavigation'
 import agsurLogo from '@/assets/images/agsur-logo.webp'
-import agsurSeal from '@/assets/images/agsur-small.webp'
+import agsurLogoDark from '@/assets/images/agsur-logo-dark.webp'
 
 const { navLinks, activeNavIndex, mobileOpen, isDark, isSignedIn, toggleTheme, closeMobileMenu } = useLandingNavigation()
 </script>
@@ -29,9 +29,8 @@ const { navLinks, activeNavIndex, mobileOpen, isDark, isSignedIn, toggleTheme, c
     <div class="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
       <!-- Brand -->
       <AppLink to="/" class="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <!-- The wordmark has a light background, so dark mode shows the seal instead (same as ApplicantHeader) -->
         <img :src="agsurLogo" alt="AGSURJOBS" class="h-9 w-auto shrink-0 object-contain dark:hidden" />
-        <img :src="agsurSeal" alt="AGSURJOBS" class="hidden size-9 shrink-0 object-contain dark:block" />
+        <img :src="agsurLogoDark" alt="AGSURJOBS" class="hidden h-9 w-auto shrink-0 object-contain dark:block" />
       </AppLink>
 
       <!-- Desktop navigation -->

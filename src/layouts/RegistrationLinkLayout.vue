@@ -5,7 +5,7 @@ import { useColorMode } from '@vueuse/core'
 import { Moon, Sun } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import agsurLogo from '@/assets/images/agsur-logo.webp'
-import agsurSeal from '@/assets/images/agsur.png'
+import agsurLogoDark from '@/assets/images/agsur-logo-dark.webp'
 
 // A registration link's own frame (migration 170): only the brand, no site navigation, so the form stays the focus
 const mode = useColorMode()
@@ -21,9 +21,8 @@ function toggleTheme() {
   <div class="flex min-h-dvh flex-col bg-background font-sans text-foreground">
     <header class="sticky top-0 z-40 w-full border-b border-border bg-background">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
-        <!-- The wordmark has a light background, so dark mode shows the seal instead (as on the landing header) -->
         <img :src="agsurLogo" alt="AGSURJOBS" class="h-8 w-auto shrink-0 object-contain sm:h-9 dark:hidden" />
-        <img :src="agsurSeal" alt="AGSURJOBS" class="hidden size-8 shrink-0 object-contain sm:size-9 dark:block" />
+        <img :src="agsurLogoDark" alt="AGSURJOBS" class="hidden h-8 w-auto shrink-0 object-contain sm:h-9 dark:block" />
         <Button
           variant="ghost"
           size="icon"
