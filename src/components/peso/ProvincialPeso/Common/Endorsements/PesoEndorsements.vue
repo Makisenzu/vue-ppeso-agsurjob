@@ -121,7 +121,7 @@ const {
 
         <!-- ─── Mobile: swipeable cards ─── -->
         <SwipeCardList
-          class="p-3 md:hidden"
+          class="p-3 xl:hidden"
           :items="rows"
           :item-key="(row) => row.id"
           :card="getCard"
@@ -138,7 +138,7 @@ const {
         </SwipeCardList>
 
         <!-- ─── Desktop: table ─── -->
-        <div class="hidden overflow-x-auto md:block">
+        <div class="hidden overflow-x-auto xl:block">
           <Table>
             <TableHeader class="bg-muted/40">
               <TableRow>

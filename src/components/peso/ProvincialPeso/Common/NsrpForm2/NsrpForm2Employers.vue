@@ -84,7 +84,7 @@ const {
     <template v-else>
       <!-- Mobile: cards (DESIGN.md 13.2) -->
       <SwipeCardList
-        class="md:hidden"
+        class="xl:hidden"
         :items="employers"
         :item-key="(row) => row.id"
         :card="getRowCard"
@@ -98,7 +98,7 @@ const {
       />
 
       <!-- Desktop: table -->
-      <div class="hidden overflow-x-auto rounded-md border md:block">
+      <div class="hidden overflow-x-auto rounded-md border xl:block">
         <Table>
           <TableHeader>
             <TableRow>

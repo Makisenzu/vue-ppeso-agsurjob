@@ -379,7 +379,7 @@ const {
 
         <!-- ─── Mobile: swipeable cards (DESIGN.md 13.2) ─── -->
         <SwipeCardList
-          class="border-t p-3 md:hidden"
+          class="border-t p-3 xl:hidden"
           :items="paginatedApplicants"
           :item-key="(applicant) => applicant.id"
           :card="getApplicantCard"
@@ -399,7 +399,7 @@ const {
         </SwipeCardList>
 
         <!-- ─── Desktop: table ─── -->
-        <div class="relative hidden overflow-x-auto border-t md:block">
+        <div class="relative hidden overflow-x-auto border-t xl:block">
           <Table>
             <TableHeader class="bg-muted/40">
               <TableRow>

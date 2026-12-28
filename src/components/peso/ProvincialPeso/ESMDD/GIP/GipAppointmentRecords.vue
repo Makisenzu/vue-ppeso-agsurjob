@@ -152,7 +152,7 @@ const { isDoleOnly } = useGipFunding()
 
         <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
         <SwipeCardList
-          class="m-4 md:hidden"
+          class="m-4 xl:hidden"
           :items="table.getRowModel().rows"
           :item-key="(row) => row.id"
           :card="(row) => getRecordCard(row.original)"
@@ -171,7 +171,7 @@ const { isDoleOnly } = useGipFunding()
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden overflow-x-auto border-b md:block">
+        <div class="hidden overflow-x-auto border-b xl:block">
           <Table>
             <TableHeader>
               <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">

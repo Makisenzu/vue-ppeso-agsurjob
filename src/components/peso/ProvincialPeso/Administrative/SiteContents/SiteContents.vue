@@ -18,7 +18,7 @@ const { rows: sectionRows, openSection, getSectionCard, getSectionSwipeActions }
     <!-- Overview: one row per section; Manage opens its editor page.
          Sections are fixed, so no selection or bulk delete (DESIGN.md 13.1 rule 8) -->
     <SwipeCardList
-      class="md:hidden"
+      class="xl:hidden"
       :items="sectionRows"
       :item-key="(row) => row.id"
       :card="getSectionCard"
@@ -27,7 +27,7 @@ const { rows: sectionRows, openSection, getSectionCard, getSectionSwipeActions }
       hint="Swipe left on a section to manage it."
     />
 
-    <div class="hidden overflow-x-auto rounded-md border md:block">
+    <div class="hidden overflow-x-auto rounded-md border xl:block">
       <Table>
         <TableHeader>
           <TableRow>

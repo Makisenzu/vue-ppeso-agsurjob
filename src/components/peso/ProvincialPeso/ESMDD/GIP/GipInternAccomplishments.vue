@@ -98,7 +98,7 @@ const {
       <!-- ═══ Table 1: terms ═══ -->
       <template v-else-if="!selectedTermId">
         <SwipeCardList
-          class="md:hidden"
+          class="xl:hidden"
           :items="termTable.getRowModel().rows"
           :item-key="(row) => row.id"
           :card="(row) => getTermCard(row.original)"
@@ -112,7 +112,7 @@ const {
           </template>
         </SwipeCardList>
 
-        <div class="hidden overflow-x-auto rounded-md border md:block">
+        <div class="hidden overflow-x-auto rounded-md border xl:block">
           <Table>
             <TableHeader>
               <TableRow v-for="headerGroup in termTable.getHeaderGroups()" :key="headerGroup.id">
@@ -182,7 +182,7 @@ const {
         </div>
 
         <SwipeCardList
-          class="md:hidden"
+          class="xl:hidden"
           :items="reportTable.getRowModel().rows"
           :item-key="(row) => row.id"
           :card="(row) => getReportCard(row.original)"
@@ -201,7 +201,7 @@ const {
           </template>
         </SwipeCardList>
 
-        <div class="hidden overflow-x-auto rounded-md border md:block">
+        <div class="hidden overflow-x-auto rounded-md border xl:block">
           <Table>
             <TableHeader>
               <TableRow v-for="headerGroup in reportTable.getHeaderGroups()" :key="headerGroup.id">

@@ -85,8 +85,7 @@ const {
         <Label for="wellness-remarks"
           >Remarks
           <span class="font-normal text-muted-foreground"
-            >(optional)</span
-          ></Label
+            >(optional)</span></Label
         >
         <Textarea
           id="wellness-remarks"
@@ -238,15 +237,14 @@ const {
           <li
             v-for="demonstrator in selectedDemonstrators"
             :key="demonstrator.id"
+            class="min-w-0 max-w-full"
           >
             <Badge variant="outline" class="gap-1 font-normal">
-              {{ demonstrator.name }}
+              <span class="truncate">{{ demonstrator.name }}</span>
               <span v-if="demonstrator.category" class="text-muted-foreground"
-                >· {{ demonstrator.category }}</span
-              >
+                >· {{ demonstrator.category }}</span>
               <span v-if="!demonstrator.isActive" class="text-muted-foreground"
-                >(inactive)</span
-              >
+                >(inactive)</span>
               <button
                 type="button"
                 class="cursor-pointer rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

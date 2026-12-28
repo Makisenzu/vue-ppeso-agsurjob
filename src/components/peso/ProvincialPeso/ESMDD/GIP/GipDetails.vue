@@ -402,7 +402,7 @@ const programTabs = [
 
         <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
         <SwipeCardList
-          class="p-3 md:hidden"
+          class="p-3 xl:hidden"
           :items="paginatedInterns"
           :item-key="(intern) => intern.id"
           :card="getInternCard"
@@ -444,8 +444,8 @@ const programTabs = [
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden overflow-x-auto md:block">
-          <Table>
+        <div class="hidden overflow-x-auto xl:block">
+          <Table class="max-2xl:[&_td]:px-1 max-2xl:[&_th]:px-1 max-2xl:[&_th_svg]:ml-1">
             <TableHeader>
               <TableRow class="bg-muted/40 hover:bg-muted/40">
                 <TableHead class="w-12 px-4 text-center">
@@ -460,7 +460,7 @@ const programTabs = [
                     </template>
                   </Checkbox>
                 </TableHead>
-                <TableHead class="min-w-50 text-left">Intern</TableHead>
+                <TableHead class="min-w-50 text-left max-2xl:min-w-36">Intern</TableHead>
                 <TableHead v-if="!isDoleOnly">Program</TableHead>
                 <TableHead>{{ isTownOffice ? 'Barangay' : 'Municipality & Barangay' }}</TableHead>
                 <TableHead>Assigned Office</TableHead>

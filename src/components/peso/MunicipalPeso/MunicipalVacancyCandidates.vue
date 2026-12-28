@@ -81,7 +81,7 @@ const {
 
       <!-- ─── Mobile: cards ─── -->
       <SwipeCardList
-        class="md:hidden"
+        class="xl:hidden"
         :items="rows"
         :item-key="(row) => row.applicant_id"
         :card="getCard"
@@ -98,7 +98,7 @@ const {
       </SwipeCardList>
 
       <!-- ─── Desktop: table ─── -->
-      <div class="hidden overflow-x-auto rounded-md border md:block">
+      <div class="hidden overflow-x-auto rounded-md border xl:block">
         <Table>
           <TableHeader class="bg-muted/40">
             <TableRow>

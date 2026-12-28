@@ -152,7 +152,7 @@ const { pesoRoute } = usePesoScope()
             variant="ghost"
             role="tab"
             :aria-selected="activeSection === tab.value"
-            :class="['h-8 cursor-pointer px-3', activeSection === tab.value && 'bg-background shadow-xs hover:bg-background']"
+            :class="['h-8 cursor-pointer px-2 sm:px-3', activeSection === tab.value && 'bg-background shadow-xs hover:bg-background']"
             @click="activeSection = tab.value"
           >
             {{ tab.label }}
@@ -213,7 +213,7 @@ const { pesoRoute } = usePesoScope()
 
           <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
           <SwipeCardList
-            class="md:hidden"
+            class="xl:hidden"
             :items="table.getRowModel().rows"
             :item-key="(row) => row.id"
             :card="(row) => getRowCard(row.original)"
@@ -226,7 +226,7 @@ const { pesoRoute } = usePesoScope()
           </SwipeCardList>
 
           <!-- Desktop: table -->
-          <div class="hidden overflow-x-auto rounded-md border md:block">
+          <div class="hidden overflow-x-auto rounded-md border xl:block">
             <Table>
               <TableHeader>
                 <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">

@@ -119,7 +119,7 @@ const {
 
       <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
       <SwipeCardList
-        class="m-4 md:hidden"
+        class="m-4 xl:hidden"
         :items="rows"
         :item-key="(person) => person.id"
         :card="getCard"
@@ -134,7 +134,7 @@ const {
       </SwipeCardList>
 
       <!-- Desktop: table -->
-      <div class="hidden overflow-x-auto md:block">
+      <div class="hidden overflow-x-auto xl:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -158,9 +158,9 @@ const {
             </template>
             <template v-else-if="rows.length">
               <TableRow v-for="person in rows" :key="person.id">
-                <TableCell class="text-left font-medium whitespace-nowrap">{{ name(person) }}</TableCell>
+                <TableCell class="text-left font-medium">{{ name(person) }}</TableCell>
                 <TableCell class="text-center">
-                  <span class="mx-auto block max-w-[180px] truncate" :title="person.position ?? undefined">{{ person.position || '—' }}</span>
+                  <span class="mx-auto block max-w-[180px] truncate max-2xl:max-w-24" :title="person.position ?? undefined">{{ person.position || '—' }}</span>
                 </TableCell>
                 <TableCell class="text-center">{{ availed(person) }}</TableCell>
                 <TableCell class="text-center tabular-nums">{{ age(person) }}</TableCell>
@@ -169,7 +169,7 @@ const {
                 <TableCell class="text-center">{{ person.ethnicity || '—' }}</TableCell>
                 <TableCell class="text-center whitespace-nowrap tabular-nums">{{ person.contact_number || '—' }}</TableCell>
                 <TableCell class="text-left">
-                  <span class="block max-w-[280px] truncate" :title="address(person)">{{ address(person) }}</span>
+                  <span class="block max-w-[280px] truncate max-2xl:max-w-28" :title="address(person)">{{ address(person) }}</span>
                 </TableCell>
                 <TableCell class="text-center">
                   <div class="flex items-center justify-center gap-1">

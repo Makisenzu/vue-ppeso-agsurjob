@@ -207,7 +207,7 @@ const { pesoRoute } = usePesoScope()
       <template v-else>
         <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
         <SwipeCardList
-          class="md:hidden"
+          class="xl:hidden"
           :items="table.getRowModel().rows"
           :item-key="(row) => row.id"
           :card="(row) => getRowCard(row.original)"
@@ -220,8 +220,8 @@ const { pesoRoute } = usePesoScope()
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden overflow-x-auto rounded-md border md:block">
-          <Table>
+        <div class="hidden overflow-x-auto rounded-md border xl:block">
+          <Table class="max-2xl:[&_td]:px-1 max-2xl:[&_th]:px-1 max-2xl:[&_th_svg]:ml-1">
             <TableHeader>
               <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
                 <TableHead v-for="header in headerGroup.headers" :key="header.id">

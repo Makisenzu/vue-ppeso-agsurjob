@@ -79,7 +79,7 @@ const { search, groups, noMatches, reportRoute, isGroupOpen, setGroupOpen, perio
           <CardContent class="p-0">
             <!-- ─── Mobile: cards ─── -->
             <SwipeCardList
-              class="p-3 md:hidden"
+              class="p-3 xl:hidden"
               :items="group.reports"
               :item-key="(report) => report.id"
               :card="getCard"
@@ -93,7 +93,7 @@ const { search, groups, noMatches, reportRoute, isGroupOpen, setGroupOpen, perio
             </SwipeCardList>
 
             <!-- ─── Desktop: table ─── -->
-            <div class="hidden overflow-x-auto md:block">
+            <div class="hidden overflow-x-auto xl:block">
               <Table>
                 <TableHeader class="bg-muted/40">
                   <TableRow>

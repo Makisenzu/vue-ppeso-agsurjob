@@ -73,7 +73,7 @@ export function useRecruitmentActivities() {
       accessorKey: 'agency_name',
       header: leftAligned(sortableHeader('Agency')),
       cell: ({ row }) =>
-        h('div', { class: 'text-left min-w-[200px] space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[200px] max-2xl:min-w-36 space-y-0.5' }, [
           h(
             'button',
             {
@@ -98,7 +98,7 @@ export function useRecruitmentActivities() {
       accessorKey: 'start_date',
       header: sortableHeader('Date of Conduct'),
       cell: ({ row }) =>
-        h('div', { class: 'whitespace-nowrap text-sm' }, formatJobFairSchedule(row.original.start_date, row.original.end_date)),
+        h('div', { class: 'text-sm' }, formatJobFairSchedule(row.original.start_date, row.original.end_date)),
     },
     {
       accessorKey: 'venue',

@@ -86,7 +86,7 @@ export function useSpesApplicants() {
       accessorFn: (row) => formatSpesFormName(row),
       header: leftAligned(sortableHeader('Applicant')),
       cell: ({ row }) =>
-        h('div', { class: 'text-left min-w-[180px] space-y-0.5' }, [
+        h('div', { class: 'text-left min-w-[180px] max-2xl:min-w-36 space-y-0.5' }, [
           h('div', { class: 'font-medium' }, formatSpesFormName(row.original)),
           row.original.email_address
             ? h('div', { class: 'text-xs text-muted-foreground' }, row.original.email_address)
@@ -111,7 +111,7 @@ export function useSpesApplicants() {
       accessorFn: (row) => getSpesEducationSummary(row),
       header: 'Education',
       enableSorting: false,
-      cell: ({ getValue }) => h('div', { class: 'mx-auto max-w-[240px] truncate text-sm' }, getValue() as string),
+      cell: ({ getValue }) => h('div', { class: 'mx-auto max-w-[240px] truncate text-sm max-2xl:max-w-44' }, getValue() as string),
     },
     {
       id: 'documents',

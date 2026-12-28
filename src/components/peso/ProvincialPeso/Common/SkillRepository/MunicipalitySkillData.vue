@@ -126,7 +126,7 @@ const {
       <CardContent class="p-0">
         <!-- Ranked bar chart: one bar per skill, most applicants first; a row click filters the lists below -->
         <div v-if="skillBarRows.length > 0" class="max-h-96 overflow-y-auto">
-          <Table>
+          <Table class="max-sm:table-fixed">
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
                 <TableHead class="pl-4 text-left">Skill</TableHead>
@@ -145,7 +145,7 @@ const {
                 @click="toggleSkillFilter(row.name)"
                 @keydown.enter.prevent="toggleSkillFilter(row.name)"
               >
-                <TableCell class="pl-4 text-left">
+                <TableCell class="pl-4 text-left max-sm:whitespace-normal">
                   <p :class="['text-sm', selectedSkill === row.name ? 'font-semibold' : 'font-medium']">{{ row.name }}</p>
                   <p class="text-xs text-muted-foreground sm:hidden">{{ row.sourceLabel }}</p>
                 </TableCell>
@@ -248,7 +248,7 @@ const {
         </CardHeader>
         <!-- Mobile: cards (DESIGN.md 13.2); barangays have no row actions -->
         <SwipeCardList
-          class="p-3 md:hidden"
+          class="p-3 xl:hidden"
           :items="filteredBarangays"
           :item-key="(row) => row.name"
           :card="getBarangayCard"
@@ -260,8 +260,8 @@ const {
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden min-h-0 flex-1 overflow-auto max-h-115 md:block">
-          <Table>
+        <div class="hidden min-h-0 flex-1 overflow-auto max-h-115 xl:block">
+          <Table class="max-2xl:[&_td]:px-1 max-2xl:[&_th]:px-1 max-2xl:[&_th]:text-xs">
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
                 <TableHead class="text-left">Barangay</TableHead>
@@ -334,7 +334,7 @@ const {
         </CardHeader>
         <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
         <SwipeCardList
-          class="p-3 md:hidden"
+          class="p-3 xl:hidden"
           :items="applicants"
           :item-key="(applicant) => applicant.id"
           :card="getApplicantCard"
@@ -349,8 +349,8 @@ const {
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden min-h-0 flex-1 overflow-auto max-h-115 md:block">
-          <Table>
+        <div class="hidden min-h-0 flex-1 overflow-auto max-h-115 xl:block">
+          <Table class="max-2xl:[&_td]:px-1 max-2xl:[&_th]:px-1 max-2xl:[&_th]:text-xs">
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
                 <TableHead class="text-left">Applicant Name</TableHead>

@@ -51,10 +51,10 @@ const { pesoRoute } = usePesoScope()
 
 <template>
   <div class="w-full min-w-0 space-y-6">
-    <Button variant="ghost" size="sm" class="-ml-2" as-child>
+    <Button variant="ghost" size="sm" class="-ml-2 max-w-full" as-child>
       <AppLink :to="{ name: pesoRoute('provincial-peso-job-fair-participants'), params: { jobFairId } }">
         <ArrowLeft class="size-4" />
-        Back to {{ jobFair?.title ?? 'Employers' }}
+        <span class="truncate">Back to {{ jobFair?.title ?? 'Employers' }}</span>
       </AppLink>
     </Button>
 
@@ -187,7 +187,7 @@ const { pesoRoute } = usePesoScope()
 
         <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
         <SwipeCardList
-          class="md:hidden"
+          class="xl:hidden"
           :items="table.getRowModel().rows"
           :item-key="(row) => row.id"
           :card="(row) => getRowCard(row.original)"
@@ -200,7 +200,7 @@ const { pesoRoute } = usePesoScope()
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden overflow-x-auto rounded-md border md:block">
+        <div class="hidden overflow-x-auto rounded-md border xl:block">
           <Table>
             <TableHeader>
               <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">

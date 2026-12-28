@@ -130,7 +130,7 @@ const {
       <CardContent class="grid gap-0 p-0">
         <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
         <SwipeCardList
-          class="m-4 md:hidden"
+          class="m-4 xl:hidden"
           :items="rows"
           :item-key="(demonstrator) => demonstrator.id"
           :card="getCard"
@@ -145,7 +145,7 @@ const {
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden overflow-x-auto md:block">
+        <div class="hidden overflow-x-auto xl:block">
           <Table>
             <TableHeader>
               <TableRow>

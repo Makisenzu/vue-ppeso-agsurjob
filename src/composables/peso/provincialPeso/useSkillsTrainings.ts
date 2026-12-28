@@ -143,7 +143,7 @@ export function useSkillsTrainings() {
       header: leftAligned('Training'),
       cell: ({ row }) =>
         h('div', { class: 'text-left grid gap-0.5' }, [
-          h('span', { class: 'max-w-[320px] truncate text-sm font-medium', title: row.original.title }, row.original.title),
+          h('span', { class: 'max-w-[320px] truncate text-sm max-2xl:max-w-60 font-medium', title: row.original.title }, row.original.title),
           h(
             'span',
             { class: 'max-w-[320px] truncate text-xs text-muted-foreground', title: row.original.skill_names.join(', ') },
@@ -154,7 +154,7 @@ export function useSkillsTrainings() {
     {
       id: 'agency',
       header: 'Agency',
-      cell: ({ row }) => h('span', { class: 'text-sm whitespace-nowrap' }, row.original.agency),
+      cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.agency),
     },
     {
       id: 'dates',
@@ -166,7 +166,7 @@ export function useSkillsTrainings() {
       header: 'Venue',
       cell: ({ row }) => {
         const place = formatTrainingPlace(row.original)
-        return h('span', { class: 'block max-w-[220px] truncate text-sm', title: place }, place || '—')
+        return h('span', { class: 'block max-w-[220px] truncate text-sm max-2xl:max-w-40', title: place }, place || '—')
       },
     },
     {

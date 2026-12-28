@@ -104,7 +104,7 @@ const {
       </CardHeader>
       <CardContent>
         <div class="overflow-x-auto rounded-md border">
-          <Table>
+          <Table class="table-stack">
             <TableHeader>
               <TableRow>
                 <TableHead class="text-left">Municipality</TableHead>
@@ -125,16 +125,16 @@ const {
               <template v-else>
               <TableRow v-for="row in rows" :key="row.municipality">
                 <TableCell class="text-left font-medium">{{ row.municipality }}</TableCell>
-                <TableCell class="text-center tabular-nums">{{ row.own_slots }}</TableCell>
-                <TableCell class="text-center tabular-nums">{{ row.granted_slots }}</TableCell>
-                <TableCell class="text-center tabular-nums font-medium">{{ row.total_slots }}</TableCell>
-                <TableCell class="text-center tabular-nums">{{ row.used_slots }}</TableCell>
-                <TableCell
+                <TableCell data-label="Own" class="text-center tabular-nums">{{ row.own_slots }}</TableCell>
+                <TableCell data-label="Granted" class="text-center tabular-nums">{{ row.granted_slots }}</TableCell>
+                <TableCell data-label="Total" class="text-center tabular-nums font-medium">{{ row.total_slots }}</TableCell>
+                <TableCell data-label="Used" class="text-center tabular-nums">{{ row.used_slots }}</TableCell>
+                <TableCell data-label="Remaining"
                   :class="['text-center tabular-nums', remainingOf(row) === 0 && row.total_slots > 0 && 'text-destructive font-medium']"
                 >
                   {{ remainingOf(row) }}
                 </TableCell>
-                <TableCell class="text-center">
+                <TableCell data-label="Actions" class="text-center">
                   <Button size="sm" variant="outline" class="cursor-pointer" @click="openGrant(row)">Grant Slots</Button>
                 </TableCell>
               </TableRow>

@@ -71,7 +71,7 @@ const {
       </CardHeader>
 
       <CardContent class="p-0">
-        <Table>
+        <Table class="table-stack">
           <TableHeader>
             <TableRow class="bg-muted/40 hover:bg-muted/40">
               <TableHead class="min-w-52 px-4 text-left">Company</TableHead>
@@ -113,19 +113,19 @@ const {
                   <span v-if="row.trade_name" class="text-xs text-muted-foreground">{{ row.trade_name }}</span>
                 </div>
               </TableCell>
-              <TableCell class="text-center text-sm whitespace-nowrap tabular-nums">{{ row.tin || '—' }}</TableCell>
-              <TableCell class="text-center text-sm">{{ row.city_municipality }}</TableCell>
-              <TableCell class="text-center text-sm">
+              <TableCell data-label="TIN" class="text-center text-sm whitespace-nowrap tabular-nums">{{ row.tin || '—' }}</TableCell>
+              <TableCell data-label="Municipality" class="text-center text-sm">{{ row.city_municipality }}</TableCell>
+              <TableCell data-label="Contact" class="text-center text-sm">
                 <div class="flex flex-col items-center">
                   <span>{{ row.contact_person_name || '—' }}</span>
                   <span v-if="row.contact_number" class="text-xs text-muted-foreground">{{ row.contact_number }}</span>
                 </div>
               </TableCell>
-              <TableCell class="max-w-48 truncate text-center text-sm" :title="row.company_links?.label">
+              <TableCell data-label="Link" class="max-w-48 truncate text-center text-sm" :title="row.company_links?.label">
                 {{ row.company_links?.label || '—' }}
               </TableCell>
-              <TableCell class="text-center text-sm whitespace-nowrap">{{ formatDateTime(row.submitted_at) }}</TableCell>
-              <TableCell class="text-center">
+              <TableCell data-label="Sent" class="text-center text-sm whitespace-nowrap">{{ formatDateTime(row.submitted_at) }}</TableCell>
+              <TableCell data-label="Status" class="text-center">
                 <Badge variant="outline" :class="statusBadge(row.status)">{{ statusLabel(row.status) }}</Badge>
               </TableCell>
             </TableRow>

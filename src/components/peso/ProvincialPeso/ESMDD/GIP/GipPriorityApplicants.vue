@@ -174,7 +174,7 @@ const kpis = computed(() => [
       <CardContent class="p-0">
         <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
         <SwipeCardList
-          class="p-3 md:hidden"
+          class="p-3 xl:hidden"
           :items="paginatedPriorityList"
           :item-key="(record) => record.applicantId"
           :card="getPriorityCard"
@@ -191,7 +191,7 @@ const kpis = computed(() => [
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden overflow-x-auto md:block">
+        <div class="hidden overflow-x-auto xl:block">
           <Table>
             <TableHeader>
               <TableRow class="bg-muted/40 hover:bg-muted/40">

@@ -132,7 +132,7 @@ export function useTupadBatchDetails() {
       id: 'name',
       accessorFn: (row) => formatTupadMemberName(row),
       header: leftAligned(sortableHeader('Beneficiary')),
-      cell: ({ row }) => h('div', { class: 'text-left min-w-[180px] font-medium' }, formatTupadMemberName(row.original)),
+      cell: ({ row }) => h('div', { class: 'text-left min-w-[180px] max-2xl:min-w-28 font-medium' }, formatTupadMemberName(row.original)),
     },
     {
       id: 'age',
@@ -146,7 +146,7 @@ export function useTupadBatchDetails() {
       id: 'gender',
       accessorFn: (row) => formatTupadSex(row.tupad_applicant?.applicant),
       header: sortableHeader('Gender'),
-      cell: ({ getValue }) => h('div', { class: 'whitespace-nowrap text-sm' }, getValue() as string),
+      cell: ({ getValue }) => h('div', { class: 'text-sm' }, getValue() as string),
     },
     {
       id: 'contact',
@@ -159,13 +159,13 @@ export function useTupadBatchDetails() {
       id: 'municipality',
       accessorFn: (row) => getTupadMunicipality(row.tupad_applicant?.applicant),
       header: sortableHeader('Municipality'),
-      cell: ({ getValue }) => h('div', { class: 'whitespace-nowrap text-sm' }, getValue() as string),
+      cell: ({ getValue }) => h('div', { class: 'text-sm' }, getValue() as string),
     },
     {
       id: 'barangay',
       accessorFn: (row) => getTupadBarangay(row.tupad_applicant?.applicant),
       header: sortableHeader('Barangay'),
-      cell: ({ getValue }) => h('div', { class: 'whitespace-nowrap text-sm' }, getValue() as string),
+      cell: ({ getValue }) => h('div', { class: 'text-sm' }, getValue() as string),
     },
     {
       accessorKey: 'days_duration',
@@ -182,7 +182,7 @@ export function useTupadBatchDetails() {
       accessorKey: 'remarks',
       header: 'Remarks',
       enableSorting: false,
-      cell: ({ row }) => h('div', { class: 'mx-auto max-w-[240px] truncate text-sm' }, row.original.remarks || '—'),
+      cell: ({ row }) => h('div', { class: 'mx-auto max-w-40 truncate text-sm max-2xl:max-w-18' }, row.original.remarks || '—'),
     },
     {
       id: 'actions',

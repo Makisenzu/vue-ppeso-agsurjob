@@ -85,7 +85,7 @@ const {
     <!-- The office's links -->
     <Card class="gap-0 py-0">
       <CardContent class="p-0">
-        <Table>
+        <Table class="table-stack">
           <TableHeader>
             <TableRow class="bg-muted/40 hover:bg-muted/40">
               <TableHead class="min-w-56 px-4 text-left">Link</TableHead>
@@ -127,7 +127,7 @@ const {
                   <span class="text-xs text-muted-foreground">{{ linkClosingLabel(link.closes_at) }}</span>
                 </div>
               </TableCell>
-              <TableCell class="text-center">
+              <TableCell data-label="Status" class="text-center">
                 <Badge
                   variant="outline"
                   :class="isLinkOpen(link) ? 'border-success/30 bg-success/10 text-success' : 'text-muted-foreground'"
@@ -135,7 +135,7 @@ const {
                   {{ linkStateLabel(link) }}
                 </Badge>
               </TableCell>
-              <TableCell class="text-center">
+              <TableCell data-label="For Review" class="text-center">
                 <Button
                   v-if="link.pending_count > 0"
                   variant="link"
@@ -147,9 +147,9 @@ const {
                 </Button>
                 <span v-else class="text-sm tabular-nums text-muted-foreground">0</span>
               </TableCell>
-              <TableCell class="text-center text-sm tabular-nums">{{ link.submission_count.toLocaleString() }}</TableCell>
-              <TableCell v-if="isCompany" class="text-center text-sm tabular-nums">{{ (link.account_count ?? 0).toLocaleString() }}</TableCell>
-              <TableCell>
+              <TableCell data-label="Total Forms" class="text-center text-sm tabular-nums">{{ link.submission_count.toLocaleString() }}</TableCell>
+              <TableCell v-if="isCompany" data-label="Accounts" class="text-center text-sm tabular-nums">{{ (link.account_count ?? 0).toLocaleString() }}</TableCell>
+              <TableCell data-label="Actions">
                 <div class="flex items-center justify-center gap-1">
                   <Button variant="ghost" size="icon-sm" class="cursor-pointer" aria-label="Copy link" title="Copy link" @click="copyLink(link)">
                     <Copy class="size-4 shrink-0" />

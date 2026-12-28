@@ -160,7 +160,7 @@ const { form, title: formTitle, isSaving } = serviceForm
         </CardHeader>
         <CardContent class="p-0">
           <p v-if="service.demonstrators.length === 0" class="p-8 text-center text-sm text-muted-foreground">No demonstrators listed.</p>
-          <Table v-else>
+          <Table class="table-stack" v-else>
             <TableHeader>
               <TableRow>
                 <TableHead class="pl-4 text-left">Name</TableHead>
@@ -175,7 +175,7 @@ const { form, title: formTitle, isSaving } = serviceForm
                     <Badge v-if="!demonstrator.is_active" variant="outline" class="shrink-0 text-muted-foreground">Inactive</Badge>
                   </span>
                 </TableCell>
-                <TableCell class="text-center">{{ demonstrator.category }}</TableCell>
+                <TableCell data-label="Category" class="text-center">{{ demonstrator.category }}</TableCell>
               </TableRow>
             </TableBody>
           </Table>

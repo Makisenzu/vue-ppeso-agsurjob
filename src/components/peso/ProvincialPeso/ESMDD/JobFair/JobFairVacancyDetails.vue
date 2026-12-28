@@ -18,10 +18,10 @@ const { pesoRoute } = usePesoScope()
 
 <template>
   <div class="w-full min-w-0 space-y-6">
-    <Button variant="ghost" size="sm" class="-ml-2" as-child>
+    <Button variant="ghost" size="sm" class="-ml-2 max-w-full" as-child>
       <AppLink :to="{ name: pesoRoute('provincial-peso-job-fair-participant-vacancies'), params: { jobFairId, participantId } }">
         <ArrowLeft class="size-4" />
-        Back to {{ participant?.business_name ?? 'Vacancies' }}
+        <span class="truncate">Back to {{ participant?.business_name ?? 'Vacancies' }}</span>
       </AppLink>
     </Button>
 

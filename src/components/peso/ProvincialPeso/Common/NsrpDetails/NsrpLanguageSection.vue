@@ -154,16 +154,16 @@ const { languageOptions, isLoadingLanguages } = useJobPreferenceLists()
               <TableRow v-for="(lang, idx) in editLanguageProficiencies" :key="idx">
                 <TableCell class="py-1.5 text-left font-medium text-xs">{{ lang.language }}</TableCell>
                 <TableCell class="py-1.5 text-center">
-                  <input type="checkbox" v-model="lang.read" class="h-3.5 w-3.5 rounded accent-primary text-primary cursor-pointer" />
+                  <input type="checkbox" v-model="lang.read" class="h-3.5 w-3.5 max-sm:size-5 rounded accent-primary text-primary cursor-pointer" />
                 </TableCell>
                 <TableCell class="py-1.5 text-center">
-                  <input type="checkbox" v-model="lang.write" class="h-3.5 w-3.5 rounded accent-primary text-primary cursor-pointer" />
+                  <input type="checkbox" v-model="lang.write" class="h-3.5 w-3.5 max-sm:size-5 rounded accent-primary text-primary cursor-pointer" />
                 </TableCell>
                 <TableCell class="py-1.5 text-center">
-                  <input type="checkbox" v-model="lang.speak" class="h-3.5 w-3.5 rounded accent-primary text-primary cursor-pointer" />
+                  <input type="checkbox" v-model="lang.speak" class="h-3.5 w-3.5 max-sm:size-5 rounded accent-primary text-primary cursor-pointer" />
                 </TableCell>
                 <TableCell class="py-1.5 text-center">
-                  <input type="checkbox" v-model="lang.understand" class="h-3.5 w-3.5 rounded accent-primary text-primary cursor-pointer" />
+                  <input type="checkbox" v-model="lang.understand" class="h-3.5 w-3.5 max-sm:size-5 rounded accent-primary text-primary cursor-pointer" />
                 </TableCell>
                 <TableCell class="py-1.5 text-center">
                   <Button

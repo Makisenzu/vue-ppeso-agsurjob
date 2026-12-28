@@ -132,7 +132,7 @@ const {
 
         <div class="min-h-0 flex-1 overflow-auto">
           <SwipeCardList
-            class="py-3 md:hidden"
+            class="py-3 xl:hidden"
             :items="filteredBarangays"
             :item-key="barangayKey"
             :card="getBarangayCard"
@@ -146,7 +146,7 @@ const {
             </template>
           </SwipeCardList>
 
-          <div class="hidden md:block">
+          <div class="hidden xl:block">
             <Table>
               <TableHeader class="sticky top-0 z-10 bg-background">
                 <TableRow>

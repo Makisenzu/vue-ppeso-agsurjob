@@ -138,7 +138,7 @@ const {
       </Empty>
 
       <!-- Desktop: table. Wordings are mapped, added or ignored, never deleted, so no bulk delete (DESIGN.md 13.1 rule 8) -->
-      <div v-else-if="queue.length > 0" class="hidden overflow-x-auto rounded-md border md:block" :class="isLoadingQueue ? 'opacity-60' : ''">
+      <div v-else-if="queue.length > 0" class="hidden overflow-x-auto rounded-md border xl:block" :class="isLoadingQueue ? 'opacity-60' : ''">
         <Table>
           <TableHeader>
             <TableRow>
@@ -172,7 +172,7 @@ const {
       </div>
 
       <!-- Mobile: cards (the actions are buttons, which a SwipeRow can't hold) -->
-      <ul v-if="queue.length > 0" class="divide-y rounded-md border md:hidden" :class="isLoadingQueue ? 'opacity-60' : ''">
+      <ul v-if="queue.length > 0" class="divide-y rounded-md border xl:hidden" :class="isLoadingQueue ? 'opacity-60' : ''">
         <li
           v-for="row in queue"
           :key="row.wording_key"
@@ -238,7 +238,7 @@ const {
       </p>
 
       <!-- Desktop: table. Skills are merged or hidden, never deleted, so no bulk delete (DESIGN.md 13.1 rule 8) -->
-      <div v-else class="hidden overflow-x-auto rounded-md border md:block">
+      <div v-else class="hidden overflow-x-auto rounded-md border xl:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -305,7 +305,7 @@ const {
       </div>
 
       <!-- Mobile: cards (rows hold an input and buttons, which a SwipeRow can't hold) -->
-      <ul v-if="!skillsError && filteredSkills.length > 0 && !(isLoadingSkills && skills.length === 0)" class="divide-y rounded-md border md:hidden">
+      <ul v-if="!skillsError && filteredSkills.length > 0 && !(isLoadingSkills && skills.length === 0)" class="divide-y rounded-md border xl:hidden">
         <li v-for="skill in pagedSkills" :key="skill.id" class="flex flex-col gap-2 p-3" :class="skill.is_active ? '' : 'bg-muted/30'">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">

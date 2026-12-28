@@ -340,7 +340,7 @@ const {
 
           <div class="overflow-hidden rounded-lg border">
             <div class="max-h-75 overflow-auto">
-              <Table>
+              <Table class="table-stack">
                 <TableHeader class="sticky top-0 z-10 bg-muted">
                   <TableRow class="hover:bg-muted">
                     <TableHead class="text-left">Applicant</TableHead>
@@ -369,28 +369,28 @@ const {
                       </div>
                     </TableCell>
 
-                    <TableCell>
+                    <TableCell :data-label="isTownOffice ? 'Barangay' : 'Municipality'">
                       <div class="flex flex-col items-center">
                         <span v-if="!isTownOffice" class="text-sm">{{ candidate.municipality }}</span>
                         <span :class="isTownOffice ? 'text-sm' : 'text-xs text-muted-foreground'">Brgy. {{ candidate.barangay }}</span>
                       </div>
                     </TableCell>
 
-                    <TableCell>
+                    <TableCell data-label="LPII">
                       <Badge variant="outline" :class="LPII_CONFIG[candidate.lpiiTag].badgeClass">
                         {{ LPII_CONFIG[candidate.lpiiTag].label }}
                       </Badge>
                     </TableCell>
 
-                    <TableCell>
+                    <TableCell data-label="Course">
                       <span class="mx-auto block max-w-40 truncate text-sm" :title="candidate.course">{{ candidate.course }}</span>
                     </TableCell>
 
-                    <TableCell>
+                    <TableCell data-label="Source">
                       <span class="font-mono text-xs text-muted-foreground">{{ candidate.pageRange || 'Row data' }}</span>
                     </TableCell>
 
-                    <TableCell>
+                    <TableCell data-label="Review">
                       <div class="flex flex-col items-center gap-1">
                         <Button
                           v-if="candidate.existingMatch"
@@ -425,7 +425,7 @@ const {
                       </div>
                     </TableCell>
 
-                    <TableCell class="text-center">
+                    <TableCell data-label="Actions" class="text-center">
                       <div class="flex items-center justify-center gap-1">
                         <Button
                           variant="ghost"

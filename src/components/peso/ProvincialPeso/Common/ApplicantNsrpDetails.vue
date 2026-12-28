@@ -198,9 +198,9 @@ const {
                   <Phone class="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                   <span>{{ record.contactNumber }}</span>
                 </div>
-                <div v-if="record.email" class="flex items-center gap-1.5 font-mono">
+                <div v-if="record.email" class="flex min-w-0 items-center gap-1.5 font-mono">
                   <Mail class="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                  <span>{{ record.email }}</span>
+                  <span class="min-w-0 wrap-anywhere">{{ record.email }}</span>
                 </div>
               </div>
             </div>
@@ -310,9 +310,9 @@ const {
     </Card>
 
     <!-- ─── DOLE NSRP FORM 1 DETAILS SECTIONS ─── -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
       <!-- ─── LEFT COLUMN (2 Columns on Large Screens) ─── -->
-      <div class="lg:col-span-2 space-y-6">
+      <div class="xl:col-span-2 space-y-6">
         <!-- ─── Section I: Personal Information ─── -->
         <NsrpPersonalSection />
 

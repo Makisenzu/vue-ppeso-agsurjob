@@ -207,7 +207,7 @@ const { isTownOffice } = useTownScope()
       <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
       <SwipeCardList
         v-if="showApplicantCards"
-        class="p-3 md:hidden"
+        class="p-3 xl:hidden"
         :items="paginatedApplicants"
         :item-key="(applicant) => applicant.id"
         :card="getApplicantCard"
@@ -241,7 +241,7 @@ const { isTownOffice } = useTownScope()
       </SwipeCardList>
 
       <!-- Desktop: table (also on mobile while the registry is empty, for the import flow) -->
-      <div class="overflow-x-auto" :class="{ 'hidden md:block': showApplicantCards }">
+      <div class="overflow-x-auto" :class="{ 'hidden xl:block': showApplicantCards }">
         <Table>
           <TableHeader>
             <TableRow class="bg-muted/40 hover:bg-muted/40">

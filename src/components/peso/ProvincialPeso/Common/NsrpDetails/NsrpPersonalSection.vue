@@ -213,7 +213,7 @@ const {
         </div>
         <div class="p-3 rounded-lg border bg-card/60">
           <span class="text-muted-foreground block text-[11px]">Email Address</span>
-          <span class="font-semibold text-foreground mt-0.5 block font-mono text-sm">
+          <span class="font-semibold text-foreground mt-0.5 block font-mono text-sm wrap-anywhere">
             {{ applicant.email || 'No email provided' }}
           </span>
         </div>

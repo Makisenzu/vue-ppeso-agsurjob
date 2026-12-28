@@ -197,7 +197,7 @@ const { pesoRoute, isMunicipal } = usePesoScope()
     <template v-else>
       <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
       <SwipeCardList
-        class="md:hidden"
+        class="xl:hidden"
         :items="table.getRowModel().rows"
         :item-key="(row) => row.id"
         :card="(row) => getRowCard(row.original)"
@@ -214,7 +214,7 @@ const { pesoRoute, isMunicipal } = usePesoScope()
       </SwipeCardList>
 
       <!-- Desktop: table -->
-      <div class="hidden overflow-x-auto rounded-md border md:block">
+      <div class="hidden overflow-x-auto rounded-md border xl:block">
         <Table>
           <TableHeader>
             <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">

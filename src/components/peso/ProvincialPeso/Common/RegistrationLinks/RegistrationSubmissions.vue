@@ -73,7 +73,7 @@ const {
       </CardHeader>
 
       <CardContent class="p-0">
-        <Table>
+        <Table class="table-stack">
           <TableHeader>
             <TableRow class="bg-muted/40 hover:bg-muted/40">
               <TableHead class="min-w-52 px-4 text-left">Jobseeker</TableHead>
@@ -115,19 +115,19 @@ const {
                   <span class="text-xs text-muted-foreground">{{ row.sex || '—' }}</span>
                 </div>
               </TableCell>
-              <TableCell class="text-center text-sm whitespace-nowrap">{{ formatDate(row.date_of_birth) }}</TableCell>
-              <TableCell class="text-center text-sm">
+              <TableCell data-label="Date of Birth" class="text-center text-sm whitespace-nowrap">{{ formatDate(row.date_of_birth) }}</TableCell>
+              <TableCell data-label="Address" class="text-center text-sm">
                 <div class="flex flex-col items-center">
                   <span>{{ row.municipality || '—' }}</span>
                   <span v-if="row.barangay" class="text-xs text-muted-foreground">Brgy. {{ row.barangay }}</span>
                 </div>
               </TableCell>
-              <TableCell class="text-center font-mono text-xs">{{ row.contact_number || '—' }}</TableCell>
-              <TableCell class="max-w-48 truncate text-center text-sm" :title="row.registration_links?.label">
+              <TableCell data-label="Contact" class="text-center font-mono text-xs">{{ row.contact_number || '—' }}</TableCell>
+              <TableCell data-label="Link" class="max-w-48 truncate text-center text-sm" :title="row.registration_links?.label">
                 {{ row.registration_links?.label || '—' }}
               </TableCell>
-              <TableCell class="text-center text-sm whitespace-nowrap">{{ formatDateTime(row.submitted_at) }}</TableCell>
-              <TableCell class="text-center">
+              <TableCell data-label="Sent" class="text-center text-sm whitespace-nowrap">{{ formatDateTime(row.submitted_at) }}</TableCell>
+              <TableCell data-label="Status" class="text-center">
                 <Badge variant="outline" :class="statusBadge(row.status)">{{ statusLabel(row.status) }}</Badge>
               </TableCell>
             </TableRow>

@@ -216,11 +216,11 @@ const {
 <template>
   <div class="w-full min-w-0 space-y-6">
     <!-- Header -->
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
       <div class="max-w-2xl space-y-1">
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Special Program for Employment of Students</h1>
       </div>
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <SearchSelect
           :model-value="String(selectedYear)"
           @update:model-value="onYearChange"
@@ -420,7 +420,7 @@ const {
         <template v-else>
           <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
           <SwipeCardList
-            class="md:hidden"
+            class="xl:hidden"
             :items="table.getRowModel().rows"
             :item-key="(row) => row.id"
             :card="(row) => getRowCard(row.original)"
@@ -434,8 +434,8 @@ const {
           </SwipeCardList>
 
           <!-- Desktop: table -->
-          <div class="hidden overflow-x-auto rounded-md border md:block">
-            <Table>
+          <div class="hidden overflow-x-auto rounded-md border xl:block">
+            <Table class="max-2xl:[&_td]:px-1 max-2xl:[&_th]:px-1 max-2xl:[&_th_svg]:ml-1">
               <TableHeader>
                 <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
                   <TableHead v-for="header in headerGroup.headers" :key="header.id">

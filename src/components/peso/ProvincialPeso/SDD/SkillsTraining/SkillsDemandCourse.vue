@@ -103,7 +103,7 @@ const {
           <p v-else-if="places.length === 0" class="p-8 text-center text-sm text-muted-foreground">No municipality needs or has this course.</p>
           <template v-else>
             <!-- Mobile: one line per municipality -->
-            <ul class="divide-y md:hidden">
+            <ul class="divide-y xl:hidden">
               <li v-for="place in places" :key="place.place_key">
                 <button
                   type="button"
@@ -132,7 +132,7 @@ const {
             </ul>
 
             <!-- Desktop: table; a row lists that municipality's jobseekers below -->
-            <div class="hidden overflow-x-auto md:block">
+            <div class="hidden overflow-x-auto xl:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -206,7 +206,7 @@ const {
           <p v-else-if="suppliers.length === 0" class="p-8 text-center text-sm text-muted-foreground">No jobseeker here has this course.</p>
           <template v-else>
             <!-- Mobile: one line per person -->
-            <ul class="divide-y border-b md:hidden">
+            <ul class="divide-y border-b xl:hidden">
               <li v-for="person in suppliers" :key="person.applicant_id">
                 <button
                   type="button"
@@ -224,7 +224,7 @@ const {
             </ul>
 
             <!-- Desktop: table -->
-            <div class="hidden overflow-x-auto border-b md:block">
+            <div class="hidden overflow-x-auto border-b xl:block">
               <Table>
                 <TableHeader>
                   <TableRow>

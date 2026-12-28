@@ -114,7 +114,7 @@ const ICON_BUTTON = 'size-8 rounded-full bg-primary/10 text-primary hover:bg-pri
     <template v-else>
       <!-- Mobile: cards (DESIGN.md 13.2) -->
       <SwipeCardList
-        class="md:hidden"
+        class="xl:hidden"
         :items="companies"
         :item-key="rowKey"
         :card="getRowCard"
@@ -124,7 +124,7 @@ const ICON_BUTTON = 'size-8 rounded-full bg-primary/10 text-primary hover:bg-pri
       />
 
       <!-- Desktop: table -->
-      <div class="hidden overflow-x-auto rounded-md border md:block">
+      <div class="hidden overflow-x-auto rounded-md border xl:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -159,14 +159,14 @@ const ICON_BUTTON = 'size-8 rounded-full bg-primary/10 text-primary hover:bg-pri
               </TableCell>
               <TableCell class="whitespace-nowrap text-sm tabular-nums">{{ row.tin || '—' }}</TableCell>
               <TableCell>
-                <div class="mx-auto max-w-[180px] truncate text-sm">{{ row.industry_line || '—' }}</div>
+                <div class="mx-auto max-w-[180px] truncate max-2xl:max-w-28 text-sm">{{ row.industry_line || '—' }}</div>
               </TableCell>
               <TableCell>
-                <div class="mx-auto max-w-[200px] truncate text-sm">{{ getLocation(row) }}</div>
+                <div class="mx-auto max-w-[200px] truncate max-2xl:max-w-32 text-sm">{{ getLocation(row) }}</div>
               </TableCell>
               <TableCell>
                 <div class="space-y-0.5 text-sm">
-                  <div class="mx-auto max-w-[200px] truncate">{{ row.contact_email || '—' }}</div>
+                  <div class="mx-auto max-w-[200px] truncate max-2xl:max-w-32">{{ row.contact_email || '—' }}</div>
                   <div v-if="row.contact_number" class="text-xs text-muted-foreground">{{ row.contact_number }}</div>
                 </div>
               </TableCell>
@@ -174,7 +174,7 @@ const ICON_BUTTON = 'size-8 rounded-full bg-primary/10 text-primary hover:bg-pri
                 <span v-if="isPlainStatus" class="text-sm">{{ getStatusLabel(row) }}</span>
                 <Badge v-else variant="outline" :class="getStatusBadge(row)">{{ getStatusLabel(row) }}</Badge>
               </TableCell>
-              <TableCell class="whitespace-nowrap text-sm">{{ formatDate(row.registered_at) }}</TableCell>
+              <TableCell class="text-sm">{{ formatDate(row.registered_at) }}</TableCell>
               <TableCell>
                 <div class="flex justify-center gap-2">
                   <Button

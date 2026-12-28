@@ -268,7 +268,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
 
         <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
         <SwipeCardList
-          class="p-3 md:hidden"
+          class="p-3 xl:hidden"
           :items="paginatedApplicants"
           :item-key="(applicant) => applicant.id"
           :card="getCandidateCard"
@@ -282,7 +282,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden overflow-x-auto md:block">
+        <div class="hidden overflow-x-auto xl:block">
           <Table>
             <TableHeader>
               <TableRow class="bg-muted/40 hover:bg-muted/40">

@@ -113,7 +113,7 @@ export function useSpesBeneficiaries() {
       header: leftAligned(sortableHeader('Beneficiary')),
       cell: ({ row }) => {
         const form = row.original.beneficiary.spes_form
-        return h('div', { class: 'text-left min-w-[180px] space-y-0.5' }, [
+        return h('div', { class: 'text-left min-w-[180px] max-2xl:min-w-36 space-y-0.5' }, [
           h('div', { class: 'font-medium' }, formatSpesFormName(form)),
           h('div', { class: 'font-mono text-xs text-muted-foreground' }, row.original.appointment_code),
         ])
@@ -134,7 +134,7 @@ export function useSpesBeneficiaries() {
       accessorFn: (row) => row.assigned_municipality,
       header: sortableHeader('Assignment'),
       cell: ({ row }) =>
-        h('div', { class: 'mx-auto max-w-[240px] space-y-0.5' }, [
+        h('div', { class: 'mx-auto max-w-[240px] space-y-0.5 max-2xl:max-w-40' }, [
           h('div', { class: 'truncate text-sm' }, row.original.assigned_municipality),
           row.original.assigned_barangay
             ? h('div', { class: 'truncate text-xs text-muted-foreground' }, `Brgy. ${row.original.assigned_barangay}`)

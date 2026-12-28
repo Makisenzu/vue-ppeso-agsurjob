@@ -227,7 +227,7 @@ const {
         <div class="min-h-0 flex-1 overflow-auto">
           <!-- ─── Mobile: swipeable cards (DESIGN.md 13.2) ─── -->
           <SwipeCardList
-            class="py-3 md:hidden"
+            class="py-3 xl:hidden"
             :items="currentDisplayRows"
             :item-key="(row) => row.name"
             :card="getMunicipalityCard"
@@ -252,9 +252,9 @@ const {
           </SwipeCardList>
 
           <!-- ─── Desktop: tables ─── -->
-          <div class="hidden md:block">
+          <div class="hidden xl:block">
           <!-- ─── Table 1: Agusan del Sur Municipalities ─── -->
-          <Table v-if="activeTab === 'agusan'">
+          <Table v-if="activeTab === 'agusan'" class="max-2xl:[&_td]:px-1 max-2xl:[&_th]:px-1 max-2xl:[&_th]:text-xs">
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
                 <TableHead class="text-left">Municipality</TableHead>
@@ -287,7 +287,7 @@ const {
                   ]"
                   @click="selectMunicipality(row.name)"
                 >
-                  <TableCell class="text-left font-medium whitespace-nowrap">
+                  <TableCell class="text-left font-medium">
                     {{ row.name }}
                   </TableCell>
                   <TableCell class="text-center tabular-nums text-muted-foreground">
@@ -329,7 +329,7 @@ const {
                         v-for="skill in row.topSkills.slice(0, 1)"
                         :key="skill.name"
                         variant="secondary"
-                        class="text-[10px] px-1.5 py-0 cursor-pointer hover:bg-primary hover:text-primary-foreground transition"
+                        class="h-auto max-w-full rounded-md whitespace-normal text-[10px] px-1.5 py-0 cursor-pointer hover:bg-primary hover:text-primary-foreground transition"
                         @click.stop="selectSkillFilter(skill.name)"
                       >
                         {{ skill.name }} ({{ skill.count }})
@@ -386,7 +386,7 @@ const {
           </Table>
 
           <!-- ─── Table 2: Outside Agusan del Sur Municipalities ─── -->
-          <Table v-else>
+          <Table v-else class="max-2xl:[&_td]:px-1 max-2xl:[&_th]:px-1 max-2xl:[&_th]:text-xs">
             <TableHeader class="sticky top-0 z-10 bg-background">
               <TableRow>
                 <TableHead class="text-left">Municipality / City</TableHead>
@@ -416,7 +416,7 @@ const {
                   ]"
                   @click="selectMunicipality(row.name)"
                 >
-                  <TableCell class="text-left font-medium whitespace-nowrap">
+                  <TableCell class="text-left font-medium">
                     <div class="flex items-center gap-2">
                       <span class="font-semibold text-foreground">{{ row.name }}</span>
                       <Badge variant="outline" class="text-[9px] px-1.5 py-0 font-normal text-muted-foreground border-border/80">
@@ -438,7 +438,7 @@ const {
                         v-for="skill in row.topSkills.slice(0, 1)"
                         :key="skill.name"
                         variant="secondary"
-                        class="text-[10px] px-1.5 py-0 cursor-pointer hover:bg-primary hover:text-primary-foreground transition"
+                        class="h-auto max-w-full rounded-md whitespace-normal text-[10px] px-1.5 py-0 cursor-pointer hover:bg-primary hover:text-primary-foreground transition"
                         @click.stop="selectSkillFilter(skill.name)"
                       >
                         {{ skill.name }} ({{ skill.count }})
