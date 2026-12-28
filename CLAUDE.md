@@ -60,6 +60,17 @@ Rules:
 - Buttons, checkbox rows and other touch targets are at least 40px tall on phones, and input text is 16px so iOS doesn't zoom in.
 - Toolbars stack, form grids collapse to one column, dialogs fit the screen, and sheets are full width on phones.
 
+## One layout for every form page
+
+Every fillable form with its own page (sign-up, profile, application, survey, registration, staff add / edit pages) looks like the sign-up page and Complete NSRP Profile. The user chose it as the standard. The full spec is `.agents/DESIGN.md` section 12.1; read it before building or changing a form.
+
+Rules:
+- Copy from `SignupForm.vue` (step bars), `ApplicantCompleteProfile.vue` (numbered stepper) and `NsrpFieldGroup.vue` (one section).
+- No card around the form or its sections: sections are split by a thin line, with the heading on the left and the fields on the right (stacked on phones).
+- The step's name is the big title. Several steps get the numbered stepper from `sm` up and one bar per step on phones.
+- Back on the left and the main button on the right, under a line; on phones they stick to the bottom of the screen.
+- Dialogs and side sheets keep their own rules (section 5.1). Older form pages move to this layout when they are reworked or when the user asks, without changing their fields or validation.
+
 ## Redeploy Edge Functions after changing them
 
 A change to an Edge Function is not done until it is deployed: the user doesn't want to redeploy by hand.
