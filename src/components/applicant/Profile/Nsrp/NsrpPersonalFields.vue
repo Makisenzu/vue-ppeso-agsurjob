@@ -46,7 +46,7 @@ const checkRow =
 </script>
 
 <template>
-  <div :class="flat ? 'space-y-8' : 'max-sm:*:border-t max-sm:*:pt-8 max-sm:*:pb-10 sm:divide-y sm:*:py-8 sm:*:first:pt-0 sm:*:last:pb-0'">
+  <div :class="flat ? 'space-y-8' : '*:border-t *:pt-8 *:pb-10'">
     <NsrpFieldGroup
       title="About you"
       :description="aboutDescription"

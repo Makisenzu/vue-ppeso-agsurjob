@@ -1,5 +1,8 @@
 <script setup lang="ts">
-/** One group of NSRP fields. The wizard and the profile editor both put the groups inside one card. */
+/**
+ * One group of NSRP fields. In the wizard its heading sits on the left and its fields on the right (stacked below md),
+ * like the sign-up page; `flat` (the profile editor) keeps them stacked.
+ */
 defineProps<{
   title: string
   description?: string
@@ -9,15 +12,15 @@ defineProps<{
 </script>
 
 <template>
-  <section class="space-y-5 sm:space-y-4">
-    <div class="flex flex-wrap items-start justify-between gap-3">
+  <section :class="flat ? 'space-y-5 sm:space-y-4' : 'grid gap-5 md:grid-cols-[11rem_1fr] md:gap-10'">
+    <div class="flex flex-wrap items-start justify-between gap-3" :class="!flat && 'md:flex-col md:justify-start'">
       <div class="space-y-0.5">
-        <h3 class="font-semibold text-foreground" :class="flat ? 'text-sm' : 'text-sm sm:text-base'">{{ title }}</h3>
+        <h3 class="text-sm font-semibold text-foreground">{{ title }}</h3>
         <p v-if="description" class="text-sm text-muted-foreground">{{ description }}</p>
       </div>
       <slot name="action" />
     </div>
-    <div :class="contentClass">
+    <div class="min-w-0" :class="contentClass">
       <slot />
     </div>
   </section>
