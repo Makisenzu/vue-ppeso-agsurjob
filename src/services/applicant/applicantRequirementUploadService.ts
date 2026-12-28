@@ -293,16 +293,6 @@ async function deleteApplicantRequirementDocument(
     throw mediaError
   }
 
-  for (const mediaRow of mediaRows ?? []) {
-    if (mediaRow.path) {
-      try {
-        await supabase.storage.from(DOCUMENT_UPLOAD_BUCKET).remove([mediaRow.path])
-      } catch {
-        // ignore storage cleanup errors
-      }
-    }
-  }
-
   if ((mediaRows ?? []).length > 0) {
     const { error: deleteMediaError } = await supabase
       .schema('applicants')
@@ -323,6 +313,13 @@ async function deleteApplicantRequirementDocument(
 
   if (deleteRequirementError) {
     throw deleteRequirementError
+  }
+
+  // After the rows: the file of a reviewed document is locked while they exist (migration 194)
+  const paths = (mediaRows ?? []).flatMap((mediaRow) => (mediaRow.path ? [mediaRow.path] : []))
+  if (paths.length > 0) {
+    const { error } = await supabase.storage.from(DOCUMENT_UPLOAD_BUCKET).remove(paths)
+    if (error) console.warn('Removing the document file failed:', error.message)
   }
 
   return {
