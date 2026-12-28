@@ -109,7 +109,7 @@ const {
 
         <!-- Mobile: cards (DESIGN.md 13.2); read-only, so no selection -->
         <SwipeCardList
-          class="md:hidden"
+          class="xl:hidden"
           :items="termTable.getRowModel().rows"
           :item-key="(row) => row.id"
           :card="(row) => getTermCard(row.original)"
@@ -124,7 +124,7 @@ const {
         </SwipeCardList>
 
         <!-- Desktop: table -->
-        <div class="hidden overflow-x-auto rounded-md border md:block">
+        <div class="hidden overflow-x-auto rounded-md border xl:block">
           <Table>
             <TableHeader>
               <TableRow v-for="headerGroup in termTable.getHeaderGroups()" :key="headerGroup.id">
@@ -218,7 +218,7 @@ const {
 
           <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
           <SwipeCardList
-            class="md:hidden"
+            class="xl:hidden"
             :items="reportTable.getRowModel().rows"
             :item-key="(row) => row.id"
             :card="(row) => getReportCard(row.original)"
@@ -237,7 +237,7 @@ const {
           </SwipeCardList>
 
           <!-- Desktop: table -->
-          <div class="hidden overflow-x-auto rounded-md border md:block">
+          <div class="hidden overflow-x-auto rounded-md border xl:block">
             <Table>
               <TableHeader>
                 <TableRow v-for="headerGroup in reportTable.getHeaderGroups()" :key="headerGroup.id">
