@@ -1,0 +1,14 @@
+{
+  "name": "agsurjobs-load-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "copy-structure": "node export-structure.mjs",
+    "setup": "node setup.mjs",
+    "try": "node run.mjs try",
+    "full": "node run.mjs full"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
+}

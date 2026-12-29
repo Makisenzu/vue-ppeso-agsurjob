@@ -29,3 +29,7 @@ supabase/.temp/
 
 # graphify (generated knowledge graph, rebuild with: graphify update .)
 graphify-out/
+
+# Load test: the test project settings, its accounts and the copied structure
+load-test/.env
+load-test/.data/
