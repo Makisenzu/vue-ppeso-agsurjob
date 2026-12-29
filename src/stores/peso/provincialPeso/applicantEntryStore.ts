@@ -5,7 +5,8 @@ import { applicantEntryService } from '@/services/peso/provincialPeso/applicantE
 import { privacyService } from '@/services/common/privacyService'
 import { mapToApplicantEntryRecord } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { useGipStore } from '@/stores/peso/provincialPeso/gipStore'
-import type { ApplicantEntryRecord, ApplicantInsert, ApplicantUpdate, ApplicantRegistryFilters, ApplicantStatsSummary, ExistingApplicantMatch } from '@/types/peso/provincialPeso/applicantEntry'
+import type { ReferralTarget } from '@/helpers/peso/pesoReferralHelper'
+import type { ApplicantEntryRecord, ApplicantInsert, ApplicantUpdate, ApplicantRegistryFilters, ApplicantStatsSummary, ExistingApplicantMatch, ProgramReferralSummary } from '@/types/peso/provincialPeso/applicantEntry'
 
 export const useApplicantEntryStore = defineStore('applicantEntry', () => {
   const toastAlert = useToastAlert()
@@ -172,13 +173,23 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
     isAddApplicantOpen.value = false
   }
 
-  const createApplicant = async (payload: ApplicantInsert): Promise<ApplicantEntryRecord> => {
+  /** "GIP: referred to Prosperidad PESO." for each program sent to another office; the ones that failed get their own notice */
+  const reportPrograms = (results: ProgramReferralSummary[]): string => {
+    for (const result of results.filter((r) => !r.success)) {
+      toastAlert.error(`Not added to ${result.program}`, result.error)
+    }
+    return results
+      .filter((r) => r.referredTo)
+      .map((r) => ` ${r.program}: referred to ${r.referredTo}.`)
+      .join('')
+  }
+
+  const createApplicant = async (payload: ApplicantInsert, target: ReferralTarget = 'own'): Promise<ApplicantEntryRecord> => {
     isSubmitting.value = true
     try {
-      const createdRow = await applicantEntryService.createApplicant(payload)
+      const { applicant: createdRow, referralResults } = await applicantEntryService.createApplicant(payload, target)
       const newRecord = mapToApplicantEntryRecord(createdRow)
       const progs = newRecord.referredPrograms
-      const progDetail = progs.length > 0 ? ` and referred to ${progs.join(', ')}` : ''
 
       // Prepend to local state immediately so table and metric cards reflect the new applicant right away
       applicants.value = [newRecord, ...applicants.value.filter((a) => a.id !== newRecord.id)]
@@ -186,7 +197,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
       // Reset filters and ensure page is at start so the newly created jobseeker is immediately visible in the data table
       resetFilters()
 
-      toastAlert.success('Applicant Created', `${newRecord.fullName} has been successfully registered${progDetail}.`)
+      toastAlert.success('Applicant Created', `${newRecord.fullName} has been registered.${reportPrograms(referralResults)}`)
       isAddApplicantOpen.value = false
 
       // If referred to GIP, seamlessly sync GIP store so the new jobseeker is visible without a manual refresh
@@ -245,11 +256,12 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
    */
   const linkApplicantToProgram = async (
     applicantId: string,
-    newProgram: string
+    newProgram: string,
+    target: ReferralTarget = 'own'
   ): Promise<ApplicantEntryRecord | null> => {
     isSubmitting.value = true
     try {
-      const result = await applicantEntryService.linkApplicantToProgram(applicantId, newProgram)
+      const result = await applicantEntryService.linkApplicantToProgram(applicantId, newProgram, { target })
       const updatedRecord = mapToApplicantEntryRecord(result.applicant)
 
       // Update local state with the modified record
@@ -257,18 +269,14 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
         a.id === updatedRecord.id ? updatedRecord : a
       )
 
-      const referralInfo = result.referralResults
-        .filter((r) => r.success)
-        .map((r) => r.program)
-        .join(', ')
+      const referredTo = result.referralResults.find((r) => r.referredTo)?.referredTo
 
       if (newProgram.toUpperCase() === 'OTHERS') {
         toastAlert.success('Existing Record Kept', `${updatedRecord.fullName} is already in the registry.`)
+      } else if (referredTo) {
+        toastAlert.success(`Referred to ${referredTo}`, `${updatedRecord.fullName}, for ${newProgram}.`)
       } else {
-        toastAlert.success(
-          'Applicant Linked to Program',
-          `${updatedRecord.fullName} has been linked to ${newProgram}.${referralInfo ? ` Routed to: ${referralInfo}.` : ''}`
-        )
+        toastAlert.success('Applicant Linked to Program', `${updatedRecord.fullName} has been linked to ${newProgram}.`)
       }
 
       // If linked to GIP, seamlessly sync GIP store so the new jobseeker is visible without a manual refresh
@@ -304,7 +312,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
   ): Promise<ApplicantEntryRecord | null> => {
     isSubmitting.value = true
     try {
-      const updatedRow = await applicantEntryService.updateApplicant(applicantId, payload)
+      const { applicant: updatedRow, referralResults } = await applicantEntryService.updateApplicant(applicantId, payload)
       const updatedRecord = mapToApplicantEntryRecord(updatedRow)
 
       // Replace in local list state with new object reference
@@ -317,7 +325,7 @@ export const useApplicantEntryStore = defineStore('applicantEntry', () => {
         selectedApplicant.value = updatedRecord
       }
 
-      toastAlert.success('Applicant Updated', `${updatedRecord.fullName}'s record has been updated.`)
+      toastAlert.success('Applicant Updated', `${updatedRecord.fullName}'s record has been updated.${reportPrograms(referralResults)}`)
 
       // Silent background sync
       syncAfterMutation()

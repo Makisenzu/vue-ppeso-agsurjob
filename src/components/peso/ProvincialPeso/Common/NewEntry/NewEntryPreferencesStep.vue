@@ -5,6 +5,7 @@ import NewEntryField from '@/components/peso/ProvincialPeso/Common/NewEntry/NewE
 import NewEntryChecklist from '@/components/peso/ProvincialPeso/Common/NewEntry/NewEntryChecklist.vue'
 import CapsInput from '@/components/CapsInput.vue'
 import ReferenceMultiPicker from '@/components/ReferenceMultiPicker.vue'
+import SearchSelect from '@/components/SearchSelect.vue'
 import { Input } from '@/components/ui/input'
 import { NSRP_LIMITS } from '@/helpers/common/nsrpLimits'
 import { useJobPreferenceLists } from '@/composables/common/useJobPreferenceLists'
@@ -24,6 +25,9 @@ const {
   referredPrograms,
   toggleProgram,
   programOptions,
+  showReferralTarget,
+  referralTarget,
+  referralTargetOptions,
   documentsSubmitted,
   toggleDocument,
   documentOptions,
@@ -93,6 +97,9 @@ const {
     <template v-if="!isPublicForm">
       <NsrpFieldGroup title="Referred programs">
         <NewEntryChecklist :options="programOptions" :selected="referredPrograms" @toggle="toggleProgram" />
+        <NewEntryField v-if="showReferralTarget" v-slot="{ id }" label="Handled by" class="mt-4">
+          <SearchSelect :id="id" v-model="referralTarget" :options="referralTargetOptions" class="w-full" />
+        </NewEntryField>
       </NsrpFieldGroup>
 
       <!-- NSRP is always submitted: this form is it -->

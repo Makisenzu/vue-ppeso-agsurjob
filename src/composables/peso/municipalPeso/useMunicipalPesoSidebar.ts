@@ -1,5 +1,4 @@
 import type { Component } from 'vue'
-import { ENDORSEMENTS_ENABLED } from '@/helpers/common/featureFlags'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
@@ -111,10 +110,9 @@ const sections: MunicipalPesoSidebarSection[] = [
 /** The profile menu's Account link (PesoAccount.vue) */
 const accountRoute: RouteLocationRaw = { name: 'municipal-peso-account' }
 
-// Endorsements are off for now (featureFlags.ts): the "Provincial PESO" section hides while it is empty
-const coordinationItems: MunicipalPesoSidebarItem[] = ENDORSEMENTS_ENABLED
-  ? [{ title: 'Endorsements', to: { name: 'municipal-peso-endorsements' }, icon: Send }]
-  : []
+const coordinationItems: MunicipalPesoSidebarItem[] = [
+  { title: 'Referrals', to: { name: 'municipal-peso-referrals' }, icon: Send },
+]
 
 export function useMunicipalPesoSidebar() {
   const route = useRoute()

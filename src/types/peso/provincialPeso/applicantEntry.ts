@@ -1,3 +1,4 @@
+import type { ReferralTarget } from '@/helpers/peso/pesoReferralHelper'
 import type { Database } from '@/types/database.types'
 
 export type ApplicantRow = Database['applicants']['Tables']['applicants']['Row']
@@ -152,8 +153,9 @@ export interface ApplicantStatsSummary {
 
 export interface ProgramReferralSummary {
   program: string
-  targetTable: string
   success: boolean
+  /** The office it was referred to ("Prosperidad PESO"); unset when added to this office's own list */
+  referredTo?: string
   recordId?: string
   error?: string
   gipRow?: any
@@ -193,4 +195,6 @@ export interface DuplicateResolutionChoice {
   targetProgram: string
   updateProfileInfo?: boolean
   existingApplicantId: string
+  /** The office that handles the program; this one by default */
+  target?: ReferralTarget
 }

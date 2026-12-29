@@ -5,6 +5,7 @@ export interface MunicipalDashboard {
   jobseekers?: { total: number; thisMonth: number; unemployed: number; employed: number; pwd: number; fourPs: number }
   vacancies?: { open: number; slots: number; total: number }
   companies?: { verified: number; pending: number; total: number }
+  /** Referrals sent to this town (198) */
   endorsements?: { pending: number; accepted: number; returned: number }
   topSkills?: { name: string; count: number; category: string }[]
 }

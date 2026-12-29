@@ -197,7 +197,7 @@ const {
 
           <template v-if="coordinationItems.length">
             <div class="my-1 h-px bg-sidebar-border" />
-            <SidebarGroupLabel>Provincial PESO</SidebarGroupLabel>
+            <SidebarGroupLabel>Other offices</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem v-for="item in coordinationItems" :key="item.title">

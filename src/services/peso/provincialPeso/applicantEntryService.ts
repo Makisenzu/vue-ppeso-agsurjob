@@ -14,6 +14,8 @@ import type { SpesFormTableInsert, SpesFormTableUpdate } from '@/types/common/sp
 import { invalidateGipCaches } from '@/helpers/peso/provincialPeso/gipHelper'
 import { buildSpesFormPrefill, pickBlankSpesFields } from '@/helpers/peso/provincialPeso/spesHelper'
 import { hasTupadReferral } from '@/helpers/peso/provincialPeso/tupadHelper'
+import { PROVINCIAL_OFFICE, listedProgram, type ListedProgram, type ReferralTarget } from '@/helpers/peso/pesoReferralHelper'
+import { pesoReferralService } from '@/services/peso/pesoReferralService'
 import { tupadService } from '@/services/peso/provincialPeso/tupadService'
 
 function toRegistryRpcArgs(filters: ApplicantRegistryFilters) {
@@ -53,11 +55,18 @@ function normalizeApplicantEmploymentPayload<T extends Record<string, any>>(payl
   return result as T
 }
 
-/** The signed-in account is a Municipal PESO with a town (core.current_municipality, migration 125) */
 /** The signed-in Municipal PESO's town as the database keys it (core.current_municipality); null for anyone else */
 async function currentMunicipalityKey(): Promise<string | null> {
   const { data, error } = await (supabase.schema('core') as any).rpc('current_municipality')
   return !error && typeof data === 'string' && data.length > 0 ? data : null
+}
+
+const sameProgram = (a: string, b: string) => a.trim().toUpperCase() === b.trim().toUpperCase()
+
+/** What creating, linking or updating a jobseeker did with their programs */
+export interface ApplicantProgramResult {
+  applicant: ApplicantRow
+  referralResults: ProgramReferralSummary[]
 }
 
 export const applicantEntryService = {
@@ -288,96 +297,60 @@ export const applicantEntryService = {
     return { deleted: true }
   },
 
-  /**
-   * Check referred_programs and automatically route to corresponding ESMDD program tables.
-   * Municipal PESO runs its own town's TUPAD (migration 148) for the jobseekers it entered (152), so only
-   * those TUPAD referrals are routed here; its other referrals go to Provincial PESO as endorsements
-   * (esmdd.endorse_referred_programs).
-   */
-  async processReferrals(applicant: ApplicantRow): Promise<ProgramReferralSummary[]> {
-    const results: ProgramReferralSummary[] = []
-    const programs = (applicant.referred_programs || []).map((p) => (p || '').trim().toUpperCase())
-
-    if (programs.length === 0) {
-      return results
+  /** Adds the jobseeker to this office's GIP, SPES or TUPAD applicants (kept as is when already there) */
+  async addToProgram(applicant: ApplicantRow, program: ListedProgram): Promise<{ recordId?: string; gipRow?: GipApplicantRow | null }> {
+    if (program === 'GIP') {
+      const gipRow = await this.referToGip(applicant)
+      return { recordId: gipRow?.id, gipRow }
     }
-
-    // GIP, SPES and TUPAD belong to the office that entered the jobseeker (migrations 152, 155, 156, 171): a
-    // Municipal PESO's own entries join its programs, Provincial PESO's and self sign-ups join Provincial PESO's.
-    // A referral of someone another office entered is endorsed to Provincial PESO by the database instead.
-    const myTown = await currentMunicipalityKey()
-    const isMine = myTown ? applicant.entered_by_office === myTown : applicant.entered_by !== 'municipal_peso'
-    if (!isMine) {
-      return results
-    }
-
-    // 1. GIP Referral check -> esmdd.gip_applicants
-    if (programs.some((p) => p.includes('GIP'))) {
-      try {
-        const gipRow = await this.referToGip(applicant)
-        results.push({
-          program: 'GIP',
-          targetTable: 'esmdd.gip_applicants',
-          success: true,
-          recordId: gipRow?.id,
-          gipRow,
-        })
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : String(err)
-        results.push({
-          program: 'GIP',
-          targetTable: 'esmdd.gip_applicants',
-          success: false,
-          error: message,
-        })
-      }
-    }
-
-    // 2. SPES Referral check -> applicants.spes_form
-    if (programs.some((p) => p.includes('SPES'))) {
-      try {
-        const spesRow = await this.referToSpes(applicant)
-        results.push({
-          program: 'SPES',
-          targetTable: 'applicants.spes_form',
-          success: true,
-          recordId: spesRow?.id,
-        })
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : String(err)
-        results.push({
-          program: 'SPES',
-          targetTable: 'applicants.spes_form',
-          success: false,
-          error: message,
-        })
-      }
-    }
-
-    // 3. TUPAD Referral check -> esmdd.tupad_applicants
-    if (hasTupadReferral(programs)) {
-      results.push(await this.referToTupadSummary(applicant))
-    }
-
-    return results
+    const row = program === 'SPES' ? await this.referToSpes(applicant) : await tupadService.referToTupad(applicant.id)
+    return { recordId: row.id }
   },
 
-  /** Adds the jobseeker to esmdd.tupad_applicants and reports how it went */
-  async referToTupadSummary(applicant: ApplicantRow): Promise<ProgramReferralSummary> {
-    try {
-      const tupadRow = await tupadService.referToTupad(applicant.id)
-      return { program: 'TUPAD', targetTable: 'esmdd.tupad_applicants', success: true, recordId: tupadRow.id }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err)
-      return { program: 'TUPAD', targetTable: 'esmdd.tupad_applicants', success: false, error: message }
+  /**
+   * Who handles a program when staff didn't pick another office: this one, except for online sign-ups at a
+   * Municipal PESO that Provincial PESO hasn't referred to it (migration 200)
+   */
+  async defaultProgramOffice(applicant: ApplicantRow): Promise<ReferralTarget> {
+    if (applicant.entered_by !== 'applicant') return 'own'
+    const referrals = await pesoReferralService.fetchForApplicant(applicant.id)
+    return referrals.some((row) => row.fromOffice === PROVINCIAL_OFFICE && row.status !== 'returned') ? 'own' : 'provincial'
+  },
+
+  /**
+   * Puts the jobseeker in the given programs (migration 200). GIP, SPES and TUPAD go to this office's own list, or
+   * to the office staff picked by referral. A Municipal PESO refers the programs it doesn't run (JobStart, DILEEP,
+   * TESDA) to Provincial PESO. "Others" means no program.
+   */
+  async processReferrals(applicant: ApplicantRow, programs: string[], target: ReferralTarget = 'own'): Promise<ProgramReferralSummary[]> {
+    const wanted = programs.filter((program) => program?.trim() && !sameProgram(program, 'Others'))
+    if (wanted.length === 0) return []
+
+    const isMunicipal = (await currentMunicipalityKey()) !== null
+    const office = isMunicipal && target === 'own' ? await this.defaultProgramOffice(applicant) : target
+    const results: ProgramReferralSummary[] = []
+    for (const program of wanted) {
+      const listed = listedProgram(program)
+      if (!listed && !isMunicipal) continue
+      try {
+        if (listed && (office === 'own' || !isMunicipal)) {
+          results.push({ program, success: true, ...(await this.addToProgram(applicant, listed)) })
+        } else {
+          const referredTo = await pesoReferralService.refer({ applicantId: applicant.id, program, toProvincial: office !== 'home' })
+          results.push({ program, success: true, referredTo })
+        }
+      } catch (error: unknown) {
+        results.push({ program, success: false, error: error instanceof Error ? error.message : String(error) })
+      }
     }
+    return results
   },
 
   /**
    * Create a new applicant record in applicants.applicants schema
    * and subsequently check & route to program tables (e.g. esmdd.gip_applicants, applicants.spes_form)
    */
-  async createApplicant(payload: ApplicantInsert): Promise<ApplicantRow> {
+  async createApplicant(payload: ApplicantInsert, target: ReferralTarget = 'own'): Promise<ApplicantProgramResult> {
     const sanitizedPayload = normalizeApplicantEmploymentPayload(payload)
 
     const { data, error } = await supabase
@@ -391,17 +364,8 @@ export const applicantEntryService = {
       throw new Error(error.message || 'Failed to register new applicant')
     }
 
-    const createdApplicant = data as ApplicantRow
-
-
-    // Automatically check what the applicant has been referred to and insert into ESMDD tables
-    try {
-      await this.processReferrals(createdApplicant)
-    } catch (referralErr: unknown) {
-      console.error('[applicantEntryService] Non-blocking referral dispatch error:', referralErr)
-    }
-
-    return createdApplicant
+    const applicant = data as ApplicantRow
+    return { applicant, referralResults: await this.processReferrals(applicant, applicant.referred_programs ?? [], target) }
   },
 
   /**
@@ -582,8 +546,10 @@ export const applicantEntryService = {
     options?: {
       additionalRemarks?: string
       updateData?: Partial<ApplicantUpdate>
+      /** The office that handles the program; this one by default */
+      target?: ReferralTarget
     }
-  ): Promise<{ applicant: ApplicantRow; referralResults: ProgramReferralSummary[] }> {
+  ): Promise<ApplicantProgramResult> {
     const existing = await this.fetchApplicantById(applicantId)
     if (!existing) {
       throw new Error(`Applicant with ID ${applicantId} not found`)
@@ -592,6 +558,11 @@ export const applicantEntryService = {
     const currentPrograms = (existing.referred_programs || []) as string[]
     const formattedNewProgram = newProgram.trim()
 
+    // First, so the record isn't marked with a program the jobseeker didn't get into
+    const referralResults = await this.processReferrals(existing, [formattedNewProgram], options?.target)
+    const failed = referralResults.find((result) => !result.success)
+    if (failed) throw new Error(failed.error)
+
     // Add new program if not already present (case-insensitive check)
     // "Others" means no program, so it is never added beside a real one
     const existsAlready =
@@ -599,7 +570,7 @@ export const applicantEntryService = {
       (formattedNewProgram.toUpperCase() === 'OTHERS' && currentPrograms.length > 0)
     const updatedPrograms = existsAlready
       ? currentPrograms
-      : [...currentPrograms, formattedNewProgram]
+      : [...currentPrograms.filter((p) => !sameProgram(p, 'Others')), formattedNewProgram]
 
     const updatePayload: ApplicantUpdate = {
       ...(options?.updateData || {}),
@@ -622,14 +593,6 @@ export const applicantEntryService = {
     const updatedApplicant = data as ApplicantRow
     invalidateGipCaches({ applicants: true })
 
-    // Automatically check what the applicant has been referred to and route to ESMDD tables
-    let referralResults: ProgramReferralSummary[] = []
-    try {
-      referralResults = await this.processReferrals(updatedApplicant)
-    } catch (referralErr: unknown) {
-      console.error('[applicantEntryService] Non-blocking referral dispatch error:', referralErr)
-    }
-
     return {
       applicant: updatedApplicant,
       referralResults,
@@ -640,7 +603,7 @@ export const applicantEntryService = {
    * Update an existing applicant record in applicants.applicants.
    * Used by inline per-section editing in ApplicantNsrpDetails.
    */
-  async updateApplicant(applicantId: string, payload: ApplicantUpdate): Promise<ApplicantRow> {
+  async updateApplicant(applicantId: string, payload: ApplicantUpdate): Promise<ApplicantProgramResult> {
     const cleanPayload: Record<string, any> = {}
     for (const [key, value] of Object.entries(payload)) {
       if (value !== undefined) {
@@ -649,6 +612,10 @@ export const applicantEntryService = {
     }
     cleanPayload.updated_at = new Date().toISOString()
     const sanitizedPayload = normalizeApplicantEmploymentPayload(cleanPayload)
+
+    // Only the programs ticked or unticked in this edit are routed below
+    const changesPrograms = 'referred_programs' in cleanPayload
+    const before = changesPrograms ? ((await this.fetchApplicantById(applicantId))?.referred_programs ?? []) : []
 
     const { data, error } = await supabase
       .schema('applicants')
@@ -682,60 +649,29 @@ export const applicantEntryService = {
 
     const updatedApplicant = data as ApplicantRow
 
-    // Synchronize referred programs with ESMDD program tables if referred_programs was updated
-    if ('referred_programs' in cleanPayload) {
-      const currentPrograms = ((updatedApplicant.referred_programs || []) as string[]).map((p) =>
-        (p || '').trim().toUpperCase()
-      )
-      const hasGip = currentPrograms.some((p) => p.includes('GIP'))
-      const hasSpes = currentPrograms.some((p) => p.includes('SPES'))
-      const hasTupad = hasTupadReferral(currentPrograms)
+    if (!changesPrograms) return { applicant: updatedApplicant, referralResults: [] }
 
-      if (hasGip) {
-        try {
-          await this.referToGip(updatedApplicant)
-          invalidateGipCaches({ applicants: true })
-        } catch (referralErr: unknown) {
-          console.error('[applicantEntryService] Failed to auto-route to GIP on update:', referralErr)
-        }
-      } else {
-        try {
-          await this.unreferFromGip(applicantId)
-        } catch (unreferErr: unknown) {
-          console.error('[applicantEntryService] Failed to unrefer from GIP on update:', unreferErr)
-        }
-      }
+    const after = updatedApplicant.referred_programs ?? []
+    await this.removeFromPrograms(applicantId, before.filter((p) => !after.some((other) => sameProgram(p, other))))
+    const added = after.filter((p) => !before.some((other) => sameProgram(p, other)))
+    return { applicant: updatedApplicant, referralResults: await this.processReferrals(updatedApplicant, added) }
+  },
 
-      if (hasSpes) {
-        try {
-          await this.referToSpes(updatedApplicant)
-        } catch (spesErr: unknown) {
-          console.error('[applicantEntryService] Failed to auto-route to SPES on update:', spesErr)
-        }
-      } else {
-        try {
-          await this.unreferFromSpes(applicantId)
-        } catch (unreferErr: unknown) {
-          console.error('[applicantEntryService] Failed to unrefer from SPES on update:', unreferErr)
-        }
-      }
-
-      if (hasTupad) {
-        try {
-          await tupadService.referToTupad(applicantId)
-        } catch (tupadErr: unknown) {
-          console.error('[applicantEntryService] Failed to auto-route to TUPAD on update:', tupadErr)
-        }
-      } else {
-        try {
-          await tupadService.unreferFromTupad(applicantId)
-        } catch (unreferErr: unknown) {
-          console.error('[applicantEntryService] Failed to unrefer from TUPAD on update:', unreferErr)
-        }
+  /** Unticked programs: a waiting referral is withdrawn, a still-pending application of this office is removed */
+  async removeFromPrograms(applicantId: string, programs: string[]): Promise<void> {
+    if (programs.length === 0) return
+    const isMunicipal = (await currentMunicipalityKey()) !== null
+    for (const program of programs) {
+      try {
+        if (isMunicipal) await pesoReferralService.withdrawPending(applicantId, program)
+        const listed = listedProgram(program)
+        if (listed === 'GIP') await this.unreferFromGip(applicantId)
+        if (listed === 'SPES') await this.unreferFromSpes(applicantId)
+        if (listed === 'TUPAD') await tupadService.unreferFromTupad(applicantId)
+      } catch (error: unknown) {
+        console.error(`[applicantEntryService] Failed to remove from ${program}:`, error)
       }
     }
-
-    return updatedApplicant
   },
 
   /**

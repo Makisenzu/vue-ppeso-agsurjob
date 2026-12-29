@@ -1,12 +1,11 @@
 import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
-import { ENDORSEMENTS_ENABLED } from '@/helpers/common/featureFlags'
 import type { RouteLocationRaw } from 'vue-router'
 import { municipalDashboardService } from '@/services/peso/municipalPeso/municipalDashboardService'
 import type { MunicipalDashboard } from '@/types/peso/municipalPeso/dashboard'
 
 interface DashboardStat {
-  id: 'jobseekers' | 'vacancies' | 'companies' | 'endorsements'
+  id: 'jobseekers' | 'vacancies' | 'companies' | 'referrals'
   label: string
   value: number
   hint: string
@@ -14,7 +13,7 @@ interface DashboardStat {
   to?: RouteLocationRaw
 }
 
-/** Municipal PESO home: the town's jobseekers, vacancies, companies, endorsements and top skills */
+/** Municipal PESO home: the town's jobseekers, vacancies, companies, referrals and top skills */
 export function useMunicipalDashboard() {
   const router = useRouter()
   const data = ref<MunicipalDashboard | null>(null)
@@ -50,7 +49,7 @@ export function useMunicipalDashboard() {
     const jobseekers = d.jobseekers ?? { total: 0, thisMonth: 0, unemployed: 0, employed: 0, pwd: 0, fourPs: 0 }
     const vacancies = d.vacancies ?? { open: 0, slots: 0, total: 0 }
     const companies = d.companies ?? { verified: 0, pending: 0, total: 0 }
-    const endorsements = d.endorsements ?? { pending: 0, accepted: 0, returned: 0 }
+    const referrals = d.endorsements ?? { pending: 0, accepted: 0, returned: 0 }
     return [
       {
         id: 'jobseekers',
@@ -73,11 +72,11 @@ export function useMunicipalDashboard() {
         to: { name: 'municipal-peso-registered-companies' },
       },
       {
-        id: 'endorsements',
-        label: 'Endorsements waiting',
-        value: endorsements.pending,
-        hint: `${endorsements.accepted.toLocaleString()} accepted · ${endorsements.returned.toLocaleString()} returned`,
-        to: { name: 'municipal-peso-endorsements' },
+        id: 'referrals',
+        label: 'Referrals waiting',
+        value: referrals.pending,
+        hint: `${referrals.accepted.toLocaleString()} accepted · ${referrals.returned.toLocaleString()} returned`,
+        to: { name: 'municipal-peso-referrals' },
       },
     ]
   })
@@ -93,14 +92,9 @@ export function useMunicipalDashboard() {
     ]
   })
 
-  /**
-   * The totals row (a card is clickable when its number has a page). Endorsements are off for now
-   * (featureFlags.ts): their card and links hide.
-   */
+  /** The totals row (a card is clickable when its number has a page) */
   const statCards = computed(() =>
-    stats.value
-      .filter((stat) => ENDORSEMENTS_ENABLED || stat.id !== 'endorsements')
-      .map((stat) => ({ ...stat, onClick: stat.to ? () => router.push(stat.to!) : undefined }))
+    stats.value.map((stat) => ({ ...stat, onClick: stat.to ? () => router.push(stat.to!) : undefined }))
   )
 
   /** Jobseekers bar chart: each group's bar height as a share of the largest group */
@@ -119,7 +113,6 @@ export function useMunicipalDashboard() {
     hasNoTown,
     stats,
     statCards,
-    showEndorsements: ENDORSEMENTS_ENABLED,
     groups,
     groupBars,
     topSkills,

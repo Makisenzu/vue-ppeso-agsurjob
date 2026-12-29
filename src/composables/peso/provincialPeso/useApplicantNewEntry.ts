@@ -37,6 +37,7 @@ import {
   calculateAgeFromDateString,
 } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useReferralTargets } from '@/composables/peso/useReferralTargets'
 import { registeredElsewhereMessage } from '@/helpers/peso/pesoScopeHelper'
 import type { RegistrationPayload } from '@/types/peso/registrationLink'
 
@@ -494,6 +495,12 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       referredPrograms.value.push(p)
     }
   }
+
+  // For someone from another town, a Municipal PESO picks who handles the program: itself (usual) or by referral
+  const referralTargets = useReferralTargets({ homeTown: () => selectedCity.value?.name, includeOwn: true })
+  const showReferralTarget = computed(
+    () => !isPublicForm && referralTargets.livesElsewhere.value && referredPrograms.value.some((p) => p !== OTHER_PROGRAM),
+  )
 
   // Documents submitted (NSRP is always auto-checked since it's integrated)
   const documentsSubmitted = ref<string[]>(['NSRP'])
@@ -1011,7 +1018,7 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
       options.emit('submit', payload)
     }
     try {
-      await store.createApplicant(payload)
+      await store.createApplicant(payload, showReferralTarget.value ? referralTargets.target.value : 'own')
       router.push({ name: pesoRoute('provincial-peso-entry') })
     } catch {
       // Toast error handled in store
@@ -1022,7 +1029,9 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
   const handleDuplicateResolution = async (choice: DuplicateResolutionChoice) => {
     if (choice.action === 'link_program') {
       try {
-        await store.linkApplicantToProgram(choice.existingApplicantId, choice.targetProgram)
+        // The store tells staff why when it fails; the dialog stays open
+        const linked = await store.linkApplicantToProgram(choice.existingApplicantId, choice.targetProgram, choice.target)
+        if (!linked) return
         isDuplicateModalOpen.value = false
         router.push({ name: pesoRoute('provincial-peso-entry') })
       } catch {
@@ -1170,6 +1179,9 @@ export function useApplicantNewEntry(options?: UseApplicantNewEntryOptions) {
     referredPrograms,
     toggleProgram,
     programOptions: PROGRAM_OPTIONS,
+    showReferralTarget,
+    referralTarget: referralTargets.target,
+    referralTargetOptions: referralTargets.options,
     documentsSubmitted,
     toggleDocument,
     documentOptions: DOCUMENT_OPTIONS,

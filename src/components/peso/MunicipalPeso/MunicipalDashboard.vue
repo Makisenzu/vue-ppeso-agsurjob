@@ -13,7 +13,6 @@ const {
   hasNoTown,
   stats,
   statCards,
-  showEndorsements,
   groupBars,
   topSkills,
   topSkillMax,
@@ -58,10 +57,10 @@ const {
 
     <template v-else>
       <!-- ─── Totals in one row on top ─── -->
-      <div v-if="isLoading && stats.length === 0" :class="['grid gap-4', showEndorsements ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3']">
-        <Skeleton v-for="n in showEndorsements ? 4 : 3" :key="n" class="h-32 w-full rounded-xl" />
+      <div v-if="isLoading && stats.length === 0" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Skeleton v-for="n in 4" :key="n" class="h-32 w-full rounded-xl" />
       </div>
-      <div v-else :class="['grid gap-4', showEndorsements ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3']">
+      <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card
           v-for="stat in statCards"
           :key="stat.id"
@@ -144,10 +143,10 @@ const {
                 </tbody>
               </table>
             </div>
-            <Button v-if="showEndorsements" variant="outline" size="sm" class="w-full cursor-pointer" as-child>
-              <AppLink :to="{ name: 'municipal-peso-endorsements' }">
+            <Button variant="outline" size="sm" class="w-full cursor-pointer" as-child>
+              <AppLink :to="{ name: 'municipal-peso-referrals' }">
                 <Send class="size-4 shrink-0" />
-                Endorsements
+                Referrals
               </AppLink>
             </Button>
           </CardContent>

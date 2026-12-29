@@ -56,6 +56,10 @@ const {
   confirmDuplicateResolution,
   canConfirmDuplicate,
   confirmDuplicateLabel,
+  isDuplicateReferral,
+  showDuplicateTarget,
+  duplicateTarget,
+  duplicateTargetOptions,
   isCheckingDuplicate,
 } = page
 </script>
@@ -167,12 +171,12 @@ const {
                 <div>
                   <span class="font-semibold text-xs text-foreground flex items-center gap-1.5">
                     <Link2 class="h-3.5 w-3.5 text-primary" />
-                    Link Existing Applicant to Program
+                    {{ isDuplicateReferral ? 'Refer Existing Applicant' : 'Link Existing Applicant to Program' }}
                     <Badge variant="outline" class="text-[9px] py-0 px-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
                       Recommended
                     </Badge>
                   </span>
-                  <p class="text-[11px] text-muted-foreground">
+                  <p v-if="!isDuplicateReferral" class="text-[11px] text-muted-foreground">
                     Adds them to the program using their existing record.
                   </p>
                 </div>
@@ -180,13 +184,25 @@ const {
 
               <!-- Program Selector -->
               <div v-if="duplicateAction === 'link_program'" class="pl-6 pt-1 flex items-center gap-2" @click.stop>
-                <span class="text-[11px] font-medium text-foreground whitespace-nowrap">Target Program:</span>
-                <SearchSelect
-                  v-model="duplicateProgram"
-                  :options="programOptions"
-                  placeholder="Select program"
-                  class="h-8 text-xs w-48"
-                />
+                <span class="w-[87px] shrink-0 text-[11px] font-medium text-foreground whitespace-nowrap">Target Program:</span>
+                <div class="min-w-0 max-w-48 flex-1">
+                  <SearchSelect
+                    v-model="duplicateProgram"
+                    :options="programOptions"
+                    placeholder="Select program"
+                    class="h-8 w-full text-xs"
+                  />
+                </div>
+              </div>
+              <div
+                v-if="duplicateAction === 'link_program' && showDuplicateTarget"
+                class="pl-6 flex items-center gap-2"
+                @click.stop
+              >
+                <span class="w-[87px] shrink-0 text-[11px] font-medium text-foreground whitespace-nowrap">Handled by:</span>
+                <div class="min-w-0 max-w-48 flex-1">
+                  <SearchSelect v-model="duplicateTarget" :options="duplicateTargetOptions" class="h-8 w-full text-xs" />
+                </div>
               </div>
             </label>
 

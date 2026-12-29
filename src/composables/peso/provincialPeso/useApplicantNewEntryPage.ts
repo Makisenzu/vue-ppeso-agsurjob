@@ -1,4 +1,7 @@
 import { computed, ref, watch } from 'vue'
+import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useReferralTargets } from '@/composables/peso/useReferralTargets'
+import { parseApplicantAddress } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import type { DuplicateResolutionAction } from '@/types/peso/provincialPeso/applicantEntry'
 import { OTHER_PROGRAM, useApplicantNewEntry } from '@/composables/peso/provincialPeso/useApplicantNewEntry'
 
@@ -130,6 +133,9 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     referredPrograms,
     toggleProgram,
     programOptions,
+    showReferralTarget,
+    referralTarget,
+    referralTargetOptions,
     documentsSubmitted,
     toggleDocument,
     documentOptions,
@@ -150,9 +156,21 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     }
   )
 
+  // The match lives in another town or signed up online: staff pick the office that handles the program
+  const isDuplicateOnline = computed(() => duplicateMatch.value?.existingApplicant.entered_by === 'applicant')
+  const duplicateTargets = useReferralTargets({
+    homeTown: () => (duplicateMatch.value ? parseApplicantAddress(duplicateMatch.value.existingApplicant.address).municipality : null),
+    signedUpOnline: isDuplicateOnline,
+    includeOwn: true,
+  })
+  const { isMunicipal } = usePesoScope()
+  const showDuplicateTarget = computed(() => isMunicipal.value && (duplicateTargets.livesElsewhere.value || isDuplicateOnline.value))
+  const isDuplicateReferral = computed(() => showDuplicateTarget.value && duplicateTargets.target.value !== 'own')
+
   const canConfirmDuplicate = computed(() => duplicateAction.value !== 'link_program' || !!duplicateProgram.value)
   const confirmDuplicateLabel = computed(() => {
     if (duplicateAction.value === 'link_program' && duplicateProgram.value === OTHER_PROGRAM) return 'Use Existing Record'
+    if (duplicateAction.value === 'link_program' && isDuplicateReferral.value) return 'Refer'
     if (duplicateAction.value === 'link_program') return duplicateProgram.value ? `Link to ${duplicateProgram.value}` : 'Link to Program'
     return pendingPayload.value ? 'Create New Record' : 'Continue Registration'
   })
@@ -163,6 +181,7 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
       action: duplicateAction.value,
       targetProgram: duplicateProgram.value,
       existingApplicantId: duplicateMatch.value.existingApplicant.id,
+      target: showDuplicateTarget.value ? duplicateTargets.target.value : 'own',
     })
   }
 
@@ -274,6 +293,9 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     referredPrograms,
     toggleProgram,
     programOptions,
+    showReferralTarget,
+    referralTarget,
+    referralTargetOptions,
     documentsSubmitted,
     toggleDocument,
     documentOptions,
@@ -284,5 +306,9 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     confirmDuplicateResolution,
     canConfirmDuplicate,
     confirmDuplicateLabel,
+    isDuplicateReferral,
+    showDuplicateTarget,
+    duplicateTarget: duplicateTargets.target,
+    duplicateTargetOptions: duplicateTargets.options,
   }
 }
