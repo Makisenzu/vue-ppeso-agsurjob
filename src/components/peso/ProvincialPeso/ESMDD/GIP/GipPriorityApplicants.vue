@@ -39,6 +39,7 @@ const {
   currentPage,
   pageSize,
   totalPages,
+  visiblePages,
   handleRefresh,
   resetFilters,
   exportPriorityCsv,
@@ -394,7 +395,7 @@ const kpis = computed(() => [
               Previous
             </Button>
             <Button
-              v-for="p in totalPages"
+              v-for="p in visiblePages"
               :key="p"
               size="icon"
               :variant="currentPage === p ? 'default' : 'ghost'"
@@ -404,6 +405,7 @@ const kpis = computed(() => [
             >
               {{ p }}
             </Button>
+            <span v-if="visiblePages[visiblePages.length - 1]! < totalPages" class="px-1 text-xs">... {{ totalPages.toLocaleString() }}</span>
             <Button
               variant="outline"
               size="sm"

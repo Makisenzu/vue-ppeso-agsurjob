@@ -60,7 +60,7 @@ function saveSignatories(signatories: GipAppointmentSignatory[]) {
 export function useGipAppointmentRecord() {
   const { pesoRoute } = usePesoScope()
   const gipStore = useGipStore()
-  const { interns, pendingAppointmentRecordIds } = storeToRefs(gipStore)
+  const { pendingAppointmentRecordIds } = storeToRefs(gipStore)
   const toastAlert = useToastAlert()
   const router = useRouter()
 
@@ -79,7 +79,7 @@ export function useGipAppointmentRecord() {
 
   const recordInterns = computed<GipInternRecord[]>(() =>
     internIds.value
-      .map((id) => interns.value.find((intern) => intern.id === id))
+      .map((id) => gipStore.findIntern(id))
       .filter((intern): intern is GipInternRecord => !!intern),
   )
   const rows = computed(() => recordInterns.value.map((intern) => appointmentRecordRow(intern, designation.value)))
@@ -92,7 +92,17 @@ export function useGipAppointmentRecord() {
     ),
   )
 
-  function open(ids: string[], afterDeploy = false) {
+  /** The selection can span pages, so anyone not read yet is loaded first; just deployed, everyone is */
+  async function open(ids: string[], afterDeploy = false) {
+    const missing = afterDeploy ? ids : ids.filter((id) => !gipStore.findIntern(id))
+    if (missing.length > 0) {
+      try {
+        await gipStore.loadInterns(missing)
+      } catch (err: any) {
+        toastAlert.error('Appointment Record', err?.message || 'Could not load the interns.')
+        return
+      }
+    }
     internIds.value = [...new Set(ids)]
     designation.value = DEFAULT_GIP_DESIGNATION
     sourceOfFunds.value = DEFAULT_SOURCE_OF_FUNDS[programs.value[0] ?? 'PGAS']
@@ -112,15 +122,13 @@ export function useGipAppointmentRecord() {
     saveSignatories(signatories.value)
   }
 
-  // Just deployed: open once their records are in the loaded intern list
+  // Just deployed: open their record
   watch(
-    [pendingAppointmentRecordIds, interns],
-    ([pending]) => {
+    pendingAppointmentRecordIds,
+    (pending) => {
       if (pending.length === 0) return
-      const found = pending.filter((id) => interns.value.some((intern) => intern.id === id))
-      if (found.length === 0) return
       pendingAppointmentRecordIds.value = []
-      open(found, true)
+      void open(pending, true)
     },
     { immediate: true },
   )

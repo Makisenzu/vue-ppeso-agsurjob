@@ -66,9 +66,10 @@ import { useTownScope } from '@/composables/peso/useTownScope'
 const {
   // LPII charts (hidden): pgasLpiiData, doleLpiiData, overallLpiiData, totalOverallLpii, totalPgasLpii, totalDoleLpii
   interns,
-  filteredInterns,
-  paginatedInterns,
+  internTotal,
+  internPoolTotal,
   totalPages,
+  visiblePages,
   yearFilterOptions,
   formatInternPeriod,
   isLoading,
@@ -301,7 +302,7 @@ const programTabs = [
           <div class="space-y-1">
             <CardTitle class="text-base">Intern Master Registry</CardTitle>
             <CardDescription>
-              Showing {{ filteredInterns.length }} of {{ interns.length }} records
+              Showing {{ internTotal }} of {{ internPoolTotal }} records
             </CardDescription>
           </div>
 
@@ -403,7 +404,7 @@ const programTabs = [
         <!-- Mobile: swipeable cards (DESIGN.md 13.2) -->
         <SwipeCardList
           class="p-3 xl:hidden"
-          :items="paginatedInterns"
+          :items="interns"
           :item-key="(intern) => intern.id"
           :card="getInternCard"
           :actions="getInternSwipeActions"
@@ -488,9 +489,9 @@ const programTabs = [
                 </TableRow>
               </template>
 
-              <template v-else-if="paginatedInterns.length > 0">
+              <template v-else-if="interns.length > 0">
                 <TableRow
-                  v-for="intern in paginatedInterns"
+                  v-for="intern in interns"
                   :key="intern.id"
                   :data-state="selectedInternIds.includes(intern.id) ? 'selected' : undefined"
                 >
@@ -629,8 +630,8 @@ const programTabs = [
         <div class="flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground sm:flex-row">
           <p>
             Showing
-            <span class="font-medium text-foreground">{{ filteredInterns.length === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, filteredInterns.length) }}</span>
-            of <span class="font-medium text-foreground">{{ filteredInterns.length }}</span> interns
+            <span class="font-medium text-foreground">{{ internTotal === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</span>–<span class="font-medium text-foreground">{{ Math.min(currentPage * pageSize, internTotal) }}</span>
+            of <span class="font-medium text-foreground">{{ internTotal }}</span> interns
           </p>
           <div class="flex flex-wrap items-center justify-center gap-1">
             <Button
@@ -643,7 +644,7 @@ const programTabs = [
               Previous
             </Button>
             <Button
-              v-for="p in totalPages"
+              v-for="p in visiblePages"
               :key="p"
               size="icon"
               :variant="currentPage === p ? 'default' : 'ghost'"
@@ -653,6 +654,7 @@ const programTabs = [
             >
               {{ p }}
             </Button>
+            <span v-if="visiblePages[visiblePages.length - 1]! < totalPages" class="px-1 text-xs">... {{ totalPages.toLocaleString() }}</span>
             <Button
               variant="outline"
               size="sm"

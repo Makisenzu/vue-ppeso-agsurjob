@@ -8,6 +8,7 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import { useGipStore } from '@/stores/peso/provincialPeso/gipStore'
 import { LPII_CONFIG, getInitials } from '@/helpers/peso/provincialPeso/gipHelper'
 import type { GipPriorityApplicantRecord } from '@/types/peso/provincialPeso/gip'
+import { pageWindow } from '@/composables/common/usePageNumbers'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useReferenceListStore } from '@/stores/common/referenceListStore'
 
@@ -55,6 +56,8 @@ export function useGipPriorityApplicants() {
   const totalPages = computed(() => {
     return Math.ceil(priorityTotal.value / pageSize.value) || 1
   })
+
+  const visiblePages = computed(() => pageWindow(currentPage.value, totalPages.value))
 
   const currentQuery = () => ({
     search: searchQuery.value.trim(),
@@ -168,6 +171,7 @@ export function useGipPriorityApplicants() {
     currentPage,
     pageSize,
     totalPages,
+    visiblePages,
 
     // Actions & Navigation
     handleRefresh,

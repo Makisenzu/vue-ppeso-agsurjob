@@ -235,6 +235,30 @@ export interface GipFilterState {
 
 
 /** One page of GIP applicants, filtered and ordered in the database (esmdd.gip_applicants_page, migration 164) */
+/** Filters of the intern registry (esmdd.gip_interns_page, migration 204); left empty = any */
+export interface GipInternPageQuery {
+  search?: string
+  program?: string
+  lpii?: string
+  year?: number | null
+  gender?: string
+  status?: string
+  /** 'EXPIRING', 'EXPIRED', 'ACTIVE' or 'COMPLETED' */
+  appointment?: string
+  pageIndex: number
+  pageSize: number
+}
+
+/** Counts over every intern the office reads */
+export interface GipInternSummary {
+  total: number
+  /** Active interns whose appointment ends within 30 days / has ended */
+  expiring: number
+  expired: number
+  years: number[]
+  lpii: { pgas: LpiiDataPoint[]; dole: LpiiDataPoint[] }
+}
+
 export interface GipApplicantPageQuery {
   search?: string
   /** Exact status (case-insensitive), e.g. the status tab or dropdown */

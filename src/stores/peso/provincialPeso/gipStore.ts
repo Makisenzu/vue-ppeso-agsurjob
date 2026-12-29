@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed, watch } from 'vue'
+import { ref, computed, shallowRef, watch } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
 import type {
   ApplicantStatusDataPoint,
@@ -15,6 +15,7 @@ import type {
   GipConcludeAppointmentPayload,
   GipApplicantReviewPayload,
   GipApplicantPageQuery,
+  GipInternPageQuery,
   GipPriorityPageQuery,
   GipPrioritySummary,
 } from '@/types/peso/provincialPeso/gip'
@@ -22,23 +23,23 @@ import type { GipApplicantDocumentMap } from '@/types/common/gipProgram'
 import { gipDocumentService } from '@/services/common/gipDocumentService'
 import {
   gipService,
-  GIP_INTERNS_CACHE_KEY,
   GIP_YEARLY_DEMOGRAPHICS_CACHE_KEY,
-  GIP_LPII_INTERNS_CACHE_KEY,
 } from '@/services/peso/provincialPeso/gipService'
 import { getPersistentCacheValue } from '@/helpers/common/persistentCache'
+import { fetchEveryPage } from '@/helpers/common/supabasePaging'
+import { pageWindow } from '@/composables/common/usePageNumbers'
 import {
   LPII_CONFIG,
   computeApplicantStatusBreakdown,
   exportGipApplicantsCsv,
   exportGipInternsCsv,
   exportPriorityApplicantsCsv,
-  extractAvailableYears,
+  withCurrentYear,
 } from '@/helpers/peso/provincialPeso/gipHelper'
 import { useToastAlert } from '@/composables/common/useToastAlert'
 
 // In-memory only: cleared on every page load (Ctrl+R / F5), so each dataset revalidates against the database once per load
-const revalidatedThisPageLoad = new Set<'dashboard' | 'details'>()
+const revalidatedThisPageLoad = new Set<'dashboard'>()
 
 export const useGipStore = defineStore('gipStore', () => {
   const toastAlert = useToastAlert()
@@ -53,7 +54,17 @@ export const useGipStore = defineStore('gipStore', () => {
   const doleLpiiData = ref<LpiiDataPoint[]>([])
 
   // ─── Intern Records State (Details Table) ───
-  const interns = ref<GipInternRecord[]>([])
+  // Only the page on screen; the filters, paging and counts run in the database (migration 204)
+  const interns = shallowRef<GipInternRecord[]>([])
+  /** Interns matching the filters */
+  const internTotal = ref<number>(0)
+  /** Every intern the office reads, and the appointments ending within 30 days / already ended */
+  const internPoolTotal = ref<number>(0)
+  const expiringAppointmentsCount = ref<number>(0)
+  const expiredAppointmentsCount = ref<number>(0)
+  const internYears = ref<number[]>([])
+  /** Interns read so far, by id: selections from other pages, an intern's own page, an appointment record */
+  const loadedInterns = shallowRef<Map<string, GipInternRecord>>(new Map())
 
   // ─── UI & Async Flags ───
   const isLoading = ref<boolean>(false)
@@ -93,7 +104,7 @@ export const useGipStore = defineStore('gipStore', () => {
   )
 
   // ─── Computed: Available Batch Years ───
-  const availableYears = computed<number[]>(() => extractAvailableYears(interns.value))
+  const availableYears = computed<number[]>(() => withCurrentYear(internYears.value))
 
   // ─── Computed: Dashboard Totals ───
   const totalPgasYearly = computed(() => {
@@ -168,106 +179,132 @@ export const useGipStore = defineStore('gipStore', () => {
     doleLpiiData.value.reduce((sum, item) => sum + item.count, 0)
   )
 
-  // ─── Computed: Table Filtering & Pagination ───
-  const filteredInterns = computed(() => {
-    return interns.value.filter((intern) => {
-      // Program filter
-      if (
-        selectedProgram.value !== 'ALL' &&
-        intern.program.trim().toUpperCase() !== selectedProgram.value.trim().toUpperCase()
-      ) {
-        return false
-      }
-      // LPII filter
-      if (
-        selectedLpiiFilter.value !== 'ALL' &&
-        intern.lpiiTag.trim().toUpperCase() !== selectedLpiiFilter.value.trim().toUpperCase()
-      ) {
-        return false
-      }
-      // Year filter
-      if (
-        selectedYearFilter.value !== 'ALL' &&
-        intern.batchYear.toString() !== selectedYearFilter.value.trim()
-      ) {
-        return false
-      }
-      // Gender filter
-      if (
-        selectedGenderFilter.value !== 'ALL' &&
-        intern.gender.trim().toUpperCase() !== selectedGenderFilter.value.trim().toUpperCase()
-      ) {
-        return false
-      }
-      // Status filter
-      if (
-        selectedStatusFilter.value !== 'ALL' &&
-        intern.status.trim().toUpperCase() !== selectedStatusFilter.value.trim().toUpperCase()
-      ) {
-        return false
-      }
-      // Appointment status filter
-      if (selectedAppointmentFilter.value !== 'ALL') {
-        if (selectedAppointmentFilter.value === 'EXPIRING' && !intern.currentAppointment?.isExpiringSoon) {
-          return false
-        }
-        if (selectedAppointmentFilter.value === 'EXPIRED' && !intern.currentAppointment?.isExpired) {
-          return false
-        }
-        if (selectedAppointmentFilter.value === 'ACTIVE' && intern.status !== 'Active') {
-          return false
-        }
-        if (selectedAppointmentFilter.value === 'COMPLETED' && intern.status !== 'Completed' && intern.status !== 'Hired') {
-          return false
-        }
-      }
-      // Search query
-      if (searchQuery.value.trim()) {
-        const q = searchQuery.value.toLowerCase().trim()
-        const matchName = intern.fullName.toLowerCase().includes(q)
-        const matchCode = intern.code.toLowerCase().includes(q)
-        const matchMuni = intern.municipality.toLowerCase().includes(q)
-        const matchBrgy = intern.barangay.toLowerCase().includes(q)
-        const matchOffice = intern.assignedOffice.toLowerCase().includes(q)
-        const matchCourse = intern.course.toLowerCase().includes(q)
-        return (
-          matchName ||
-          matchCode ||
-          matchMuni ||
-          matchBrgy ||
-          matchOffice ||
-          matchCourse
-        )
-      }
-      return true
-    })
-  })
-
   // ─── Computed: Appointment Expiration & Action Metrics ───
-  const expiringAppointmentsCount = computed(() => {
-    return interns.value.filter(
-      (i) => i.currentAppointment?.isExpiringSoon && i.status === 'Active',
-    ).length
-  })
-
-  const expiredAppointmentsCount = computed(() => {
-    return interns.value.filter(
-      (i) => i.currentAppointment?.isExpired && i.status === 'Active',
-    ).length
-  })
-
   const pendingDecisionCount = computed(() => {
     return expiringAppointmentsCount.value + expiredAppointmentsCount.value
   })
 
-  const totalPages = computed(
-    () => Math.ceil(filteredInterns.value.length / pageSize.value) || 1
-  )
+  const totalPages = computed(() => Math.ceil(internTotal.value / pageSize.value) || 1)
+  const visiblePages = computed(() => pageWindow(currentPage.value, totalPages.value))
 
-  const paginatedInterns = computed(() => {
-    const start = (currentPage.value - 1) * pageSize.value
-    return filteredInterns.value.slice(start, start + pageSize.value)
+  // ─── Intern registry: one page from the database ───
+  const filterValue = (value: string) => (value && value !== 'ALL' ? value.trim() : '')
+
+  const currentInternQuery = (): GipInternPageQuery => ({
+    search: searchQuery.value.trim(),
+    program: filterValue(selectedProgram.value),
+    lpii: filterValue(selectedLpiiFilter.value),
+    year: Number(filterValue(selectedYearFilter.value)) || null,
+    gender: filterValue(selectedGenderFilter.value),
+    status: filterValue(selectedStatusFilter.value),
+    appointment: filterValue(selectedAppointmentFilter.value),
+    pageIndex: Math.max(currentPage.value - 1, 0),
+    pageSize: pageSize.value,
   })
+
+  const rememberInterns = (records: GipInternRecord[]) => {
+    if (records.length === 0) return
+    const next = new Map(loadedInterns.value)
+    for (const record of records) next.set(record.id, record)
+    loadedInterns.value = next
+  }
+  const forgetInterns = (ids: string[]) => {
+    const next = new Map(loadedInterns.value)
+    for (const id of ids) next.delete(id)
+    loadedInterns.value = next
+  }
+
+  const findIntern = (id: string): GipInternRecord | null => loadedInterns.value.get(id) ?? null
+
+  /** Reads interns by id, whatever page or filter they are on */
+  const loadInterns = async (ids: string[]) => {
+    rememberInterns(await gipService.fetchInternsByIds(ids))
+  }
+
+  /** An intern's own page opened by URL */
+  const openInternById = async (id: string) => {
+    isLoading.value = true
+    try {
+      await loadInterns([id])
+    } catch (err: any) {
+      toastAlert.error('Error Loading Details', err.message || 'Failed to load the GIP intern.')
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  // A slow answer for older filters can't replace a newer one; whoever asked for it waits for the newer one
+  let internPageSequence = 0
+  let internPageRequest: Promise<void> = Promise.resolve()
+
+  const loadInternPage = (): Promise<void> => {
+    const sequence = ++internPageSequence
+    internPageRequest = gipService.fetchInternPage(currentInternQuery()).then(
+      (page) => {
+        if (sequence !== internPageSequence) return internPageRequest
+        // The last rows of the last page were deleted: step back
+        if (page.rows.length === 0 && currentPage.value > 1) {
+          currentPage.value--
+          return loadInternPage()
+        }
+        interns.value = page.rows
+        internTotal.value = page.total
+        rememberInterns(page.rows)
+      },
+      (error) => {
+        if (sequence !== internPageSequence) return internPageRequest
+        throw error
+      },
+    )
+    return internPageRequest
+  }
+
+  const loadInternSummary = async () => {
+    const summary = await gipService.fetchInternSummary()
+    internPoolTotal.value = summary.total
+    expiringAppointmentsCount.value = summary.expiring
+    expiredAppointmentsCount.value = summary.expired
+    internYears.value = summary.years
+    pgasLpiiData.value = summary.lpii.pgas
+    doleLpiiData.value = summary.lpii.dole
+  }
+
+  /** The dashboard's pending-decision notice; the dashboard itself still works without it */
+  const fetchPendingDecisions = async () => {
+    try {
+      await loadInternSummary()
+    } catch (err) {
+      console.error('[gipStore] Failed to load the intern summary:', err)
+    }
+  }
+
+  // Filters and paging read the matching page; typing waits for a pause
+  const reloadInternPage = async () => {
+    try {
+      await loadInternPage()
+    } catch (err: any) {
+      toastAlert.error('Error Loading Details', err.message || 'Failed to load GIP interns.')
+    }
+  }
+  const reloadInternPageDebounced = useDebounceFn(reloadInternPage, 300)
+  watch(searchQuery, () => {
+    void reloadInternPageDebounced()
+  })
+  watch(
+    [
+      selectedProgram,
+      selectedLpiiFilter,
+      selectedYearFilter,
+      selectedGenderFilter,
+      selectedStatusFilter,
+      selectedAppointmentFilter,
+      currentPage,
+      pageSize,
+    ],
+    () => {
+      void reloadInternPage()
+    }
+  )
 
   // ─── Actions ───
   const fetchDashboardData = async (forceRefresh = false) => {
@@ -318,37 +355,11 @@ export const useGipStore = defineStore('gipStore', () => {
   const fetchDetailsData = async (forceRefresh = false) => {
     errorMessage.value = null
 
-    // 1. Instant Cache Hydration (stale-while-revalidate)
-    if (!forceRefresh) {
-      const cachedInterns = getPersistentCacheValue<GipInternRecord[]>(GIP_INTERNS_CACHE_KEY)
-      const cachedLpii = getPersistentCacheValue<{
-        pgas: LpiiDataPoint[]
-        dole: LpiiDataPoint[]
-      }>(GIP_LPII_INTERNS_CACHE_KEY)
-
-      if (cachedInterns !== null) {
-        interns.value = cachedInterns
-      }
-      if (cachedLpii !== null) {
-        pgasLpiiData.value = cachedLpii.pgas
-        doleLpiiData.value = cachedLpii.dole
-      }
-      isLoading.value = cachedInterns === null || cachedLpii === null
-    } else {
-      isLoading.value = true
-    }
-
-    const bypassCache = forceRefresh || !revalidatedThisPageLoad.has('details')
+    // The last page stays on screen while it is read again
+    isLoading.value = forceRefresh || interns.value.length === 0
 
     try {
-      const [lpii, list] = await Promise.all([
-        gipService.fetchLpiiData(bypassCache),
-        gipService.fetchInterns(bypassCache),
-      ])
-      pgasLpiiData.value = [...lpii.pgas]
-      doleLpiiData.value = [...lpii.dole]
-      interns.value = [...list]
-      revalidatedThisPageLoad.add('details')
+      await Promise.all([loadInternPage(), loadInternSummary()])
       if (forceRefresh) {
         toastAlert.success('Data Refreshed', 'GIP details and registry data refreshed.')
       }
@@ -454,8 +465,8 @@ export const useGipStore = defineStore('gipStore', () => {
 
       toastAlert.success('Intern Updated', 'Intern deployment details updated successfully.')
 
-      // Refresh (bypassing the cache) so the registry and the intern's page reflect the change
-      await fetchDetailsData(true)
+      // Read again so the registry and the intern's page reflect the change
+      await Promise.all([fetchDetailsData(true), loadInterns([payload.id])])
     } catch (err: any) {
       toastAlert.error('Update Failed', err.message || 'Could not update GIP intern.')
       throw err
@@ -543,9 +554,12 @@ export const useGipStore = defineStore('gipStore', () => {
     }
   }
 
-  const exportCsv = () => {
+  /** Every intern matching the filters (not just this page), as CSV */
+  const exportCsv = async () => {
     try {
-      exportGipInternsCsv(filteredInterns.value, selectedProgram.value)
+      const query = currentInternQuery()
+      const all = await fetchEveryPage((page) => gipService.fetchInternPage({ ...query, ...page }))
+      exportGipInternsCsv(all, selectedProgram.value)
       toastAlert.success('Export Successful', 'GIP Interns list exported as CSV.')
     } catch {
       toastAlert.error('Export Failed', 'Failed to export GIP Interns list.')
@@ -640,6 +654,8 @@ export const useGipStore = defineStore('gipStore', () => {
   const totalApplicantPages = computed<number>(
     () => Math.ceil(applicantTotal.value / applicantPageSize.value) || 1
   )
+
+  const visibleApplicantPages = computed(() => pageWindow(applicantCurrentPage.value, totalApplicantPages.value))
 
   const optionValue = (value: string) => (value && value !== 'ALL' ? value : '')
 
@@ -752,6 +768,8 @@ export const useGipStore = defineStore('gipStore', () => {
     }
   }
 
+  const fetchDeployedApplicationIds = (applicationIds: string[]) => gipService.fetchDeployedApplicationIds(applicationIds)
+
   /** A page of applicants for a picker (Deploy Intern), without touching the registry page */
   const fetchApplicantPickerPage = (query: GipApplicantPageQuery) => gipService.fetchApplicantPage(query)
 
@@ -796,8 +814,9 @@ export const useGipStore = defineStore('gipStore', () => {
   /** Every applicant in the ranking that matches the current filters, as CSV */
   const exportPriorityCsv = async () => {
     try {
-      const all = await gipService.fetchPriorityPage({ ...priorityQuery, pageIndex: 0, pageSize: 5000 })
-      exportPriorityApplicantsCsv(all.rows)
+      const query = priorityQuery
+      const all = await fetchEveryPage((page) => gipService.fetchPriorityPage({ ...query, ...page }))
+      exportPriorityApplicantsCsv(all)
       toastAlert.success('Export Successful', 'GIP Priority Applicants Ranking exported as CSV.')
     } catch {
       toastAlert.error('Export Failed', 'Failed to export GIP Priority Applicants Ranking.')
@@ -960,8 +979,8 @@ export const useGipStore = defineStore('gipStore', () => {
   /** Every applicant matching the registry filters (not just this page), as CSV */
   const exportApplicantsCsv = async () => {
     try {
-      const query = currentApplicantQuery(1, 5000)
-      const all = query ? (await gipService.fetchApplicantPage(query)).rows : []
+      const query = currentApplicantQuery()
+      const all = query ? await fetchEveryPage((page) => gipService.fetchApplicantPage({ ...query, ...page })) : []
       exportGipApplicantsCsv(all, applicantStatusTab.value)
       toastAlert.success('Export Successful', 'GIP Applicants list exported as CSV.')
     } catch {
@@ -1011,6 +1030,7 @@ export const useGipStore = defineStore('gipStore', () => {
     isSubmitting.value = true
     try {
       await gipService.deleteGipIntern(internId)
+      forgetInterns([internId])
       toastAlert.success('Intern Removed', 'The intern deployment has been removed.')
       await fetchDetailsData(true)
     } catch (err: any) {
@@ -1026,6 +1046,7 @@ export const useGipStore = defineStore('gipStore', () => {
     isSubmitting.value = true
     try {
       const result = await gipService.bulkDeleteGipInterns(internIds)
+      forgetInterns(internIds)
       if (result.successCount > 0) {
         toastAlert.success(
           'Bulk Removal Completed',
@@ -1054,7 +1075,7 @@ export const useGipStore = defineStore('gipStore', () => {
         'Appointment Renewed',
         `Intern appointment renewed to Term #${payload.nextTermNumber}.`,
       )
-      await fetchDetailsData(true)
+      await Promise.all([fetchDetailsData(true), loadInterns([payload.gipId])])
     } catch (err: any) {
       toastAlert.error('Renewal Failed', err.message || 'Could not renew appointment.')
       throw err
@@ -1071,7 +1092,7 @@ export const useGipStore = defineStore('gipStore', () => {
         'Appointment Concluded',
         `Internship status set to ${payload.action}.`,
       )
-      await fetchDetailsData(true)
+      await Promise.all([fetchDetailsData(true), loadInterns([payload.gipId])])
     } catch (err: any) {
       toastAlert.error('Action Failed', err.message || 'Could not update appointment status.')
       throw err
@@ -1088,6 +1109,12 @@ export const useGipStore = defineStore('gipStore', () => {
     pgasLpiiData,
     doleLpiiData,
     interns,
+    internTotal,
+    internPoolTotal,
+    findIntern,
+    loadInterns,
+    openInternById,
+    fetchPendingDecisions,
     applicants,
     applicantTotal,
     applicantPoolTotal,
@@ -1095,6 +1122,7 @@ export const useGipStore = defineStore('gipStore', () => {
     prioritySummary,
     loadApplicantsByIds,
     fetchApplicantPickerPage,
+    fetchDeployedApplicationIds,
     applicantStatusData,
     applicantOverallLpiiData,
     applicantMaleLpiiData,
@@ -1154,11 +1182,11 @@ export const useGipStore = defineStore('gipStore', () => {
     totalOverallApplicantLpii,
     totalMaleApplicantLpii,
     totalFemaleApplicantLpii,
-    filteredInterns,
     filteredApplicants,
     totalPages,
+    visiblePages,
     totalApplicantPages,
-    paginatedInterns,
+    visibleApplicantPages,
     paginatedApplicants,
     expiringAppointmentsCount,
     expiredAppointmentsCount,

@@ -43,9 +43,10 @@ export function useGipDetails() {
     totalOverallLpii,
     totalPgasLpii,
     totalDoleLpii,
-    filteredInterns,
+    internTotal,
+    internPoolTotal,
     totalPages,
-    paginatedInterns,
+    visiblePages,
     isSubmittingRenewal,
     expiringAppointmentsCount,
     expiredAppointmentsCount,
@@ -148,17 +149,17 @@ export function useGipDetails() {
   const selectedInternIds = ref<string[]>([])
 
   const isAllSelected = computed(() => {
-    if (paginatedInterns.value.length === 0) return false
-    return paginatedInterns.value.every((i) => selectedInternIds.value.includes(i.id))
+    if (interns.value.length === 0) return false
+    return interns.value.every((i) => selectedInternIds.value.includes(i.id))
   })
 
   const isIndeterminate = computed(() => {
     if (isAllSelected.value) return false
-    return paginatedInterns.value.some((i) => selectedInternIds.value.includes(i.id))
+    return interns.value.some((i) => selectedInternIds.value.includes(i.id))
   })
 
   const toggleSelectAll = (checked?: boolean | 'indeterminate') => {
-    const pageIds = paginatedInterns.value.map((i) => i.id)
+    const pageIds = interns.value.map((i) => i.id)
     if (pageIds.length === 0) return
 
     const shouldSelect = typeof checked === 'boolean' ? checked : !isAllSelected.value
@@ -255,11 +256,6 @@ export function useGipDetails() {
     return actions
   }
 
-  watch(interns, (newList) => {
-    const validIds = new Set(newList.map((i) => i.id))
-    selectedInternIds.value = selectedInternIds.value.filter((id) => validIds.has(id))
-  })
-
   // Batch year filter dropdown (SearchSelect)
   const yearFilterOptions = computed(() => [
     { value: 'ALL', label: 'All Batch Years' },
@@ -304,9 +300,10 @@ export function useGipDetails() {
     totalPgasLpii,
     totalDoleLpii,
     interns,
-    filteredInterns,
-    paginatedInterns,
+    internTotal,
+    internPoolTotal,
     totalPages,
+    visiblePages,
     availableYears,
     yearFilterOptions,
     formatInternPeriod,

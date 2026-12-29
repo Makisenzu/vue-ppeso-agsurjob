@@ -32,7 +32,7 @@ export function useGipDashboard() {
     expiredAppointmentsCount,
   } = storeToRefs(store)
 
-  const { fetchDashboardData, refreshDashboardData, fetchDetailsData } = store
+  const { fetchDashboardData, refreshDashboardData, fetchPendingDecisions } = store
 
   function navigateToDetails(program?: 'pgas' | 'dole') {
     router.push({
@@ -62,7 +62,7 @@ export function useGipDashboard() {
 
   onMounted(() => {
     fetchDashboardData()
-    fetchDetailsData()
+    void fetchPendingDecisions()
   })
 
   // ─── Municipal PESO: the page as a bento of plain cards (DOLE interns only, migration 156) ───

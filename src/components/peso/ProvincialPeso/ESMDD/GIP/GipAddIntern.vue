@@ -67,6 +67,7 @@ const {
   currentPage,
   pageSize,
   totalPages,
+  visiblePages,
   paginatedApplicants,
   selectedApplicant,
   selectedApplicants,
@@ -420,7 +421,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
               Previous
             </Button>
             <Button
-              v-for="p in totalPages"
+              v-for="p in visiblePages"
               :key="p"
               size="icon"
               :variant="currentPage === p ? 'default' : 'ghost'"
@@ -430,6 +431,7 @@ const formatCalendarDate = (date: { year: number; month: number; day: number }) 
             >
               {{ p }}
             </Button>
+            <span v-if="visiblePages[visiblePages.length - 1]! < totalPages" class="px-1 text-xs">... {{ totalPages.toLocaleString() }}</span>
             <Button
               variant="outline"
               size="sm"

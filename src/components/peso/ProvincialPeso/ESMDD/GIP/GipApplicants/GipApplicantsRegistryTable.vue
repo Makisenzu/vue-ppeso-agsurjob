@@ -23,6 +23,7 @@ const {
   applicantPoolTotal,
   paginatedApplicants,
   totalApplicantPages,
+  visibleApplicantPages,
   availableMonths,
   isLoading,
   searchQuery,
@@ -570,7 +571,7 @@ const { isTownOffice } = useTownScope()
             Previous
           </Button>
           <Button
-            v-for="p in totalApplicantPages"
+            v-for="p in visibleApplicantPages"
             :key="p"
             size="icon"
             :variant="currentPage === p ? 'default' : 'ghost'"
@@ -580,6 +581,7 @@ const { isTownOffice } = useTownScope()
           >
             {{ p }}
           </Button>
+          <span v-if="visibleApplicantPages[visibleApplicantPages.length - 1]! < totalApplicantPages" class="px-1 text-xs">... {{ totalApplicantPages.toLocaleString() }}</span>
           <Button
             variant="outline"
             size="sm"

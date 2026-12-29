@@ -28,17 +28,13 @@ import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
 
 // ─── GIP Cache Keys & Invalidation Helper ───
 export const GIP_CACHE_TTL_MS = 1000 * 60 * 15 // 15 minutes
-export const GIP_INTERNS_CACHE_KEY = 'peso:gip:interns'
 export const GIP_APPLICANTS_CACHE_KEY = 'peso:gip:applicants:v2'
 export const GIP_PRIORITY_APPLICANTS_CACHE_KEY = 'peso:gip:priority-applicants:v2'
 export const GIP_YEARLY_DEMOGRAPHICS_CACHE_KEY = 'peso:gip:yearly-demographics'
-export const GIP_LPII_INTERNS_CACHE_KEY = 'peso:gip:lpii-interns'
 export const GIP_LPII_APPLICANTS_CACHE_KEY = 'peso:gip:lpii-applicants'
 
 export function invalidateGipCaches(options?: { interns?: boolean; applicants?: boolean; all?: boolean }): void {
   if (options?.all || options?.interns) {
-    removePersistentCacheValue(GIP_INTERNS_CACHE_KEY)
-    removePersistentCacheValue(GIP_LPII_INTERNS_CACHE_KEY)
     removePersistentCacheValue(GIP_YEARLY_DEMOGRAPHICS_CACHE_KEY)
     // The priority ranking hides applicants who already have an appointment
     removePersistentCacheValue(GIP_PRIORITY_APPLICANTS_CACHE_KEY)
@@ -578,12 +574,16 @@ export function mapToGipApplicantRecord(
 // starting at 2026 and always showing at least 2026–2028.
 
 // ─── LPII Aggregation Helpers ───
-export function computeLpiiBreakdown(records: GipInternRecord[]): {
+/** The interns' LPII donuts from the counts esmdd.gip_interns_summary returns (migration 204) */
+export function internLpiiBreakdownFromCounts(counts: {
+  pgas?: Partial<Record<LpiiCategory, number>>
+  dole?: Partial<Record<LpiiCategory, number>>
+}): {
   pgas: LpiiDataPoint[]
   dole: LpiiDataPoint[]
 } {
   const countCategory = (prog: 'PGAS' | 'DOLE', cat: LpiiCategory) =>
-    records.filter((r) => r.program === prog && r.lpiiTag === cat).length
+    Number((prog === 'PGAS' ? counts.pgas : counts.dole)?.[cat] ?? 0)
 
   const pgas: LpiiDataPoint[] = [
     {
@@ -658,13 +658,9 @@ export function formatAppointmentPeriodLabel(startDate: string, endDate: string,
     : `${format(start, 'MMMM yyyy')} – ${format(end, 'MMMM yyyy')}`
 }
 
-export function extractAvailableYears(records: GipInternRecord[]): number[] {
-  const currentYear = new Date().getFullYear()
-  const years = new Set<number>([currentYear])
-  for (const r of records) {
-    if (r.batchYear) years.add(r.batchYear)
-  }
-  return Array.from(years).sort((a, b) => b - a)
+/** Batch years for the filter: those on record plus the current year, newest first */
+export function withCurrentYear(years: number[]): number[] {
+  return [...new Set([new Date().getFullYear(), ...years.filter(Boolean)])].sort((a, b) => b - a)
 }
 
 // ─── CSV Export Utility ───

@@ -15,6 +15,7 @@ import { formatDeploymentPeriod } from '@/composables/peso/provincialPeso/useGip
 import pgasLogo from '@/assets/images/agsur.png'
 import doleLogo from '@/assets/images/dole.png'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { pageWindow } from '@/composables/common/usePageNumbers'
 import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 export const GIP_OFFICE_PRESETS = [
@@ -35,7 +36,7 @@ export function useGipAddIntern() {
   const router = useRouter()
   const route = useRoute()
   const gipStore = useGipStore()
-  const { isAddInternModalOpen, interns, isSubmitting } = storeToRefs(gipStore)
+  const { isAddInternModalOpen, isSubmitting } = storeToRefs(gipStore)
 
   const currentYear = new Date().getFullYear()
   const periodPresets = [
@@ -131,18 +132,10 @@ export function useGipAddIntern() {
     }
   })
 
-  // Check if an applicant is already deployed to GIP
+  // Candidates on this page who are already interns, or share the name and town of an active one (checked in the database)
+  const deployedIds = ref<Set<string>>(new Set())
   function isApplicantDeployed(applicant: GipApplicantRecord): boolean {
-    return interns.value.some((intern) => {
-      if (intern.rawGip?.application_id && intern.rawGip.application_id === applicant.id) {
-        return true
-      }
-      return (
-        intern.fullName.trim().toLowerCase() === applicant.fullName.trim().toLowerCase() &&
-        intern.municipality.trim().toLowerCase() === applicant.municipality.trim().toLowerCase() &&
-        intern.status === 'Active'
-      )
-    })
+    return deployedIds.value.has(applicant.id)
   }
 
   // ─── Candidates: one page at a time from the database (migration 164) ───
@@ -174,7 +167,9 @@ export function useGipAddIntern() {
         gipStore.fetchApplicantPickerPage(candidateQuery()),
         gipStore.fetchApplicantPickerPage({ availableOnly: onlyAvailable.value, minScore: 70, pageIndex: 0, pageSize: 1 }),
       ])
+      const deployed = await gipStore.fetchDeployedApplicationIds(page.rows.map((row) => row.id))
       if (sequence !== candidateSequence) return
+      deployedIds.value = new Set(deployed)
       candidateRows.value = page.rows
       candidateTotal.value = page.total
       priorityApplicantsCount.value = highPriority.total
@@ -194,6 +189,8 @@ export function useGipAddIntern() {
   const totalPages = computed(() => {
     return Math.ceil(candidateTotal.value / pageSize.value) || 1
   })
+
+  const visiblePages = computed(() => pageWindow(currentPage.value, totalPages.value))
 
   // A new filter starts again from the first page; typing waits for a pause
   watch(
@@ -463,6 +460,7 @@ export function useGipAddIntern() {
     currentPage,
     pageSize,
     totalPages,
+    visiblePages,
     paginatedApplicants,
     candidateTotal,
     isLoadingCandidates,

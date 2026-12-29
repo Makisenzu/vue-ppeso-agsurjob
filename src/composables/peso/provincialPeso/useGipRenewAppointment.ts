@@ -93,11 +93,11 @@ export function useGipRenewAppointment() {
   const route = useRoute()
   const router = useRouter()
   const gipStore = useGipStore()
-  const { interns, isLoading, isSubmittingRenewal: isSubmitting } = storeToRefs(gipStore)
+  const { isLoading, isSubmittingRenewal: isSubmitting } = storeToRefs(gipStore)
 
   // The intern comes from the route (/gip/details/:id/renew), so the page survives a reload or a shared link
   const internId = computed(() => String(route.params.id ?? ''))
-  const intern = computed<GipInternRecord | null>(() => interns.value.find((i) => i.id === internId.value) ?? null)
+  const intern = computed<GipInternRecord | null>(() => gipStore.findIntern(internId.value))
   // Set once a decision is saved, so the page keeps its form (not the not-found state) while it navigates away
   const isDone = ref<boolean>(false)
   // Only active interns have an appointment to renew or conclude
@@ -196,8 +196,8 @@ export function useGipRenewAppointment() {
   }
 
   onMounted(() => {
-    // Opened directly (reload / link): load the registry; otherwise the details page already has it
-    if (!intern.value) gipStore.fetchDetailsData()
+    // Opened directly (reload / link): read this intern; otherwise the details page already has it
+    if (!intern.value) void gipStore.openInternById(internId.value)
   })
 
   const submitRenewal = async (formValues: GenericObject) => {

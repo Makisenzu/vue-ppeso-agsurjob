@@ -19,6 +19,8 @@
 
 **RLS looks things up once per query (202).** A policy's `USING` never calls a function with the row's own column (`owns_applicant(applicant_id)` runs per row). It tests the id against a list: `applicant_id IN ( SELECT applicants.my_applicant_ids() )`. The lists are `my_…_ids()` / `town_…_ids()` in `applicants`, `employers` and `esmdd`; a list must not read the table its policy protects, or `INSERT ... RETURNING` is refused. The old `…(id)` checks stay for `WITH CHECK`.
 
+**Lists are paged in the database (203, 204).** `applicants.applicant_registry_page` (the registry), `esmdd.gip_interns_page` / `gip_interns_summary` (view `gip_intern_list`), `spes_appointments_page` / `spes_appointments_summary`, `spes_enrollable_search` / `spes_reappointable_search` (the appoint picker) and `tupad_batches_page` / `tupad_batches_summary` return one page plus `total_count`. `gip_intern_list` follows `mapToGipInternRecord()` in `gipHelper.ts`: change both together. In a scoring or stats query, a CTE whose function result is read by several columns is `AS MATERIALIZED`; without it the function runs once per column.
+
 ---
 
 ## 2. Schema Architecture

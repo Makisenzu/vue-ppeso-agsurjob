@@ -27,11 +27,11 @@ export function useGipInternDetails() {
   const route = useRoute()
   const router = useRouter()
   const store = useGipStore()
-  const { interns, isLoading, isUpdatingIntern } = storeToRefs(store)
-  const { fetchDetailsData, updateGipIntern } = store
+  const { isLoading, isUpdatingIntern } = storeToRefs(store)
+  const { findIntern, openInternById, updateGipIntern } = store
 
   const internId = computed(() => String(route.params.id ?? ''))
-  const intern = computed<GipInternRecord | null>(() => interns.value.find((i) => i.id === internId.value) ?? null)
+  const intern = computed<GipInternRecord | null>(() => findIntern(internId.value))
   const isEditingIntern = ref<boolean>(false)
 
   // The registry's filters ride along in the query; `edit` is this page's own flag
@@ -373,8 +373,8 @@ export function useGipInternDetails() {
   )
 
   onMounted(() => {
-    // Opened directly (reload / link): load the registry; otherwise it is already in the store
-    if (!intern.value) fetchDetailsData()
+    // Opened directly (reload / link): read this intern; otherwise it is already in the store
+    if (!intern.value) void openInternById(internId.value)
   })
 
   return {
