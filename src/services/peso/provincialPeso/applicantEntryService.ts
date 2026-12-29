@@ -13,7 +13,7 @@ import type { SpesFormRow } from '@/types/peso/provincialPeso/spes'
 import type { SpesFormTableInsert, SpesFormTableUpdate } from '@/types/common/spesForm'
 import { invalidateGipCaches } from '@/helpers/peso/provincialPeso/gipHelper'
 import { buildSpesFormPrefill, pickBlankSpesFields } from '@/helpers/peso/provincialPeso/spesHelper'
-import { IN_FILTER_CHUNK_SIZE, fetchAllInChunks, saveInChunks } from '@/helpers/common/supabasePaging'
+import { IN_FILTER_CHUNK_SIZE, fetchAllInChunks, fetchEveryPage, saveInChunks } from '@/helpers/common/supabasePaging'
 import { hasTupadReferral } from '@/helpers/peso/provincialPeso/tupadHelper'
 import { PROVINCIAL_OFFICE, listedProgram, type ListedProgram, type ReferralTarget } from '@/helpers/peso/pesoReferralHelper'
 import { pesoReferralService } from '@/services/peso/pesoReferralService'
@@ -72,42 +72,35 @@ export interface ApplicantProgramResult {
 
 export const applicantEntryService = {
   /**
-   * Fetch one page of the applicant registry. Filtering runs in Postgres
-   * (applicants.search_applicant_registry) so the result is never capped at 1,000 rows.
+   * Fetch one page of the applicant registry (applicants.applicant_registry_page, migration 203): filtered,
+   * counted and paged in Postgres, at most 1,000 rows a page.
    */
   async fetchApplicantPage(
     filters: ApplicantRegistryFilters,
     page: number,
     pageSize: number
   ): Promise<{ rows: ApplicantRow[]; total: number }> {
-    const from = (page - 1) * pageSize
-    const { data, error, count } = await (supabase.schema('applicants') as any)
-      .rpc('search_applicant_registry', toRegistryRpcArgs(filters), { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: true })
-      .range(from, from + pageSize - 1)
+    const { data, error } = await (supabase.schema('applicants') as any).rpc('applicant_registry_page', {
+      ...toRegistryRpcArgs(filters),
+      p_limit: pageSize,
+      p_offset: (page - 1) * pageSize,
+    })
 
     if (error) {
       throw new Error(error.message || 'Failed to fetch applicants registry data')
     }
 
-    return { rows: (data ?? []) as ApplicantRow[], total: count ?? 0 }
+    const rows = (data ?? []) as Array<{ applicant: ApplicantRow; total_count: number }>
+    if (rows.length > 0) return { rows: rows.map((row) => row.applicant), total: Number(rows[0]!.total_count) }
+    // Past the end (its rows were just deleted) there is no row to carry the total: read it from the first page
+    return { rows: [], total: page > 1 ? (await this.fetchApplicantPage(filters, 1, 1)).total : 0 }
   },
 
   /**
-   * Fetch every applicant matching the filters, in batches (used for CSV export).
+   * Every applicant matching the filters, for the export (read in batches to clear the 1,000-row cap)
    */
   async fetchAllFilteredApplicants(filters: ApplicantRegistryFilters): Promise<ApplicantRow[]> {
-    const batchSize = 1000
-    const rows: ApplicantRow[] = []
-
-    for (let page = 1; ; page++) {
-      const { rows: batch, total } = await this.fetchApplicantPage(filters, page, batchSize)
-      rows.push(...batch)
-      if (batch.length < batchSize || rows.length >= total) break
-    }
-
-    return rows
+    return fetchEveryPage(({ pageIndex, pageSize }) => this.fetchApplicantPage(filters, pageIndex + 1, pageSize))
   },
 
   /**

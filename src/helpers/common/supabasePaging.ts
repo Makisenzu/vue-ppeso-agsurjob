@@ -85,3 +85,19 @@ export async function saveInChunks<T>(
     await save(items.slice(i, i + IN_FILTER_CHUNK_SIZE))
   }
 }
+
+/**
+ * Every row of a paged RPC, for an export: it is read 1,000 rows at a time because the API returns no more than
+ * that per request, whatever page size is asked for.
+ */
+export async function fetchEveryPage<T>(
+  fetchPage: (page: { pageIndex: number; pageSize: number }) => Promise<{ rows: T[]; total: number }>,
+): Promise<T[]> {
+  const pageSize = 1000
+  const rows: T[] = []
+  for (let pageIndex = 0; ; pageIndex++) {
+    const page = await fetchPage({ pageIndex, pageSize })
+    rows.push(...page.rows)
+    if (page.rows.length < pageSize || rows.length >= page.total) return rows
+  }
+}
