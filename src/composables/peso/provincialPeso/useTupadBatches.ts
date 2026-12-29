@@ -1,14 +1,8 @@
 import { computed, h, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import type { ColumnDef, ColumnFiltersState, SortingState } from '@tanstack/vue-table'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useVueTable,
-} from '@tanstack/vue-table'
+import type { ColumnDef, ColumnFiltersState, PaginationState, SortingState } from '@tanstack/vue-table'
+import { getCoreRowModel, useVueTable } from '@tanstack/vue-table'
 import { ArrowUpDown } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
@@ -20,6 +14,7 @@ import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/help
 import type { SwipeCard } from '@/types/common/swipeCard'
 import { TUPAD_BATCH_STATUSES, type TupadBatchWithCount } from '@/types/peso/provincialPeso/tupad'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useServerTablePaging } from '@/composables/common/useServerTablePaging'
 import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 /** TUPAD dashboard — the list of batches (step 1 of the process) and the applicant pool summary. */
@@ -28,9 +23,9 @@ export function useTupadBatches() {
   const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useTupadStore()
-  const { batches, applicantCounts, isLoadingBatches, isLoadingApplicants, batchesError, batchToDelete, isDeleting } =
+  const { batches, batchesTotal, batchSummary, applicantCounts, isLoadingBatches, isLoadingApplicants, batchesError, batchToDelete, isDeleting } =
     storeToRefs(store)
-  const { fetchBatches, fetchApplicantCounts, openCreateBatch, openEditBatch, requestDeleteBatch, cancelDeleteBatch, deleteBatch } = store
+  const { fetchBatches, fetchBatchSummary, fetchApplicantCounts, openCreateBatch, openEditBatch, requestDeleteBatch, cancelDeleteBatch, deleteBatch } = store
 
   const openBatch = (batch: TupadBatchWithCount) =>
     router.push({ name: pesoRoute('provincial-peso-tupad-batch-details'), params: { id: batch.id } })
@@ -38,6 +33,7 @@ export function useTupadBatches() {
 
   const sorting = ref<SortingState>([{ id: 'created_at', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   const sortableHeader = (label: string) =>
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
@@ -105,10 +101,15 @@ export function useTupadBatches() {
       return batches.value
     },
     columns,
+    // Filters, sort and paging run in the database (esmdd.tupad_batches_page)
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return batchesTotal.value
+    },
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
     onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
     state: {
@@ -118,14 +119,34 @@ export function useTupadBatches() {
       get columnFilters() {
         return columnFilters.value
       },
+      get pagination() {
+        return pagination.value
+      },
     },
   })
 
+  // ─── Server-side query ───
+  const SORTABLE = ['edl_number', 'period', 'member_count', 'created_at'] as const
+  const loadPage = () => {
+    const sort = sorting.value[0]
+    return fetchBatches({
+      search: filterText('edl_number'),
+      status: filterText('status'),
+      sort: SORTABLE.find((id) => id === sort?.id) ?? 'created_at',
+      desc: sort?.desc ?? true,
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    })
+  }
+  const { filterText } = useServerTablePaging(
+    { rows: batches, columnFilters, sorting, pagination },
+    'edl_number',
+    loadPage
+  )
+
   const stats = computed(() => ({
-    batches: batches.value.length,
-    openBatches: batches.value.filter((b) => b.status === 'Pending' || b.status === 'Ongoing').length,
-    engaged: batches.value.reduce((sum, b) => sum + b.member_count, 0),
-    // Counted in the database, not by downloading every applicant
+    // Counted in the database, not by downloading every batch and applicant
+    ...batchSummary.value,
     applicants: applicantCounts.value.total,
     pendingApplicants: applicantCounts.value.pending,
   }))
@@ -137,7 +158,7 @@ export function useTupadBatches() {
     },
   })
 
-  const refresh = () => Promise.all([fetchBatches(), fetchApplicantCounts()])
+  const refresh = () => Promise.all([loadPage(), fetchBatchSummary(), fetchApplicantCounts()])
 
   onMounted(() => {
     void refresh()
@@ -149,6 +170,7 @@ export function useTupadBatches() {
     table,
     columns,
     batches,
+    batchesTotal,
     stats,
     isLoading: isLoadingBatches,
     isLoadingApplicants,

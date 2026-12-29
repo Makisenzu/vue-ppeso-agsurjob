@@ -25,6 +25,7 @@ const {
   table,
   columns,
   batches,
+  batchesTotal,
   stats,
   isLoading,
   errorMessage,
@@ -119,7 +120,7 @@ const {
         {{ errorMessage }}
       </div>
 
-      <Empty v-if="!isLoading && !errorMessage && batches.length === 0" class="border">
+      <Empty v-if="!isLoading && !errorMessage && batchesTotal === 0 && stats.batches === 0" class="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <Layers />
@@ -192,7 +193,7 @@ const {
 
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
-            {{ table.getFilteredRowModel().rows.length }} batch(es)
+            {{ batchesTotal }} batch(es)
           </p>
           <div class="flex justify-center gap-2 sm:justify-end">
             <Button variant="outline" size="sm" :disabled="!table.getCanPreviousPage()" @click="table.previousPage()">

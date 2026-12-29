@@ -13,6 +13,7 @@ import type {
   TupadApplicantWithRegistry,
   TupadAttachmentWithUrl,
   TupadBatchFormValues,
+  TupadBatchPageQuery,
   TupadBatchRow,
   TupadBatchWithCount,
   TupadMember,
@@ -26,7 +27,10 @@ export const useTupadStore = defineStore('pesoTupad', () => {
 
   // ─── State ───
   // shallowRef: rows carry the registry `address` (Json), which is too deep for ref unwrapping; arrays are always reassigned
+  /** The page of batches on screen; batchesTotal (all matching the filters) comes from the database */
   const batches = ref<TupadBatchWithCount[]>([])
+  const batchesTotal = ref(0)
+  const batchSummary = ref({ batches: 0, openBatches: 0, engaged: 0 })
   /** TUPAD applicants — registry applicants whose referred_programs include TUPAD. */
   // Only the page on screen; applicantsTotal (all matching the filters) comes from the database
   const tupadApplicants = shallowRef<TupadApplicantWithRegistry[]>([])
@@ -74,16 +78,41 @@ export const useTupadStore = defineStore('pesoTupad', () => {
 
   // ─── Batches ───
 
-  const fetchBatches = async () => {
+  let lastBatchQuery: TupadBatchPageQuery = {
+    search: '',
+    status: '',
+    sort: 'created_at',
+    desc: true,
+    pageIndex: 0,
+    pageSize: 10,
+  }
+  let batchFetchSequence = 0
+
+  /** One page of batches (the last query again when none is given) */
+  const fetchBatches = async (query: TupadBatchPageQuery = lastBatchQuery) => {
+    lastBatchQuery = { ...query }
+    const sequence = ++batchFetchSequence
     isLoadingBatches.value = true
     batchesError.value = null
     try {
-      batches.value = await tupadService.fetchBatches()
+      const page = await tupadService.fetchBatchPage(lastBatchQuery)
+      if (sequence !== batchFetchSequence) return
+      batches.value = page.rows
+      batchesTotal.value = page.total
     } catch (error: unknown) {
+      if (sequence !== batchFetchSequence) return
       batchesError.value = errorMessage(error, 'Failed to load TUPAD batches')
       toastAlert.error('Unable to load batches', batchesError.value)
     } finally {
-      isLoadingBatches.value = false
+      if (sequence === batchFetchSequence) isLoadingBatches.value = false
+    }
+  }
+
+  const fetchBatchSummary = async () => {
+    try {
+      batchSummary.value = await tupadService.fetchBatchSummary()
+    } catch (error: unknown) {
+      toastAlert.error('Unable to load batches', errorMessage(error, 'Failed to load the TUPAD batch summary'))
     }
   }
 
@@ -112,7 +141,7 @@ export const useTupadStore = defineStore('pesoTupad', () => {
       if (currentBatch.value?.id === saved.id) currentBatch.value = saved
       toastAlert.success(editing ? 'Batch updated' : 'Batch created', `EDL ${saved.edl_number}`)
       closeBatchDialog()
-      await fetchBatches()
+      await Promise.all([fetchBatches(), fetchBatchSummary()])
       return saved
     } catch (error: unknown) {
       toastAlert.error('Unable to save batch', errorMessage(error, 'Failed to save the TUPAD batch'))
@@ -136,7 +165,8 @@ export const useTupadStore = defineStore('pesoTupad', () => {
     isDeleting.value = true
     try {
       await tupadService.deleteBatch(batch.id)
-      batches.value = batches.value.filter((row) => row.id !== batch.id)
+      void fetchBatches()
+      void fetchBatchSummary()
       toastAlert.success('Batch deleted', `EDL ${batch.edl_number}`)
       batchToDelete.value = null
     } catch (error: unknown) {
@@ -503,6 +533,9 @@ export const useTupadStore = defineStore('pesoTupad', () => {
     isLoadingAttachments,
     attachmentsError,
     fetchBatches,
+    fetchBatchSummary,
+    batchesTotal,
+    batchSummary,
     openCreateBatch,
     openEditBatch,
     closeBatchDialog,

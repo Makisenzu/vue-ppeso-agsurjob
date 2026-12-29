@@ -12,6 +12,7 @@ import type {
   TupadAttachmentWithUrl,
   TupadBatchFormValues,
   TupadBatchInsert,
+  TupadBatchPageQuery,
   TupadBatchRow,
   TupadBatchUpdate,
   TupadBatchWithCount,
@@ -48,30 +49,36 @@ function toApplicantPage(data: unknown): { rows: TupadApplicantWithRegistry[]; t
   }
 }
 
-async function withRegistry(rows: TupadApplicantRow[]): Promise<TupadApplicantWithRegistry[]> {
-  const registry = await fetchRegistryApplicants(rows.map((row) => row.applicant_id))
-  return rows.map((row) => ({ ...row, applicant: registry.get(row.applicant_id) ?? null }))
-}
+// Migration 204's functions; not in database.types.ts until `npm run types:gen` runs after it is applied
+const tupadRpc = (fn: string, args?: Record<string, unknown>) =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (supabase.schema('esmdd') as any).rpc(fn, args) as Promise<{ data: unknown; error: { message: string } | null }>
 
 export const tupadService = {
   // ─── Batches ───
 
-  async fetchBatches(): Promise<TupadBatchWithCount[]> {
-    const { data, error } = await fetchAllPages(() =>
-      supabase
-        .schema('esmdd')
-        .from('tupad_batch')
-        .select('*, tupad(count)')
-        .order('created_at', { ascending: false })
-        .order('id')
-    )
-
+  async fetchBatchPage(query: TupadBatchPageQuery): Promise<{ rows: TupadBatchWithCount[]; total: number }> {
+    const { data, error } = await tupadRpc('tupad_batches_page', {
+      p_search: query.search || null,
+      p_status: query.status || null,
+      p_sort: query.sort,
+      p_desc: query.desc,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
     if (error) throw new Error(error.message || 'Failed to load TUPAD batches')
+    const rows = (data ?? []) as Array<{ batch: TupadBatchRow; member_count: number; total_count: number }>
+    return {
+      rows: rows.map((row) => ({ ...row.batch, member_count: row.member_count })),
+      total: Number(rows[0]?.total_count ?? 0),
+    }
+  },
 
-    return (data ?? []).map(({ tupad, ...batch }) => ({
-      ...batch,
-      member_count: tupad?.[0]?.count ?? 0,
-    }))
+  /** Batches, the Pending or Ongoing ones, and the beneficiaries in them */
+  async fetchBatchSummary(): Promise<{ batches: number; openBatches: number; engaged: number }> {
+    const { data, error } = await tupadRpc('tupad_batches_summary')
+    if (error) throw new Error(error.message || 'Failed to load the TUPAD batch summary')
+    return data as { batches: number; openBatches: number; engaged: number }
   },
 
   async fetchBatchById(id: string): Promise<TupadBatchRow | null> {
@@ -179,20 +186,6 @@ export const tupadService = {
     const error = all.error ?? pending.error
     if (error) throw new Error(error.message || 'Failed to count TUPAD applicants')
     return { total: all.count ?? 0, pending: pending.count ?? 0 }
-  },
-
-  async fetchTupadApplicants(): Promise<TupadApplicantWithRegistry[]> {
-    const { data, error } = await fetchAllPages(() =>
-      supabase
-        .schema('esmdd')
-        .from('tupad_applicants')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .order('id')
-    )
-
-    if (error) throw new Error(error.message || 'Failed to load TUPAD applicants')
-    return withRegistry(data ?? [])
   },
 
   async updateTupadApplicant(id: string, review: TupadApplicantReview): Promise<TupadApplicantRow> {
@@ -379,15 +372,6 @@ export const tupadService = {
         ? { ...tupad_applicants, applicant: registry.get(tupad_applicants.applicant_id) ?? null }
         : null,
     }))
-  },
-
-  /** TUPAD applicant ids with an Active engagement in any batch — they cannot join another batch yet. */
-  async fetchActiveTupadApplicantIds(): Promise<string[]> {
-    const { data, error } = await fetchAllPages(() =>
-      supabase.schema('esmdd').from('tupad').select('tupad_applicant_id').eq('status', 'Active').order('id')
-    )
-    if (error) throw new Error(error.message || 'Failed to check active TUPAD engagements')
-    return [...new Set((data ?? []).map((row) => row.tupad_applicant_id))]
   },
 
   async addApplicantsToBatch(batchId: string, tupadApplicantIds: string[], daysDuration: number): Promise<TupadRow[]> {

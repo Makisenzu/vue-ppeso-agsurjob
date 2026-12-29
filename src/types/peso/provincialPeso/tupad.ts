@@ -106,6 +106,17 @@ export interface TupadDailyLog {
 }
 
 /** One page of TUPAD applicants, filtered and sorted in the database (migration 163) */
+/** One page of batches (esmdd.tupad_batches_page, migration 204) */
+export interface TupadBatchPageQuery {
+  /** Part of the EDL number */
+  search: string
+  status: string
+  sort: 'edl_number' | 'period' | 'member_count' | 'created_at'
+  desc: boolean
+  pageIndex: number
+  pageSize: number
+}
+
 export interface TupadApplicantPageQuery {
   /** Name, town or barangay */
   search: string
