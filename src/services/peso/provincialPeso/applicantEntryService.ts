@@ -1,6 +1,8 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
 import type {
   ApplicantInsert,
+  ApplicantMatchProfile,
   ApplicantRegistryFilters,
   ApplicantRow,
   ApplicantStatsSummary,
@@ -68,6 +70,18 @@ const sameProgram = (a: string, b: string) => a.trim().toUpperCase() === b.trim(
 export interface ApplicantProgramResult {
   applicant: ApplicantRow
   referralResults: ProgramReferralSummary[]
+}
+
+/**
+ * Everyone registered under these names (migration 207), looked up by index whatever the size of the registry.
+ * A failed lookup counts as no match, as before: the database still refuses a second record of the same person.
+ */
+async function findRegisteredNames(names: Array<{ surname: string; first_name: string }>): Promise<ApplicantMatchProfile[]> {
+  const { data, error } = await (supabase as unknown as SupabaseClient)
+    .schema('applicants')
+    .rpc('find_registered_names', { p_names: names })
+  if (error) console.error('[applicantEntryService] Registered name check failed:', error.message)
+  return (data ?? []) as ApplicantMatchProfile[]
 }
 
 export const applicantEntryService = {
@@ -404,16 +418,8 @@ export const applicantEntryService = {
     const sName = criteria.surname?.trim()
     if (!fName || !sName) return null
 
-    const { data, error } = await supabase
-      .schema('applicants')
-      .from('applicants')
-      .select('*')
-      .ilike('first_name', fName)
-      .ilike('surname', sName)
-
-    if (error || !data || data.length === 0) {
-      return null
-    }
+    const data = await findRegisteredNames([{ surname: sName, first_name: fName }])
+    if (data.length === 0) return null
 
     const targetDob = criteria.dateOfBirth ? criteria.dateOfBirth.trim().split('T')[0] : ''
     const targetMiddle = (criteria.middleName || '').trim().toLowerCase()
@@ -423,7 +429,7 @@ export const applicantEntryService = {
       const exactDobMatch = data.find((row) => (row.date_of_birth || '').trim().split('T')[0] === targetDob)
       if (exactDobMatch) {
         return {
-          existingApplicant: exactDobMatch as ApplicantRow,
+          existingApplicant: exactDobMatch,
           matchedBy: 'name_and_dob',
           confidence: 'exact',
           existingPrograms: (exactDobMatch.referred_programs || []) as string[],
@@ -436,7 +442,7 @@ export const applicantEntryService = {
       const middleMatch = data.find((row) => (row.middle_name || '').trim().toLowerCase() === targetMiddle)
       if (middleMatch) {
         return {
-          existingApplicant: middleMatch as ApplicantRow,
+          existingApplicant: middleMatch,
           matchedBy: 'name_only',
           confidence: 'high',
           existingPrograms: (middleMatch.referred_programs || []) as string[],
@@ -445,7 +451,7 @@ export const applicantEntryService = {
     }
 
     // 3. Fallback to first name match
-    const candidateRow = data[0] as ApplicantRow
+    const candidateRow = data[0]
     return {
       existingApplicant: candidateRow,
       matchedBy: 'name_only',
@@ -463,21 +469,8 @@ export const applicantEntryService = {
     const resultMap = new Map<number, ExistingApplicantMatch>()
     if (!candidates || candidates.length === 0) return resultMap
 
-    const uniqueSurnames = Array.from(
-      new Set(candidates.map((c) => c.surname?.trim()).filter(Boolean))
-    )
-
-    if (uniqueSurnames.length === 0) return resultMap
-
-    const { data: existingRows, error } = await supabase
-      .schema('applicants')
-      .from('applicants')
-      .select('*')
-      .in('surname', uniqueSurnames)
-
-    if (error || !existingRows || existingRows.length === 0) {
-      return resultMap
-    }
+    const existingRows = await findRegisteredNames(candidates.map((c) => ({ surname: c.surname, first_name: c.firstName })))
+    if (existingRows.length === 0) return resultMap
 
     candidates.forEach((cand, idx) => {
       const cFirst = (cand.firstName || '').trim().toLowerCase()
@@ -493,14 +486,14 @@ export const applicantEntryService = {
 
       if (nameMatches.length === 0) return
 
-      let bestMatch: ApplicantRow | null = null
+      let bestMatch: ApplicantMatchProfile | null = null
       let matchedBy: 'name_and_dob' | 'name_only' = 'name_only'
       let confidence: 'exact' | 'high' | 'possible' = 'possible'
 
       if (cDob) {
         const dobMatch = nameMatches.find((r) => (r.date_of_birth || '').trim().split('T')[0] === cDob)
         if (dobMatch) {
-          bestMatch = dobMatch as ApplicantRow
+          bestMatch = dobMatch
           matchedBy = 'name_and_dob'
           confidence = 'exact'
         }
@@ -509,13 +502,13 @@ export const applicantEntryService = {
       if (!bestMatch && cMid) {
         const midMatch = nameMatches.find((r) => (r.middle_name || '').trim().toLowerCase() === cMid)
         if (midMatch) {
-          bestMatch = midMatch as ApplicantRow
+          bestMatch = midMatch
           confidence = 'high'
         }
       }
 
       if (!bestMatch) {
-        bestMatch = nameMatches[0] as ApplicantRow
+        bestMatch = nameMatches[0]
         confidence = cDob ? 'possible' : 'high'
       }
 
