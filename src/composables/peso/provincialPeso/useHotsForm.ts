@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useForm } from 'vee-validate'
@@ -138,13 +138,14 @@ export function useHotsForm() {
   const route = useRoute()
   const router = useRouter()
   const store = useHotsStore()
-  const { jobFairId: loadedJobFairId, hires, vacancyOptions, isLoading, isSubmitting } = storeToRefs(store)
-  const { loadHots, createHire, updateHire, searchRegistryApplicants } = store
+  const { vacancyOptions, isSubmitting } = storeToRefs(store)
+  const { loadVacancyOptions, fetchHire, createHire, updateHire, searchRegistryApplicants } = store
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
   const hireId = computed(() => (route.params.hireId ? String(route.params.hireId) : null))
   const backTo = computed(() => jobFairSectionRoute(jobFairId.value, 'hots', pesoRoute))
-  const editingHire = computed(() => (hireId.value ? (hires.value.find((row) => row.id === hireId.value) ?? null) : null))
+  const editingHire = shallowRef<HotsWithDetails | null>(null)
+  const isLoading = ref(false)
   const isNotFound = computed(() => hireId.value !== null && !isLoading.value && !editingHire.value)
 
   const { handleSubmit, resetForm, values, setFieldValue, setFieldError } = useForm({
@@ -241,16 +242,24 @@ export function useHotsForm() {
     if (source === 'walk-in') selectApplicant(null)
   }
 
-  /** Loads this job fair's hires and vacancies when they are not in the store yet (reload, shared link) */
-  async function ensureHires() {
+  /** Loads the job fair's vacancies and the hire in the route */
+  async function loadForm() {
+    const id = hireId.value
+    editingHire.value = null
     if (!jobFairId.value) return
-    if (loadedJobFairId.value !== jobFairId.value || (hireId.value && !editingHire.value)) {
-      await loadHots(jobFairId.value)
-    }
+    isLoading.value = true
+    const [hire] = await Promise.all([
+      id ? fetchHire(jobFairId.value, id) : Promise.resolve(null),
+      loadVacancyOptions(jobFairId.value),
+    ])
+    if (hireId.value !== id) return
+    // After the vacancies: the form drops a vacancy it can't find among them
+    editingHire.value = hire
+    isLoading.value = false
   }
 
   // Fill the form from the hire in the route (or blank values) once it is available
-  watch([jobFairId, hireId], () => void ensureHires(), { immediate: true })
+  watch([jobFairId, hireId], () => void loadForm(), { immediate: true })
   watch(() => editingHire.value?.id, () => fillForm(), { immediate: true })
 
   function fillForm() {

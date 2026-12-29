@@ -1,11 +1,13 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
-import { fetchAllPages } from '@/helpers/common/supabasePaging'
+import type { ListPage } from '@/types/common/listPage'
 import { jobFairService } from '@/services/peso/provincialPeso/jobFairService'
 import type {
   JobFairApplicantInsert,
   JobFairApplicantRow,
   JobFairApplicantUpdate,
   JobFairAttendee,
+  JobFairAttendeePageQuery,
 } from '@/types/peso/provincialPeso/jobFair'
 
 /** Keeps .in() filters well under PostgREST's URL length limit. */
@@ -17,20 +19,46 @@ async function withRegistry(rows: JobFairApplicantRow[]): Promise<JobFairAttende
 }
 
 export const jobFairApplicantService = {
-  async fetchAttendees(jobFairId: string): Promise<JobFairAttendee[]> {
-    // A big fair can pass PostgREST's 1,000-row limit, so read every page
-    const { data, error } = await fetchAllPages(() =>
-      supabase
-        .schema('esmdd')
-        .from('job_fair_applicants')
-        .select('*')
-        .eq('job_fair_id', jobFairId)
-        .order('created_at', { ascending: false })
-        .order('id'),
-    )
-
+  /** One page of a job fair's attendees by name, filtered in the database (migration 207) */
+  async fetchAttendeePage(jobFairId: string, query: JobFairAttendeePageQuery): Promise<ListPage<JobFairAttendee>> {
+    const { data, error } = await (supabase as unknown as SupabaseClient).schema('esmdd').rpc('job_fair_attendees_page', {
+      p_job_fair_id: jobFairId,
+      p_search: query.search || null,
+      p_status: query.status || null,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
     if (error) throw new Error(error.message || 'Failed to load job fair attendees.')
-    return withRegistry(data ?? [])
+    return data as ListPage<JobFairAttendee>
+  },
+
+  async fetchAttendee(jobFairId: string, attendeeId: string): Promise<JobFairAttendee | null> {
+    const { data, error } = await supabase
+      .schema('esmdd')
+      .from('job_fair_applicants')
+      .select('*')
+      .eq('id', attendeeId)
+      .eq('job_fair_id', jobFairId)
+      .maybeSingle()
+
+    if (error) throw new Error(error.message || 'Failed to load the attendee.')
+    if (!data) return null
+    const [attendee] = await withRegistry([data])
+    return attendee!
+  },
+
+  /** Of these applicants, the ones already on the job fair's list */
+  async fetchListedApplicantIds(jobFairId: string, applicantIds: string[]): Promise<Set<string>> {
+    if (applicantIds.length === 0) return new Set()
+    const { data, error } = await supabase
+      .schema('esmdd')
+      .from('job_fair_applicants')
+      .select('applicant_id')
+      .eq('job_fair_id', jobFairId)
+      .in('applicant_id', applicantIds)
+
+    if (error) throw new Error(error.message || 'Failed to check the attendees.')
+    return new Set((data ?? []).map((row) => row.applicant_id))
   },
 
   async createAttendee(payload: JobFairApplicantInsert): Promise<JobFairAttendee> {

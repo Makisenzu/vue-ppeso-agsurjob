@@ -5,6 +5,7 @@ import { useToastAlert } from '@/composables/common/useToastAlert'
 import type {
   RecruitmentActivityFormPayload,
   RecruitmentActivityListItem,
+  RecruitmentActivityPageQuery,
   RecruitmentActivityUpdate,
 } from '@/types/peso/provincialPeso/recruitmentActivity'
 
@@ -12,7 +13,10 @@ export const useRecruitmentActivityStore = defineStore('pesoRecruitmentActivity'
   const toastAlert = useToastAlert()
 
   // ─── State ───
+  /** The page on screen; total (matching the filters) and count (all of them) come from the database */
   const activities = ref<RecruitmentActivityListItem[]>([])
+  const activitiesTotal = ref(0)
+  const activitiesCount = ref(0)
   const isLoading = ref(false)
   const isSubmitting = ref(false)
   const isDeleting = ref(false)
@@ -24,16 +28,35 @@ export const useRecruitmentActivityStore = defineStore('pesoRecruitmentActivity'
   const activityToDelete = ref<RecruitmentActivityListItem | null>(null)
 
   // ─── Actions ───
-  async function fetchActivities(): Promise<void> {
+  let lastQuery: RecruitmentActivityPageQuery = {
+    search: '',
+    type: '',
+    status: '',
+    sort: 'start_date',
+    desc: true,
+    pageIndex: 0,
+    pageSize: 10,
+  }
+  let fetchSequence = 0
+
+  /** One page of activities (the last query again when none is given) */
+  async function fetchActivities(query: RecruitmentActivityPageQuery = lastQuery): Promise<void> {
+    lastQuery = { ...query }
+    const sequence = ++fetchSequence
     isLoading.value = true
     errorMessage.value = null
     try {
-      activities.value = await recruitmentActivityService.fetchActivities()
+      const page = await recruitmentActivityService.fetchActivityPage(lastQuery)
+      if (sequence !== fetchSequence) return
+      activities.value = page.rows
+      activitiesTotal.value = page.total
+      activitiesCount.value = page.all
     } catch (error: any) {
+      if (sequence !== fetchSequence) return
       errorMessage.value = error.message
       toastAlert.error('Error', error.message)
     } finally {
-      isLoading.value = false
+      if (sequence === fetchSequence) isLoading.value = false
     }
   }
 
@@ -42,7 +65,7 @@ export const useRecruitmentActivityStore = defineStore('pesoRecruitmentActivity'
     isSubmitting.value = true
     try {
       const created = await recruitmentActivityService.createActivity(payload)
-      activities.value = [created, ...activities.value]
+      void fetchActivities()
       isFormDialogOpen.value = false
       toastAlert.success('Activity created', `${created.type} for ${created.agency_name} has been created.`)
       return created.id
@@ -59,7 +82,7 @@ export const useRecruitmentActivityStore = defineStore('pesoRecruitmentActivity'
     try {
       await recruitmentActivityService.updateActivity(activityId, payload)
       const updated = await recruitmentActivityService.fetchListItem(activityId)
-      activities.value = activities.value.map((row) => (row.id === updated.id ? updated : row))
+      void fetchActivities()
       isFormDialogOpen.value = false
       editingActivity.value = null
       toastAlert.success('Activity updated', `${updated.type} for ${updated.agency_name} has been updated.`)
@@ -79,7 +102,7 @@ export const useRecruitmentActivityStore = defineStore('pesoRecruitmentActivity'
     isDeleting.value = true
     try {
       await recruitmentActivityService.deleteActivity(target.id)
-      activities.value = activities.value.filter((row) => row.id !== target.id)
+      void fetchActivities()
       activityToDelete.value = null
       toastAlert.success('Activity deleted', `${target.type} for ${target.agency_name} has been deleted.`)
       return true
@@ -118,6 +141,8 @@ export const useRecruitmentActivityStore = defineStore('pesoRecruitmentActivity'
 
   return {
     activities,
+    activitiesTotal,
+    activitiesCount,
     isLoading,
     isSubmitting,
     isDeleting,

@@ -1,14 +1,8 @@
 import { computed, h, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
-import type { ColumnDef, ColumnFiltersState, RowSelectionState, SortingState } from '@tanstack/vue-table'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useVueTable,
-} from '@tanstack/vue-table'
+import type { ColumnDef, ColumnFiltersState, PaginationState, RowSelectionState, SortingState } from '@tanstack/vue-table'
+import { getCoreRowModel, useVueTable } from '@tanstack/vue-table'
 import { Loader2, UserCheck, UserMinus } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
@@ -27,9 +21,8 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import { JOB_FAIR_APPLICANT_STATUSES, type JobFairAttendee } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAccess'
+import { useServerTablePaging } from '@/composables/common/useServerTablePaging'
 import { leftAligned } from '@/helpers/common/tableAlignHelper'
-
-const PAGE_SIZE = 10
 
 export function useJobFairAttendees() {
   const { pesoRoute } = usePesoScope()
@@ -37,7 +30,7 @@ export function useJobFairAttendees() {
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairAttendeeStore()
-  const { attendees, isLoading, errorMessage, isDeleting, attendeesToDelete, updatingStatusId } = storeToRefs(store)
+  const { attendees, attendeesTotal, attendeesCount, isLoading, errorMessage, isDeleting, attendeesToDelete, updatingStatusId } = storeToRefs(store)
   const { loadAttendees, requestDelete, cancelDelete, deleteAttendees, setAttendeeStatus } =
     store
 
@@ -45,6 +38,7 @@ export function useJobFairAttendees() {
 
   const sorting = ref<SortingState>([{ id: 'applicant', desc: false }])
   const columnFilters = ref<ColumnFiltersState>([])
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
   const rowSelection = ref<RowSelectionState>({})
 
   /** Mark Attended / back to Registered straight from the table. */
@@ -175,19 +169,24 @@ export function useJobFairAttendees() {
     columns,
     // Keeps the selection on the right rows across refreshes and sorting
     getRowId: (row) => row.id,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    initialState: {
-      pagination: { pageSize: PAGE_SIZE },
+    // Filters, order and paging run in the database (esmdd.job_fair_attendees_page)
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return attendeesTotal.value
     },
+    getCoreRowModel: getCoreRowModel(),
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
     onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
     onRowSelectionChange: (updaterOrValue) => valueUpdater(updaterOrValue, rowSelection),
     state: {
       get sorting() {
         return sorting.value
+      },
+      get pagination() {
+        return pagination.value
       },
       get columnFilters() {
         return columnFilters.value
@@ -202,9 +201,17 @@ export function useJobFairAttendees() {
     },
   })
 
-  const refreshAttendees = () => {
-    if (jobFairId.value) void loadAttendees(jobFairId.value)
+  // ─── Server-side query ───
+  const loadPage = async () => {
+    if (!jobFairId.value) return
+    await loadAttendees(jobFairId.value, {
+      search: filterText('applicant'),
+      status: filterText('status'),
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    })
   }
+  const { filterText } = useServerTablePaging({ rows: attendees, columnFilters, sorting, pagination }, 'applicant', loadPage)
 
   // ─── Bulk actions ───
 
@@ -238,8 +245,9 @@ export function useJobFairAttendees() {
   }
 
   // A different job fair's rows can't stay selected
-  watch(jobFairId, clearSelection)
-  watch(jobFairId, refreshAttendees, { immediate: true })
+  // either, and selection is per page: the bulk bar acts only on rows on screen
+  watch([jobFairId, columnFilters, pagination], clearSelection)
+  watch(jobFairId, () => void loadPage(), { immediate: true })
 
   /** Who the remove confirmation names */
   const deleteTargetName = computed(() => {
@@ -256,6 +264,7 @@ export function useJobFairAttendees() {
     table,
     columns,
     attendees,
+    attendeesCount,
     isLoading,
     errorMessage,
     isDeleting,
@@ -265,7 +274,7 @@ export function useJobFairAttendees() {
     clearSelection,
     requestBulkDelete,
     statusOptions: JOB_FAIR_APPLICANT_STATUSES,
-    refreshAttendees,
+    refreshAttendees: loadPage,
     openAddAttendee,
     confirmDelete,
   }

@@ -1,14 +1,8 @@
 import { computed, h, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import type { ColumnDef, ColumnFiltersState, SortingState } from '@tanstack/vue-table'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useVueTable,
-} from '@tanstack/vue-table'
+import type { ColumnDef, ColumnFiltersState, PaginationState, SortingState } from '@tanstack/vue-table'
+import { getCoreRowModel, useVueTable } from '@tanstack/vue-table'
 import { ArrowUpDown } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
@@ -30,13 +24,14 @@ import {
   type RecruitmentActivityListItem,
 } from '@/types/peso/provincialPeso/recruitmentActivity'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
+import { useServerTablePaging } from '@/composables/common/useServerTablePaging'
 import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 export function useRecruitmentActivities() {
   const { pesoRoute } = usePesoScope()
   const router = useRouter()
   const store = useRecruitmentActivityStore()
-  const { activities, isLoading, errorMessage, isDeleting, activityToDelete } = storeToRefs(store)
+  const { activities, activitiesTotal, activitiesCount, isLoading, errorMessage, isDeleting, activityToDelete } = storeToRefs(store)
   const { fetchActivities, openAddDialog, openEditDialog, requestDelete, cancelDelete, deleteActivity } = store
 
   const viewActivity = (row: RecruitmentActivityListItem) =>
@@ -44,6 +39,7 @@ export function useRecruitmentActivities() {
 
   const sorting = ref<SortingState>([{ id: 'start_date', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   const sortableHeader = (label: string) =>
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
@@ -156,21 +152,45 @@ export function useRecruitmentActivities() {
       return activities.value
     },
     columns,
+    // Filters, order and paging run in the database (esmdd.recruitment_activities_page)
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return activitiesTotal.value
+    },
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
     onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
     state: {
       get sorting() {
         return sorting.value
       },
+      get pagination() {
+        return pagination.value
+      },
       get columnFilters() {
         return columnFilters.value
       },
     },
   })
+
+  // ─── Server-side query ───
+  const SORTABLE = ['agency_name', 'start_date', 'jobOrders'] as const
+  const loadPage = () => {
+    const sort = sorting.value[0]
+    return fetchActivities({
+      search: filterText('agency_name'),
+      type: filterText('type'),
+      status: filterText('status'),
+      sort: SORTABLE.find((id) => id === sort?.id) ?? 'start_date',
+      desc: sort?.desc ?? true,
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    })
+  }
+  const { filterText } = useServerTablePaging({ rows: activities, columnFilters, sorting, pagination }, 'agency_name', loadPage)
 
   const isDeleteDialogOpen = computed({
     get: () => activityToDelete.value !== null,
@@ -180,7 +200,7 @@ export function useRecruitmentActivities() {
   })
 
   onMounted(() => {
-    void fetchActivities()
+    void loadPage()
   })
 
   return {
@@ -189,6 +209,7 @@ export function useRecruitmentActivities() {
     table,
     columns,
     activities,
+    activitiesCount,
     isLoading,
     errorMessage,
     isDeleting,
@@ -196,7 +217,7 @@ export function useRecruitmentActivities() {
     isDeleteDialogOpen,
     typeOptions: RECRUITMENT_ACTIVITY_TYPES,
     statusOptions: RECRUITMENT_ACTIVITY_STATUSES,
-    refreshActivities: fetchActivities,
+    refreshActivities: loadPage,
     openAddDialog,
     confirmDelete: deleteActivity,
   }

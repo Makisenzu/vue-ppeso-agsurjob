@@ -1,13 +1,8 @@
 import { computed, h, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import type { ColumnDef, ColumnFiltersState } from '@tanstack/vue-table'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  useVueTable,
-} from '@tanstack/vue-table'
+import type { ColumnDef, ColumnFiltersState, PaginationState, SortingState } from '@tanstack/vue-table'
+import { getCoreRowModel, useVueTable } from '@tanstack/vue-table'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
@@ -21,25 +16,21 @@ import { renderRowActions, toSwipeActions, type RowActionHandlers } from '@/help
 import type { SwipeCard } from '@/types/common/swipeCard'
 import type { JobFairWithCounts } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
-import { isSamePlace } from '@/helpers/peso/pesoScopeHelper'
+import { useServerTablePaging } from '@/composables/common/useServerTablePaging'
 import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 export function useJobFairs() {
-  const { pesoRoute, isMunicipal, municipality } = usePesoScope()
+  const { pesoRoute, isMunicipal } = usePesoScope()
   const router = useRouter()
   const store = useJobFairStore()
-  const { jobFairs: allJobFairs, isLoading, errorMessage, isDeleting, jobFairToDelete } = storeToRefs(store)
-
-  // Every signed-in user reads every job fair, so a Municipal PESO's list keeps its own town's (migration 148)
-  const jobFairs = computed(() =>
-    isMunicipal.value ? allJobFairs.value.filter((fair) => isSamePlace(fair.municipality, municipality.value)) : allJobFairs.value
-  )
+  const { jobFairs, jobFairsTotal, jobFairsCount, isLoading, errorMessage, isDeleting, jobFairToDelete } = storeToRefs(store)
   const { fetchJobFairs, openAddDialog, openEditDialog, requestDelete, cancelDelete, deleteJobFair } = store
 
   const viewJobFair = (row: JobFairWithCounts) =>
     router.push({ name: pesoRoute('provincial-peso-job-fair-participants'), params: { jobFairId: row.id } })
 
   const columnFilters = ref<ColumnFiltersState>([])
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   // A town's job fair is edited / deleted only by its own Municipal PESO (migration 149); Provincial PESO views it
   const canManage = (row: JobFairWithCounts) => isMunicipal.value || !row.municipality
@@ -121,16 +112,39 @@ export function useJobFairs() {
       return jobFairs.value
     },
     columns,
+    // Filters, order and paging run in the database (esmdd.job_fairs_page)
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return jobFairsTotal.value
+    },
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
     state: {
+      get pagination() {
+        return pagination.value
+      },
       get columnFilters() {
         return columnFilters.value
       },
     },
   })
+
+  // ─── Server-side query ───
+  // Always latest first: no column sorts
+  const sorting = ref<SortingState>([])
+  const loadPage = () =>
+    fetchJobFairs({
+      search: filterText('title'),
+      status: filterText('status'),
+      // Every signed-in user reads every job fair, so a Municipal PESO's list keeps its own town's (migration 148)
+      ownTown: isMunicipal.value,
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    })
+  const { filterText } = useServerTablePaging({ rows: jobFairs, columnFilters, sorting, pagination }, 'title', loadPage)
 
   const isDeleteDialogOpen = computed({
     get: () => jobFairToDelete.value !== null,
@@ -140,7 +154,7 @@ export function useJobFairs() {
   })
 
   onMounted(() => {
-    void fetchJobFairs()
+    void loadPage()
   })
 
   return {
@@ -149,12 +163,13 @@ export function useJobFairs() {
     table,
     columns,
     jobFairs,
+    jobFairsCount,
     isLoading,
     errorMessage,
     isDeleting,
     jobFairToDelete,
     isDeleteDialogOpen,
-    refreshJobFairs: fetchJobFairs,
+    refreshJobFairs: loadPage,
     openAddDialog,
     confirmDelete: deleteJobFair,
   }

@@ -30,3 +30,17 @@ export interface GipAppointmentRecordSavePayload {
   entries: GipAppointmentRecordRow[]
   gipIds: string[]
 }
+
+export interface GipAppointmentRecordPageQuery {
+  /** Part of an intern's name, address or assignment, or of the source of funds */
+  search: string
+  program: string
+  /** 'New Enrollment' / 'Renewal' */
+  term: string
+  period: { start: string; end: string } | null
+  /** Unsorted, the newest saved comes first */
+  sort: 'interns' | null
+  desc: boolean
+  pageIndex: number
+  pageSize: number
+}

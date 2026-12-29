@@ -39,6 +39,7 @@ const {
   table,
   columns,
   jobFairs,
+  jobFairsCount,
   isLoading,
   errorMessage,
   isDeleting,
@@ -139,7 +140,7 @@ function onAttachmentDrop(event: DragEvent) {
     </div>
 
     <!-- Empty State -->
-    <Empty v-if="!isLoading && !errorMessage && jobFairs.length === 0" class="border">
+    <Empty v-if="!isLoading && !errorMessage && jobFairsCount === 0" class="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <CalendarDays />
@@ -214,7 +215,7 @@ function onAttachmentDrop(event: DragEvent) {
       <!-- Pagination -->
       <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
-          {{ table.getFilteredRowModel().rows.length }} job fair(s)
+          {{ table.getRowCount() }} job fair(s)
         </p>
         <div class="flex justify-center gap-2 sm:justify-end">
           <Button variant="outline" size="sm" :disabled="!table.getCanPreviousPage()" @click="table.previousPage()">

@@ -1,10 +1,12 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
-import { fetchAllPages } from '@/helpers/common/supabasePaging'
+import type { ListPage } from '@/types/common/listPage'
 import type {
   HotsInsert,
   HotsUpdate,
   HotsVacancyOption,
   HotsWithDetails,
+  JobFairHirePageQuery,
 } from '@/types/peso/provincialPeso/jobFair'
 import { establishmentService } from '@/services/common/establishmentService'
 
@@ -30,12 +32,10 @@ async function withEmployerNames<T extends WithParticipantLink>(
   rows: T[]
 ): Promise<(Omit<T, 'job_fair_participants'> & { job_fair_participants: { business_name: string } | null })[]> {
   const ids = rows.flatMap((row) => (row.job_fair_participants ? [row.job_fair_participants.establishment_id] : []))
-  const establishments = await establishmentService.fetchEstablishmentsByIds(ids)
+  const names = await establishmentService.fetchBusinessNames(ids)
   return rows.map((row) => {
-    const establishment = row.job_fair_participants
-      ? establishments.get(row.job_fair_participants.establishment_id)
-      : undefined
-    return { ...row, job_fair_participants: establishment ? { business_name: establishment.business_name } : null }
+    const name = row.job_fair_participants ? names.get(row.job_fair_participants.establishment_id) : undefined
+    return { ...row, job_fair_participants: name === undefined ? null : { business_name: name } }
   })
 }
 
@@ -49,20 +49,32 @@ function withPositionTitles<T extends WithJobFairVacancy>(
 }
 
 export const hotsService = {
-  async fetchHots(jobFairId: string): Promise<HotsWithDetails[]> {
-    // Read every page: a big fair's hires can pass PostgREST's 1,000-row limit
-    const { data, error } = await fetchAllPages(() =>
-      supabase
-        .schema('esmdd')
-        .from('hots')
-        .select(HOTS_SELECT)
-        .eq('job_fair_id', jobFairId)
-        .order('hired_date', { ascending: false })
-        .order('id'),
-    )
-
+  /** One page of a job fair's hires, latest first, with the employers that have hires (migration 207) */
+  async fetchHirePage(jobFairId: string, query: JobFairHirePageQuery): Promise<ListPage<HotsWithDetails> & { employers: string[] }> {
+    const { data, error } = await (supabase as unknown as SupabaseClient).schema('esmdd').rpc('job_fair_hires_page', {
+      p_job_fair_id: jobFairId,
+      p_search: query.search || null,
+      p_employer: query.employer || null,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
     if (error) throw new Error(error.message || 'Failed to load hired-on-the-spot records.')
-    return (await withEmployerNames(withPositionTitles(data ?? []))) as HotsWithDetails[]
+    return data as ListPage<HotsWithDetails> & { employers: string[] }
+  },
+
+  async fetchHire(jobFairId: string, hireId: string): Promise<HotsWithDetails | null> {
+    const { data, error } = await supabase
+      .schema('esmdd')
+      .from('hots')
+      .select(HOTS_SELECT)
+      .eq('id', hireId)
+      .eq('job_fair_id', jobFairId)
+      .maybeSingle()
+
+    if (error) throw new Error(error.message || 'Failed to load the hire.')
+    if (!data) return null
+    const [row] = await withEmployerNames(withPositionTitles([data]))
+    return row as HotsWithDetails
   },
 
   async fetchVacancyOptions(jobFairId: string): Promise<HotsVacancyOption[]> {

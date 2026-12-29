@@ -9,6 +9,7 @@
     "Signed in as {{ googleEmail }}. Use another account": "Says which Google account is being signed up and is the only way to switch it",
     "You have a job but want more hours, another job or better pay.": "Defines underemployed, which applicants must understand to answer Yes or No correctly",
     "{{ hiddenCount }} more, type to narrow the list": "States a limit: only 50 matches are drawn, the rest need a search",
+    "{{ recordsCount ? 'No records match your search.' : 'No saved appointment records yet.' }}": "Already approved empty state (nothing saved, or nothing matching the filters); only the variable was renamed",
     "{{ values.password ? `Strength: ${passwordStrength.label}` : `At least ${minPasswordLength} characters, with numbers and symbols.` }}": "States the password length rule before the user gets an error"
   },
   "existing": {
@@ -552,7 +553,6 @@
     "{{ postingToDelete?.position_title }} , its attachments, and every application to it with the applicants' documents will be deleted. Applicants are notified. This cannot be undone.": 1,
     "{{ program.imageUrl ? 'Photo set' : 'Plain background' }}": 1,
     "{{ recordRows.length }} intern{{ recordRows.length === 1 ? '' : 's' }} deployed. Save their appointment record. {{ recordRows.length }} intern{{ recordRows.length === 1 ? '' : 's' }} on this record.": 2,
-    "{{ records.length ? 'No records match your search.' : 'No saved appointment records yet.' }}": 1,
     "{{ remaining.length }} applicant(s) on the wheel": 2,
     "{{ reportRows.length }} report{{ reportRows.length === 1 ? '' : 's' }} · {{ draftCount }} draft{{ draftCount === 1 ? '' : 's' }} not submitted": 1,
     "{{ reportToReturn ? formatPeriod(reportToReturn.period_start, reportToReturn.period_end) : '' }} · the intern revises and resubmits.": 1,

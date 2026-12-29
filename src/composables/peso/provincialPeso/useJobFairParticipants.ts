@@ -68,14 +68,14 @@ export function useJobFairParticipants() {
   )
 
   // Attendees and hires load in their own tabs; the header only reads their counts
-  const { attendees } = storeToRefs(useJobFairAttendeeStore())
-  const { hires } = storeToRefs(useHotsStore())
+  const { attendeesCount } = storeToRefs(useJobFairAttendeeStore())
+  const { hiresCount } = storeToRefs(useHotsStore())
   /** Headline numbers under the job fair title */
   const jobFairStats = computed(() => [
     { label: 'Employers', value: participants.value.length },
     { label: 'Vacancies', value: totalVacancies.value },
-    { label: 'Attendees', value: attendees.value.length },
-    { label: 'Hired on the Spot', value: hires.value.length },
+    { label: 'Attendees', value: attendeesCount.value },
+    { label: 'Hired on the Spot', value: hiresCount.value },
   ])
 
   const viewVacancies = (row: JobFairParticipantWithCount) =>

@@ -95,16 +95,6 @@ export function formatCoordinate(value?: number | null): string {
   return typeof value === 'number' ? value.toFixed(6) : '—'
 }
 
-/** Number of employers participating in the job fair. */
-export function getJobFairParticipantCount(row: JobFairWithCounts): number {
-  return row.job_fair_participants?.[0]?.count ?? 0
-}
-
-/** Number of registry applicants who registered for / attended the job fair. */
-export function getJobFairApplicantCount(row: JobFairWithCounts): number {
-  return row.job_fair_applicants?.[0]?.count ?? 0
-}
-
 /** Number of applicants hired on the spot at the job fair. */
 export function getJobFairHotsCount(row: JobFairWithCounts): number {
   return row.hots?.[0]?.count ?? 0
@@ -117,11 +107,6 @@ const ATTENDEE_STATUS_BADGE_CLASS: Record<string, string> = {
 
 export function getAttendeeStatusBadgeClass(status?: string | null): string {
   return ATTENDEE_STATUS_BADGE_CLASS[(status || '').toLowerCase()] ?? 'bg-muted text-muted-foreground border-border'
-}
-
-/** Total openings across every vacancy posted for the job fair. */
-export function getJobFairVacancyTotal(row: JobFairWithCounts): number {
-  return (row.job_fair_vacancies ?? []).reduce((sum, vacancy) => sum + (vacancy.vacancy_count ?? 0), 0)
 }
 
 // ─── Hired on the Spot ───

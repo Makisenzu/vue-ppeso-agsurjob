@@ -1,8 +1,9 @@
 import { format, isValid, parse } from 'date-fns'
 import { computed, h, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import type { ColumnDef, RowSelectionState, SortingState } from '@tanstack/vue-table'
-import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useVueTable } from '@tanstack/vue-table'
+import type { ColumnDef, PaginationState, RowSelectionState, SortingState } from '@tanstack/vue-table'
+import { getCoreRowModel, useVueTable } from '@tanstack/vue-table'
+import { useDebounceFn } from '@vueuse/core'
 import { ArrowUpDown, Download, Eye, Printer, Trash2 } from '@lucide/vue'
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
@@ -19,7 +20,6 @@ import {
   downloadGipAppointmentRecord,
   printGipAppointmentRecord,
   renderGipAppointmentRecordPages,
-  type GipAppointmentRecordRow,
   type GipAppointmentRecordSettings,
 } from '@/helpers/peso/provincialPeso/gipAppointmentRecordHelper'
 import type { SavedGipAppointmentRecord } from '@/types/peso/provincialPeso/gipAppointmentRecord'
@@ -50,8 +50,8 @@ export const APPOINTMENT_TERM_FILTERS = [
   { value: 'Renewal', label: 'Renewal' },
 ] as const
 
-/** Filter value of an entry's employment period, as printed: "NOVEMBER 1, 2026|NOVEMBER 30, 2026" */
-const entryPeriodKey = (entry: GipAppointmentRecordRow) => `${entry.periodStart}|${entry.periodEnd}`
+/** Filter value of an employment period, as printed: "NOVEMBER 1, 2026|NOVEMBER 30, 2026" */
+const periodKey = (period: { start: string; end: string }) => `${period.start}|${period.end}`
 
 /** "NOVEMBER 1, 2026" → "2026-11-01"; null when the printed date can't be read */
 function printedDateToIso(value: string): string | null {
@@ -89,21 +89,63 @@ export function useGipAppointmentRecords() {
   const router = useRouter()
   const toastAlert = useToastAlert()
 
+  /** The page on screen; total (matching the filters) and count (every record) come from the database */
   const records = ref<SavedGipAppointmentRecord[]>([])
+  const recordsTotal = ref(0)
+  const recordsCount = ref(0)
+  /** Employment periods on the saved records */
+  const periods = ref<{ start: string; end: string }[]>([])
   const isLoading = ref(false)
   const loadError = ref<string | null>(null)
 
-  async function load() {
+  // Unsorted, the newest saved comes first
+  const sorting = ref<SortingState>([])
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: PAGE_SIZE })
+
+  let fetchSequence = 0
+
+  async function loadPage() {
+    const sequence = ++fetchSequence
     isLoading.value = true
     loadError.value = null
     try {
-      records.value = await gipAppointmentRecordService.list()
+      const sort = sorting.value.find((item) => item.id === 'interns')
+      const [start = '', end = ''] = periodFilter.value.split('|')
+      const page = await gipAppointmentRecordService.fetchPage({
+        search: searchQuery.value.trim(),
+        program: programFilter.value === 'ALL' ? '' : programFilter.value,
+        term: termFilter.value === 'ALL' ? '' : termFilter.value,
+        period: periodFilter.value === 'ALL' ? null : { start, end },
+        sort: sort ? 'interns' : null,
+        desc: sort?.desc ?? true,
+        pageIndex: pagination.value.pageIndex,
+        pageSize: pagination.value.pageSize,
+      })
+      if (sequence !== fetchSequence) return
+      records.value = page.rows
+      recordsTotal.value = page.total
+      recordsCount.value = page.all
+      // The last rows of the last page were removed: step back
+      if (page.rows.length === 0 && pagination.value.pageIndex > 0) {
+        pagination.value = { ...pagination.value, pageIndex: pagination.value.pageIndex - 1 }
+      }
     } catch (error) {
+      if (sequence !== fetchSequence) return
       loadError.value = errorMessageOf(error, 'Could not load the appointment records.')
     } finally {
-      isLoading.value = false
+      if (sequence === fetchSequence) isLoading.value = false
     }
   }
+
+  async function loadPeriods() {
+    try {
+      periods.value = await gipAppointmentRecordService.fetchPeriods()
+    } catch (error) {
+      console.error('Loading the employment periods failed:', error)
+    }
+  }
+
+  const load = () => Promise.all([loadPage(), loadPeriods()])
   onMounted(load)
 
   // ─── Filters ───
@@ -114,55 +156,22 @@ export function useGipAppointmentRecords() {
   const periodFilter = ref<string>('ALL')
 
   // Employment periods on the saved records, newest first, in month names ("Nov 1 – Nov 30, 2026")
-  const periodFilterOptions = computed(() => {
-    const periods = new Map<string, { label: string; sort: string }>()
-    for (const record of records.value) {
-      for (const entry of record.entries) {
-        const key = entryPeriodKey(entry)
-        if (!entry.periodStart || !entry.periodEnd || periods.has(key)) continue
-        const start = printedDateToIso(entry.periodStart)
-        const end = printedDateToIso(entry.periodEnd)
-        periods.set(key, {
-          label: start && end ? formatAppointmentPeriodLabel(start, end, true) : `${entry.periodStart} – ${entry.periodEnd}`,
+  const periodFilterOptions = computed(() => [
+    { value: 'ALL', label: 'All Periods' },
+    ...periods.value
+      .map((period) => {
+        const start = printedDateToIso(period.start)
+        const end = printedDateToIso(period.end)
+        return {
+          value: periodKey(period),
+          label: start && end ? formatAppointmentPeriodLabel(start, end, true) : `${period.start} – ${period.end}`,
           sort: `${start ?? ''}|${end ?? ''}`,
-        })
-      }
-    }
-    return [
-      { value: 'ALL', label: 'All Periods' },
-      ...[...periods.entries()]
-        .sort(([, a], [, b]) => b.sort.localeCompare(a.sort))
-        .map(([value, { label }]) => ({ value, label })),
-    ]
-  })
+        }
+      })
+      .sort((a, b) => b.sort.localeCompare(a.sort))
+      .map(({ value, label }) => ({ value, label })),
+  ])
 
-  const filteredRecords = computed(() => {
-    const q = searchQuery.value.trim().toLowerCase()
-    return records.value.filter((record) => {
-      if (programFilter.value !== 'ALL' && record.program !== programFilter.value) return false
-      // One listed intern matching both: e.g. a renewal, in that period
-      if (
-        (termFilter.value !== 'ALL' || periodFilter.value !== 'ALL') &&
-        !record.entries.some(
-          (e) =>
-            (termFilter.value === 'ALL' || e.currentStatus === termFilter.value) &&
-            (periodFilter.value === 'ALL' || entryPeriodKey(e) === periodFilter.value),
-        )
-      ) {
-        return false
-      }
-      if (!q) return true
-      return (
-        record.source_of_funds.toLowerCase().includes(q) ||
-        record.entries.some(
-          (e) =>
-            e.name.toLowerCase().includes(q) ||
-            e.address.toLowerCase().includes(q) ||
-            (e.areaOfAssignment ?? '').toLowerCase().includes(q),
-        )
-      )
-    })
-  })
   const hasFilters = computed(
     () => !!searchQuery.value.trim() || programFilter.value !== 'ALL' || termFilter.value !== 'ALL' || periodFilter.value !== 'ALL',
   )
@@ -254,7 +263,7 @@ export function useGipAppointmentRecords() {
     isDeleting.value = true
     try {
       const removed = new Set(await gipAppointmentRecordService.removeMany(pendingDelete.value.map((r) => r.id)))
-      records.value = records.value.filter((r) => !removed.has(r.id))
+      void load()
       if (viewedRecord.value && removed.has(viewedRecord.value.id)) viewedRecord.value = null
       clearSelection()
       const missed = pendingDelete.value.length - removed.size
@@ -367,25 +376,30 @@ export function useGipAppointmentRecords() {
   // A Municipal PESO's interns are all DOLE-funded: no Program column (migration 156)
   const columns = allColumns.filter((c) => !(isDoleOnly.value && c.id === 'program'))
 
-  // Unsorted, the list keeps the service's order: newest saved first
-  const sorting = ref<SortingState>([])
   const rowSelection = ref<RowSelectionState>({})
 
   const table = useVueTable({
     get data() {
-      return filteredRecords.value
+      return records.value
     },
     columns,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize: PAGE_SIZE } },
+    // Filters, order and paging run in the database (esmdd.gip_appointment_records_page)
+    manualPagination: true,
+    manualSorting: true,
+    get rowCount() {
+      return recordsTotal.value
+    },
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
     onRowSelectionChange: (updaterOrValue) => valueUpdater(updaterOrValue, rowSelection),
     state: {
       get sorting() {
         return sorting.value
+      },
+      get pagination() {
+        return pagination.value
       },
       get rowSelection() {
         return rowSelection.value
@@ -402,9 +416,19 @@ export function useGipAppointmentRecords() {
     rowSelection.value = {}
   }
 
-  watch([searchQuery, programFilter, termFilter, periodFilter], () => {
+  const loadPageDebounced = useDebounceFn(loadPage, 300)
+  watch([searchQuery, programFilter, termFilter, periodFilter, sorting], ([search], [previousSearch]) => {
     clearSelection()
-    table.setPageIndex(0)
+    if (pagination.value.pageIndex !== 0) {
+      pagination.value = { ...pagination.value, pageIndex: 0 }
+      return // the pagination watcher loads it
+    }
+    if (search !== previousSearch) void loadPageDebounced()
+    else void loadPage()
+  })
+  watch(pagination, () => {
+    clearSelection()
+    void loadPage()
   })
 
   // ─── Mobile cards (DESIGN.md 13.2) ───
@@ -430,7 +454,8 @@ export function useGipAppointmentRecords() {
 
   return {
     records,
-    filteredRecords,
+    recordsTotal,
+    recordsCount,
     isLoading,
     loadError,
     load,

@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useForm } from 'vee-validate'
@@ -10,6 +10,7 @@ import { formatRegistryName, getRegistryPhone, jobFairSectionRoute } from '@/hel
 import {
   JOB_FAIR_APPLICANT_STATUSES,
   type JobFairApplicantStatus,
+  type JobFairAttendee,
   type JobFairRegistryApplicant,
 } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
@@ -41,8 +42,8 @@ export function useJobFairAttendeeForm() {
   const route = useRoute()
   const router = useRouter()
   const store = useJobFairAttendeeStore()
-  const { jobFairId: loadedJobFairId, attendees, isLoading, isSubmitting } = storeToRefs(store)
-  const { loadAttendees, createAttendee, updateAttendee, searchRegistryApplicants } = store
+  const { isSubmitting } = storeToRefs(store)
+  const { fetchAttendee, fetchListedApplicantIds, createAttendee, updateAttendee, searchRegistryApplicants } = store
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
   const attendeeId = computed(() => (route.params.attendeeId ? String(route.params.attendeeId) : null))
@@ -54,9 +55,8 @@ export function useJobFairAttendeeForm() {
   })
 
   const isEditMode = computed(() => attendeeId.value !== null)
-  const editingAttendee = computed(() =>
-    attendeeId.value ? (attendees.value.find((row) => row.id === attendeeId.value) ?? null) : null
-  )
+  const editingAttendee = shallowRef<JobFairAttendee | null>(null)
+  const isLoading = ref(false)
   const isNotFound = computed(() => isEditMode.value && !isLoading.value && !editingAttendee.value)
 
   // ─── Registry Applicant ───
@@ -65,8 +65,8 @@ export function useJobFairAttendeeForm() {
   const registryResults = ref<JobFairRegistryApplicant[]>([])
   const isSearchingRegistry = ref(false)
 
-  /** Applicants already listed for this job fair — shown but not selectable. */
-  const listedApplicantIds = computed(() => new Set(attendees.value.map((row) => row.applicant_id)))
+  /** Of the applicants found, those already listed for this job fair — shown but not selectable. */
+  const listedApplicantIds = shallowRef(new Set<string>())
 
   watchDebounced(
     registrySearchTerm,
@@ -77,7 +77,12 @@ export function useJobFairAttendeeForm() {
       }
       isSearchingRegistry.value = true
       try {
-        registryResults.value = await searchRegistryApplicants(term)
+        const found = await searchRegistryApplicants(term)
+        const listed = await fetchListedApplicantIds(jobFairId.value, found.map((row) => row.id))
+        // The search moved on while this one was loading
+        if (term !== registrySearchTerm.value) return
+        listedApplicantIds.value = listed
+        registryResults.value = found
       } finally {
         isSearchingRegistry.value = false
       }
@@ -93,16 +98,20 @@ export function useJobFairAttendeeForm() {
   /** The Combobox emits its value untyped */
   const pickApplicant = (value: unknown) => selectApplicant((value as JobFairRegistryApplicant | null) ?? null)
 
-  /** Loads this job fair's attendees when they are not in the store yet (reload, shared link) */
-  async function ensureAttendees() {
-    if (!jobFairId.value) return
-    if (loadedJobFairId.value !== jobFairId.value || (attendeeId.value && !editingAttendee.value)) {
-      await loadAttendees(jobFairId.value)
-    }
+  /** Loads the attendee in the route */
+  async function loadEditingAttendee() {
+    const id = attendeeId.value
+    editingAttendee.value = null
+    if (!jobFairId.value || !id) return
+    isLoading.value = true
+    const row = await fetchAttendee(jobFairId.value, id)
+    if (attendeeId.value !== id) return
+    editingAttendee.value = row
+    isLoading.value = false
   }
 
   // Fill the form from the attendee in the route (or blank values) once it is available
-  watch([jobFairId, attendeeId], () => void ensureAttendees(), { immediate: true })
+  watch([jobFairId, attendeeId], () => void loadEditingAttendee(), { immediate: true })
   watch(() => editingAttendee.value?.id, () => fillForm(), { immediate: true })
 
   function fillForm() {

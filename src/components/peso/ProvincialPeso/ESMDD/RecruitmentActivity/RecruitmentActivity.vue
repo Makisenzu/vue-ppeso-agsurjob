@@ -36,6 +36,7 @@ const {
   table,
   columns,
   activities,
+  activitiesCount,
   isLoading,
   errorMessage,
   isDeleting,
@@ -127,7 +128,7 @@ const {
     </div>
 
     <!-- Empty State -->
-    <Empty v-if="!isLoading && !errorMessage && activities.length === 0" class="border">
+    <Empty v-if="!isLoading && !errorMessage && activitiesCount === 0" class="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <ClipboardList />
@@ -202,7 +203,7 @@ const {
       <!-- Pagination -->
       <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
-          {{ table.getFilteredRowModel().rows.length }} activit{{ table.getFilteredRowModel().rows.length === 1 ? 'y' : 'ies' }}
+          {{ table.getRowCount() }} activit{{ table.getRowCount() === 1 ? 'y' : 'ies' }}
         </p>
         <div class="flex justify-center gap-2 sm:justify-end">
           <Button variant="outline" size="sm" :disabled="!table.getCanPreviousPage()" @click="table.previousPage()">

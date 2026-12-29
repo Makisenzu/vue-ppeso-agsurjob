@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
+import { fetchAllInChunks } from '@/helpers/common/supabasePaging'
 import type { EstablishmentMatch } from '@/types/peso/companyLink'
 import type {
   EstablishmentFormFields,
@@ -64,6 +65,15 @@ export const establishmentService = {
 
     if (error) throw new Error(error.message || 'Failed to load the company establishment.')
     return data
+  },
+
+  /** Business names only, for lists that show just the company */
+  async fetchBusinessNames(ids: string[]): Promise<Map<string, string>> {
+    const { data, error } = await fetchAllInChunks([...new Set(ids)], (chunk) =>
+      supabase.schema('employers').from('establishments').select('id, business_name').in('id', chunk).order('id')
+    )
+    if (error) throw new Error(error.message || 'Failed to load establishments.')
+    return new Map(data.map((row) => [row.id, row.business_name]))
   },
 
   async fetchEstablishmentsByIds(ids: string[]): Promise<Map<string, EstablishmentRow>> {

@@ -1,5 +1,7 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
 import { establishmentService } from '@/services/common/establishmentService'
+import type { ListPage } from '@/types/common/listPage'
 import type { JobVacancyRow } from '@/types/peso/provincialPeso/jobFair'
 import {
   RECRUITMENT_ACTIVITY_DOCUMENT_BUCKET,
@@ -8,6 +10,7 @@ import {
   type RecruitmentActivityDetails,
   type RecruitmentActivityFormPayload,
   type RecruitmentActivityListItem,
+  type RecruitmentActivityPageQuery,
   type RecruitmentActivityRequirement,
   type RecruitmentActivityRequirementRow,
   type RecruitmentActivityRow,
@@ -44,10 +47,10 @@ function toActivityError(error: { code?: string; message?: string }, fallback: s
 
 /** Agency names for list rows (PostgREST cannot embed across schemas). */
 async function withAgencyNames<T extends { establishment_id: string }>(rows: T[]): Promise<(T & { agency_name: string })[]> {
-  const establishments = await establishmentService.fetchEstablishmentsByIds(rows.map((row) => row.establishment_id))
+  const names = await establishmentService.fetchBusinessNames(rows.map((row) => row.establishment_id))
   return rows.map((row) => ({
     ...row,
-    agency_name: establishments.get(row.establishment_id)?.business_name ?? 'Unknown agency',
+    agency_name: names.get(row.establishment_id) ?? 'Unknown agency',
   }))
 }
 
@@ -77,15 +80,19 @@ function buildDocumentPath(activityId: string, requirementId: string, file: File
 export const recruitmentActivityService = {
   // ─── Activities ───
 
-  async fetchActivities(): Promise<RecruitmentActivityListItem[]> {
-    const { data, error } = await supabase
-      .schema('esmdd')
-      .from('recruitment_activities')
-      .select(LIST_SELECT)
-      .order('start_date', { ascending: false })
-
+  /** One page of the office's activities, filtered and sorted in the database (migration 207) */
+  async fetchActivityPage(query: RecruitmentActivityPageQuery): Promise<ListPage<RecruitmentActivityListItem>> {
+    const { data, error } = await (supabase as unknown as SupabaseClient).schema('esmdd').rpc('recruitment_activities_page', {
+      p_search: query.search || null,
+      p_type: query.type || null,
+      p_status: query.status || null,
+      p_sort: query.sort,
+      p_desc: query.desc,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
     if (error) throw new Error(error.message || 'Failed to load recruitment activities.')
-    return withAgencyNames(data ?? [])
+    return data as ListPage<RecruitmentActivityListItem>
   },
 
   async fetchActivityById(activityId: string): Promise<RecruitmentActivityDetails> {

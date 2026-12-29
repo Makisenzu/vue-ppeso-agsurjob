@@ -10,12 +10,36 @@ export type JobFairRow = EsmddTables['job_fairs']['Row'] & { status_remarks?: st
 export type JobFairInsert = EsmddTables['job_fairs']['Insert'] & { status_remarks?: string | null }
 export type JobFairUpdate = EsmddTables['job_fairs']['Update'] & { status_remarks?: string | null }
 
-/** Job fair row joined with its employer / applicant / hire counts and the openings of each vacancy offered. */
+/** Job fair row with how many were hired on the spot */
 export type JobFairWithCounts = JobFairRow & {
-  job_fair_participants: { count: number }[]
-  job_fair_vacancies: { vacancy_count: number | null }[]
-  job_fair_applicants: { count: number }[]
   hots: { count: number }[]
+}
+
+export interface JobFairPageQuery {
+  /** Part of the title */
+  search: string
+  status: string
+  /** Only the Municipal PESO's own town */
+  ownTown: boolean
+  pageIndex: number
+  pageSize: number
+}
+
+export interface JobFairAttendeePageQuery {
+  /** Part of the name */
+  search: string
+  status: string
+  pageIndex: number
+  pageSize: number
+}
+
+export interface JobFairHirePageQuery {
+  /** Part of the name */
+  search: string
+  /** Business name */
+  employer: string
+  pageIndex: number
+  pageSize: number
 }
 
 // ─── Attachments ───

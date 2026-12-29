@@ -32,6 +32,17 @@ export type RecruitmentActivityListItem = RecruitmentActivityRow & {
   recruitment_activity_vacancies: { count: number }[]
 }
 
+export interface RecruitmentActivityPageQuery {
+  /** Part of the agency's name */
+  search: string
+  type: string
+  status: string
+  sort: 'agency_name' | 'start_date' | 'jobOrders'
+  desc: boolean
+  pageIndex: number
+  pageSize: number
+}
+
 /** Checklist item with its uploaded files. */
 export type RecruitmentActivityRequirement = RecruitmentActivityRequirementRow & {
   recruitment_activity_attachments: RecruitmentActivityAttachmentRow[]

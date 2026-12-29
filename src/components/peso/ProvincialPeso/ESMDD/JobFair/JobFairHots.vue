@@ -23,6 +23,7 @@ const {
   table,
   columns,
   hires,
+  hiresCount,
   isLoading,
   errorMessage,
   isDeleting,
@@ -55,7 +56,7 @@ const {
     </div>
 
     <!-- Empty State -->
-    <Empty v-if="!isLoading && !errorMessage && hires.length === 0" class="border">
+    <Empty v-if="!isLoading && !errorMessage && hiresCount === 0" class="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <UserCheck />
@@ -185,7 +186,7 @@ const {
       <!-- Pagination -->
       <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
-          {{ table.getFilteredRowModel().rows.length }} hire(s)
+          {{ table.getRowCount() }} hire(s)
         </p>
         <div class="flex justify-center gap-2 sm:justify-end">
           <Button variant="outline" size="sm" :disabled="!table.getCanPreviousPage()" @click="table.previousPage()">

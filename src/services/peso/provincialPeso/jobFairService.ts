@@ -1,8 +1,10 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
 import {
   JOB_FAIR_ATTACHMENT_BUCKET,
   type JobFairAttachmentRow,
   type JobFairInsert,
+  type JobFairPageQuery,
   type JobFairParticipantDetails,
   type JobFairParticipantFormPayload,
   type JobFairParticipantRow,
@@ -19,14 +21,14 @@ import {
   type JobVacancyRow,
   type JobVacancyUpdate,
 } from '@/types/peso/provincialPeso/jobFair'
+import type { ListPage } from '@/types/common/listPage'
 import type { EstablishmentFormFields } from '@/types/common/establishment'
 import { establishmentService } from '@/services/common/establishmentService'
 import { pickEstablishmentFormFields } from '@/helpers/common/establishmentHelper'
 import { assertStatusRemarks } from '@/helpers/common/statusRemarksHelper'
 import type { Database } from '@/types/database.types'
 
-const JOB_FAIR_WITH_COUNTS_SELECT =
-  '*, job_fair_participants(count), job_fair_vacancies(vacancy_count), job_fair_applicants(count), hots(count)'
+const JOB_FAIR_WITH_COUNTS_SELECT = '*, hots(count)'
 const JOB_FAIR_VACANCY_SELECT = '*, job_vacancies(*), hots(count)'
 const REGISTRY_COLUMNS = 'id, profile_id, first_name, middle_name, surname, suffix, sex, email, contact_numbers'
 const REGISTRY_SEARCH_LIMIT = 20
@@ -80,15 +82,17 @@ function buildAttachmentPath(jobFairId: string, file: File) {
 }
 
 export const jobFairService = {
-  async fetchJobFairs(): Promise<JobFairWithCounts[]> {
-    const { data, error } = await supabase
-      .schema('esmdd')
-      .from('job_fairs')
-      .select(JOB_FAIR_WITH_COUNTS_SELECT)
-      .order('start_date', { ascending: false })
-
+  /** One page of job fairs, latest first, filtered in the database (migration 207) */
+  async fetchJobFairPage(query: JobFairPageQuery): Promise<ListPage<JobFairWithCounts>> {
+    const { data, error } = await (supabase as unknown as SupabaseClient).schema('esmdd').rpc('job_fairs_page', {
+      p_own_town: query.ownTown,
+      p_search: query.search || null,
+      p_status: query.status || null,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
     if (error) throw new Error(error.message || 'Failed to load job fairs.')
-    return (data ?? []) as JobFairWithCounts[]
+    return data as ListPage<JobFairWithCounts>
   },
 
   async fetchJobFairById(jobFairId: string): Promise<JobFairRow> {
@@ -432,12 +436,9 @@ export const jobFairService = {
     const words = term.replace(/[,()*%\\]/g, ' ').trim().split(/\s+/).filter(Boolean)
     if (words.length === 0) return []
 
-    let query = supabase.schema('applicants').from('applicants').select(REGISTRY_COLUMNS)
-    for (const word of words) {
-      query = query.or(`first_name.ilike.%${word}%,surname.ilike.%${word}%`)
-    }
-
-    const { data, error } = await query.order('surname', { ascending: true }).limit(REGISTRY_SEARCH_LIMIT)
+    const { data, error } = await (supabase as unknown as SupabaseClient)
+      .schema('applicants')
+      .rpc('search_registry_names', { p_words: words, p_limit: REGISTRY_SEARCH_LIMIT })
     if (error) throw new Error(error.message || 'Failed to search the applicant registry.')
     return data ?? []
   },

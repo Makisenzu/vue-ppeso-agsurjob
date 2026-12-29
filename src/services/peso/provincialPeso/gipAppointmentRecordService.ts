@@ -1,5 +1,7 @@
 import { supabase } from '@/lib/supabaseClient'
+import type { ListPage } from '@/types/common/listPage'
 import type {
+  GipAppointmentRecordPageQuery,
   GipAppointmentRecordSavePayload,
   SavedGipAppointmentRecord,
 } from '@/types/peso/provincialPeso/gipAppointmentRecord'
@@ -22,11 +24,28 @@ const toRow = (payload: GipAppointmentRecordSavePayload) => ({
 
 /** Saved GIP Appointment Records (esmdd.gip_appointment_records): Provincial PESO writes, oversight roles read */
 export const gipAppointmentRecordService = {
-  /** Newest first */
-  async list(): Promise<SavedGipAppointmentRecord[]> {
-    const { data, error } = await table().select(COLUMNS).order('created_at', { ascending: false })
+  /** One page of the saved records, filtered in the database (migration 207) */
+  async fetchPage(query: GipAppointmentRecordPageQuery): Promise<ListPage<SavedGipAppointmentRecord>> {
+    const { data, error } = await (supabase.schema('esmdd') as any).rpc('gip_appointment_records_page', {
+      p_search: query.search || null,
+      p_program: query.program || null,
+      p_term: query.term || null,
+      p_period_start: query.period?.start ?? null,
+      p_period_end: query.period?.end ?? null,
+      p_sort: query.sort,
+      p_desc: query.desc,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
     if (error) throw new Error(error.message || 'Could not load the appointment records.')
-    return (data ?? []) as SavedGipAppointmentRecord[]
+    return data as ListPage<SavedGipAppointmentRecord>
+  },
+
+  /** The employment periods on the saved records, as printed, for the filter */
+  async fetchPeriods(): Promise<{ start: string; end: string }[]> {
+    const { data, error } = await (supabase.schema('esmdd') as any).rpc('gip_appointment_record_periods')
+    if (error) throw new Error(error.message || 'Could not load the employment periods.')
+    return ((data ?? []) as { period_start: string; period_end: string }[]).map((row) => ({ start: row.period_start, end: row.period_end }))
   },
 
   async create(payload: GipAppointmentRecordSavePayload): Promise<SavedGipAppointmentRecord> {

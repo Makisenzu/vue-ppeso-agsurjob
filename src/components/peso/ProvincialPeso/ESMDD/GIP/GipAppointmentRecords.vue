@@ -25,7 +25,8 @@ import { useGipFunding } from '@/composables/peso/provincialPeso/useGipFunding'
 
 const {
   records,
-  filteredRecords,
+  recordsTotal,
+  recordsCount,
   isLoading,
   loadError,
   load,
@@ -165,7 +166,7 @@ const { isDoleOnly } = useGipFunding()
         >
           <template #empty>
             <p class="rounded-md border py-8 text-center text-sm text-muted-foreground">
-              {{ records.length ? 'No records match your search.' : 'No saved appointment records yet.' }}
+              {{ recordsCount ? 'No records match your search.' : 'No saved appointment records yet.' }}
             </p>
           </template>
         </SwipeCardList>
@@ -195,7 +196,7 @@ const { isDoleOnly } = useGipFunding()
               </template>
               <TableRow v-else>
                 <TableCell :colspan="columns.length" class="h-24 text-center text-muted-foreground">
-                  <template v-if="records.length">
+                  <template v-if="recordsCount">
                     No records match your search.
                     <Button v-if="hasFilters" variant="link" size="sm" class="cursor-pointer" @click="clearFilters">Clear filters</Button>
                   </template>
@@ -208,7 +209,7 @@ const { isDoleOnly } = useGipFunding()
 
         <div class="flex flex-col-reverse gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between md:pt-4">
           <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
-            {{ filteredRecords.length }} record{{ filteredRecords.length === 1 ? '' : 's' }}
+            {{ recordsTotal }} record{{ recordsTotal === 1 ? '' : 's' }}
           </p>
           <div class="flex justify-center gap-2 sm:justify-end">
             <Button variant="outline" size="sm" class="cursor-pointer" :disabled="!table.getCanPreviousPage()" @click="table.previousPage()">

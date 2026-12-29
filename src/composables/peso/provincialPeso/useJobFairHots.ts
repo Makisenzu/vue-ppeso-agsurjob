@@ -1,14 +1,8 @@
 import { computed, h, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
-import type { ColumnDef, ColumnFiltersState, RowSelectionState, SortingState } from '@tanstack/vue-table'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useVueTable,
-} from '@tanstack/vue-table'
+import type { ColumnDef, ColumnFiltersState, PaginationState, RowSelectionState, SortingState } from '@tanstack/vue-table'
+import { getCoreRowModel, useVueTable } from '@tanstack/vue-table'
 
 import { valueUpdater } from '@/components/ui/table/utils'
 import { Badge } from '@/components/ui/badge'
@@ -20,9 +14,8 @@ import type { SwipeCard } from '@/types/common/swipeCard'
 import type { HotsWithDetails } from '@/types/peso/provincialPeso/jobFair'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useJobFairAccess } from '@/composables/peso/provincialPeso/useJobFairAccess'
+import { useServerTablePaging } from '@/composables/common/useServerTablePaging'
 import { leftAligned } from '@/helpers/common/tableAlignHelper'
-
-const PAGE_SIZE = 10
 
 export function useJobFairHots() {
   const { pesoRoute } = usePesoScope()
@@ -30,19 +23,16 @@ export function useJobFairHots() {
   const route = useRoute()
   const router = useRouter()
   const store = useHotsStore()
-  const { hires, vacancyOptions, isLoading, errorMessage, isDeleting, hiresToDelete } = storeToRefs(store)
-  const { loadHots, requestDelete, cancelDelete, deleteHires } = store
+  const { hires, hiresTotal, hiresCount, hireEmployers, vacancyOptions, isLoading, errorMessage, isDeleting, hiresToDelete } = storeToRefs(store)
+  const { loadHots, loadVacancyOptions, requestDelete, cancelDelete, deleteHires } = store
 
   const jobFairId = computed(() => String(route.params.jobFairId ?? ''))
 
-  /** Employers that have hires, for the employer filter. */
-  const employerOptions = computed(() =>
-    [...new Set(hires.value.map((row) => row.job_fair_participants?.business_name).filter(Boolean) as string[])].sort()
-  )
   const hasVacancies = computed(() => vacancyOptions.value.length > 0)
 
   const sorting = ref<SortingState>([{ id: 'hired_date', desc: true }])
   const columnFilters = ref<ColumnFiltersState>([])
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
   const rowSelection = ref<RowSelectionState>({})
 
   const openRecordHire = () => router.push({ name: pesoRoute('provincial-peso-job-fair-hire-new'), params: { jobFairId: jobFairId.value } })
@@ -137,19 +127,24 @@ export function useJobFairHots() {
     columns,
     // Keeps the selection on the right rows across refreshes and sorting
     getRowId: (row) => row.id,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    initialState: {
-      pagination: { pageSize: PAGE_SIZE },
+    // Filters, order and paging run in the database (esmdd.job_fair_hires_page)
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return hiresTotal.value
     },
+    getCoreRowModel: getCoreRowModel(),
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
     onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
     onRowSelectionChange: (updaterOrValue) => valueUpdater(updaterOrValue, rowSelection),
     state: {
       get sorting() {
         return sorting.value
+      },
+      get pagination() {
+        return pagination.value
       },
       get columnFilters() {
         return columnFilters.value
@@ -164,9 +159,17 @@ export function useJobFairHots() {
     },
   })
 
-  const refreshHots = () => {
-    if (jobFairId.value) void loadHots(jobFairId.value)
+  // ─── Server-side query ───
+  const loadPage = async () => {
+    if (!jobFairId.value) return
+    await loadHots(jobFairId.value, {
+      search: filterText('applicant'),
+      employer: filterText('employer'),
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    })
   }
+  const { filterText } = useServerTablePaging({ rows: hires, columnFilters, sorting, pagination }, 'applicant', loadPage)
 
   // ─── Bulk actions ───
 
@@ -200,8 +203,12 @@ export function useJobFairHots() {
   }
 
   // A different job fair's rows can't stay selected
-  watch(jobFairId, clearSelection)
-  watch(jobFairId, refreshHots, { immediate: true })
+  // either, and selection is per page: the bulk bar acts only on rows on screen
+  watch([jobFairId, columnFilters, pagination], clearSelection)
+  const refreshHots = async () => {
+    if (jobFairId.value) await Promise.all([loadPage(), loadVacancyOptions(jobFairId.value)])
+  }
+  watch(jobFairId, () => void refreshHots(), { immediate: true })
 
   /** Who the delete confirmation names */
   const deleteTargetName = computed(() => (hiresToDelete.value[0] ? formatHireName(hiresToDelete.value[0]) : ''))
@@ -215,6 +222,7 @@ export function useJobFairHots() {
     table,
     columns,
     hires,
+    hiresCount,
     isLoading,
     errorMessage,
     isDeleting,
@@ -223,7 +231,7 @@ export function useJobFairHots() {
     selectedHires,
     clearSelection,
     requestBulkDelete,
-    employerOptions,
+    employerOptions: hireEmployers,
     hasVacancies,
     refreshHots,
     openRecordHire,

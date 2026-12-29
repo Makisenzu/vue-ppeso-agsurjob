@@ -9,6 +9,7 @@ import type {
   JobFairApplicantStatus,
   JobFairApplicantUpdate,
   JobFairAttendee,
+  JobFairAttendeePageQuery,
   JobFairRegistryApplicant,
 } from '@/types/peso/provincialPeso/jobFair'
 
@@ -19,7 +20,10 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
 
   // ─── State ───
   const jobFairId = ref<string | null>(null)
+  /** The page on screen; total (matching the filters) and count (everyone listed) come from the database */
   const attendees = ref<JobFairAttendee[]>([])
+  const attendeesTotal = ref(0)
+  const attendeesCount = ref(0)
   const isLoading = ref(false)
   const errorMessage = ref<string | null>(null)
   const isSubmitting = ref(false)
@@ -32,20 +36,33 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
   const attendeesToDelete = shallowRef<JobFairAttendee[]>([])
 
   // ─── Actions ───
-  async function loadAttendees(fairId: string): Promise<void> {
+  let lastQuery: JobFairAttendeePageQuery = { search: '', status: '', pageIndex: 0, pageSize: 10 }
+  let fetchSequence = 0
+
+  /** One page of a job fair's attendees (the last query again when none is given) */
+  async function loadAttendees(fairId: string, query: JobFairAttendeePageQuery = lastQuery): Promise<void> {
+    lastQuery = { ...query }
+    const sequence = ++fetchSequence
     isLoading.value = true
     errorMessage.value = null
     if (jobFairId.value !== fairId) {
       jobFairId.value = fairId
       attendees.value = []
+      attendeesTotal.value = 0
+      attendeesCount.value = 0
     }
     try {
-      attendees.value = await jobFairApplicantService.fetchAttendees(fairId)
+      const page = await jobFairApplicantService.fetchAttendeePage(fairId, lastQuery)
+      if (sequence !== fetchSequence) return
+      attendees.value = page.rows
+      attendeesTotal.value = page.total
+      attendeesCount.value = page.all
     } catch (error: any) {
+      if (sequence !== fetchSequence) return
       errorMessage.value = error.message
       toastAlert.error('Error', error.message)
     } finally {
-      isLoading.value = false
+      if (sequence === fetchSequence) isLoading.value = false
     }
   }
 
@@ -54,11 +71,30 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
     if (jobFairId.value) void loadAttendees(jobFairId.value)
   }
 
+  /** The attendee opened for editing; null when it isn't on this job fair's list */
+  async function fetchAttendee(fairId: string, attendeeId: string): Promise<JobFairAttendee | null> {
+    try {
+      return await jobFairApplicantService.fetchAttendee(fairId, attendeeId)
+    } catch (error: any) {
+      toastAlert.error('Error', error.message)
+      return null
+    }
+  }
+
+  /** Of these applicants, the ones already listed. A failed check marks none: saving refuses a second entry anyway */
+  async function fetchListedApplicantIds(fairId: string, applicantIds: string[]): Promise<Set<string>> {
+    try {
+      return await jobFairApplicantService.fetchListedApplicantIds(fairId, applicantIds)
+    } catch (error) {
+      console.error('Checking the listed attendees failed:', error)
+      return new Set()
+    }
+  }
+
   async function createAttendee(payload: JobFairApplicantInsert): Promise<boolean> {
     isSubmitting.value = true
     try {
       const created = await jobFairApplicantService.createAttendee(payload)
-      attendees.value = [created, ...attendees.value]
       toastAlert.success('Attendee added', `${attendeeName(created)} was added as ${created.status}.`)
       return true
     } catch (error: any) {
@@ -73,7 +109,6 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
     isSubmitting.value = true
     try {
       const updated = await jobFairApplicantService.updateAttendee(attendeeId, payload)
-      attendees.value = attendees.value.map((row) => (row.id === updated.id ? updated : row))
       toastAlert.success('Attendee updated', `${attendeeName(updated)}'s record has been updated.`)
       return true
     } catch (error: any) {
@@ -89,6 +124,7 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
     try {
       const updated = await jobFairApplicantService.updateAttendee(row.id, { status })
       attendees.value = attendees.value.map((item) => (item.id === updated.id ? updated : item))
+      reloadAttendees()
       toastAlert.success('Attendance updated', `${attendeeName(updated)} is now marked ${status}.`)
     } catch (error: any) {
       toastAlert.error('Error', error.message)
@@ -105,7 +141,7 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
     isDeleting.value = true
     try {
       const deletedIds = new Set(await jobFairApplicantService.deleteAttendees(targets.map((row) => row.id)))
-      attendees.value = attendees.value.filter((row) => !deletedIds.has(row.id))
+      reloadAttendees()
       attendeesToDelete.value = []
 
       if (targets.length === 1 && deletedIds.size === 1) {
@@ -147,6 +183,8 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
   return {
     jobFairId,
     attendees,
+    attendeesTotal,
+    attendeesCount,
     isLoading,
     errorMessage,
     isSubmitting,
@@ -155,6 +193,8 @@ export const useJobFairAttendeeStore = defineStore('pesoJobFairAttendee', () => 
     attendeesToDelete,
     loadAttendees,
     reloadAttendees,
+    fetchAttendee,
+    fetchListedApplicantIds,
     createAttendee,
     updateAttendee,
     setAttendeeStatus,
