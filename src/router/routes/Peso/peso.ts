@@ -647,6 +647,13 @@ export const pesoRoutes: RouteRecordRaw[] = [
         component: () => import('@/components/peso/ProvincialPeso/Common/Referrals/PesoReferrals.vue'),
         meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Referrals' },
       },
+      // Every office's GIP, SPES and TUPAD applications, view only (migration 200)
+      {
+        path: 'program-applications',
+        name: 'provincial-peso-program-applications',
+        component: () => import('@/components/peso/ProvincialPeso/Common/ProgramApplications/ProgramApplications.vue'),
+        meta: { requiresAuth: true, role: 'provincial_peso', breadcrumb: 'Program Applications' },
+      },
       // Reports catalog (reportCatalog.ts); each report opens its own generate page
       {
         path: 'reports',

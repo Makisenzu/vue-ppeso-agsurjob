@@ -4,6 +4,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import {
   BookMarked,
   Building2,
+  ClipboardList,
   Database,
   File,
   FileBarChart,
@@ -54,6 +55,7 @@ const settingsSubItems: ProvincialPesoSidebarItem[] = [
 ]
 
 const employmentItems: ProvincialPesoSidebarItem[] = [
+  { title: 'Program Applications', to: { name: 'provincial-peso-program-applications' }, icon: ClipboardList },
   { title: 'Job Fair', to: { name: 'provincial-peso-job-fair' }, icon: IdCardLanyard },
   { title: 'FNPLP / OFW', to: { name: 'provincial-peso-fnplp' }, icon: Plane },
   { title: 'GIP', to: { name: 'provincial-peso-gip' }, icon: SquareUser },
