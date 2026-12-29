@@ -86,6 +86,7 @@ const {
   table,
   columns,
   yearAppointments,
+  yearAppointmentsTotal,
   selectedYear,
   yearOptions,
   summary,
@@ -167,6 +168,8 @@ const {
   isAppointmentFormOpen,
   isEditMode,
   appointeeOptions,
+  hasMoreAppointees,
+  searchAppointees,
   fixedAppointeeName,
   drawAppointProgress,
   appointmentSchema,
@@ -398,7 +401,7 @@ const {
         </Alert>
 
         <!-- Empty State -->
-        <Empty v-if="!isLoading && !errorMessage && yearAppointments.length === 0" class="border">
+        <Empty v-if="!isLoading && !errorMessage && yearAppointmentsTotal === 0 && summary.appointed === 0" class="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <GraduationCap />
@@ -476,7 +479,7 @@ const {
           <!-- Pagination -->
           <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
-              {{ table.getFilteredRowModel().rows.length }} appointment(s)
+              {{ yearAppointmentsTotal }} appointment(s)
               <template v-if="table.getPageCount() > 1">
                 · Page {{ table.getState().pagination.pageIndex + 1 }} of {{ table.getPageCount() }}
               </template>
@@ -535,11 +538,13 @@ const {
               <SearchSelect
                 v-bind="componentField"
                 :options="appointeeOptions"
+                :remote="hasMoreAppointees"
                 :disabled="isSubmitting || appointeeOptions.length === 0"
                 :placeholder="appointeeOptions.length ? 'Select an applicant or former beneficiary' : 'No one available to appoint'"
                 search-placeholder="Search name..."
                 class="w-full"
                 @update:model-value="onAppointeeChange"
+                @search="searchAppointees"
               />
             </FormControl>
             <FormDescription>Anyone already appointed for this SPES year is not listed.</FormDescription>

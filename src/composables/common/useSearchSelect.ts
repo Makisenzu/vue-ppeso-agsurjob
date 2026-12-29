@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   SEARCH_SELECT_RENDER_LIMIT,
   SEARCH_SELECT_SHORT_LIST_MAX,
@@ -15,8 +15,12 @@ type SearchSelectProps = {
   options: readonly SearchSelectOptionInput[]
   placeholder?: string
   limit?: number
+  remote?: boolean
 }
-type SearchSelectEmit = (e: 'update:modelValue', value: SearchSelectValue) => void
+type SearchSelectEmit = {
+  (e: 'update:modelValue', value: SearchSelectValue): void
+  (e: 'search', term: string): void
+}
 
 /**
  * State for SearchSelect: filters the options by the typed search and renders at most `limit`
@@ -24,11 +28,12 @@ type SearchSelectEmit = (e: 'update:modelValue', value: SearchSelectValue) => vo
  */
 export function useSearchSelect(props: SearchSelectProps, emit: SearchSelectEmit) {
   const searchTerm = ref('')
+  watch(searchTerm, (term) => emit('search', term))
 
   const allOptions = computed(() => normalizeSearchSelectOptions(props.options))
 
-  /** 5 or fewer options: rendered as a plain Select with no search bar */
-  const isShortList = computed(() => allOptions.value.length <= SEARCH_SELECT_SHORT_LIST_MAX)
+  /** 5 or fewer options: rendered as a plain Select with no search bar (never when more can be searched for) */
+  const isShortList = computed(() => !props.remote && allOptions.value.length <= SEARCH_SELECT_SHORT_LIST_MAX)
   /** Every option, grouped, for the short-list Select */
   const allGroups = computed(() => groupSearchSelectOptions(allOptions.value))
 

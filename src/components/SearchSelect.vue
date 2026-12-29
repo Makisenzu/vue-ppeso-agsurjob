@@ -35,12 +35,17 @@ const props = defineProps<{
   emptyText?: string
   disabled?: boolean
   limit?: number
+  /** `options` is only part of the list: the page loads the matches on @search */
+  remote?: boolean
   size?: 'sm' | 'default'
   class?: HTMLAttributes['class']
   contentClass?: HTMLAttributes['class']
 }>()
 
-const emit = defineEmits<{ (e: 'update:modelValue', value: SearchSelectValue): void }>()
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: SearchSelectValue): void
+  (e: 'search', term: string): void
+}>()
 
 const { isShortList, allGroups, searchTerm, selectedOption, selectedKey, visibleGroups, hiddenCount, triggerStyle, onSelect, onOpenChange } =
   useSearchSelect(props, emit)

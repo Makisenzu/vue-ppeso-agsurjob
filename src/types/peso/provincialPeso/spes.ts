@@ -155,6 +155,30 @@ export interface SpesTownSlotUsage {
 }
 
 /** One page of the SPES Applicants table, filtered and sorted in the database (migration 165) */
+/** One page of a SPES year's appointments (esmdd.spes_appointments_page, migration 204) */
+export interface SpesAppointmentPageQuery {
+  year: number
+  /** Part of "Surname, First Middle" */
+  search: string
+  /** The status shown, "Expiring Soon" and "Expired" included */
+  status: string
+  sort: 'name' | 'availment' | 'assignment' | 'period'
+  desc: boolean
+  pageIndex: number
+  pageSize: number
+}
+
+/** Counts of a SPES year's appointments, and the years that have any */
+export interface SpesAppointmentSummary {
+  appointed: number
+  active: number
+  completed: number
+  returning: number
+  expired: number
+  expiringSoon: number
+  years: number[]
+}
+
 export interface SpesFormPageQuery {
   /** Part of "Surname, First Middle" */
   search: string

@@ -18,7 +18,7 @@ import type {
 } from '@/types/peso/provincialPeso/spes'
 import type { SpesFormTableInsert, SpesFormTableUpdate } from '@/types/common/spesForm'
 import { SPES_DOCUMENT_REQUIREMENTS } from '@/types/common/spesForm'
-import type { SpesFormPageQuery } from '@/types/peso/provincialPeso/spes'
+import type { SpesAppointmentPageQuery, SpesAppointmentSummary, SpesFormPageQuery } from '@/types/peso/provincialPeso/spes'
 import { generateSpesAppointmentCode } from '@/helpers/peso/provincialPeso/spesHelper'
 import { assertStatusRemarks } from '@/helpers/common/statusRemarksHelper'
 
@@ -70,6 +70,9 @@ async function attachAppointments(rows: SpesWithApplicant[]): Promise<SpesBenefi
   return rows.map((row) => ({ ...row, appointments: bySpes.get(row.id) ?? [] }))
 }
 
+/** Most choices of each kind the appoint picker lists; searching finds the rest */
+export const SPES_APPOINTEE_LIMIT = 100
+
 export const spesService = {
   // ─── SPES Forms (applicants.spes_form) ───
 
@@ -97,9 +100,20 @@ export const spesService = {
     return ((data ?? []) as string[]).filter(Boolean)
   },
 
-  /** Approved forms not enrolled yet: the choices for "Add Beneficiary" and the draw's appointment queue */
-  async fetchEnrollableForms(): Promise<SpesFormRow[]> {
-    const { data, error } = await spesRpc('esmdd', 'spes_enrollable_forms')
+  /** Approved forms not enrolled yet, for the appoint picker */
+  async searchEnrollableForms(search = ''): Promise<SpesFormRow[]> {
+    const { data, error } = await spesRpc('esmdd', 'spes_enrollable_search', {
+      p_search: search.trim() || null,
+      p_limit: SPES_APPOINTEE_LIMIT,
+    })
+    if (error) throw new Error(error.message || 'Failed to load approved SPES applicants.')
+    return (data ?? []) as SpesFormRow[]
+  },
+
+  /** Of these forms, the ones still approved and not enrolled (the draw's appointment queue) */
+  async fetchEnrollableByIds(formIds: string[]): Promise<SpesFormRow[]> {
+    if (!formIds.length) return []
+    const { data, error } = await spesRpc('esmdd', 'spes_enrollable_search', { p_ids: formIds, p_limit: formIds.length })
     if (error) throw new Error(error.message || 'Failed to load approved SPES applicants.')
     return (data ?? []) as SpesFormRow[]
   },
@@ -280,19 +294,52 @@ export const spesService = {
 
   // ─── SPES Beneficiaries (esmdd.spes) ───
 
-  /** Every beneficiary with its SPES form and yearly appointments. */
-  async fetchBeneficiaries(): Promise<SpesBeneficiary[]> {
-    const { data, error } = await fetchAllPages(() =>
-      supabase
-        .schema('esmdd')
-        .from('spes')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .order('id')
-    )
+  /** One page of a year's appointments, each with its beneficiary (form and every yearly appointment) */
+  async fetchAppointmentPage(query: SpesAppointmentPageQuery): Promise<{
+    rows: Array<{ appointment: SpesAppointmentRow; beneficiary: SpesBeneficiary; availmentNumber: number }>
+    total: number
+  }> {
+    const { data, error } = await spesRpc('esmdd', 'spes_appointments_page', {
+      p_year: query.year,
+      p_search: query.search || null,
+      p_status: query.status || null,
+      p_sort: query.sort,
+      p_desc: query.desc,
+      p_limit: query.pageSize,
+      p_offset: query.pageIndex * query.pageSize,
+    })
+    if (error) throw new Error(error.message || 'Failed to load SPES appointments.')
+    const rows = (data ?? []) as Array<{
+      appointment: SpesAppointmentRow
+      beneficiary: SpesBeneficiary
+      availment_number: number
+      total_count: number
+    }>
+    return {
+      rows: rows.map((row) => ({
+        appointment: row.appointment,
+        beneficiary: row.beneficiary,
+        availmentNumber: row.availment_number,
+      })),
+      total: Number(rows[0]?.total_count ?? 0),
+    }
+  },
 
+  async fetchAppointmentSummary(year: number): Promise<SpesAppointmentSummary> {
+    const { data, error } = await spesRpc('esmdd', 'spes_appointments_summary', { p_year: year })
+    if (error) throw new Error(error.message || 'Failed to load the SPES appointment summary.')
+    return data as SpesAppointmentSummary
+  },
+
+  /** Former beneficiaries without an appointment in the year, for the appoint picker */
+  async searchReappointable(year: number, search = ''): Promise<SpesBeneficiary[]> {
+    const { data, error } = await spesRpc('esmdd', 'spes_reappointable_search', {
+      p_year: year,
+      p_search: search.trim() || null,
+      p_limit: SPES_APPOINTEE_LIMIT,
+    })
     if (error) throw new Error(error.message || 'Failed to load SPES beneficiaries.')
-    return attachAppointments(await attachForms(data))
+    return (data ?? []) as SpesBeneficiary[]
   },
 
   async fetchBeneficiaryById(spesId: string): Promise<SpesBeneficiary> {

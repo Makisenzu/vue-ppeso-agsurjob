@@ -1,13 +1,7 @@
 import { computed, h, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import type { ColumnDef, ColumnFiltersState, SortingState } from '@tanstack/vue-table'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useVueTable,
-} from '@tanstack/vue-table'
+import type { ColumnDef, ColumnFiltersState, PaginationState, SortingState } from '@tanstack/vue-table'
+import { getCoreRowModel, useVueTable } from '@tanstack/vue-table'
 import { ArrowUpDown, CircleCheck, FileCheck, History, Pencil, Trash2 } from '@lucide/vue'
 
 import { valueUpdater } from '@/components/ui/table/utils'
@@ -25,6 +19,7 @@ import {
 } from '@/helpers/peso/provincialPeso/spesHelper'
 import type { SpesAppointmentDisplayStatus, SpesAppointmentEntry } from '@/types/peso/provincialPeso/spes'
 import { SPES_COMPLETION_REPORTS, type SpesCompletionReportType } from '@/types/common/spesForm'
+import { useServerTablePaging } from '@/composables/common/useServerTablePaging'
 import { leftAligned } from '@/helpers/common/tableAlignHelper'
 
 const DISPLAY_STATUS_OPTIONS: SpesAppointmentDisplayStatus[] = [
@@ -40,6 +35,8 @@ export function useSpesBeneficiaries() {
   const {
     spesFormCounts,
     yearAppointments,
+    yearAppointmentsTotal,
+    appointmentSummary,
     selectedYear,
     availableYears,
     historyBeneficiary,
@@ -53,9 +50,10 @@ export function useSpesBeneficiaries() {
     isLoadingReports,
   } = storeToRefs(store)
   const {
-    fetchSpesBeneficiaries,
+    fetchAppointmentPage,
+    fetchAppointmentSummary,
     fetchSpesFormCounts,
-    fetchEnrollableApplicants,
+    fetchAppointees,
     setSelectedYear,
     openAppointDialog,
     openEditAppointmentDialog,
@@ -75,6 +73,7 @@ export function useSpesBeneficiaries() {
 
   const sorting = ref<SortingState>([{ id: 'name', desc: false }])
   const columnFilters = ref<ColumnFiltersState>([])
+  const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   const sortableHeader = (label: string) =>
     ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
@@ -100,7 +99,7 @@ export function useSpesBeneficiaries() {
     { id: 'remove', label: 'Remove', icon: Trash2, dismiss: false, onSelect: () => requestDeleteAppointment(row) },
     { id: 'edit', label: 'Edit', icon: Pencil, dismiss: false, onSelect: () => openEditAppointmentDialog(row) },
     { id: 'reports', label: 'Reports', icon: FileCheck, dismiss: false, onSelect: () => openReportsDialog(row) },
-    { id: 'history', label: 'History', icon: History, dismiss: false, onSelect: () => openHistoryDialog(row.spes_id) },
+    { id: 'history', label: 'History', icon: History, dismiss: false, onSelect: () => openHistoryDialog(row.beneficiary) },
     ...(row.status === 'Active'
       ? [{ id: 'conclude', label: 'Conclude', icon: CircleCheck, dismiss: false, onSelect: () => openConcludeDialog(row) }]
       : []),
@@ -186,7 +185,7 @@ export function useSpesBeneficiaries() {
       enableSorting: false,
       cell: ({ row }) =>
         h('div', { class: 'flex items-center justify-center gap-1' }, [
-          iconButton('Appointment history', History, () => openHistoryDialog(row.original.spes_id)),
+          iconButton('Appointment history', History, () => openHistoryDialog(row.original.beneficiary)),
           iconButton('DTR & accomplishment report', FileCheck, () => openReportsDialog(row.original)),
           iconButton('Edit appointment', Pencil, () => openEditAppointmentDialog(row.original)),
           row.original.status === 'Active'
@@ -207,10 +206,15 @@ export function useSpesBeneficiaries() {
       return yearAppointments.value
     },
     columns,
+    // Filters, sort and paging run in the database (esmdd.spes_appointments_page)
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    get rowCount() {
+      return yearAppointmentsTotal.value
+    },
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
+    onPaginationChange: (updaterOrValue) => valueUpdater(updaterOrValue, pagination),
     onSortingChange: (updaterOrValue) => valueUpdater(updaterOrValue, sorting),
     onColumnFiltersChange: (updaterOrValue) => valueUpdater(updaterOrValue, columnFilters),
     state: {
@@ -220,7 +224,37 @@ export function useSpesBeneficiaries() {
       get columnFilters() {
         return columnFilters.value
       },
+      get pagination() {
+        return pagination.value
+      },
     },
+  })
+
+  // ─── Server-side query ───
+  const SORTABLE = ['name', 'availment', 'assignment', 'period'] as const
+  const loadPage = async () => {
+    const sort = sorting.value[0]
+    await fetchAppointmentPage({
+      search: filterText('name'),
+      status: filterText('status'),
+      sort: SORTABLE.find((id) => id === sort?.id) ?? 'name',
+      desc: sort?.desc ?? false,
+      pageIndex: pagination.value.pageIndex,
+      pageSize: pagination.value.pageSize,
+    })
+  }
+  const { filterText } = useServerTablePaging(
+    { rows: yearAppointments, columnFilters, sorting, pagination },
+    'name',
+    loadPage
+  )
+
+  // Another year: its own first page, counts and people who can still be appointed
+  watch(selectedYear, () => {
+    void fetchAppointmentSummary()
+    void fetchAppointees()
+    if (pagination.value.pageIndex !== 0) pagination.value = { ...pagination.value, pageIndex: 0 }
+    else void loadPage()
   })
 
   const isDeleteDialogOpen = computed({
@@ -282,24 +316,16 @@ export function useSpesBeneficiaries() {
     const spes = historyBeneficiary.value
     if (!spes) return
     closeHistoryDialog()
-    openAppointDialog({ kind: 'beneficiary', spesId: spes.id })
+    openAppointDialog({ kind: 'beneficiary', spesId: spes.id }, spes.spes_form)
   }
 
   // ─── Summary counts (selected year) ───
-  const summary = computed(() => {
-    const count = (predicate: (entry: SpesAppointmentEntry) => boolean) => yearAppointments.value.filter(predicate).length
-    return {
-      // Counted in the database, not by downloading every SPES form
-      applicants: spesFormCounts.value.total,
-      pendingApplicants: spesFormCounts.value.pending,
-      appointed: yearAppointments.value.length,
-      active: count((entry) => entry.status === 'Active'),
-      completed: count((entry) => entry.status === 'Completed'),
-      returning: count((entry) => entry.availmentNumber > 1),
-      expired: count((entry) => entry.isExpired),
-      expiringSoon: count((entry) => entry.isExpiringSoon),
-    }
-  })
+  const summary = computed(() => ({
+    // Counted in the database, not by downloading every form and appointment
+    applicants: spesFormCounts.value.total,
+    pendingApplicants: spesFormCounts.value.pending,
+    ...appointmentSummary.value,
+  }))
 
   /** Shows only the appointments that ended or are about to, like GIP's pending-decision view. */
   const showNeedsDecision = () => {
@@ -315,8 +341,8 @@ export function useSpesBeneficiaries() {
     if (Number.isInteger(year)) setSelectedYear(year)
   }
 
-  // The appoint picker needs the approved, not-yet-enrolled forms; the summary needs the form counts
-  const refreshBeneficiaries = () => Promise.all([fetchSpesBeneficiaries(), fetchSpesFormCounts(), fetchEnrollableApplicants()])
+  const refreshBeneficiaries = () =>
+    Promise.all([loadPage(), fetchAppointmentSummary(), fetchSpesFormCounts(), fetchAppointees()])
 
   onMounted(() => {
     void refreshBeneficiaries()
@@ -328,6 +354,7 @@ export function useSpesBeneficiaries() {
     table,
     columns,
     yearAppointments,
+    yearAppointmentsTotal,
     selectedYear,
     availableYears,
     yearOptions,

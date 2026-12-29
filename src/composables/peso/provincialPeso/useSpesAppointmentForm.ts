@@ -1,4 +1,5 @@
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import type { GenericObject } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
@@ -20,6 +21,7 @@ import {
   type SpesAppointmentDetails,
   type SpesAppointmentEntry,
   type SpesDurationOption,
+  type SpesFormRow,
 } from '@/types/peso/provincialPeso/spes'
 
 /** Provincial PESO appoints SPES beneficiaries for either 10 or 20 working days. */
@@ -114,11 +116,12 @@ export function useSpesAppointmentForm() {
     selectedYear,
     enrollableApplicants,
     reappointableBeneficiaries,
-    spesBeneficiaries,
+    presetForm,
+    hasMoreAppointees,
     drawAppointQueue,
     drawAppointTotal,
   } = storeToRefs(store)
-  const { appointSpes, updateAppointment, closeAppointmentDialog } = store
+  const { appointSpes, updateAppointment, closeAppointmentDialog, fetchAppointees } = store
 
   const isEditMode = computed(() => editingAppointment.value !== null)
 
@@ -144,10 +147,23 @@ export function useSpesAppointmentForm() {
   )
 
   /** Appointee dropdown (SearchSelect), grouped; the hint shows on the second line */
-  const appointeeOptions = computed(() => [
+  const searchedOptions = computed(() => [
     ...applicantOptions.value.map((option) => ({ ...option, description: option.hint, group: 'Approved applicants' })),
     ...beneficiaryOptions.value.map((option) => ({ ...option, description: option.hint, group: 'Former beneficiaries' })),
   ])
+
+  // The picker's list changes with each search, so the person picked is kept apart from it
+  const picked = shallowRef<{ option: (typeof searchedOptions.value)[number]; form: SpesFormRow | null } | null>(null)
+  const appointeeOptions = computed(() => {
+    const kept = picked.value?.option
+    return kept && !searchedOptions.value.some((option) => option.value === kept.value)
+      ? [kept, ...searchedOptions.value]
+      : searchedOptions.value
+  })
+  /** Only when the list is longer than what was loaded; a complete one is filtered on the page */
+  const searchAppointees = useDebounceFn((term: string) => {
+    if (hasMoreAppointees.value) void fetchAppointees(term)
+  }, 300)
 
   /** "2 of 5" while appointing the applicants of a randomizer draw one after another, else null. */
   const drawAppointProgress = computed(() => {
@@ -159,9 +175,7 @@ export function useSpesAppointmentForm() {
   /** Name shown instead of the picker when editing or re-appointing a specific beneficiary. */
   const fixedAppointeeName = computed(() => {
     if (editingAppointment.value) return formatSpesFormName(editingAppointment.value.beneficiary.spes_form)
-    if (!presetAppointee.value) return null
-    const value = toAppointeeValue(presetAppointee.value)
-    return [...applicantOptions.value, ...beneficiaryOptions.value].find((o) => o.value === value)?.label ?? null
+    return presetForm.value ? formatSpesFormName(presetForm.value) : null
   })
 
   // ─── Form Setup (the <Form> remounts per open via formKey) ───
@@ -263,8 +277,9 @@ export function useSpesAppointmentForm() {
   const findAppointeeForm = (value: string) => {
     const appointee = parseAppointee(value)
     if (!appointee) return null
+    if (presetAppointee.value && toAppointeeValue(presetAppointee.value) === value) return presetForm.value
     if (appointee.kind === 'applicant') return enrollableApplicants.value.find((form) => form.id === appointee.formId) ?? null
-    return spesBeneficiaries.value.find((spes) => spes.id === appointee.spesId)?.spes_form ?? null
+    return reappointableBeneficiaries.value.find((spes) => spes.id === appointee.spesId)?.spes_form ?? null
   }
 
   /**
@@ -274,7 +289,7 @@ export function useSpesAppointmentForm() {
   const autofillHomeLocation = async (appointeeValue: string) => {
     const requestId = ++homeLocationRequest
     homeLocationNote.value = null
-    const form = findAppointeeForm(appointeeValue)
+    const form = picked.value?.option.value === appointeeValue ? picked.value.form : findAppointeeForm(appointeeValue)
     if (!form) return
 
     isLoadingHomeLocation.value = true
@@ -338,6 +353,7 @@ export function useSpesAppointmentForm() {
   watch(
     () => isAppointmentFormOpen.value && appointmentFormKey.value,
     (key) => {
+      picked.value = null
       if (key) void loadInitialLocation()
     },
     { immediate: true }
@@ -346,6 +362,8 @@ export function useSpesAppointmentForm() {
   /** Picking someone to appoint fills the assignment with where they live. */
   const onAppointeeChange = (value: unknown) => {
     if (isEditMode.value || typeof value !== 'string' || !value) return
+    const option = searchedOptions.value.find((o) => o.value === value)
+    if (option) picked.value = { option, form: findAppointeeForm(value) }
     void autofillHomeLocation(value)
   }
 
@@ -413,6 +431,8 @@ export function useSpesAppointmentForm() {
     applicantOptions,
     beneficiaryOptions,
     appointeeOptions,
+    hasMoreAppointees,
+    searchAppointees,
     fixedAppointeeName,
     drawAppointProgress,
     appointmentSchema,

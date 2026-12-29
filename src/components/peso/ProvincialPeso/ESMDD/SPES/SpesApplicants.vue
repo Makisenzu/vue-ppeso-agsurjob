@@ -158,6 +158,8 @@ const {
   isAppointmentFormOpen,
   isEditMode,
   appointeeOptions,
+  hasMoreAppointees,
+  searchAppointees,
   fixedAppointeeName,
   drawAppointProgress,
   appointmentSchema,
@@ -974,11 +976,13 @@ const previousAvailments = computed(() => {
               <SearchSelect
                 v-bind="componentField"
                 :options="appointeeOptions"
+                :remote="hasMoreAppointees"
                 :disabled="isSubmitting || appointeeOptions.length === 0"
                 :placeholder="appointeeOptions.length ? 'Select an applicant or former beneficiary' : 'No one available to appoint'"
                 search-placeholder="Search name..."
                 class="w-full"
                 @update:model-value="onAppointeeChange"
+                @search="searchAppointees"
               />
             </FormControl>
             <FormDescription>Anyone already appointed for this SPES year is not listed.</FormDescription>
