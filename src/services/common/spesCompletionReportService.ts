@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabaseClient'
 import { fetchAllInChunks } from '@/helpers/common/supabasePaging'
 import { fileHelpers } from '@/helpers/common/fileHelpers'
 import { DOCUMENT_UPLOAD_BUCKET } from '@/helpers/common/uploadHelpers'
+import { supportingDocumentService } from '@/services/common/supportingDocumentService'
 import {
   SPES_COMPLETION_REPORTS,
   SPES_COMPLETION_REPORT_MAX_BYTES,
@@ -11,7 +12,6 @@ import {
   type SpesCompletionReportType,
 } from '@/types/common/spesForm'
 
-const SIGNED_URL_TTL_SECONDS = 60 * 60
 
 // esmdd.spes_completion_reports (migration 016) is not in database.types.ts until `npm run types:gen`
 // is re-run, so the typed client does not know the table yet. Rows are typed by SpesCompletionReportRow.
@@ -50,17 +50,14 @@ export const spesCompletionReportService = {
     const rows = await fetchRows(appointmentIds)
     const reports: Record<string, SpesCompletionReportMap> = {}
 
-    await Promise.all(
-      rows.map(async (row) => {
-        const { data: signed } = await supabase.storage
-          .from(DOCUMENT_UPLOAD_BUCKET)
-          .createSignedUrl(row.path, SIGNED_URL_TTL_SECONDS)
-        reports[row.appointment_id] = {
-          ...reports[row.appointment_id],
-          [row.report_type]: { ...row, size: row.size == null ? null : Number(row.size), url: signed?.signedUrl ?? null },
-        }
-      })
-    )
+    const urls = await supportingDocumentService.createSignedUrls(rows.map((row) => row.path)).catch(() => ({}) as Record<string, string>)
+
+    for (const row of rows) {
+      reports[row.appointment_id] = {
+        ...reports[row.appointment_id],
+        [row.report_type]: { ...row, size: row.size == null ? null : Number(row.size), url: urls[row.path] ?? null },
+      }
+    }
     return reports
   },
 

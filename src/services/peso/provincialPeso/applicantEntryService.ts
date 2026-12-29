@@ -13,6 +13,7 @@ import type { SpesFormRow } from '@/types/peso/provincialPeso/spes'
 import type { SpesFormTableInsert, SpesFormTableUpdate } from '@/types/common/spesForm'
 import { invalidateGipCaches } from '@/helpers/peso/provincialPeso/gipHelper'
 import { buildSpesFormPrefill, pickBlankSpesFields } from '@/helpers/peso/provincialPeso/spesHelper'
+import { IN_FILTER_CHUNK_SIZE, fetchAllInChunks, saveInChunks } from '@/helpers/common/supabasePaging'
 import { hasTupadReferral } from '@/helpers/peso/provincialPeso/tupadHelper'
 import { PROVINCIAL_OFFICE, listedProgram, type ListedProgram, type ReferralTarget } from '@/helpers/peso/pesoReferralHelper'
 import { pesoReferralService } from '@/services/peso/pesoReferralService'
@@ -748,25 +749,39 @@ export const applicantEntryService = {
   async removeTupadReferrals(applicantIds: string[]): Promise<void> {
     if (applicantIds.length === 0) return
 
-    const { data, error } = await supabase
-      .schema('applicants')
-      .from('applicants')
-      .select('id, referred_programs')
-      .in('id', applicantIds)
+    await this.untickProgram(applicantIds, (program) => hasTupadReferral([program]))
+  },
 
+  /** Removes a program from many records: one update per distinct list that is left (`whenEmpty` when none is) */
+  async untickProgram(
+    applicantIds: string[],
+    isProgram: (program: string) => boolean,
+    whenEmpty: string[] | null = [],
+  ): Promise<void> {
+    const { data, error } = await fetchAllInChunks(applicantIds, (chunk) =>
+      supabase.schema('applicants').from('applicants').select('id, referred_programs').in('id', chunk).order('id')
+    )
     if (error) throw new Error(error.message || 'Failed to load the referred programs')
 
-    for (const row of data ?? []) {
+    const idsByPrograms = new Map<string, string[]>()
+    for (const row of data) {
       const programs = (row.referred_programs ?? []) as string[]
-      if (!hasTupadReferral(programs)) continue
+      const left = programs.filter((program) => !isProgram(program))
+      if (left.length === programs.length) continue
+      const key = JSON.stringify(left)
+      idsByPrograms.set(key, [...(idsByPrograms.get(key) ?? []), row.id])
+    }
 
-      const { error: updateErr } = await supabase
-        .schema('applicants')
-        .from('applicants')
-        .update({ referred_programs: programs.filter((p) => !hasTupadReferral([p])), updated_at: new Date().toISOString() })
-        .eq('id', row.id)
-
-      if (updateErr) throw new Error(updateErr.message || 'Failed to update the referred programs')
+    for (const [key, ids] of idsByPrograms) {
+      const left = JSON.parse(key) as string[]
+      for (let i = 0; i < ids.length; i += IN_FILTER_CHUNK_SIZE) {
+        const { error: updateErr } = await supabase
+          .schema('applicants')
+          .from('applicants')
+          .update({ referred_programs: left.length > 0 ? left : whenEmpty, updated_at: new Date().toISOString() })
+          .in('id', ids.slice(i, i + IN_FILTER_CHUNK_SIZE))
+        if (updateErr) throw new Error(updateErr.message || 'Failed to update the referred programs')
+      }
     }
   },
 
@@ -785,14 +800,35 @@ export const applicantEntryService = {
     const deletedIds: string[] = []
     const errors: string[] = []
 
-    for (const id of applicantIds) {
-      try {
+    const checks = await this.checkDeletable(applicantIds)
+    const deletable = applicantIds.filter((id) => {
+      const reason = checks.get(id)?.reason
+      if (reason) errors.push(reason)
+      return !reason
+    })
+
+    await saveInChunks(
+      deletable,
+      async (chunk) => {
+        const { data, error } = await supabase.schema('applicants').from('applicants').delete().in('id', chunk).select('id')
+        if (error) throw error
+        const deleted = new Set((data ?? []).map((row) => row.id))
+        deletedIds.push(...deleted)
+        // Hidden by RLS: nothing was deleted, and no error either
+        for (const id of chunk) if (!deleted.has(id)) errors.push(`${checks.get(id)?.label ?? 'Applicant'} could not be deleted.`)
+
+        const referrals = [...deleted].flatMap((id) => checks.get(id)?.gipApplicantIds ?? [])
+        if (referrals.length === 0) return
+        // Cross-schema FKs may not cascade; the records are gone, so a failed cleanup is only logged
+        const { error: cleanupErr } = await supabase.schema('esmdd').from('gip_applicants').delete().in('id', referrals)
+        if (cleanupErr) console.warn('[applicantEntryService] Applicants deleted but referral cleanup failed:', cleanupErr.message)
+      },
+      async (id) => {
         await this.deleteApplicantRecord(id)
         deletedIds.push(id)
-      } catch (err: unknown) {
-        errors.push(err instanceof Error ? err.message : `Failed to delete applicant ${id}`)
-      }
-    }
+      },
+      (id, err) => errors.push(err instanceof Error ? err.message : `Failed to delete applicant ${id}`),
+    )
 
     if (deletedIds.length > 0) {
       invalidateGipCaches({ applicants: true })
@@ -801,65 +837,68 @@ export const applicantEntryService = {
     return { deletedIds, errors }
   },
 
-  async deleteApplicantRecord(applicantId: string): Promise<void> {
-    const { data: applicant, error: fetchErr } = await supabase
-      .schema('applicants')
-      .from('applicants')
-      .select('id, profile_id, first_name, surname')
-      .eq('id', applicantId)
-      .maybeSingle()
-
-    if (fetchErr) throw new Error(fetchErr.message || 'Failed to load applicant before deletion.')
-    if (!applicant) throw new Error('Applicant record was not found.')
-
-    const label = [applicant.first_name, applicant.surname].filter(Boolean).join(' ') || 'Applicant'
-
-    if (applicant.profile_id) {
-      throw new Error(`${label} is linked to a registered user account and cannot be deleted from the registry.`)
-    }
-
-    // The applicant's SPES form (applicant_id) is removed by ON DELETE CASCADE with the master row
-    const [gipRes, spesRes] = await Promise.all([
-      supabase.schema('esmdd').from('gip_applicants').select('id').eq('applicant_id', applicantId),
-      supabase.schema('applicants').from('spes_form').select('id').eq('applicant_id', applicantId),
+  /** Why each of these records can't be deleted (null when it can), with the GIP applications to remove with it */
+  async checkDeletable(
+    applicantIds: string[],
+  ): Promise<Map<string, { label: string; reason: string | null; gipApplicantIds: string[] }>> {
+    const [applicants, gipRes, spesRes, tupadEngaged] = await Promise.all([
+      fetchAllInChunks(applicantIds, (chunk) =>
+        supabase.schema('applicants').from('applicants').select('id, profile_id, first_name, surname').in('id', chunk).order('id')
+      ),
+      fetchAllInChunks(applicantIds, (chunk) =>
+        supabase.schema('esmdd').from('gip_applicants').select('id, applicant_id').in('applicant_id', chunk).order('id')
+      ),
+      // The SPES form is removed by ON DELETE CASCADE with the master row
+      fetchAllInChunks(applicantIds, (chunk) =>
+        supabase.schema('applicants').from('spes_form').select('id, applicant_id').in('applicant_id', chunk).order('id')
+      ),
+      // The TUPAD applicant row cascades with the master row; a batch engagement would cascade too, so block it
+      tupadService.fetchEngagedApplicantIds(applicantIds),
     ])
-
+    if (applicants.error) throw new Error(applicants.error.message || 'Failed to load applicant before deletion.')
     if (gipRes.error) throw new Error(gipRes.error.message || 'Failed to check GIP referrals.')
     if (spesRes.error) throw new Error(spesRes.error.message || 'Failed to check SPES referrals.')
 
-    const spesFormIds = (spesRes.data ?? []).map((r) => r.id)
-    if (spesFormIds.length > 0) {
-      const { data, error } = await supabase
-        .schema('esmdd')
-        .from('spes')
-        .select('id')
-        .in('application_id', spesFormIds)
-        .limit(1)
-      if (error) throw new Error(error.message || 'Failed to check SPES beneficiaries.')
-      if (data && data.length > 0) {
-        throw new Error(`${label} is enrolled as a SPES beneficiary and cannot be deleted.`)
-      }
+    const [beneficiaries, deployments] = await Promise.all([
+      fetchAllInChunks(spesRes.data.map((row) => row.id), (chunk) =>
+        supabase.schema('esmdd').from('spes').select('id, application_id').in('application_id', chunk).order('id')
+      ),
+      fetchAllInChunks(gipRes.data.map((row) => row.id), (chunk) =>
+        supabase.schema('esmdd').from('gips').select('id, application_id').in('application_id', chunk).order('id')
+      ),
+    ])
+    if (beneficiaries.error) throw new Error(beneficiaries.error.message || 'Failed to check SPES beneficiaries.')
+    if (deployments.error) throw new Error(deployments.error.message || 'Failed to check GIP deployments.')
+
+    const enrolledForms = new Set(beneficiaries.data.map((row) => row.application_id))
+    const deployedApplications = new Set(deployments.data.map((row) => row.application_id))
+    const spesEnrolled = new Set(spesRes.data.filter((row) => enrolledForms.has(row.id)).map((row) => row.applicant_id))
+    const byId = new Map(applicants.data.map((row) => [row.id, row]))
+    const gipIdsByApplicant = new Map<string, string[]>()
+    for (const row of gipRes.data) {
+      if (row.applicant_id) gipIdsByApplicant.set(row.applicant_id, [...(gipIdsByApplicant.get(row.applicant_id) ?? []), row.id])
     }
 
-    // The TUPAD applicant row cascades with the master row; a batch engagement would cascade too, so block it
-    if (await tupadService.hasTupadEngagement(applicantId)) {
-      throw new Error(`${label} is part of a TUPAD batch and cannot be deleted.`)
-    }
+    return new Map(
+      applicantIds.map((id) => {
+        const applicant = byId.get(id)
+        const label = [applicant?.first_name, applicant?.surname].filter(Boolean).join(' ') || 'Applicant'
+        const gipApplicantIds = gipIdsByApplicant.get(id) ?? []
+        let reason: string | null = null
+        if (!applicant) reason = 'Applicant record was not found.'
+        else if (applicant.profile_id) reason = `${label} is linked to a registered user account and cannot be deleted from the registry.`
+        else if (spesEnrolled.has(id)) reason = `${label} is enrolled as a SPES beneficiary and cannot be deleted.`
+        else if (tupadEngaged.has(id)) reason = `${label} is part of a TUPAD batch and cannot be deleted.`
+        else if (gipApplicantIds.some((gipId) => deployedApplications.has(gipId))) reason = `${label} has a GIP deployment record and cannot be deleted.`
+        return [id, { label, reason, gipApplicantIds }]
+      }),
+    )
+  },
 
-    const gipAppIds = (gipRes.data ?? []).map((r) => r.id)
-
-    if (gipAppIds.length > 0) {
-      const { data, error } = await supabase
-        .schema('esmdd')
-        .from('gips')
-        .select('id')
-        .in('application_id', gipAppIds)
-        .limit(1)
-      if (error) throw new Error(error.message || 'Failed to check GIP deployments.')
-      if (data && data.length > 0) {
-        throw new Error(`${label} has a GIP deployment record and cannot be deleted.`)
-      }
-    }
+  async deleteApplicantRecord(applicantId: string): Promise<void> {
+    const check = (await this.checkDeletable([applicantId])).get(applicantId)!
+    if (check.reason) throw new Error(check.reason)
+    const { label, gipApplicantIds: gipAppIds } = check
 
     const deleteReferrals = async () => {
       if (gipAppIds.length > 0) {

@@ -75,7 +75,7 @@ export const useCompanyRequirementStore = defineStore('employerCompanyRequiremen
     if (!item.submission) return false
     isDeleting.value = true
     try {
-      for (const file of item.files) await companyRequirementService.deleteFile(file)
+      await companyRequirementService.deleteFiles(item.files)
       await companyRequirementService.deleteRequirement(item.submission.id)
       await refreshSubmissions()
       toastAlert.success('Document deleted successfully')

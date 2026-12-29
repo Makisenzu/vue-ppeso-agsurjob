@@ -337,27 +337,20 @@ export const tupadService = {
     return { deleted: true }
   },
 
-  /** True when the registry applicant has been added to any TUPAD batch. */
-  async hasTupadEngagement(applicantId: string): Promise<boolean> {
-    const { data: tupadApp, error } = await supabase
-      .schema('esmdd')
-      .from('tupad_applicants')
-      .select('id')
-      .eq('applicant_id', applicantId)
-      .maybeSingle()
-
+  /** Which of these registry applicants have been added to any TUPAD batch. */
+  async fetchEngagedApplicantIds(applicantIds: string[]): Promise<Set<string>> {
+    const { data: applications, error } = await fetchAllInChunks(applicantIds, (chunk) =>
+      supabase.schema('esmdd').from('tupad_applicants').select('id, applicant_id').in('applicant_id', chunk).order('id')
+    )
     if (error) throw new Error(error.message || 'Failed to check TUPAD referrals.')
-    if (!tupadApp) return false
 
-    const { data, error: engErr } = await supabase
-      .schema('esmdd')
-      .from('tupad')
-      .select('id')
-      .eq('tupad_applicant_id', tupadApp.id)
-      .limit(1)
-
+    const { data: engagements, error: engErr } = await fetchAllInChunks(applications.map((row) => row.id), (chunk) =>
+      supabase.schema('esmdd').from('tupad').select('id, tupad_applicant_id').in('tupad_applicant_id', chunk).order('id')
+    )
     if (engErr) throw new Error(engErr.message || 'Failed to check TUPAD batches.')
-    return (data ?? []).length > 0
+
+    const engaged = new Set(engagements.map((row) => row.tupad_applicant_id))
+    return new Set(applications.filter((row) => engaged.has(row.id)).map((row) => row.applicant_id))
   },
 
   // ─── Batch members (esmdd.tupad) ───

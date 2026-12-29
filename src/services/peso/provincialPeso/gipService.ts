@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
 import type { Database } from '@/types/database.types'
 import { assertStatusRemarks, normalizeStatusRemarks } from '@/helpers/common/statusRemarksHelper'
-import { fetchAllInChunks, fetchAllPages } from '@/helpers/common/supabasePaging'
+import { fetchAllInChunks, fetchAllPages, saveInChunks } from '@/helpers/common/supabasePaging'
 import { getOrSetPersistentCache, removePersistentCacheValue } from '@/helpers/common/persistentCache'
 import { applicantEntryService } from '@/services/peso/provincialPeso/applicantEntryService'
 import type {
@@ -64,6 +64,129 @@ export {
   prependGipApplicantToPersistentCache,
 }
 const GIP_CACHE_TTL_MS = 1000 * 60 * 15 // 15 minutes
+
+/** One applicant of the GIP registration form or batch upload */
+interface NewGipApplicant {
+  surname: string
+  firstName: string
+  middleName?: string
+  suffix?: string
+  sex: string
+  dateOfBirth?: string
+  age?: number | null
+  civilStatus?: string
+  religion?: string
+  tin?: string
+  houseStreet?: string
+  barangay: string
+  municipality: string
+  province?: string
+  contactNumber?: string
+  email?: string
+  educationalLevel?: string
+  course: string
+  yearGraduated?: string
+  lpiiTag: LpiiCategory
+  batchYear: number
+  documentsSubmitted?: string[]
+  employmentStatus?: string
+  is4ps?: boolean
+  hasDisability?: boolean
+  skills?: string[]
+}
+
+function toNewApplicantRow(applicantData: NewGipApplicant) {
+  const addressPayload = {
+    house_street: applicantData.houseStreet || 'Purok 1',
+    barangay: applicantData.barangay,
+    municipality: applicantData.municipality,
+    province: applicantData.province || 'Agusan del Sur',
+  }
+
+  const educationPayload = [
+    {
+      level: applicantData.educationalLevel || 'College Graduate',
+      course: applicantData.course,
+      year_graduated: applicantData.yearGraduated || `${new Date().getFullYear()}`,
+    },
+  ]
+
+  return {
+    surname: applicantData.surname,
+    first_name: applicantData.firstName,
+    middle_name: applicantData.middleName || null,
+    suffix: applicantData.suffix || null,
+    sex: applicantData.sex,
+    date_of_birth: applicantData.dateOfBirth || '2000-01-01',
+    age: applicantData.age || null,
+    civil_status: applicantData.civilStatus || 'Single',
+    religion: applicantData.religion || 'Roman Catholic',
+    tin: applicantData.tin || null,
+    address: addressPayload,
+    contact_numbers: applicantData.contactNumber ? [applicantData.contactNumber] : [],
+    email: applicantData.email || null,
+    educational_background: educationPayload,
+    is_4ps_beneficiary: applicantData.is4ps || false,
+    has_disability: applicantData.hasDisability || false,
+    other_skills: applicantData.skills || ['Computer Literacy'],
+    employment_status: String(applicantData.employmentStatus || '').toLowerCase().includes('unemployed')
+      ? 'Unemployed'
+      : 'Employed',
+    employment_type: String(applicantData.employmentStatus || '').toLowerCase().includes('self')
+      ? 'Self-employed'
+      : null,
+  }
+}
+
+function toNewGipApplication(applicantId: string, applicantData: NewGipApplicant): GipApplicantInsert {
+  return {
+    applicant_id: applicantId,
+    status: 'Pending',
+    document_submitted: applicantData.documentsSubmitted || ['NSRP Form 1', 'Resume'],
+    remarks: [
+      `Batch ${applicantData.batchYear}`,
+      `${applicantData.lpiiTag} ECOSYSTEM`,
+      `Registered via Provincial PESO GIP Registry`,
+    ],
+  }
+}
+
+interface GipDeployment {
+  program: 'PGAS' | 'DOLE'
+  assignedOffice: string
+  supervisor?: string
+  stipend?: string
+  period?: string
+  status?: string
+  remarks?: string
+}
+
+function deploymentRemarks(deploymentData: GipDeployment): string {
+  const parts = [`[${deploymentData.program}] ${deploymentData.assignedOffice}`]
+  if (deploymentData.supervisor) parts.push(`Supervisor: ${deploymentData.supervisor}`)
+  if (deploymentData.period) parts.push(`Period: ${deploymentData.period}`)
+  if (deploymentData.stipend) parts.push(`Stipend: ${deploymentData.stipend}`)
+  if (deploymentData.remarks) parts.push(`Notes: ${deploymentData.remarks}`)
+  return parts.join(' | ')
+}
+
+function firstAppointment(gipId: string, deploymentData: GipDeployment) {
+  const dates = parsePeriodDates(deploymentData.period || '')
+  return {
+    gip_id: gipId,
+    term_number: 1,
+    appointment_code: generateAppointmentCode(new Date().getFullYear(), gipId, 1),
+    program: deploymentData.program,
+    assigned_office: deploymentData.assignedOffice,
+    supervisor: deploymentData.supervisor || 'Assigned Coordinator',
+    daily_stipend: deploymentData.stipend || (deploymentData.program === 'DOLE' ? '₱475.00 / day' : '₱479.35 / day'),
+    start_date: dates.startDate,
+    end_date: dates.endDate,
+    status: deploymentData.status || 'Active',
+  }
+}
+
+const deployedStatus = (status?: string) => (status === 'Active' ? 'Approved' : status || 'Approved')
 
 type BarangayRow = {
   name: string
@@ -656,78 +779,11 @@ export const gipService = {
   /**
    * Creates a full applicant record in applicants.applicants and registers it in esmdd.gip_applicants.
    */
-  async createSingleApplicantWithGipApplication(applicantData: {
-    surname: string
-    firstName: string
-    middleName?: string
-    suffix?: string
-    sex: string
-    dateOfBirth?: string
-    age?: number | null
-    civilStatus?: string
-    religion?: string
-    tin?: string
-    houseStreet?: string
-    barangay: string
-    municipality: string
-    province?: string
-    contactNumber?: string
-    email?: string
-    educationalLevel?: string
-    course: string
-    yearGraduated?: string
-    lpiiTag: LpiiCategory
-    batchYear: number
-    documentsSubmitted?: string[]
-    employmentStatus?: string
-    is4ps?: boolean
-    hasDisability?: boolean
-    skills?: string[]
-  }): Promise<{ applicantId: string; applicationId: string }> {
-    const addressPayload = {
-      house_street: applicantData.houseStreet || 'Purok 1',
-      barangay: applicantData.barangay,
-      municipality: applicantData.municipality,
-      province: applicantData.province || 'Agusan del Sur',
-    }
-
-    const educationPayload = [
-      {
-        level: applicantData.educationalLevel || 'College Graduate',
-        course: applicantData.course,
-        year_graduated: applicantData.yearGraduated || `${new Date().getFullYear()}`,
-      },
-    ]
-
-    // 1. Insert into applicants.applicants
+  async createSingleApplicantWithGipApplication(applicantData: NewGipApplicant): Promise<{ applicantId: string; applicationId: string }> {
     const { data: applicant, error: applicantError } = await supabase
       .schema('applicants')
       .from('applicants')
-      .insert({
-        surname: applicantData.surname,
-        first_name: applicantData.firstName,
-        middle_name: applicantData.middleName || null,
-        suffix: applicantData.suffix || null,
-        sex: applicantData.sex,
-        date_of_birth: applicantData.dateOfBirth || '2000-01-01',
-        age: applicantData.age || null,
-        civil_status: applicantData.civilStatus || 'Single',
-        religion: applicantData.religion || 'Roman Catholic',
-        tin: applicantData.tin || null,
-        address: addressPayload,
-        contact_numbers: applicantData.contactNumber ? [applicantData.contactNumber] : [],
-        email: applicantData.email || null,
-        educational_background: educationPayload,
-        is_4ps_beneficiary: applicantData.is4ps || false,
-        has_disability: applicantData.hasDisability || false,
-        other_skills: applicantData.skills || ['Computer Literacy'],
-        employment_status: String(applicantData.employmentStatus || '').toLowerCase().includes('unemployed')
-          ? 'Unemployed'
-          : 'Employed',
-        employment_type: String(applicantData.employmentStatus || '').toLowerCase().includes('self')
-          ? 'Self-employed'
-          : null,
-      } as any)
+      .insert(toNewApplicantRow(applicantData) as any)
       .select()
       .single()
 
@@ -735,19 +791,7 @@ export const gipService = {
       throw new Error(applicantError.message || 'Failed to create applicant master profile.')
     }
 
-    // 2. Insert into esmdd.gip_applicants (with fallback)
-    const remarks = [
-      `Batch ${applicantData.batchYear}`,
-      `${applicantData.lpiiTag} ECOSYSTEM`,
-      `Registered via Provincial PESO GIP Registry`,
-    ]
-
-    const gipApp = await this.createGipApplicant({
-      applicant_id: (applicant as any).id,
-      status: 'Pending',
-      document_submitted: applicantData.documentsSubmitted || ['NSRP Form 1', 'Resume'],
-      remarks,
-    })
+    const gipApp = await this.createGipApplicant(toNewGipApplication((applicant as any).id, applicantData))
 
     invalidateGipCaches({ applicants: true })
 
@@ -798,42 +842,62 @@ export const gipService = {
     let successCount = 0
     const errors: string[] = []
 
-    for (let i = 0; i < applicantsList.length; i++) {
-      const item = applicantsList[i]
+    const failures: { row: number; message: string }[] = []
+    const fail = (index: number, message: string) => {
+      const { firstName, surname } = applicantsList[index]
+      failures.push({ row: index, message: `Row ${index + 1} (${firstName} ${surname}): ${message}` })
+    }
+    const messageOf = (error: unknown, fallback: string) => (error as Error | null)?.message || fallback
+    const isLinked = (item: (typeof applicantsList)[number]) =>
+      item.resolutionAction === 'link_program' && Boolean(item.existingMatch?.existingApplicant?.id)
 
-      // 1. If candidate marked as skip, bypass
-      if (item.resolutionAction === 'skip') {
-        continue
-      }
+    const rows = applicantsList.map((item, index) => ({ item, index })).filter(({ item }) => item.resolutionAction !== 'skip')
 
-      // 2. If candidate is resolved to link to program and has existing applicant record
-      if (
-        item.resolutionAction === 'link_program' &&
-        item.existingMatch?.existingApplicant?.id
-      ) {
-        try {
-          const prog = item.selectedProgram || 'GIP'
-          await applicantEntryService.linkApplicantToProgram(
-            item.existingMatch.existingApplicant.id,
-            prog
-          )
-          successCount++
-        } catch (err: any) {
-          errors.push(
-            `Row ${i + 1} (${item.firstName} ${item.surname}): Linking failed - ${err.message || 'Error'}`
-          )
-        }
-        continue
-      }
-
-      // 3. Otherwise standard single creation
+    // 1. People already in the registry: each goes through its own referral steps
+    for (const { item, index } of rows.filter(({ item }) => isLinked(item))) {
       try {
-        await this.createSingleApplicantWithGipApplication(item)
+        await applicantEntryService.linkApplicantToProgram(item.existingMatch!.existingApplicant.id, item.selectedProgram || 'GIP')
         successCount++
-      } catch (err: any) {
-        errors.push(`Row ${i + 1} (${item.firstName} ${item.surname}): ${err.message || 'Failed to insert'}`)
+      } catch (error: unknown) {
+        fail(index, `Linking failed - ${messageOf(error, 'Error')}`)
       }
     }
+
+    // 2. New people: the records together, then their GIP applications together
+    const created: { index: number; applicantId: string }[] = []
+    await saveInChunks(
+      rows.filter(({ item }) => !isLinked(item)).map((row) => ({ ...row, applicantId: crypto.randomUUID() })),
+      async (chunk) => {
+        const { error } = await supabase
+          .schema('applicants')
+          .from('applicants')
+          .insert(chunk.map(({ item, applicantId }) => ({ id: applicantId, ...toNewApplicantRow(item) })) as any)
+        if (error) throw error
+        created.push(...chunk)
+      },
+      async ({ item }) => {
+        await this.createSingleApplicantWithGipApplication(item)
+        successCount++
+      },
+      ({ index }, error) => fail(index, messageOf(error, 'Failed to insert')),
+    )
+    await saveInChunks(
+      created,
+      async (chunk) => {
+        const { error } = await supabase
+          .schema('esmdd')
+          .from('gip_applicants')
+          .insert(chunk.map(({ index, applicantId }) => toNewGipApplication(applicantId, applicantsList[index])))
+        if (error) throw error
+        successCount += chunk.length
+      },
+      async ({ index, applicantId }) => {
+        await this.createGipApplicant(toNewGipApplication(applicantId, applicantsList[index]))
+        successCount++
+      },
+      ({ index }, error) => fail(index, messageOf(error, 'Failed to insert')),
+    )
+    errors.push(...failures.sort((a, b) => a.row - b.row).map((failure) => failure.message))
 
     if (successCount > 0) {
       invalidateGipCaches({ applicants: true })
@@ -860,42 +924,22 @@ export const gipService = {
     status?: string
     remarks?: string
   }): Promise<GipRow> {
-    const parts = [`[${deploymentData.program}] ${deploymentData.assignedOffice}`]
-    if (deploymentData.supervisor) parts.push(`Supervisor: ${deploymentData.supervisor}`)
-    if (deploymentData.period) parts.push(`Period: ${deploymentData.period}`)
-    if (deploymentData.stipend) parts.push(`Stipend: ${deploymentData.stipend}`)
-    if (deploymentData.remarks) parts.push(`Notes: ${deploymentData.remarks}`)
-    const fullRemarks = parts.join(' | ')
-
     const gip = await this.createGip({
       application_id: deploymentData.applicationId,
       status: deploymentData.status || 'Active',
-      remarks: fullRemarks,
+      remarks: deploymentRemarks(deploymentData),
     })
 
     // Create initial Term 1 appointment
     try {
-      const dates = parsePeriodDates(deploymentData.period || '')
-      const code = generateAppointmentCode(new Date().getFullYear(), gip.id, 1)
-      await (supabase.schema('esmdd').from('gip_appointments' as any) as any).insert({
-        gip_id: gip.id,
-        term_number: 1,
-        appointment_code: code,
-        program: deploymentData.program,
-        assigned_office: deploymentData.assignedOffice,
-        supervisor: deploymentData.supervisor || 'Assigned Coordinator',
-        daily_stipend: deploymentData.stipend || (deploymentData.program === 'DOLE' ? '₱475.00 / day' : '₱479.35 / day'),
-        start_date: dates.startDate,
-        end_date: dates.endDate,
-        status: deploymentData.status || 'Active',
-      })
+      await (supabase.schema('esmdd').from('gip_appointments' as any) as any).insert(firstAppointment(gip.id, deploymentData))
     } catch (apptErr) {
       console.warn('[gipService] Could not insert initial appointment row:', apptErr)
     }
 
     try {
       await this.updateGipApplicant(deploymentData.applicationId, {
-        status: deploymentData.status === 'Active' ? 'Approved' : deploymentData.status || 'Approved',
+        status: deployedStatus(deploymentData.status),
       })
     } catch (err) {
       console.warn('[gipService] Could not update applicant status:', err)
@@ -971,16 +1015,64 @@ export const gipService = {
     const alreadyDeployed = new Set((existing ?? []).map((row) => row.application_id))
     const toDeploy = applicationIds.filter((id) => !alreadyDeployed.has(id))
 
-    for (const applicationId of toDeploy) {
-      try {
+    await saveInChunks(
+      toDeploy,
+      async (chunk) => {
+        const { data: gips, error } = await supabase
+          .schema('esmdd')
+          .from('gips')
+          .insert(
+            chunk.map((applicationId) => ({
+              application_id: applicationId,
+              status: deploymentData.status || 'Active',
+              remarks: deploymentRemarks(deploymentData),
+            })),
+          )
+          .select('id')
+        if (error) throw error
+        deployedIds.push(...gips.map((gip) => gip.id))
+        successCount += gips.length
+
+        // The deployments are saved: a failure from here on is logged, as for a single deployment
+        const appointments = () => supabase.schema('esmdd').from('gip_appointments' as any) as any
+        await saveInChunks(
+          gips.map((gip) => firstAppointment(gip.id, deploymentData)),
+          async (rows) => {
+            const { error: apptErr } = await appointments().insert(rows)
+            if (apptErr) throw apptErr
+          },
+          async (row) => {
+            const { error: apptErr } = await appointments().insert(row)
+            if (apptErr) throw apptErr
+          },
+          (_, apptErr) => console.warn('[gipService] Could not insert initial appointment row:', apptErr),
+        )
+        await saveInChunks(
+          chunk,
+          async (ids) => {
+            const { error: statusErr } = await supabase
+              .schema('esmdd')
+              .from('gip_applicants')
+              .update({ status: deployedStatus(deploymentData.status) })
+              .in('id', ids)
+            if (statusErr) throw statusErr
+          },
+          async (id) => {
+            await gipService.updateGipApplicant(id, { status: deployedStatus(deploymentData.status) })
+          },
+          (_, statusErr) => console.warn('[gipService] Could not update applicant status:', statusErr),
+        )
+      },
+      async (applicationId) => {
         const gip = await gipService.deployGipIntern({ ...deploymentData, applicationId })
         deployedIds.push(gip.id)
         successCount++
-      } catch (err: any) {
+      },
+      (applicationId, err) => {
         failedCount++
-        errors.push(err.message || `Failed to deploy applicant ID ${applicationId}`)
-      }
-    }
+        errors.push((err as Error | null)?.message || `Failed to deploy applicant ID ${applicationId}`)
+      },
+    )
 
     invalidateGipCaches({ all: true })
     return { successCount, skippedCount: applicationIds.length - toDeploy.length, failedCount, errors, deployedIds }
@@ -1173,14 +1265,57 @@ export const gipService = {
     let failedCount = 0
     const errors: string[] = []
 
-    for (const id of applicationIds) {
-      try {
+    const [applications, deployments] = await Promise.all([
+      fetchAllInChunks(applicationIds, (chunk) =>
+        supabase.schema('esmdd').from('gip_applicants').select('id, applicant_id').in('id', chunk).order('id')
+      ),
+      fetchAllInChunks(applicationIds, (chunk) =>
+        supabase.schema('esmdd').from('gips').select('id, application_id').in('application_id', chunk).order('id')
+      ),
+    ])
+    if (applications.error) throw new Error(applications.error.message || 'Failed to load the GIP applications.')
+    if (deployments.error) throw new Error(deployments.error.message || 'Failed to check GIP deployments.')
+
+    const applicantIdOf = new Map(applications.data.map((row) => [row.id, row.applicant_id]))
+    const deployed = new Set(deployments.data.map((row) => row.application_id))
+    const removable = applicationIds.filter((id) => {
+      if (applicantIdOf.has(id) && !deployed.has(id)) return true
+      failedCount++
+      errors.push(
+        deployed.has(id)
+          ? 'Cannot remove applicant: This applicant already has a deployment record in GIP.'
+          : 'GIP application record not found.',
+      )
+      return false
+    })
+
+    const removedTogether: string[] = []
+    await saveInChunks(
+      removable,
+      async (chunk) => {
+        const { error } = await supabase.schema('esmdd').from('gip_applicants').delete().in('id', chunk)
+        if (error) throw error
+        removedTogether.push(...chunk)
+        successCount += chunk.length
+      },
+      async (id) => {
         await gipService.deleteGipApplicant(id)
         successCount++
-      } catch (err: any) {
+      },
+      (id, err) => {
         failedCount++
-        errors.push(err.message || `Failed to remove applicant ID ${id}`)
-      }
+        errors.push((err as Error | null)?.message || `Failed to remove applicant ID ${id}`)
+      },
+    )
+
+    try {
+      await applicantEntryService.untickProgram(
+        removedTogether.map((id) => applicantIdOf.get(id)).filter((id): id is string => Boolean(id)),
+        (program) => program.trim().toUpperCase().includes('GIP'),
+        null,
+      )
+    } catch (masterErr) {
+      console.warn('[gipService] Non-blocking master applicant referral update error:', masterErr)
     }
 
     invalidateGipCaches({ applicants: true })
@@ -1229,15 +1364,29 @@ export const gipService = {
     let failedCount = 0
     const errors: string[] = []
 
-    for (const id of internIds) {
-      try {
+    await saveInChunks(
+      internIds,
+      async (chunk) => {
+        const { error: apptErr } = await supabase
+          .schema('esmdd')
+          .from('gip_appointments' as any)
+          .delete()
+          .in('gip_id', chunk)
+        if (apptErr) console.warn('[gipService] Could not delete appointments for interns:', apptErr.message)
+
+        const { error } = await supabase.schema('esmdd').from('gips').delete().in('id', chunk)
+        if (error) throw error
+        successCount += chunk.length
+      },
+      async (id) => {
         await gipService.deleteGipIntern(id)
         successCount++
-      } catch (err: any) {
+      },
+      (id, err) => {
         failedCount++
-        errors.push(err.message || `Failed to delete intern ID ${id}`)
-      }
-    }
+        errors.push((err as Error | null)?.message || `Failed to delete intern ID ${id}`)
+      },
+    )
 
     invalidateGipCaches({ interns: true })
     return { successCount, failedCount, errors }

@@ -17,6 +17,8 @@
 | **Access Pattern**  | Supabase JS client with typed multi-schema queries       |
 | **Security**        | Row Level Security (RLS) on all tables                   |
 
+**RLS looks things up once per query (202).** A policy's `USING` never calls a function with the row's own column (`owns_applicant(applicant_id)` runs per row). It tests the id against a list: `applicant_id IN ( SELECT applicants.my_applicant_ids() )`. The lists are `my_…_ids()` / `town_…_ids()` in `applicants`, `employers` and `esmdd`; a list must not read the table its policy protects, or `INSERT ... RETURNING` is refused. The old `…(id)` checks stay for `WITH CHECK`.
+
 ---
 
 ## 2. Schema Architecture

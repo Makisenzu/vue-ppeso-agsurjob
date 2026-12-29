@@ -100,10 +100,11 @@ export const companyRequirementService = {
     return data
   },
 
-  async deleteFile(file: Pick<EmployerRequirementFile, 'id' | 'path'>): Promise<void> {
-    const { error } = await supabase.schema('employers').from('employer_requirement_files').delete().eq('id', file.id)
+  async deleteFiles(files: Pick<EmployerRequirementFile, 'id' | 'path'>[]): Promise<void> {
+    if (files.length === 0) return
+    const { error } = await supabase.schema('employers').from('employer_requirement_files').delete().in('id', files.map((file) => file.id))
     if (error) throw new Error(error.message || 'Failed to remove the file.')
-    await mediaService.removeFromStorage([file.path], DOCUMENT_UPLOAD_BUCKET).catch(() => {})
+    await mediaService.removeFromStorage(files.map((file) => file.path), DOCUMENT_UPLOAD_BUCKET).catch(() => {})
   },
 
   /** Provincial PESO: approve / reject / reset one document (remarks required for rejected) */

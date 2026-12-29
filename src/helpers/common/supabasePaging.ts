@@ -53,3 +53,35 @@ export async function fetchAllInChunks<T, K>(
 
   return { data: results.flatMap((result) => result.data), error: null }
 }
+
+/**
+ * Saves many rows with one request per chunk instead of one per row. `saveChunk` must be a single statement and throw
+ * the Supabase error: a chunk the database refused saved nothing, so it is split in half until only the bad rows are
+ * left, and those go through `saveOne` for their own message. With no answer (connection lost) the chunk may have been
+ * saved, so it is not retried.
+ */
+export async function saveInChunks<T>(
+  items: T[],
+  saveChunk: (chunk: T[]) => Promise<void>,
+  saveOne: (item: T) => Promise<void>,
+  onError: (item: T, error: unknown) => void,
+): Promise<void> {
+  const save = async (chunk: T[]): Promise<void> => {
+    try {
+      if (chunk.length === 1) await saveOne(chunk[0])
+      else await saveChunk(chunk)
+    } catch (error: unknown) {
+      const refused = Boolean((error as { code?: string } | null)?.code)
+      if (chunk.length === 1 || !refused) {
+        for (const item of chunk) onError(item, error)
+        return
+      }
+      const half = Math.ceil(chunk.length / 2)
+      await save(chunk.slice(0, half))
+      await save(chunk.slice(half))
+    }
+  }
+  for (let i = 0; i < items.length; i += IN_FILTER_CHUNK_SIZE) {
+    await save(items.slice(i, i + IN_FILTER_CHUNK_SIZE))
+  }
+}
