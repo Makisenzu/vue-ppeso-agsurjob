@@ -12,9 +12,19 @@ import {
   UserX,
 } from '@lucide/vue'
 import SearchSelect from '@/components/SearchSelect.vue'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useAccountMatch } from '@/composables/peso/provincialPeso/useAccountMatch'
 import { useApplicantReferrals } from '@/composables/peso/useApplicantReferrals'
 import { referralStatusBadgeClass, referralStatusLabel } from '@/helpers/peso/pesoReferralHelper'
 import { formatDisplayDate } from '@/helpers/common/dateFormatHelper'
@@ -88,6 +98,17 @@ const {
   () => record.value?.address.municipality,
   () => record.value?.enteredBy === 'applicant',
 )
+
+// Someone an office registered who also signed up online (Provincial PESO connects the two records)
+const {
+  notices: accountNotices,
+  connecting,
+  isConnectOpen,
+  isConnecting,
+  connectError,
+  openConnect,
+  confirmConnect,
+} = useAccountMatch(() => (isReadOnly.value ? null : record.value?.id))
 </script>
 
 <template>
@@ -139,6 +160,28 @@ const {
           <Printer v-else class="h-3.5 w-3.5" />
           <span>{{ isPrintingPdf ? 'Preparing Print...' : 'Print NSRP Form' }}</span>
         </Button>
+      </div>
+    </div>
+
+    <!-- ─── The same person has another record ─── -->
+    <div
+      v-for="notice in accountNotices"
+      :key="notice.match.online_id + notice.match.record_id"
+      role="status"
+      class="flex flex-col gap-3 rounded-lg border border-yellow-500 py-3 pr-3 pl-4 sm:flex-row sm:items-center sm:justify-between print:hidden"
+    >
+      <div class="min-w-0 space-y-0.5 text-sm">
+        <p class="flex items-center gap-2 font-medium">
+          <span class="size-2 shrink-0 rounded-full bg-yellow-500" aria-hidden="true" />
+          {{ notice.title }}
+        </p>
+        <p class="pl-4 text-muted-foreground">{{ notice.name }} · {{ notice.birthdate }}</p>
+      </div>
+      <div class="flex shrink-0 gap-2 max-sm:*:flex-1">
+        <Button variant="ghost" size="sm" class="max-sm:h-10" as-child>
+          <RouterLink :to="notice.otherRecord" target="_blank">View</RouterLink>
+        </Button>
+        <Button variant="outline" size="sm" class="max-sm:h-10" @click="openConnect(notice.match)">Connect account</Button>
       </div>
     </div>
 
@@ -413,6 +456,27 @@ const {
         </Card>
       </div>
     </div>
+
+    <!-- ─── Connect the online account ─── -->
+    <AlertDialog v-model:open="isConnectOpen">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Connect this account?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Check their valid ID first. The online record is merged into the office's record, then deleted. This can't be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <p v-if="connecting && !connecting.account_verified" class="text-sm font-medium text-warning">This account isn't verified yet.</p>
+        <p v-if="connectError" class="text-sm text-destructive">{{ connectError }}</p>
+        <AlertDialogFooter>
+          <AlertDialogCancel :disabled="isConnecting">Cancel</AlertDialogCancel>
+          <Button :disabled="isConnecting" @click="confirmConnect">
+            <Loader2 v-if="isConnecting" class="size-4 shrink-0 animate-spin" />
+            {{ isConnecting ? 'Connecting...' : 'Connect' }}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
 
     <!-- ─── Refer to another office ─── -->
     <Dialog v-model:open="isReferOpen">

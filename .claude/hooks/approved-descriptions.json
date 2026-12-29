@@ -3,6 +3,7 @@
     "${referrals.accepted.toLocaleString()} accepted · ${referrals.returned.toLocaleString()} returned": "live counts on the dashboard card, renamed from endorsements",
     "Adds them to your {{ listedProgram(reviewing.program) }} applicants.": "states what accepting does: the jobseeker is put on the office's program list",
     "Already have an account? Log in": "The link to the login page, not a description",
+    "Check their valid ID first. The online record is merged into the office's record, then deleted. This can't be undone.": "says what to check, what is deleted and that it can't be undone",
     "Finish this to search jobs and apply to programs. Your answers are saved after every step.": "Says jobs and programs stay locked until this is finished; same text the desktop header already shows",
     "Signed in as {{ googleEmail }}. Use another account": "Says which Google account is being signed up and is the only way to switch it",
     "You have a job but want more hours, another job or better pay.": "Defines underemployed, which applicants must understand to answer Yes or No correctly",
