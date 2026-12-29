@@ -221,18 +221,21 @@ export const authService = {
       }
     }
 
+    // Only applicants have these rows: staff and companies skip four requests at every sign-in
+    const isApplicant = profile.role === 'applicant'
+    const none = Promise.resolve({ data: [], error: null })
     const [applicantResult, employerResult, experiencesResult, skillsResult, requirementsResult, requirementMediaResult, profileMediaResult] =
       await Promise.all([
-        profile.role === 'applicant' ? this.fetchApplicantByProfileId(userId) : Promise.resolve(null),
+        isApplicant ? this.fetchApplicantByProfileId(userId) : Promise.resolve(null),
         profile.role === 'company_owner'
           ? this.fetchEmployerByProfileId(userId)
           : profile.role === 'company_member'
             ? this.fetchMemberCompany(userId)
             : Promise.resolve(null),
-        supabase.schema('applicants').from('applicant_experiences').select('*').eq('profile_id', userId),
-        supabase.schema('applicants').from('applicant_skills').select('*').eq('profile_id', userId),
-        supabase.schema('applicants').from('applicant_requirements').select('*').eq('profile_id', userId),
-        supabase.schema('applicants').from('applicant_requirement_media').select('*').eq('profiles_id', userId),
+        isApplicant ? supabase.schema('applicants').from('applicant_experiences').select('*').eq('profile_id', userId) : none,
+        isApplicant ? supabase.schema('applicants').from('applicant_skills').select('*').eq('profile_id', userId) : none,
+        isApplicant ? supabase.schema('applicants').from('applicant_requirements').select('*').eq('profile_id', userId) : none,
+        isApplicant ? supabase.schema('applicants').from('applicant_requirement_media').select('*').eq('profiles_id', userId) : none,
         supabase.schema('core').from('profile_media').select('*').eq('profile_id', userId).order('created_at', { ascending: false }),
       ])
 

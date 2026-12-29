@@ -73,7 +73,7 @@ export const mediaService = {
       supabase
         .schema('core')
         .from('profile_media')
-        .select('*')
+        .select('id, profile_id, path, created_at')
         .in('profile_id', chunk)
         .order('created_at', { ascending: false })
         .order('id')
@@ -81,8 +81,8 @@ export const mediaService = {
     if (error) throw error
 
     // Chunks arrive one after another, so keep the newest row per account across them
-    const latest = new Map<string, ProfileMediaRow>()
-    for (const row of data as ProfileMediaRow[]) {
+    const latest = new Map<string, (typeof data)[number]>()
+    for (const row of data) {
       const current = row.profile_id ? latest.get(row.profile_id) : undefined
       if (row.profile_id && (!current || new Date(row.created_at) > new Date(current.created_at))) {
         latest.set(row.profile_id, row)
@@ -91,8 +91,7 @@ export const mediaService = {
 
     const urls = new Map<string, string>()
     for (const [profileId, row] of latest) {
-      const source = row as ProfileMediaRow & { public_url?: string | null }
-      const url = source.public_url || (row.path ? this.getPublicUrl(row.path) : null)
+      const url = row.path ? this.getPublicUrl(row.path) : null
       if (url) urls.set(profileId, url)
     }
     return urls
