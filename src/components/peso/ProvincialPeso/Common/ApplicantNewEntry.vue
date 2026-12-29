@@ -58,6 +58,7 @@ const {
   confirmDuplicateLabel,
   isDuplicateReferral,
   showDuplicateTarget,
+  canCreateDuplicate,
   duplicateTarget,
   duplicateTargetOptions,
   isCheckingDuplicate,
@@ -208,6 +209,7 @@ const {
 
             <!-- Option 2: Create new anyway -->
             <label
+              v-if="canCreateDuplicate"
               :class="[
                 'flex items-start gap-2 p-3 rounded-lg border-2 cursor-pointer transition-colors',
                 duplicateAction === 'create_new' ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/30',

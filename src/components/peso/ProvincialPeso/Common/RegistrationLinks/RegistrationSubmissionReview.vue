@@ -18,6 +18,7 @@ const {
   sections,
   isPending,
   duplicateMatch,
+  isSamePerson,
   isCheckingDuplicates,
   elsewhereTowns,
   referredPrograms,
@@ -219,7 +220,7 @@ const {
             </Card>
 
             <div class="flex flex-col gap-2">
-              <Button class="cursor-pointer" :disabled="isSaving || !!elsewhereTowns" @click="acceptAsNew">
+              <Button v-if="!isSamePerson" class="cursor-pointer" :disabled="isSaving || !!elsewhereTowns" @click="acceptAsNew">
                 <Loader2 v-if="isSaving" class="size-4 shrink-0 animate-spin" />
                 <UserPlus v-else-if="duplicateMatch" class="size-4 shrink-0" />
                 <CheckCircle2 v-else class="size-4 shrink-0" />

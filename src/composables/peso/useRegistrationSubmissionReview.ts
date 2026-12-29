@@ -6,6 +6,7 @@ import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { DOCUMENT_OPTIONS, PROGRAM_OPTIONS } from '@/composables/peso/provincialPeso/useApplicantNewEntry'
 import { formatDisplayDate, formatDisplayDateTime } from '@/helpers/common/dateFormatHelper'
 import { todayIso } from '@/helpers/common/dateRuleHelper'
+import { isSamePersonMatch } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { registeredElsewhereMessage } from '@/helpers/peso/pesoScopeHelper'
 import {
   SUBMISSION_STATUS_BADGE,
@@ -108,6 +109,9 @@ export function useRegistrationSubmissionReview() {
     router.push({ name: pesoRoute('provincial-peso-entry-details'), params: { id: applicantId } })
   }
 
+  /** One person has one record: the form can't become a second one */
+  const isSamePerson = computed(() => isSamePersonMatch(duplicateMatch.value, submission.value?.middle_name))
+
   /** A new registry record from the form plus the office's fields */
   async function acceptAsNew() {
     const row = submission.value
@@ -209,6 +213,7 @@ export function useRegistrationSubmissionReview() {
     sections,
     isPending,
     duplicateMatch,
+    isSamePerson,
     isCheckingDuplicates,
     elsewhereTowns,
     referredPrograms,

@@ -13,6 +13,7 @@ import {
   downloadGipApplicantsExcelTemplate,
   parseApplicantsExcelFile,
 } from '@/helpers/peso/provincialPeso/excelImportHelper'
+import { isSamePersonMatch } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import { ocrService } from '@/services/peso/provincialPeso/ocrService'
 import { applicantEntryService } from '@/services/peso/provincialPeso/applicantEntryService'
 import { PROGRAM_OPTIONS } from '@/composables/peso/provincialPeso/useApplicantNewEntry'
@@ -292,6 +293,14 @@ export function useGipBatchUpload() {
     closeDuplicateModal()
   }
 
+  /** One person has one record: a new one is offered only when the match may be someone else */
+  const duplicateActionOptions = computed(() => {
+    const candidate = duplicateCandidate.value
+    return isSamePersonMatch(candidate?.existingMatch, candidate?.middleName)
+      ? DUPLICATE_ACTION_OPTIONS.filter((option) => option.value !== 'create_new')
+      : DUPLICATE_ACTION_OPTIONS
+  })
+
   // Draft choice inside the duplicate dialog, seeded from the candidate's current resolution
   const selectedDuplicateAction = ref<DuplicateResolutionAction>('link_program')
   const selectedDuplicateProgram = ref<string>('GIP')
@@ -416,7 +425,7 @@ export function useGipBatchUpload() {
     resolveDuplicate,
     selectedDuplicateAction,
     selectedDuplicateProgram,
-    duplicateActionOptions: DUPLICATE_ACTION_OPTIONS,
+    duplicateActionOptions,
     duplicateProgramOptions: PROGRAM_OPTIONS,
     confirmDuplicateResolution,
     setAllDuplicatesAction,

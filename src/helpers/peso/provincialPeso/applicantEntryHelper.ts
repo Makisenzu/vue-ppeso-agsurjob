@@ -1,4 +1,5 @@
 import type {
+  ExistingApplicantMatch,
   ApplicantEntryRecord,
   ApplicantEntrySource,
   ApplicantRow,
@@ -482,4 +483,12 @@ export function calculateAgeFromDateString(dateStr: string): number | undefined 
     return calculatedAge
   }
   return undefined
+}
+
+/** Same name and birthdate, and no different middle name: one person, one record (guard_one_record_per_person, migration 199) */
+export function isSamePersonMatch(match: ExistingApplicantMatch | null | undefined, middleName?: string | null): boolean {
+  if (match?.confidence !== 'exact') return false
+  const typed = (middleName ?? '').trim().toLowerCase()
+  const existing = (match.existingApplicant.middle_name ?? '').trim().toLowerCase()
+  return !typed || !existing || typed === existing
 }

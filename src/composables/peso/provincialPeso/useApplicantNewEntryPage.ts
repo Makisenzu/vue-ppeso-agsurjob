@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { usePesoScope } from '@/composables/peso/usePesoScope'
 import { useReferralTargets } from '@/composables/peso/useReferralTargets'
-import { parseApplicantAddress } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
+import { isSamePersonMatch, parseApplicantAddress } from '@/helpers/peso/provincialPeso/applicantEntryHelper'
 import type { DuplicateResolutionAction } from '@/types/peso/provincialPeso/applicantEntry'
 import { OTHER_PROGRAM, useApplicantNewEntry } from '@/composables/peso/provincialPeso/useApplicantNewEntry'
 
@@ -167,6 +167,9 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
   const showDuplicateTarget = computed(() => isMunicipal.value && (duplicateTargets.livesElsewhere.value || isDuplicateOnline.value))
   const isDuplicateReferral = computed(() => showDuplicateTarget.value && duplicateTargets.target.value !== 'own')
 
+  /** One person has one record: a new one is offered only when the match may be someone else */
+  const canCreateDuplicate = computed(() => !isSamePersonMatch(duplicateMatch.value, middleName.value))
+
   const canConfirmDuplicate = computed(() => duplicateAction.value !== 'link_program' || !!duplicateProgram.value)
   const confirmDuplicateLabel = computed(() => {
     if (duplicateAction.value === 'link_program' && duplicateProgram.value === OTHER_PROGRAM) return 'Use Existing Record'
@@ -308,6 +311,7 @@ export function useApplicantNewEntryPage(options: Parameters<typeof useApplicant
     confirmDuplicateLabel,
     isDuplicateReferral,
     showDuplicateTarget,
+    canCreateDuplicate,
     duplicateTarget: duplicateTargets.target,
     duplicateTargetOptions: duplicateTargets.options,
   }
